@@ -20,7 +20,7 @@ Model, materyal, prefab ve arayüz işlerinde `ART_DIRECTION.md` ve `ASSET_LIST.
 ## Mevcut Durum
 
 - **Aktif faz:** MVP — "Döngü kapanışı" (Faz 0 ✅ 2026-06-12: dış test "bırakamadım" kriteri geçti)
-- **Aktif blok:** M.5 — iki parça: **M.5a** (sözleşme paneli, maç takvimi, seed'li maç hasarı) → M.5b (ekonomi, terfi, dükkân, debug HUD anahtarı). M.4 ✅ 2026-12-14. Teslim 4 Ocak, özellik dondurma 21 Aralık.
+- **Aktif blok:** M.5 — iki parça: M.5a (sözleşme paneli, maç takvimi, seed'li maç hasarı) ✅ 2026-12-14 → **M.5b** aktif (ekonomi, terfi, dükkân, debug HUD anahtarı). M.4 ✅ 2026-12-14. Teslim 4 Ocak, özellik dondurma 21 Aralık.
 - Blok tanımları: TDD §12. Blok ilerleyişi `Docs/PROGRESS.md` dosyasında takip edilir; bir blok kapanınca orayı güncelle.
 
 ## Kapsam Disiplini (EN ÖNEMLİ KURAL)

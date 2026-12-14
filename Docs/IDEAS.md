@@ -20,3 +20,5 @@
 | 2026-06-12 | Poyraz | **Maç günü risk uyarısı:** saha kötü giderse maç ertelenip itibar kaybı oluyor (GDD), ama oyuncu bu riski önceden nasıl görecek? Bir uyarı/gösterge sistemi gerekebilir. M.4-M.5 denetçi/maç bloklarıyla birlikte değerlendirilmeli. |
 | 2026-12-14 | Claude Code | Maç günü gerçek zamanlı geri sayım + hızlandırma kilidi (TDD §8) — M.5'ten ertelendi (Poyraz kararı); M.9 veya Faz 2 adayı |
 | 2026-12-14 | Claude Code | Maç skip/izleme sahnesi (statik tribün + ambiyans, TDD §7/§12) — M.5'ten ertelendi (Poyraz kararı); M.9 veya Faz 2/3 adayı |
+| 2026-12-14 | Poyraz | **M.9 cila — divot kenarları:** maç hasarı lekeleri 0,5 m hücre çözünürlüğü + bilinear örnekleme yüzünden yumuşak kenarlı kare/elmas görünüyor, yakında bulanık. Aday çözüm: çim/zemin shader'ında A kanalına dünya-uzayı gürültü + daha keskin eşik (M.5a görsel kontrolü) |
+| 2026-12-14 | Poyraz | **M.9 cila — genel maç aşınması görünmüyor:** aşınma katmanı (≤ ~22) birinci şahısta okunmuyor, yalnız F1'de; kale ağzı yoğunlaşması yalnız divot sıklığından anlaşılıyor. Aday çözüm: zemin ve yaprak tonunda düşük eşikli koyulaşma/solma (M.5a görsel kontrolü) |
