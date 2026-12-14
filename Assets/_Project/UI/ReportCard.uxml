@@ -1,0 +1,17 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="ReportCard.uss" />
+    <ui:VisualElement name="report-card-root" class="screen-dim" picking-mode="Position">
+        <ui:VisualElement name="panel" class="panel">
+            <ui:Label name="title" text="DENETİM KARNESİ" class="title" />
+            <ui:Label name="subtitle" text="Lig · Kademe · Gün" class="subtitle" />
+            <ui:VisualElement name="items" class="items" />
+            <ui:VisualElement name="total" class="total">
+                <ui:Label text="TOPLAM" class="total-caption" />
+                <ui:Label name="total-grade" text="A" class="total-grade grade--good" />
+                <ui:Label name="total-score" text="0 / 100" class="total-score" />
+            </ui:VisualElement>
+            <ui:Label name="feedback" text="" class="feedback" />
+            <ui:Button name="continue" text="Devam  [Enter]" class="continue" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

@@ -15,4 +15,6 @@
 | 2026-10-13 | Claude Code | Hortum sesi (sprey hışırtısı, debiye bağlı) — M.3 planında bilinçli ertelendi; `HoseTool.SmoothedSprayRate01` sinyali hazır, M.9 his cilasında değerlendirilir |
 | 2026-11-15 | Poyraz | Ayarlar menüsünde MSAA seçeneği (kapalı/2x/4x) — M.9 |
 | 2026-11-15 | Poyraz | Ayarlar menüsünde FOV kaydırıcısı (M.9), varsayılan 60 |
+| 2026-11-16 | Poyraz | **Stroke kaydının ömrü:** `LinerTool.Strokes` hiç temizlenmiyor; her gün büyüyor (skor maliyeti ve bellek), ve M.8 kaydında kaybolursa yüklemeden sonra çizgi kalemi 0'a düşer (boya PaintCoverage'da durur ama stroke yok). Gün/boya solmasına bağlı budama + TDD §9 Douglas-Peucker kaydı M.8'de ele alınmalı |
+| 2026-12-14 | Poyraz | Sabah özeti oyuncu hareket etmeye başlayınca kendiliğinden kapansın (M.9) |
 | 2026-06-12 | Poyraz | **Maç günü risk uyarısı:** saha kötü giderse maç ertelenip itibar kaybı oluyor (GDD), ama oyuncu bu riski önceden nasıl görecek? Bir uyarı/gösterge sistemi gerekebilir. M.4-M.5 denetçi/maç bloklarıyla birlikte değerlendirilmeli. |

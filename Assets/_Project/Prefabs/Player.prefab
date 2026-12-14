@@ -108,6 +108,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Greenkeeper.Gameplay::Greenkeeper.Gameplay.PlayerInputProvider
   _actionsAsset: {fileID: -944628639613478452, guid: 9e1a3c5b7d2f4a6c8e0b1d3f5a7c9e1b, type: 3}
+  _uiModalChannel: {fileID: 11400000, guid: d70c16c350e1b2a45953ac438e261f6e, type: 2}
 --- !u!114 &7841909817862893429
 MonoBehaviour:
   m_ObjectHideFlags: 0

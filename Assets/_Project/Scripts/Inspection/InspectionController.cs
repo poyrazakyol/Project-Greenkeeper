@@ -1,0 +1,135 @@
+using System.Collections.Generic;
+using System.Diagnostics;
+using Greenkeeper.Core;
+using Greenkeeper.Core.Events;
+using Greenkeeper.Pitch;
+using UnityEngine;
+
+namespace Greenkeeper.Gameplay
+{
+    /// <summary>
+    /// Scene host of the inspection (M.4, TDD §6). Holds the league standard
+    /// and item definitions, runs the pure PitchInspection on the CPU grid and
+    /// publishes the report on OnInspectionCompleted. Invoked by the day-end
+    /// pipeline as step 0 — BEFORE the night simulation — so the inspector
+    /// grades the pitch the player prepared today (see DayEndController).
+    ///
+    /// 📌 No inspector NPC / tour (TDD §6.1): the measurement is instant,
+    /// tied to "End Day" instead of a match-day "Start Inspection".
+    /// </summary>
+    public sealed class InspectionController : MonoBehaviour
+    {
+        [SerializeField] private PitchController _pitch;
+        [SerializeField] private LineLayoutSO _lineLayout;
+        [Tooltip("Available league standards; M.7 contracts will choose. Debug [O] cycles.")]
+        [SerializeField] private LeagueStandardSO[] _leagues;
+        [SerializeField] private int _activeLeagueIndex;
+        [Tooltip("One definition per InspectionItemKind (order does not matter).")]
+        [SerializeField] private InspectionItemSO[] _items;
+        [SerializeField] private GradeEventChannelSO _reportChannel;
+
+        private bool[] _pitchMask;
+        private IdealLine[] _ideal;
+        private readonly List<Vector2> _coveredBuffer = new List<Vector2>(4096);
+
+        public LeagueStandardSO ActiveLeague =>
+            _leagues != null && _leagues.Length > 0
+                ? _leagues[Mathf.Clamp(_activeLeagueIndex, 0, _leagues.Length - 1)]
+                : null;
+
+        public double LastEvaluationMs { get; private set; }
+        public InspectionScores LastScores { get; private set; }
+        public bool HasReport { get; private set; }
+        public InspectionReport LastReport { get; private set; }
+
+        public void CycleLeague()
+        {
+            if (_leagues != null && _leagues.Length > 0)
+            {
+                _activeLeagueIndex = (_activeLeagueIndex + 1) % _leagues.Length;
+            }
+        }
+
+        /// <summary>Scores the current grid without publishing (debug preview).</summary>
+        public InspectionScores Evaluate(IReadOnlyList<LineStroke> strokes)
+        {
+            EnsureCaches();
+            InspectionStandard standard = ActiveLeague.ToStandard();
+            var watch = Stopwatch.StartNew();
+            InspectionScores scores = PitchInspection.Evaluate(
+                _pitch.Grid, _pitchMask, strokes, _ideal, _lineLayout.ToScoreParams(), standard, _coveredBuffer);
+            watch.Stop();
+            LastEvaluationMs = watch.Elapsed.TotalMilliseconds;
+            LastScores = scores;
+            return scores;
+        }
+
+        /// <summary>Day-end pipeline step 0: score, build the card, publish.</summary>
+        public InspectionReport RunInspection(int day, IReadOnlyList<LineStroke> strokes)
+        {
+            InspectionScores scores = Evaluate(strokes);
+            LeagueStandardSO league = ActiveLeague;
+            InspectionReport report = InspectionFeedback.BuildReport(
+                scores, league.ToStandard(), day, league.leagueName, league.tier,
+                DisplayNames(), Pools());
+            LastReport = report;
+            HasReport = true;
+            if (_reportChannel != null)
+            {
+                _reportChannel.Raise(report);
+            }
+            return report;
+        }
+
+        private void EnsureCaches()
+        {
+            if (_pitchMask == null)
+            {
+                StadiumDefinitionSO stadium = _pitch.Stadium;
+                _pitchMask = PitchInspection.BuildPitchMask(_pitch.Grid, stadium.pitchLengthM, stadium.pitchWidthM);
+            }
+            if (_ideal == null)
+            {
+                _ideal = _lineLayout.BuildIdeal();
+            }
+        }
+
+        private InspectionItemSO ItemFor(InspectionItemKind kind)
+        {
+            if (_items == null)
+            {
+                return null;
+            }
+            for (int i = 0; i < _items.Length; i++)
+            {
+                if (_items[i] != null && _items[i].kind == kind)
+                {
+                    return _items[i];
+                }
+            }
+            return null;
+        }
+
+        private string[] DisplayNames()
+        {
+            var names = new string[PitchInspection.ItemCount];
+            for (int k = 0; k < names.Length; k++)
+            {
+                InspectionItemSO item = ItemFor((InspectionItemKind)k);
+                names[k] = item != null ? item.displayName : ((InspectionItemKind)k).ToString();
+            }
+            return names;
+        }
+
+        private string[][][] Pools()
+        {
+            var pools = new string[PitchInspection.ItemCount][][];
+            for (int k = 0; k < pools.Length; k++)
+            {
+                InspectionItemSO item = ItemFor((InspectionItemKind)k);
+                pools[k] = item != null ? item.Pools : null;
+            }
+            return pools;
+        }
+    }
+}

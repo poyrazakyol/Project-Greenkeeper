@@ -102,6 +102,16 @@ namespace Greenkeeper.Gameplay
             }
         }
 
+        /// <summary>
+        /// Ends the current use as if the trigger was released (closes an
+        /// open liner stroke). Called before a modal screen suspends input,
+        /// because a suspended action never reports its release.
+        /// </summary>
+        public void ReleaseActiveUse()
+        {
+            CurrentTool?.OnUseReleased(BuildContext());
+        }
+
         private void UpdateMowerInput(in ToolContext ctx)
         {
             float scroll = _input.HeightAdjust.ReadValue<float>();

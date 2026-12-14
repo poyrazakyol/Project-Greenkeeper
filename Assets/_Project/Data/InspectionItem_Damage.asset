@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: edad39b12616dd24da7954be81136143, type: 3}
+  m_Name: InspectionItem_Damage
+  m_EditorClassIdentifier: Greenkeeper.Gameplay::Greenkeeper.Gameplay.InspectionItemSO
+  kind: 3
+  displayName: Hasar
+  goodLines:
+  - "Zeminde kayda de\u011Fer hasar yok."
+  - "Zemin sa\u011Flam; krampon izi bile g\xF6remedim."
+  okLines:
+  - "Birka\xE7 hasarl\u0131 b\xF6lge g\xF6ze \xE7arp\u0131yor; onar\u0131lmal\u0131."
+  - "Onar\u0131lmay\u0131 bekleyen yerler var."
+  badLines:
+  - "Saha sava\u015F alan\u0131 gibi; hasar acilen onar\u0131lmal\u0131."
+  - "Bu \xE7ukurlarda bilek burkulur."
+  absentLines: []

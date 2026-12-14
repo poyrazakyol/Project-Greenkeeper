@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: edad39b12616dd24da7954be81136143, type: 3}
+  m_Name: InspectionItem_Lines
+  m_EditorClassIdentifier: Greenkeeper.Gameplay::Greenkeeper.Gameplay.InspectionItemSO
+  kind: 1
+  displayName: "\xC7izgiler"
+  goodLines:
+  - "\xC7izgiler net, d\xFCz ve eksiksiz; hakem memnun kal\u0131r."
+  - "\xC7izgiler cetvelle \xE7ekilmi\u015F gibi."
+  okLines:
+  - "\xC7izgiler var ama yer yer titrek, eksik ya da soluk."
+  - "\xC7izgilerin bir k\u0131sm\u0131 yar\u0131m kalm\u0131\u015F; tamamlanmas\u0131
+    laz\u0131m."
+  badLines:
+  - "Sanat eseri mi bu? \xC7izgiler ne d\xFCz ne tam."
+  - "\xC7izgiler zar zor se\xE7iliyor; hakem ofsayt\u0131 neye g\xF6re verecek?"
+  absentLines:
+  - "Sahada tek bir \xE7izgi yok; ma\xE7\u0131 neye g\xF6re oynataca\u011F\u0131z?"
+  - "\xC7izgi arabas\u0131 bug\xFCn depodan hi\xE7 \xE7\u0131kmam\u0131\u015F."

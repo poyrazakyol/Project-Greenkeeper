@@ -77,3 +77,6 @@ crashlytics-build.properties
 # Obsidian vault settings
 Docs/.obsidian/
 
+
+# Verification screenshots (Unity CLI capture)
+Screenshots/

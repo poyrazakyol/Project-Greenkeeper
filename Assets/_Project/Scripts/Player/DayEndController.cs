@@ -19,6 +19,10 @@ namespace Greenkeeper.Gameplay
         [SerializeField] private GrassGrowthProfileSO _growthProfile;
         [SerializeField] private DayEndedEventChannelSO _dayEndedChannel;
         [SerializeField] private PlayerInputProvider _input;
+        [Tooltip("Pipeline step 0 (M.4): grades the pitch before the night runs.")]
+        [SerializeField] private InspectionController _inspection;
+        [Tooltip("Source of the liner's recorded strokes for the line item.")]
+        [SerializeField] private ToolController _tools;
 
         private void Update()
         {
@@ -34,7 +38,10 @@ namespace Greenkeeper.Gameplay
         }
 
         /// <summary>
-        /// TDD §8 deterministic pipeline:
+        /// TDD §8 deterministic pipeline, with the M.4 inspection in front:
+        /// 0) inspection             (M.4 — reads the DAY-END state, publishes
+        ///                            OnInspectionCompleted; the report card
+        ///                            holds the morning summary until closed)
         /// 1) pitch day-end simulation
         /// 2) economy day end        (M.7 — hook position, nothing yet)
         /// 3) autosave               (M.8 — hook position, nothing yet)
@@ -44,6 +51,19 @@ namespace Greenkeeper.Gameplay
         public void EndDay()
         {
             int endedDay = _timeSystem.CurrentDay;
+
+            // 0) Inspection — BEFORE the night simulation (📌 TDD §8 lists no
+            // inspection step). The inspector grades what the player prepared
+            // today (TDD §6.1: inspection precedes the match on the same day);
+            // after step 1 it would see tomorrow's pitch instead: grass ~1 mm
+            // longer, moisture pulled to the overnight target, paint faded.
+            // An in-progress stroke is closed first so it is scored as drawn
+            // and does not resume across the modal card.
+            if (_inspection != null && _tools != null)
+            {
+                _tools.ReleaseActiveUse();
+                _inspection.RunInspection(endedDay, _tools.Liner.Strokes);
+            }
 
             // 1) Pitch simulation — seed ties to the stadium seed and the day,
             // so the same save state always produces the same night (TDD §3.4).

@@ -1,0 +1,168 @@
+/* Report card (M.4). Colours: ART_DIRECTION §7 —
+   panel: translucent dark forest green, 8 px corners; text: off-white;
+   accent: orange; status scale: good = green, warning = mustard,
+   bad = reddish orange (report card grades take their colour from it). */
+
+:root {
+    --gk-panel: rgba(27, 56, 37, 0.92);
+    --gk-panel-line: rgba(242, 238, 227, 0.12);
+    --gk-text: rgb(242, 238, 227);
+    --gk-text-dim: rgba(242, 238, 227, 0.65);
+    --gk-accent: rgb(232, 137, 43);
+    --gk-accent-hover: rgb(245, 158, 70);
+    --gk-good: rgb(118, 196, 78);
+    --gk-warn: rgb(214, 170, 46);
+    --gk-bad: rgb(226, 98, 60);
+    --gk-track: rgba(0, 0, 0, 0.28);
+}
+
+.screen-dim {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(0, 0, 0, 0.35);
+}
+
+.panel {
+    width: 560px;
+    padding: 28px 32px 24px 32px;
+    background-color: var(--gk-panel);
+    border-radius: 8px;
+    border-width: 1px;
+    border-color: var(--gk-panel-line);
+}
+
+.title {
+    font-size: 26px;
+    -unity-font-style: bold;
+    color: var(--gk-accent);
+    letter-spacing: 2px;
+    margin: 0;
+    padding: 0;
+}
+
+.subtitle {
+    font-size: 15px;
+    color: var(--gk-text-dim);
+    margin: 4px 0 18px 0;
+    padding: 0;
+}
+
+.items {
+    border-top-width: 1px;
+    border-bottom-width: 1px;
+    border-color: var(--gk-panel-line);
+    padding: 10px 0;
+}
+
+.item-row {
+    flex-direction: row;
+    align-items: center;
+    height: 38px;
+}
+
+.item-name {
+    width: 140px;
+    font-size: 18px;
+    color: var(--gk-text);
+    margin: 0;
+    padding: 0;
+}
+
+.item-bar {
+    flex-grow: 1;
+    height: 10px;
+    margin: 0 14px;
+    background-color: var(--gk-track);
+    border-radius: 5px;
+    overflow: hidden;
+}
+
+.item-bar-fill {
+    height: 100%;
+    border-radius: 5px;
+}
+
+.item-score {
+    width: 44px;
+    font-size: 18px;
+    color: var(--gk-text);
+    -unity-text-align: middle-right;
+    margin: 0;
+    padding: 0;
+}
+
+.item-grade {
+    width: 52px;
+    font-size: 20px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-right;
+    margin: 0;
+    padding: 0;
+}
+
+.total {
+    flex-direction: row;
+    align-items: center;
+    margin-top: 14px;
+}
+
+.total-caption {
+    font-size: 16px;
+    color: var(--gk-text-dim);
+    letter-spacing: 2px;
+    margin: 0;
+    padding: 0;
+    width: 140px;
+}
+
+.total-grade {
+    font-size: 56px;
+    -unity-font-style: bold;
+    margin: 0 16px 0 0;
+    padding: 0;
+}
+
+.total-score {
+    font-size: 20px;
+    color: var(--gk-text);
+    margin: 0;
+    padding: 0;
+}
+
+.feedback {
+    font-size: 17px;
+    -unity-font-style: italic;
+    color: var(--gk-text);
+    white-space: normal;
+    margin: 12px 0 18px 0;
+    padding: 0;
+}
+
+.continue {
+    align-self: flex-end;
+    min-width: 160px;
+    height: 40px;
+    font-size: 17px;
+    -unity-font-style: bold;
+    color: rgb(30, 30, 30);
+    background-color: var(--gk-accent);
+    border-width: 0;
+    border-radius: 8px;
+}
+
+.continue:hover {
+    background-color: var(--gk-accent-hover);
+}
+
+/* Status scale: Label text colour; bar fills use the background. */
+Label.grade--good { color: var(--gk-good); }
+Label.grade--warn { color: var(--gk-warn); }
+Label.grade--bad { color: var(--gk-bad); }
+.item-bar-fill.grade--good { background-color: var(--gk-good); }
+.item-bar-fill.grade--warn { background-color: var(--gk-warn); }
+.item-bar-fill.grade--bad { background-color: var(--gk-bad); }

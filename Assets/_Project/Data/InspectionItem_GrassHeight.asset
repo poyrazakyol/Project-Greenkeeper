@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: edad39b12616dd24da7954be81136143, type: 3}
+  m_Name: InspectionItem_GrassHeight
+  m_EditorClassIdentifier: Greenkeeper.Gameplay::Greenkeeper.Gameplay.InspectionItemSO
+  kind: 0
+  displayName: "\xC7im boyu"
+  goodLines:
+  - "\xC7im boyu standartta ve her yerde ayn\u0131; makineyi i\u015Fini bilen biri
+    s\xFCrm\xFC\u015F."
+  - "Boy e\u015Fit, cetveli \xE7\u0131karmama bile gerek kalmad\u0131."
+  okLines:
+  - "\xC7im boyu yer yer standard\u0131n d\u0131\u015F\u0131nda; birka\xE7 ge\xE7i\u015F
+    daha laz\u0131m."
+  - "Boy dalgal\u0131: kimi yer bi\xE7ilmi\u015F, kimi unutulmu\u015F."
+  badLines:
+  - "Bu \xE7imde top de\u011Fil, kuzu otlat\u0131l\u0131r."
+  - "\xC7im boyu standard\u0131n \xE7ok d\u0131\u015F\u0131nda; makine bug\xFCn hi\xE7
+    \xE7\u0131kmam\u0131\u015F gibi."
+  absentLines: []

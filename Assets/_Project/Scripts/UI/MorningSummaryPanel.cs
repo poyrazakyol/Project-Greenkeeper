@@ -9,20 +9,30 @@ namespace Greenkeeper.UI
     /// Morning summary card (TDD §8, pipeline step 5 — first real UI
     /// component): listens on OnDayEnded, shows the night report and holds
     /// game time until dismissed. OnGUI-based for M.1; visual polish is M.9.
+    /// M.4: waits behind any modal screen (the report card) and ignores the
+    /// key press that closed it, so one Enter does not dismiss both cards.
     /// </summary>
     public sealed class MorningSummaryPanel : MonoBehaviour
     {
         [SerializeField] private DayEndedEventChannelSO _dayEndedChannel;
         [SerializeField] private TimeSystem _timeSystem;
+        [Tooltip("Modal screen open/closed (M.4 report card). Optional.")]
+        [SerializeField] private BoolEventChannelSO _uiModalChannel;
 
         private DayReport _report;
         private bool _visible;
+        private bool _modalOpen;
+        private int _modalClosedFrame = -1;
 
         private void OnEnable()
         {
             if (_dayEndedChannel != null)
             {
                 _dayEndedChannel.Subscribe(OnDayEnded);
+            }
+            if (_uiModalChannel != null)
+            {
+                _uiModalChannel.Subscribe(OnUiModalChanged);
             }
         }
 
@@ -32,6 +42,10 @@ namespace Greenkeeper.UI
             {
                 _dayEndedChannel.Unsubscribe(OnDayEnded);
             }
+            if (_uiModalChannel != null)
+            {
+                _uiModalChannel.Unsubscribe(OnUiModalChanged);
+            }
         }
 
         private void OnDayEnded(DayReport report)
@@ -40,9 +54,18 @@ namespace Greenkeeper.UI
             _visible = true;
         }
 
+        private void OnUiModalChanged(bool open)
+        {
+            _modalOpen = open;
+            if (!open)
+            {
+                _modalClosedFrame = Time.frameCount;
+            }
+        }
+
         private void Update()
         {
-            if (!_visible)
+            if (!_visible || _modalOpen || Time.frameCount == _modalClosedFrame)
             {
                 return;
             }
@@ -60,7 +83,7 @@ namespace Greenkeeper.UI
 
         private void OnGUI()
         {
-            if (!_visible)
+            if (!_visible || _modalOpen)
             {
                 return;
             }

@@ -11,6 +11,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
+using UnityEngine.UIElements;
 
 namespace Greenkeeper.EditorTools
 {
@@ -45,6 +46,17 @@ namespace Greenkeeper.EditorTools
         private const string DayEndedChannelPath = ChannelsDir + "/OnDayEnded.asset";
         private const string LineGuidanceChannelPath = ChannelsDir + "/OnLineGuidanceChanged.asset";
 
+        // Inspection + report card (M.4). Public: asset tests load the same paths.
+        public const string LeagueTier1Path = "Assets/_Project/Data/League_Tier1_Amateur.asset";
+        public const string LeagueTier2Path = "Assets/_Project/Data/League_Tier2_ThirdLeague.asset";
+        public const string InspectionItemPathPrefix = "Assets/_Project/Data/InspectionItem_";
+        public const string InspectionChannelPath = ChannelsDir + "/OnInspectionCompleted.asset";
+        public const string UiModalChannelPath = ChannelsDir + "/OnUiModalChanged.asset";
+        public const string UiDir = "Assets/_Project/UI";
+        public const string PanelSettingsPath = UiDir + "/UI_PanelSettings.asset";
+        public const string ThemePath = UiDir + "/UI_DefaultTheme.tss";
+        public const string ReportCardUxmlPath = UiDir + "/ReportCard.uxml";
+
         /// <summary>
         /// Vertical FOV of the first-person camera. Set explicitly: the
         /// Cinemachine default (40) hid the held tool until ~30–38° look-down;
@@ -74,6 +86,8 @@ namespace Greenkeeper.EditorTools
             EnsureGrassSettingsAsset();
             EnsureToolAndChannelAssets();
             EnsureCameraNoiseAsset();
+            EnsureInspectionAssets();
+            EnsureUiAssets();
             GameObject playerPrefab = CreatePlayerPrefab();
             CreateBootScene();
             CreateStadiumScene(groundMaterial, playerPrefab);
@@ -182,6 +196,203 @@ namespace Greenkeeper.EditorTools
             AssetDatabase.SaveAssets();
         }
 
+        /// <summary>
+        /// M.4 inspection data. Create-if-missing only: the values below are a
+        /// one-time seed — after creation the assets are the authority and the
+        /// builder never overwrites tuned values. Tier 1 = LeagueStandardSO
+        /// field defaults; Tier 2 tightens every tolerance (TDD §5.3 table for
+        /// height band / tolerance / line deviation, M.4 calibration for the
+        /// rest — pinned by InspectionCalibrationTests).
+        /// </summary>
+        private static void EnsureInspectionAssets()
+        {
+            if (AssetDatabase.LoadAssetAtPath<LeagueStandardSO>(LeagueTier1Path) == null)
+            {
+                AssetDatabase.CreateAsset(ScriptableObject.CreateInstance<LeagueStandardSO>(), LeagueTier1Path);
+                UnityEngine.Debug.Log("[Greenkeeper] League standard created at " + LeagueTier1Path);
+            }
+            if (AssetDatabase.LoadAssetAtPath<LeagueStandardSO>(LeagueTier2Path) == null)
+            {
+                var tier2 = ScriptableObject.CreateInstance<LeagueStandardSO>();
+                tier2.leagueName = "3. Lig";
+                tier2.tier = 2;
+                tier2.grassHeightMinMm = 20f;
+                tier2.grassHeightMaxMm = 35f;
+                tier2.grassHeightToleranceMm = 5f;
+                tier2.heightUniformityFullStdDevMm = 1f;
+                tier2.heightUniformityZeroStdDevMm = 2f;
+                tier2.lineDeviationMaxCm = 3f;
+                tier2.lineCoverageFullCredit = 0.95f;
+                tier2.lineFreshPaintFullCredit = 80f;
+                tier2.moistureTargetMin = 40f;
+                tier2.moistureTargetMax = 75f;
+                tier2.moistureTolerance = 10f;
+                tier2.damageCellThreshold = 30;
+                tier2.damagedRatioForZero = 0.08f;
+                tier2.weightGrassHeight = 0.35f;
+                tier2.weightLines = 0.40f;
+                tier2.weightMoisture = 0.15f;
+                tier2.weightDamage = 0.10f;
+                AssetDatabase.CreateAsset(tier2, LeagueTier2Path);
+                UnityEngine.Debug.Log("[Greenkeeper] League standard created at " + LeagueTier2Path);
+            }
+
+            for (int k = 0; k < PitchInspection.ItemCount; k++)
+            {
+                EnsureInspectionItem((InspectionItemKind)k);
+            }
+
+            if (AssetDatabase.LoadAssetAtPath<GradeEventChannelSO>(InspectionChannelPath) == null)
+            {
+                AssetDatabase.CreateAsset(ScriptableObject.CreateInstance<GradeEventChannelSO>(), InspectionChannelPath);
+                UnityEngine.Debug.Log("[Greenkeeper] Inspection channel created at " + InspectionChannelPath);
+            }
+            if (AssetDatabase.LoadAssetAtPath<BoolEventChannelSO>(UiModalChannelPath) == null)
+            {
+                AssetDatabase.CreateAsset(ScriptableObject.CreateInstance<BoolEventChannelSO>(), UiModalChannelPath);
+                UnityEngine.Debug.Log("[Greenkeeper] UI modal channel created at " + UiModalChannelPath);
+            }
+            AssetDatabase.SaveAssets();
+        }
+
+        public static string InspectionItemPath(InspectionItemKind kind) =>
+            InspectionItemPathPrefix + kind + ".asset";
+
+        private static void EnsureInspectionItem(InspectionItemKind kind)
+        {
+            string path = InspectionItemPath(kind);
+            if (AssetDatabase.LoadAssetAtPath<InspectionItemSO>(path) != null)
+            {
+                return;
+            }
+            var item = ScriptableObject.CreateInstance<InspectionItemSO>();
+            ApplyCommentSeed(item, kind);
+            AssetDatabase.CreateAsset(item, path);
+            UnityEngine.Debug.Log("[Greenkeeper] Inspection item created at " + path);
+        }
+
+        /// <summary>
+        /// Seed text of the report card comment pools (GDD §6.3 tone: serious
+        /// but warm, light situational humour). Every line talks about ITS
+        /// item's problem; the absent pool is for "not attempted at all"
+        /// (lines only: zero coverage). Public so an existing asset can be
+        /// re-seeded on request — the builder itself never overwrites one.
+        /// </summary>
+        public static void ApplyCommentSeed(InspectionItemSO item, InspectionItemKind kind)
+        {
+            item.kind = kind;
+            switch (kind)
+            {
+                case InspectionItemKind.GrassHeight:
+                    item.displayName = "Çim boyu";
+                    item.goodLines = new[]
+                    {
+                        "Çim boyu standartta ve her yerde aynı; makineyi işini bilen biri sürmüş.",
+                        "Boy eşit, cetveli çıkarmama bile gerek kalmadı."
+                    };
+                    item.okLines = new[]
+                    {
+                        "Çim boyu yer yer standardın dışında; birkaç geçiş daha lazım.",
+                        "Boy dalgalı: kimi yer biçilmiş, kimi unutulmuş."
+                    };
+                    item.badLines = new[]
+                    {
+                        "Bu çimde top değil, kuzu otlatılır.",
+                        "Çim boyu standardın çok dışında; makine bugün hiç çıkmamış gibi."
+                    };
+                    item.absentLines = new string[0];
+                    break;
+                case InspectionItemKind.Lines:
+                    item.displayName = "Çizgiler";
+                    item.goodLines = new[]
+                    {
+                        "Çizgiler net, düz ve eksiksiz; hakem memnun kalır.",
+                        "Çizgiler cetvelle çekilmiş gibi."
+                    };
+                    item.okLines = new[]
+                    {
+                        "Çizgiler var ama yer yer titrek, eksik ya da soluk.",
+                        "Çizgilerin bir kısmı yarım kalmış; tamamlanması lazım."
+                    };
+                    item.badLines = new[]
+                    {
+                        "Sanat eseri mi bu? Çizgiler ne düz ne tam.",
+                        "Çizgiler zar zor seçiliyor; hakem ofsaytı neye göre verecek?"
+                    };
+                    item.absentLines = new[]
+                    {
+                        "Sahada tek bir çizgi yok; maçı neye göre oynatacağız?",
+                        "Çizgi arabası bugün depodan hiç çıkmamış."
+                    };
+                    break;
+                case InspectionItemKind.Moisture:
+                    item.displayName = "Nem";
+                    item.goodLines = new[]
+                    {
+                        "Zemin nemi tam kıvamında.",
+                        "Su dengesi yerinde; top güzel yuvarlanır."
+                    };
+                    item.okLines = new[]
+                    {
+                        "Bazı bölgeler fazla kuru ya da fazla ıslak; hortumu biraz daha dengeli kullan.",
+                        "Nem dengesi yer yer kaçmış."
+                    };
+                    item.badLines = new[]
+                    {
+                        "Saha ya çöl ya bataklık; oynanabilirlik risk altında.",
+                        "Bu nemle top ya seker ya saplanır."
+                    };
+                    item.absentLines = new string[0];
+                    break;
+                default:
+                    item.displayName = "Hasar";
+                    item.goodLines = new[]
+                    {
+                        "Zeminde kayda değer hasar yok.",
+                        "Zemin sağlam; krampon izi bile göremedim."
+                    };
+                    item.okLines = new[]
+                    {
+                        "Birkaç hasarlı bölge göze çarpıyor; onarılmalı.",
+                        "Onarılmayı bekleyen yerler var."
+                    };
+                    item.badLines = new[]
+                    {
+                        "Saha savaş alanı gibi; hasar acilen onarılmalı.",
+                        "Bu çukurlarda bilek burkulur."
+                    };
+                    item.absentLines = new string[0];
+                    break;
+            }
+        }
+
+        /// <summary>
+        /// UI Toolkit panel settings (M.4). The theme file is authored in
+        /// the repo (default runtime theme import) so the panel never warns
+        /// about a missing theme. Create-if-missing.
+        /// </summary>
+        private static void EnsureUiAssets()
+        {
+            if (AssetDatabase.LoadAssetAtPath<PanelSettings>(PanelSettingsPath) != null)
+            {
+                return;
+            }
+            var theme = AssetDatabase.LoadAssetAtPath<ThemeStyleSheet>(ThemePath);
+            if (theme == null)
+            {
+                throw new System.InvalidOperationException($"UI theme not found at {ThemePath}.");
+            }
+            var panel = ScriptableObject.CreateInstance<PanelSettings>();
+            panel.themeStyleSheet = theme;
+            panel.scaleMode = PanelScaleMode.ScaleWithScreenSize;
+            panel.referenceResolution = new Vector2Int(1920, 1080);
+            panel.screenMatchMode = PanelScreenMatchMode.MatchWidthOrHeight;
+            panel.match = 0.5f;
+            AssetDatabase.CreateAsset(panel, PanelSettingsPath);
+            AssetDatabase.SaveAssets();
+            UnityEngine.Debug.Log("[Greenkeeper] Panel settings created at " + PanelSettingsPath);
+        }
+
         private static void EnsureCameraNoiseAsset()
         {
             // Built in code instead of loading a Cinemachine package preset:
@@ -278,6 +489,9 @@ namespace Greenkeeper.EditorTools
                 var serializedInput = new SerializedObject(inputProvider);
                 serializedInput.FindProperty("_actionsAsset").objectReferenceValue = actionsAsset;
                 serializedInput.ApplyModifiedPropertiesWithoutUndo();
+                // Modal UI channel (M.4): suspends player input under the report card.
+                SetReference(inputProvider, "_uiModalChannel",
+                    AssetDatabase.LoadAssetAtPath<BoolEventChannelSO>(UiModalChannelPath));
 
                 var serialized = new SerializedObject(mouseLook);
                 serialized.FindProperty("_pitchTarget").objectReferenceValue = cameraTarget;
@@ -441,10 +655,52 @@ namespace Greenkeeper.EditorTools
             SetReference(dayEndController, "_dayEndedChannel", dayEndedChannel);
             SetReference(dayEndController, "_input", player.GetComponent<PlayerInputProvider>());
 
+            // Inspection + report card (M.4): pipeline step 0, before the night.
+            var inspectionChannel = AssetDatabase.LoadAssetAtPath<GradeEventChannelSO>(InspectionChannelPath);
+            var uiModalChannel = AssetDatabase.LoadAssetAtPath<BoolEventChannelSO>(UiModalChannelPath);
+            InspectionController inspection =
+                new GameObject("InspectionController").AddComponent<InspectionController>();
+            SetReference(inspection, "_pitch", pitchController);
+            SetReference(inspection, "_lineLayout", lineLayout);
+            SetReference(inspection, "_reportChannel", inspectionChannel);
+            SetReferenceArray(inspection, "_leagues", new Object[]
+            {
+                AssetDatabase.LoadAssetAtPath<LeagueStandardSO>(LeagueTier1Path),
+                AssetDatabase.LoadAssetAtPath<LeagueStandardSO>(LeagueTier2Path)
+            });
+            var itemAssets = new Object[PitchInspection.ItemCount];
+            for (int k = 0; k < itemAssets.Length; k++)
+            {
+                itemAssets[k] = AssetDatabase.LoadAssetAtPath<InspectionItemSO>(
+                    InspectionItemPath((InspectionItemKind)k));
+            }
+            SetReferenceArray(inspection, "_items", itemAssets);
+            SetReference(dayEndController, "_inspection", inspection);
+            SetReference(dayEndController, "_tools", toolController);
+
+            var reportCardGo = new GameObject("UI_ReportCard");
+            UIDocument reportDocument = reportCardGo.AddComponent<UIDocument>();
+            reportDocument.panelSettings = AssetDatabase.LoadAssetAtPath<PanelSettings>(PanelSettingsPath);
+            reportDocument.visualTreeAsset = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(ReportCardUxmlPath);
+            if (reportDocument.panelSettings == null || reportDocument.visualTreeAsset == null)
+            {
+                throw new System.InvalidOperationException("Report card panel settings or UXML missing.");
+            }
+            ReportCardScreen reportCard = reportCardGo.AddComponent<ReportCardScreen>();
+            SetReference(reportCard, "_document", reportDocument);
+            SetReference(reportCard, "_reportChannel", inspectionChannel);
+            SetReference(reportCard, "_uiModalChannel", uiModalChannel);
+
+            InspectionHud inspectionHud = new GameObject("Debug_InspectionHud").AddComponent<InspectionHud>();
+            SetReference(inspectionHud, "_inspection", inspection);
+            SetReference(inspectionHud, "_toolController", toolController);
+            SetReference(inspectionHud, "_pitch", pitchController);
+
             MorningSummaryPanel summaryPanel =
                 new GameObject("UI_MorningSummary").AddComponent<MorningSummaryPanel>();
             SetReference(summaryPanel, "_dayEndedChannel", dayEndedChannel);
             SetReference(summaryPanel, "_timeSystem", timeSystem);
+            SetReference(summaryPanel, "_uiModalChannel", uiModalChannel);
 
             TimeHud timeHud = new GameObject("Debug_TimeHud").AddComponent<TimeHud>();
             SetReference(timeHud, "_timeSystem", timeSystem);
@@ -469,6 +725,28 @@ namespace Greenkeeper.EditorTools
                     $"Serialized field '{fieldName}' not found on {target.GetType().Name}.");
             }
             property.objectReferenceValue = value;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void SetReferenceArray(Object target, string fieldName, Object[] values)
+        {
+            var serialized = new SerializedObject(target);
+            SerializedProperty property = serialized.FindProperty(fieldName);
+            if (property == null || !property.isArray)
+            {
+                throw new System.InvalidOperationException(
+                    $"Serialized array '{fieldName}' not found on {target.GetType().Name}.");
+            }
+            property.arraySize = values.Length;
+            for (int i = 0; i < values.Length; i++)
+            {
+                if (values[i] == null)
+                {
+                    throw new System.InvalidOperationException(
+                        $"Refusing to write a null element into {target.GetType().Name}.{fieldName}[{i}].");
+                }
+                property.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
+            }
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
     }

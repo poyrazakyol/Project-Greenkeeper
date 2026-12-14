@@ -1,3 +1,4 @@
+using Greenkeeper.Core.Events;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -8,10 +9,15 @@ namespace Greenkeeper.Gameplay
     /// components (movement, look, tools later) read one action state.
     /// Actions are resolved by name once in Awake; a missing action throws
     /// immediately instead of failing silently at first read.
+    /// While a modal screen is open (OnUiModalChanged, M.4 report card) the
+    /// Player map is suspended — no walking, looking, tool use or End Day —
+    /// and the cursor is released so the screen's buttons can be clicked.
     /// </summary>
     public sealed class PlayerInputProvider : MonoBehaviour
     {
         [SerializeField] private InputActionAsset _actionsAsset;
+        [Tooltip("Modal UI open/closed (M.4). Optional: without it input is never suspended.")]
+        [SerializeField] private BoolEventChannelSO _uiModalChannel;
 
         public InputAction Move { get; private set; }
         public InputAction Look { get; private set; }
@@ -22,6 +28,9 @@ namespace Greenkeeper.Gameplay
         public InputAction ToolWheel { get; private set; }
         public InputAction EndDay { get; private set; }
         public InputAction TimeScale { get; private set; }
+
+        /// <summary>True while a modal screen suspends player input.</summary>
+        public bool ModalOpen { get; private set; }
 
         private InputActionMap _playerMap;
 
@@ -41,12 +50,40 @@ namespace Greenkeeper.Gameplay
 
         private void OnEnable()
         {
-            _playerMap.Enable();
+            if (!ModalOpen)
+            {
+                _playerMap.Enable();
+            }
+            if (_uiModalChannel != null)
+            {
+                _uiModalChannel.Subscribe(OnUiModalChanged);
+            }
         }
 
         private void OnDisable()
         {
+            if (_uiModalChannel != null)
+            {
+                _uiModalChannel.Unsubscribe(OnUiModalChanged);
+            }
             _playerMap.Disable();
+        }
+
+        private void OnUiModalChanged(bool open)
+        {
+            ModalOpen = open;
+            if (open)
+            {
+                _playerMap.Disable();
+                Cursor.lockState = CursorLockMode.None;
+                Cursor.visible = true;
+            }
+            else
+            {
+                _playerMap.Enable();
+                Cursor.lockState = CursorLockMode.Locked;
+                Cursor.visible = false;
+            }
         }
     }
 }
