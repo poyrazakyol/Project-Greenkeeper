@@ -57,6 +57,15 @@ namespace Greenkeeper.EditorTools
         public const string ThemePath = UiDir + "/UI_DefaultTheme.tss";
         public const string ReportCardUxmlPath = UiDir + "/ReportCard.uxml";
 
+        // Contract + match day (M.5a). Public: asset tests load the same paths.
+        public const string ContractTier1Path = "Assets/_Project/Data/Contract_Tier1_Amateur.asset";
+        public const string SeasonCalendarPath = "Assets/_Project/Data/SeasonCalendar_Default.asset";
+        public const string MatchDamageProfilePath = "Assets/_Project/Data/MatchDamage_Default.asset";
+        public const string ContractOfferedChannelPath = ChannelsDir + "/OnContractOffered.asset";
+        public const string ContractAcceptedChannelPath = ChannelsDir + "/OnContractAccepted.asset";
+        public const string MatchFinishedChannelPath = ChannelsDir + "/OnMatchFinished.asset";
+        public const string ContractPanelUxmlPath = UiDir + "/ContractPanel.uxml";
+
         /// <summary>
         /// Vertical FOV of the first-person camera. Set explicitly: the
         /// Cinemachine default (40) hid the held tool until ~30–38° look-down;
@@ -87,6 +96,7 @@ namespace Greenkeeper.EditorTools
             EnsureToolAndChannelAssets();
             EnsureCameraNoiseAsset();
             EnsureInspectionAssets();
+            EnsureMatchAssets();
             EnsureUiAssets();
             GameObject playerPrefab = CreatePlayerPrefab();
             CreateBootScene();
@@ -253,6 +263,44 @@ namespace Greenkeeper.EditorTools
                 UnityEngine.Debug.Log("[Greenkeeper] UI modal channel created at " + UiModalChannelPath);
             }
             AssetDatabase.SaveAssets();
+        }
+
+        /// <summary>
+        /// M.5a contract / calendar / match damage data + channels.
+        /// Create-if-missing only (values are a one-time seed: SO field
+        /// defaults; the assets are the authority afterwards).
+        /// </summary>
+        private static void EnsureMatchAssets()
+        {
+            CreateIfMissing<SeasonCalendarSO>(SeasonCalendarPath);
+            CreateIfMissing<MatchDamageProfileSO>(MatchDamageProfilePath);
+            if (AssetDatabase.LoadAssetAtPath<ContractSO>(ContractTier1Path) == null)
+            {
+                var contract = ScriptableObject.CreateInstance<ContractSO>();
+                contract.clubName = "Yeşilvadi Amatör SK";
+                contract.league = AssetDatabase.LoadAssetAtPath<LeagueStandardSO>(LeagueTier1Path);
+                contract.calendar = AssetDatabase.LoadAssetAtPath<SeasonCalendarSO>(SeasonCalendarPath);
+                if (contract.league == null || contract.calendar == null)
+                {
+                    throw new System.InvalidOperationException("Contract seed: league or calendar asset missing.");
+                }
+                AssetDatabase.CreateAsset(contract, ContractTier1Path);
+                UnityEngine.Debug.Log("[Greenkeeper] Contract created at " + ContractTier1Path);
+            }
+            CreateIfMissing<ContractEventChannelSO>(ContractOfferedChannelPath);
+            CreateIfMissing<ContractEventChannelSO>(ContractAcceptedChannelPath);
+            CreateIfMissing<MatchFinishedEventChannelSO>(MatchFinishedChannelPath);
+            AssetDatabase.SaveAssets();
+        }
+
+        private static void CreateIfMissing<T>(string path) where T : ScriptableObject
+        {
+            if (AssetDatabase.LoadAssetAtPath<T>(path) != null)
+            {
+                return;
+            }
+            AssetDatabase.CreateAsset(ScriptableObject.CreateInstance<T>(), path);
+            UnityEngine.Debug.Log($"[Greenkeeper] {typeof(T).Name} created at {path}");
         }
 
         public static string InspectionItemPath(InspectionItemKind kind) =>
@@ -701,6 +749,44 @@ namespace Greenkeeper.EditorTools
             SetReference(summaryPanel, "_dayEndedChannel", dayEndedChannel);
             SetReference(summaryPanel, "_timeSystem", timeSystem);
             SetReference(summaryPanel, "_uiModalChannel", uiModalChannel);
+
+            // Contract + match day (M.5a). Assets loaded after NewScene (see above).
+            var contractOffered = AssetDatabase.LoadAssetAtPath<ContractEventChannelSO>(ContractOfferedChannelPath);
+            var contractAccepted = AssetDatabase.LoadAssetAtPath<ContractEventChannelSO>(ContractAcceptedChannelPath);
+            var matchFinished = AssetDatabase.LoadAssetAtPath<MatchFinishedEventChannelSO>(MatchFinishedChannelPath);
+
+            MatchController match = new GameObject("MatchController").AddComponent<MatchController>();
+            SetReference(match, "_pitch", pitchController);
+            SetReference(match, "_profile", AssetDatabase.LoadAssetAtPath<MatchDamageProfileSO>(MatchDamageProfilePath));
+            SetReference(match, "_contractAcceptedChannel", contractAccepted);
+            SetReference(match, "_matchFinishedChannel", matchFinished);
+            SetReference(dayEndController, "_match", match);
+            SetReference(inspection, "_contractAcceptedChannel", contractAccepted);
+            SetReference(summaryPanel, "_matchFinishedChannel", matchFinished);
+
+            ContractController contract = new GameObject("ContractController").AddComponent<ContractController>();
+            SetReference(contract, "_timeSystem", timeSystem);
+            SetReference(contract, "_initialContract", AssetDatabase.LoadAssetAtPath<ContractSO>(ContractTier1Path));
+            SetReference(contract, "_offeredChannel", contractOffered);
+            SetReference(contract, "_acceptedChannel", contractAccepted);
+
+            var contractPanelGo = new GameObject("UI_ContractPanel");
+            UIDocument contractDocument = contractPanelGo.AddComponent<UIDocument>();
+            contractDocument.panelSettings = AssetDatabase.LoadAssetAtPath<PanelSettings>(PanelSettingsPath);
+            contractDocument.visualTreeAsset = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(ContractPanelUxmlPath);
+            if (contractDocument.panelSettings == null || contractDocument.visualTreeAsset == null)
+            {
+                throw new System.InvalidOperationException("Contract panel settings or UXML missing.");
+            }
+            ContractPanelScreen contractPanel = contractPanelGo.AddComponent<ContractPanelScreen>();
+            SetReference(contractPanel, "_document", contractDocument);
+            SetReference(contractPanel, "_offeredChannel", contractOffered);
+            SetReference(contractPanel, "_acceptedChannel", contractAccepted);
+            SetReference(contractPanel, "_uiModalChannel", uiModalChannel);
+
+            SetReference(inspectionHud, "_match", match);
+            SetReference(inspectionHud, "_bridge", renderBridge);
+            SetReference(inspectionHud, "_timeSystem", timeSystem);
 
             TimeHud timeHud = new GameObject("Debug_TimeHud").AddComponent<TimeHud>();
             SetReference(timeHud, "_timeSystem", timeSystem);

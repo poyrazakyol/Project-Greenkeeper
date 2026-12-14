@@ -27,8 +27,11 @@ namespace Greenkeeper.Gameplay
         [Tooltip("One definition per InspectionItemKind (order does not matter).")]
         [SerializeField] private InspectionItemSO[] _items;
         [SerializeField] private GradeEventChannelSO _reportChannel;
+        [Tooltip("M.5a: the accepted contract picks the league standard by tier.")]
+        [SerializeField] private ContractEventChannelSO _contractAcceptedChannel;
 
         private bool[] _pitchMask;
+        private string _clubName = "";
         private IdealLine[] _ideal;
         private readonly List<Vector2> _coveredBuffer = new List<Vector2>(4096);
 
@@ -41,6 +44,40 @@ namespace Greenkeeper.Gameplay
         public InspectionScores LastScores { get; private set; }
         public bool HasReport { get; private set; }
         public InspectionReport LastReport { get; private set; }
+
+        private void OnEnable()
+        {
+            if (_contractAcceptedChannel != null)
+            {
+                _contractAcceptedChannel.Subscribe(OnContractAccepted);
+            }
+        }
+
+        private void OnDisable()
+        {
+            if (_contractAcceptedChannel != null)
+            {
+                _contractAcceptedChannel.Unsubscribe(OnContractAccepted);
+            }
+        }
+
+        private void OnContractAccepted(ContractInfo contract)
+        {
+            _clubName = contract.ClubName ?? "";
+            if (_leagues == null)
+            {
+                return;
+            }
+            for (int i = 0; i < _leagues.Length; i++)
+            {
+                if (_leagues[i] != null && _leagues[i].tier == contract.Tier)
+                {
+                    _activeLeagueIndex = i;
+                    return;
+                }
+            }
+            UnityEngine.Debug.LogWarning($"[Inspection] No league standard for contract tier {contract.Tier}; keeping {ActiveLeague?.leagueName}.");
+        }
 
         public void CycleLeague()
         {
@@ -64,14 +101,22 @@ namespace Greenkeeper.Gameplay
             return scores;
         }
 
-        /// <summary>Day-end pipeline step 0: score, build the card, publish.</summary>
-        public InspectionReport RunInspection(int day, IReadOnlyList<LineStroke> strokes)
+        /// <summary>
+        /// Day-end pipeline step 0: score, build the card, publish. M.5a: the
+        /// card runs every day — on a match day it is the pre-match inspection,
+        /// otherwise a daily review carrying the days left to the next match.
+        /// </summary>
+        public InspectionReport RunInspection(int day, IReadOnlyList<LineStroke> strokes,
+            bool isMatchDay = false, int daysUntilNextMatch = -1)
         {
             InspectionScores scores = Evaluate(strokes);
             LeagueStandardSO league = ActiveLeague;
             InspectionReport report = InspectionFeedback.BuildReport(
                 scores, league.ToStandard(), day, league.leagueName, league.tier,
                 DisplayNames(), Pools());
+            report.IsMatchDay = isMatchDay;
+            report.DaysUntilNextMatch = daysUntilNextMatch;
+            report.ClubName = _clubName;
             LastReport = report;
             HasReport = true;
             if (_reportChannel != null)

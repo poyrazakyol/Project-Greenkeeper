@@ -1,0 +1,27 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="ReportCard.uss" />
+    <Style src="ContractPanel.uss" />
+    <ui:VisualElement name="contract-root" class="screen-dim" picking-mode="Position">
+        <ui:VisualElement name="panel" class="panel">
+            <ui:Label name="title" text="SÖZLEŞME TEKLİFİ" class="title" />
+            <ui:Label name="club" text="Kulüp" class="contract-club" />
+            <ui:Label name="league" text="Lig · Kademe" class="subtitle" />
+            <ui:VisualElement name="terms" class="items">
+                <ui:VisualElement class="contract-row">
+                    <ui:Label text="Maç takvimi" class="contract-key" />
+                    <ui:Label name="schedule" text="" class="contract-value" />
+                </ui:VisualElement>
+                <ui:VisualElement class="contract-row">
+                    <ui:Label text="İlk maç" class="contract-key" />
+                    <ui:Label name="first-match" text="" class="contract-value" />
+                </ui:VisualElement>
+                <ui:VisualElement class="contract-row">
+                    <ui:Label text="Denetim" class="contract-key" />
+                    <ui:Label name="inspection" text="Maç günü akşamı, maçtan önce" class="contract-value" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:Label name="duty" text="" class="feedback contract-duty" />
+            <ui:Button name="accept" text="Kabul et  [Enter]" class="continue" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

@@ -23,6 +23,8 @@ namespace Greenkeeper.Gameplay
         [SerializeField] private InspectionController _inspection;
         [Tooltip("Source of the liner's recorded strokes for the line item.")]
         [SerializeField] private ToolController _tools;
+        [Tooltip("Pipeline step 0b (M.5a): plays the match on match days.")]
+        [SerializeField] private MatchController _match;
 
         private void Update()
         {
@@ -42,8 +44,10 @@ namespace Greenkeeper.Gameplay
         /// 0) inspection             (M.4 — reads the DAY-END state, publishes
         ///                            OnInspectionCompleted; the report card
         ///                            holds the morning summary until closed)
+        /// 0b) match                 (M.5a — match days only: seeded damage on
+        ///                            the CPU grid, OnMatchFinished)
         /// 1) pitch day-end simulation
-        /// 2) economy day end        (M.7 — hook position, nothing yet)
+        /// 2) economy day end        (M.5b — hook position, nothing yet)
         /// 3) autosave               (M.8 — hook position, nothing yet)
         /// 4) day rollover + OnDayEnded publish
         /// 5) morning summary UI     (listens on the channel)
@@ -51,6 +55,8 @@ namespace Greenkeeper.Gameplay
         public void EndDay()
         {
             int endedDay = _timeSystem.CurrentDay;
+            bool matchDay = _match != null && _match.IsMatchDay(endedDay);
+            int daysToMatch = _match != null ? _match.DaysUntilNextMatch(endedDay) : -1;
 
             // 0) Inspection — BEFORE the night simulation (📌 TDD §8 lists no
             // inspection step). The inspector grades what the player prepared
@@ -62,7 +68,17 @@ namespace Greenkeeper.Gameplay
             if (_inspection != null && _tools != null)
             {
                 _tools.ReleaseActiveUse();
-                _inspection.RunInspection(endedDay, _tools.Liner.Strokes);
+                _inspection.RunInspection(endedDay, _tools.Liner.Strokes, matchDay, daysToMatch);
+            }
+
+            // 0b) Match (📌 TDD §8 lists no match step). Played AFTER the
+            // pre-match inspection (the inspector sees the prepared pitch) and
+            // BEFORE the night (kick-off conditions = today's moisture and
+            // height). Damage lands on the CPU grid; step 4's bulk re-seed
+            // carries it to RT_GrassState.A (blade cull + mud tint).
+            if (matchDay)
+            {
+                _match.PlayMatch(endedDay);
             }
 
             // 1) Pitch simulation — seed ties to the stadium seed and the day,
@@ -70,8 +86,10 @@ namespace Greenkeeper.Gameplay
             uint daySeed = CombineSeed((uint)_pitch.Stadium.initialStateSeed, (uint)endedDay);
             DayReport report = PitchDayEndSimulation.Run(_pitch.Grid.Cells, _growthProfile.ToParams(), daySeed);
             report.Day = endedDay;
+            report.MatchPlayed = matchDay;
+            report.NextMatchInDays = _match != null ? _match.DaysUntilNextMatch(endedDay + 1) : -1;
 
-            // 2) (M.7) economy day-end runs here.
+            // 2) (M.5b) economy day-end runs here.
             // 3) (M.8) autosave runs here.
 
             // 4) Roll over and publish. The visual layer re-seeds from the CPU

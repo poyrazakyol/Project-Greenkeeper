@@ -52,6 +52,44 @@
     padding: 0;
 }
 
+/* M.5a: title row with the match-day badge; next-match line under the subtitle. */
+.header {
+    flex-direction: row;
+    align-items: center;
+}
+
+.badge {
+    font-size: 14px;
+    -unity-font-style: bold;
+    letter-spacing: 1px;
+    padding: 4px 10px;
+    margin: 0 0 0 14px;
+    border-radius: 4px;
+}
+
+.badge--match {
+    color: rgb(30, 30, 30);
+    background-color: var(--gk-accent);
+}
+
+/* Match-day card stands out: accent frame around the panel. */
+.panel--match {
+    border-width: 2px;
+    border-color: var(--gk-accent);
+}
+
+.subtitle--tight {
+    margin-bottom: 4px;
+}
+
+.next-match {
+    font-size: 16px;
+    -unity-font-style: bold;
+    color: var(--gk-text);
+    margin: 0 0 18px 0;
+    padding: 0;
+}
+
 .items {
     border-top-width: 1px;
     border-bottom-width: 1px;

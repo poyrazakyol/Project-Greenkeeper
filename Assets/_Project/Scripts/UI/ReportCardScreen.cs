@@ -14,6 +14,9 @@ namespace Greenkeeper.UI
     /// OnUiModalChanged so player input is suspended and the morning summary
     /// waits behind the card. Grade colours follow ART_DIRECTION §7's status
     /// scale (USS classes grade--good / --warn / --bad).
+    /// M.5a: on a match day the card is the pre-match inspection ("MAÇ
+    /// ÖNCESİ DENETİM", orange MAÇ GÜNÜ badge, accent frame); on other days
+    /// a daily review with the days left to the next match.
     /// </summary>
     public sealed class ReportCardScreen : MonoBehaviour
     {
@@ -24,6 +27,9 @@ namespace Greenkeeper.UI
         private VisualElement _root;
         private Label _title;
         private Label _subtitle;
+        private Label _matchBadge;
+        private Label _nextMatch;
+        private VisualElement _panel;
         private VisualElement _itemList;
         private Label _totalGrade;
         private Label _totalScore;
@@ -79,6 +85,9 @@ namespace Greenkeeper.UI
             _root = root;
             _title = root.Q<Label>("title");
             _subtitle = root.Q<Label>("subtitle");
+            _matchBadge = root.Q<Label>("match-badge");
+            _nextMatch = root.Q<Label>("next-match");
+            _panel = root.Q<VisualElement>("panel");
             _itemList = root.Q<VisualElement>("items");
             _totalGrade = root.Q<Label>("total-grade");
             _totalScore = root.Q<Label>("total-score");
@@ -99,8 +108,16 @@ namespace Greenkeeper.UI
                 return;
             }
 
-            _title.text = "DENETİM KARNESİ";
-            _subtitle.text = $"{report.LeagueName} · Kademe {report.Tier} · Gün {report.Day}";
+            // M.5a: pre-match inspection vs. daily review (no income, M.5b).
+            _title.text = report.IsMatchDay ? "MAÇ ÖNCESİ DENETİM" : "GÜNLÜK DEĞERLENDİRME";
+            SetShown(_matchBadge, report.IsMatchDay);
+            _panel?.EnableInClassList("panel--match", report.IsMatchDay);
+            string club = string.IsNullOrEmpty(report.ClubName) ? "" : $"{report.ClubName} · ";
+            _subtitle.text = $"{club}{report.LeagueName} · Kademe {report.Tier} · Gün {report.Day}";
+            string nextMatch = NextMatchText(report);
+            _nextMatch.text = nextMatch;
+            SetShown(_nextMatch, nextMatch.Length > 0);
+            _subtitle.EnableInClassList("subtitle--tight", nextMatch.Length > 0);
 
             _itemList.Clear();
             if (report.Items != null)
@@ -150,6 +167,27 @@ namespace Greenkeeper.UI
             if (_uiModalChannel != null)
             {
                 _uiModalChannel.Raise(false);
+            }
+        }
+
+        private static string NextMatchText(in InspectionReport report)
+        {
+            if (report.IsMatchDay)
+            {
+                return "Maç bu akşam oynanacak; saha hasar alacak.";
+            }
+            if (report.DaysUntilNextMatch < 0)
+            {
+                return "";
+            }
+            return report.DaysUntilNextMatch == 1 ? "Maç yarın" : $"Maça {report.DaysUntilNextMatch} gün kaldı";
+        }
+
+        private static void SetShown(VisualElement element, bool shown)
+        {
+            if (element != null)
+            {
+                element.style.display = shown ? DisplayStyle.Flex : DisplayStyle.None;
             }
         }
 

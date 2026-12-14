@@ -18,3 +18,5 @@
 | 2026-11-16 | Poyraz | **Stroke kaydının ömrü:** `LinerTool.Strokes` hiç temizlenmiyor; her gün büyüyor (skor maliyeti ve bellek), ve M.8 kaydında kaybolursa yüklemeden sonra çizgi kalemi 0'a düşer (boya PaintCoverage'da durur ama stroke yok). Gün/boya solmasına bağlı budama + TDD §9 Douglas-Peucker kaydı M.8'de ele alınmalı |
 | 2026-12-14 | Poyraz | Sabah özeti oyuncu hareket etmeye başlayınca kendiliğinden kapansın (M.9) |
 | 2026-06-12 | Poyraz | **Maç günü risk uyarısı:** saha kötü giderse maç ertelenip itibar kaybı oluyor (GDD), ama oyuncu bu riski önceden nasıl görecek? Bir uyarı/gösterge sistemi gerekebilir. M.4-M.5 denetçi/maç bloklarıyla birlikte değerlendirilmeli. |
+| 2026-12-14 | Claude Code | Maç günü gerçek zamanlı geri sayım + hızlandırma kilidi (TDD §8) — M.5'ten ertelendi (Poyraz kararı); M.9 veya Faz 2 adayı |
+| 2026-12-14 | Claude Code | Maç skip/izleme sahnesi (statik tribün + ambiyans, TDD §7/§12) — M.5'ten ertelendi (Poyraz kararı); M.9 veya Faz 2/3 adayı |

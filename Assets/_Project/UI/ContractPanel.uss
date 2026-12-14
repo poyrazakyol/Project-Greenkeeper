@@ -1,0 +1,38 @@
+/* Contract panel (M.5a). Shares the report card's variables and the
+   .panel / .title / .subtitle / .items / .feedback / .continue classes
+   (ReportCard.uss, ART_DIRECTION §7); only contract-specific rows here. */
+
+.contract-club {
+    font-size: 30px;
+    -unity-font-style: bold;
+    color: var(--gk-text);
+    margin: 14px 0 0 0;
+    padding: 0;
+}
+
+.contract-row {
+    flex-direction: row;
+    align-items: center;
+    height: 34px;
+}
+
+.contract-key {
+    width: 140px;
+    font-size: 16px;
+    color: var(--gk-text-dim);
+    margin: 0;
+    padding: 0;
+}
+
+.contract-value {
+    flex-grow: 1;
+    font-size: 18px;
+    color: var(--gk-text);
+    margin: 0;
+    padding: 0;
+}
+
+.contract-duty {
+    -unity-font-style: normal;
+    color: var(--gk-text-dim);
+}

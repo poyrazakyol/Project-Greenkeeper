@@ -48,6 +48,12 @@ namespace Greenkeeper.Core
         public float TotalScore;
         public InspectionGrade Grade;
         public string FeedbackLine;
+        /// <summary>M.5a: pre-match inspection (the match is played tonight).</summary>
+        public bool IsMatchDay;
+        /// <summary>M.5a: days from the inspected day to the next match; 0 on a match day, −1 without a contract.</summary>
+        public int DaysUntilNextMatch;
+        /// <summary>M.5a: club of the active contract (empty without one).</summary>
+        public string ClubName;
     }
 
     public static class InspectionGradeText

@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: df2b0b40628ab6845a2feb99c369afd9, type: 3}
+  m_Name: MatchDamage_Default
+  m_EditorClassIdentifier: Greenkeeper.Gameplay::Greenkeeper.Gameplay.MatchDamageProfileSO
+  goalMouthDensity: 1
+  goalMouthDepthM: 6
+  goalMouthSigmaDepthM: 5
+  goalMouthSigmaWidthM: 7
+  corridorDensity: 0.8
+  corridorSigmaM: 9
+  wingDensity: 0.5
+  wingInsetM: 5
+  wingSigmaM: 4
+  wingEndFadeM: 12
+  cornerDensity: 0.3
+  cornerSigmaM: 4
+  backgroundDensity: 0.2
+  intensity: 1
+  wearMax: 22
+  wearJitter: 0.25
+  divotAttempts: 1100
+  divotRadiusM: 0.6
+  divotMinSpacingM: 1.5
+  divotDamageMin: 60
+  divotDamageMax: 90
+  wetStart: 65
+  wetFull: 90
+  wetMaxMultiplier: 1.6
+  longGrassStartMm: 35
+  longGrassFullMm: 55
+  longGrassMaxMultiplier: 1.4
+  baldThreshold: 50

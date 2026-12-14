@@ -14,5 +14,14 @@ namespace Greenkeeper.Core
         public float AverageGrowthMm;
         public int DriedCellCount;
         public float AverageMoistureDelta;
+
+        /// <summary>
+        /// M.5a: days from the NEW morning (Day + 1) to the next match; 0 =
+        /// today is match day, −1 = no contract. Stamped by the orchestrator.
+        /// </summary>
+        public int NextMatchInDays;
+
+        /// <summary>M.5a: a match was played on <see cref="Day"/> (its report arrived on OnMatchFinished).</summary>
+        public bool MatchPlayed;
     }
 }

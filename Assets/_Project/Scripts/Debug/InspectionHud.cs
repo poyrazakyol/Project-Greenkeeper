@@ -10,9 +10,12 @@ namespace Greenkeeper.Debugging
     /// Inspection debug view (M.4): [I] live preview of the inspection on the
     /// current grid (no day end, nothing published) with the per-item
     /// breakdown and evaluation time; [O] cycles the league standard
-    /// (Tier 1 ↔ Tier 2); [U] stamps a test damage disc at the pitch centre —
-    /// nothing writes Damage before M.5, so the damage item is otherwise
-    /// untestable in play (visible in the F1 overlay's damage layer).
+    /// (Tier 1 ↔ Tier 2); [U] stamps a test damage disc at the pitch centre
+    /// (visible in the F1 overlay's damage layer).
+    /// M.5a: contract + schedule line, last match report and generation time;
+    /// [M] plays a match on today's seed right now and refreshes the visual
+    /// (calibration and screenshots — the real match runs in the day-end
+    /// pipeline).
     /// </summary>
     public sealed class InspectionHud : MonoBehaviour
     {
@@ -22,7 +25,12 @@ namespace Greenkeeper.Debugging
         [SerializeField] private float _testDamageRadiusM = 4f;
         [SerializeField, Range(0, 100)] private int _testDamageValue = 60;
 
-        private string _preview = "[I] önizleme  [O] lig  [U] test hasarı";
+        [Header("M.5a match")]
+        [SerializeField] private MatchController _match;
+        [SerializeField] private PitchRenderBridge _bridge;
+        [SerializeField] private TimeSystem _timeSystem;
+
+        private string _preview = "[I] önizleme  [O] lig  [U] test hasarı  [M] maç hasarı";
 
         private void Update()
         {
@@ -45,6 +53,11 @@ namespace Greenkeeper.Debugging
                 StampTestDamage();
                 RunPreview();
             }
+            if (keyboard.mKey.wasPressedThisFrame)
+            {
+                PlayDebugMatch();
+                RunPreview();
+            }
         }
 
         private void RunPreview()
@@ -59,6 +72,19 @@ namespace Greenkeeper.Debugging
                 $"Boy {s.GrassHeight:0}: bant %{s.Height.Band01 * 100f:0}  tekdüzelik %{s.Height.Uniformity01 * 100f:0}  ort {s.Height.MeanMm:0.0} mm  σ {s.Height.StdDevMm:0.0}\n" +
                 $"Çizgi {s.Lines:0}: kapsama %{s.Line.Coverage * 100f:0}  sapma {s.Line.AvgDeviationCm:0.0} cm  tazelik {s.Line.MeanFreshPaint:0}\n" +
                 $"Nem {s.Moisture:0}: aralıkta %{s.MoistureInRange01 * 100f:0}   Hasar {s.Damage:0}: hasarlı %{s.DamagedRatio * 100f:0.0}";
+        }
+
+        private void PlayDebugMatch()
+        {
+            if (_match == null || _timeSystem == null || _pitch == null || _pitch.Grid == null)
+            {
+                return;
+            }
+            _match.PlayMatch(_timeSystem.CurrentDay);
+            if (_bridge != null)
+            {
+                _bridge.SeedFromGrid(_pitch.Grid); // same bulk refresh as the day end
+            }
         }
 
         private void StampTestDamage()
@@ -87,6 +113,31 @@ namespace Greenkeeper.Debugging
             }
         }
 
+        private string MatchLine()
+        {
+            if (_match == null)
+            {
+                return "Maç: denetleyici yok";
+            }
+            if (!_match.HasContract)
+            {
+                return "Sözleşme yok";
+            }
+            ContractInfo c = _match.Contract;
+            int today = _timeSystem != null ? _timeSystem.CurrentDay : c.StartDay;
+            int until = _match.DaysUntilNextMatch(today);
+            string next = until == 0 ? "BUGÜN" : $"Gün {_match.NextMatchDay(today)} ({until} gün)";
+            string line = $"Sözleşme: {c.ClubName} · K{c.Tier} · her {c.MatchIntervalDays} günde · sonraki maç {next}";
+            if (_match.HasPlayedMatch)
+            {
+                MatchDamageReport m = _match.LastReport;
+                line += $"\nSon maç Gün {m.Day}: {m.DivotCount} divot · kel %{m.BaldRatio * 100f:0.0} · " +
+                        $"ort +{m.AddedDamageAvg:0.0} · ıslak ×{m.WetBoostAvg:0.00} · uzun ×{m.LongGrassBoostAvg:0.00} · " +
+                        $"{_match.LastGenerationMs:F1} ms";
+            }
+            return line;
+        }
+
         private void OnGUI()
         {
             if (_inspection == null)
@@ -95,18 +146,20 @@ namespace Greenkeeper.Debugging
             }
             LeagueStandardSO league = _inspection.ActiveLeague;
             string header = league != null
-                ? $"Denetim: {league.leagueName} (Kademe {league.tier})   [I] önizle  [O] lig  [U] test hasarı"
+                ? $"Denetim: {league.leagueName} (Kademe {league.tier})   [I] önizle  [O] lig  [U] test hasarı  [M] maç"
                 : "Denetim: lig standardı yok";
             if (_inspection.HasReport)
             {
                 InspectionReport r = _inspection.LastReport;
-                header += $"\nSon karne: Gün {r.Day} → {InspectionGradeText.ToLabel(r.Grade)} ({r.TotalScore:0.0})";
+                header += $"\nSon karne: Gün {r.Day} → {InspectionGradeText.ToLabel(r.Grade)} ({r.TotalScore:0.0})" +
+                          (r.IsMatchDay ? " · maç öncesi" : "");
             }
 
-            var box = new Rect(Screen.width - 568f, 40f, 560f, 132f);
+            var box = new Rect(Screen.width - 568f, 40f, 560f, 176f);
             GUI.Box(box, GUIContent.none);
             GUI.Label(new Rect(box.x + 8f, box.y + 4f, box.width - 16f, 40f), header);
             GUI.Label(new Rect(box.x + 8f, box.y + 46f, box.width - 16f, 84f), _preview);
+            GUI.Label(new Rect(box.x + 8f, box.y + 132f, box.width - 16f, 42f), MatchLine());
         }
     }
 }

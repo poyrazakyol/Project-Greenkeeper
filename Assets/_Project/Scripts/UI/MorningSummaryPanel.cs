@@ -11,18 +11,27 @@ namespace Greenkeeper.UI
     /// game time until dismissed. OnGUI-based for M.1; visual polish is M.9.
     /// M.4: waits behind any modal screen (the report card) and ignores the
     /// key press that closed it, so one Enter does not dismiss both cards.
+    /// M.5a: reports last night's match (OnMatchFinished) and the schedule —
+    /// "Maç: N gün sonra", or an orange match-day warning.
     /// </summary>
     public sealed class MorningSummaryPanel : MonoBehaviour
     {
+        private static readonly Color AccentOrange = new Color32(232, 137, 43, 255);
+
         [SerializeField] private DayEndedEventChannelSO _dayEndedChannel;
         [SerializeField] private TimeSystem _timeSystem;
         [Tooltip("Modal screen open/closed (M.4 report card). Optional.")]
         [SerializeField] private BoolEventChannelSO _uiModalChannel;
+        [Tooltip("M.5a: last match's damage report. Optional.")]
+        [SerializeField] private MatchFinishedEventChannelSO _matchFinishedChannel;
 
         private DayReport _report;
+        private MatchDamageReport _match;
+        private bool _hasMatch;
         private bool _visible;
         private bool _modalOpen;
         private int _modalClosedFrame = -1;
+        private GUIStyle _warningStyle;
 
         private void OnEnable()
         {
@@ -33,6 +42,10 @@ namespace Greenkeeper.UI
             if (_uiModalChannel != null)
             {
                 _uiModalChannel.Subscribe(OnUiModalChanged);
+            }
+            if (_matchFinishedChannel != null)
+            {
+                _matchFinishedChannel.Subscribe(OnMatchFinished);
             }
         }
 
@@ -46,12 +59,22 @@ namespace Greenkeeper.UI
             {
                 _uiModalChannel.Unsubscribe(OnUiModalChanged);
             }
+            if (_matchFinishedChannel != null)
+            {
+                _matchFinishedChannel.Unsubscribe(OnMatchFinished);
+            }
         }
 
         private void OnDayEnded(DayReport report)
         {
             _report = report;
             _visible = true;
+        }
+
+        private void OnMatchFinished(MatchDamageReport report)
+        {
+            _match = report;
+            _hasMatch = true;
         }
 
         private void OnUiModalChanged(bool open)
@@ -87,23 +110,76 @@ namespace Greenkeeper.UI
             {
                 return;
             }
+            if (_warningStyle == null)
+            {
+                _warningStyle = new GUIStyle(GUI.skin.label) { fontStyle = FontStyle.Bold };
+                _warningStyle.normal.textColor = AccentOrange;
+            }
 
-            var panel = new Rect(Screen.width * 0.5f - 220f, Screen.height * 0.5f - 90f, 440f, 180f);
+            bool matchLines = _report.MatchPlayed && _hasMatch && _match.Day == _report.Day;
+            string matchReason = matchLines ? MatchReason(_match) : "";
+            int extra = (matchLines ? 1 : 0) + (matchReason.Length > 0 ? 1 : 0) + (_report.NextMatchInDays >= 0 ? 1 : 0);
+            float height = 180f + extra * 26f;
+
+            var panel = new Rect(Screen.width * 0.5f - 240f, Screen.height * 0.5f - height * 0.5f, 480f, height);
             GUI.Box(panel, GUIContent.none);
             GUI.Box(panel, GUIContent.none); // double box: stronger backdrop without a skin
 
-            GUI.Label(new Rect(panel.x + 20f, panel.y + 16f, 400f, 26f),
-                $"— Gün {_report.Day} bitti —");
-            GUI.Label(new Rect(panel.x + 20f, panel.y + 52f, 400f, 22f),
-                $"Gece: çim ortalama +{_report.AverageGrowthMm:F1} mm uzadı");
-            GUI.Label(new Rect(panel.x + 20f, panel.y + 78f, 400f, 22f),
-                _report.DriedCellCount > 0
-                    ? $"{_report.DriedCellCount} bölge kurudu"
-                    : "Kuruyan bölge yok");
-            GUI.Label(new Rect(panel.x + 20f, panel.y + 104f, 400f, 22f),
-                $"Nem değişimi: {_report.AverageMoistureDelta:+0.0;-0.0} (ortalama)");
-            GUI.Label(new Rect(panel.x + 20f, panel.y + 140f, 400f, 22f),
+            float x = panel.x + 20f;
+            float y = panel.y + 16f;
+            GUI.Label(new Rect(x, y, 440f, 26f), $"— Gün {_report.Day} bitti —");
+            y += 36f;
+
+            if (matchLines)
+            {
+                GUI.Label(new Rect(x, y, 440f, 22f),
+                    $"Maç oynandı: {_match.DivotCount} divot, sahanın %{_match.BaldRatio * 100f:0.0}'i kel");
+                y += 26f;
+                if (matchReason.Length > 0)
+                {
+                    GUI.Label(new Rect(x, y, 440f, 22f), matchReason);
+                    y += 26f;
+                }
+            }
+
+            GUI.Label(new Rect(x, y, 440f, 22f), $"Gece: çim ortalama +{_report.AverageGrowthMm:F1} mm uzadı");
+            y += 26f;
+            GUI.Label(new Rect(x, y, 440f, 22f),
+                _report.DriedCellCount > 0 ? $"{_report.DriedCellCount} bölge kurudu" : "Kuruyan bölge yok");
+            y += 26f;
+            GUI.Label(new Rect(x, y, 440f, 22f), $"Nem değişimi: {_report.AverageMoistureDelta:+0.0;-0.0} (ortalama)");
+            y += 26f;
+
+            if (_report.NextMatchInDays == 0)
+            {
+                GUI.Label(new Rect(x, y, 440f, 22f), "BUGÜN MAÇ GÜNÜ — akşam [K] ile maç öncesi denetim", _warningStyle);
+                y += 26f;
+            }
+            else if (_report.NextMatchInDays > 0)
+            {
+                GUI.Label(new Rect(x, y, 440f, 22f),
+                    _report.NextMatchInDays == 1 ? "Maç: yarın" : $"Maç: {_report.NextMatchInDays} gün sonra");
+                y += 26f;
+            }
+
+            GUI.Label(new Rect(x, panel.yMax - 34f, 440f, 22f),
                 $"[Enter/E] Gün {_report.Day + 1} — yeni güne başla");
+        }
+
+        /// <summary>Why the match hurt more than usual (kick-off conditions), or empty.</summary>
+        private static string MatchReason(in MatchDamageReport m)
+        {
+            bool wet = m.WetBoostAvg >= 1.05f;
+            bool longGrass = m.LongGrassBoostAvg >= 1.05f;
+            if (wet && longGrass)
+            {
+                return "Islak zemin ve uzun çim hasarı artırdı.";
+            }
+            if (wet)
+            {
+                return "Islak zemin hasarı artırdı.";
+            }
+            return longGrass ? "Uzun çim hasarı artırdı." : "";
         }
     }
 }

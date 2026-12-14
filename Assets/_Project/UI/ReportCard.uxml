@@ -2,8 +2,12 @@
     <Style src="ReportCard.uss" />
     <ui:VisualElement name="report-card-root" class="screen-dim" picking-mode="Position">
         <ui:VisualElement name="panel" class="panel">
-            <ui:Label name="title" text="DENETİM KARNESİ" class="title" />
+            <ui:VisualElement name="header" class="header">
+                <ui:Label name="title" text="DENETİM KARNESİ" class="title" />
+                <ui:Label name="match-badge" text="MAÇ GÜNÜ" class="badge badge--match" />
+            </ui:VisualElement>
             <ui:Label name="subtitle" text="Lig · Kademe · Gün" class="subtitle" />
+            <ui:Label name="next-match" text="" class="next-match" />
             <ui:VisualElement name="items" class="items" />
             <ui:VisualElement name="total" class="total">
                 <ui:Label text="TOPLAM" class="total-caption" />
