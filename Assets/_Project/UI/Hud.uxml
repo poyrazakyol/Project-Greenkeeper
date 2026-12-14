@@ -1,0 +1,14 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="ReportCard.uss" />
+    <Style src="Hud.uss" />
+    <ui:VisualElement name="hud-root" class="hud-root" picking-mode="Ignore">
+        <ui:VisualElement name="hud-box" class="hud-box" picking-mode="Ignore">
+            <ui:VisualElement class="hud-balance-row" picking-mode="Ignore">
+                <ui:Label name="change" text="" class="hud-change" picking-mode="Ignore" />
+                <ui:Label name="balance" text="0 ₺" class="hud-balance" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:Label name="contract" text="Sözleşme yok" class="hud-contract" picking-mode="Ignore" />
+            <ui:Label name="hint" text="[B] Dükkân" class="hud-hint" picking-mode="Ignore" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

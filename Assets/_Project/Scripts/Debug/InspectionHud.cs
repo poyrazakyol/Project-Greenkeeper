@@ -140,6 +140,10 @@ namespace Greenkeeper.Debugging
 
         private void OnGUI()
         {
+            if (DebugHudVisibility.Hidden)
+            {
+                return;
+            }
             if (_inspection == null)
             {
                 return;

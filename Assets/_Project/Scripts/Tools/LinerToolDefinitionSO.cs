@@ -30,7 +30,17 @@ namespace Greenkeeper.Tools
         [Tooltip("Strength of the ghost guide overlay while this liner is equipped: 0 = none, 1 = full. Amateur gear is weak; higher-tier liners ship a higher value — no code change.")]
         [Range(0f, 1f)] public float guidanceStrength01 = 0.35f;
 
-        [Header("Progression (data only — economy logic arrives at M.7)")]
+        [Header("Durability / movement (M.5b upgrades)")]
+        [Tooltip("Scales the nightly paint fade while this liner is owned (1 = base, 0.5 = twice as durable). 📌 Applied pitch-wide, not per stroke.")]
+        [Range(0f, 1f)] public float paintFadeMultiplier = 1f;
+        [Tooltip("Walk/sprint speed multiplier while the liner is equipped (1 = base).")]
+        public float moveSpeedMultiplier = 1f;
+
+        [Header("Visual (M.5b)")]
+        [Tooltip("Cart model prefab. Empty = primitive placeholder; on an upgrade asset empty = keep the base liner's model.")]
+        public GameObject modelPrefab;
+
+        [Header("Progression (M.5b shop: price in ₺, tier that unlocks it)")]
         public int unlockTier = 1;
         public float price = 0f;
     }

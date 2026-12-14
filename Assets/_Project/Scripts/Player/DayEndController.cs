@@ -25,6 +25,8 @@ namespace Greenkeeper.Gameplay
         [SerializeField] private ToolController _tools;
         [Tooltip("Pipeline step 0b (M.5a): plays the match on match days.")]
         [SerializeField] private MatchController _match;
+        [Tooltip("Pipeline step 2 (M.5b): match income + promotion.")]
+        [SerializeField] private EconomyController _economy;
 
         private void Update()
         {
@@ -47,7 +49,7 @@ namespace Greenkeeper.Gameplay
         /// 0b) match                 (M.5a — match days only: seeded damage on
         ///                            the CPU grid, OnMatchFinished)
         /// 1) pitch day-end simulation
-        /// 2) economy day end        (M.5b — hook position, nothing yet)
+        /// 2) economy day end        (M.5b — match income + promotion streak)
         /// 3) autosave               (M.8 — hook position, nothing yet)
         /// 4) day rollover + OnDayEnded publish
         /// 5) morning summary UI     (listens on the channel)
@@ -84,12 +86,24 @@ namespace Greenkeeper.Gameplay
             // 1) Pitch simulation — seed ties to the stadium seed and the day,
             // so the same save state always produces the same night (TDD §3.4).
             uint daySeed = CombineSeed((uint)_pitch.Stadium.initialStateSeed, (uint)endedDay);
-            DayReport report = PitchDayEndSimulation.Run(_pitch.Grid.Cells, _growthProfile.ToParams(), daySeed);
+            // The owned liner's paint durability scales the fade (M.5b Pro liner;
+            // 📌 pitch-wide, not per stroke). Visual fade below uses the same rate.
+            float paintFade = PaintFadePerDay();
+            DayEndParams simParams = _growthProfile.ToParams();
+            simParams.PaintFadePerDay = paintFade;
+            DayReport report = PitchDayEndSimulation.Run(_pitch.Grid.Cells, simParams, daySeed);
             report.Day = endedDay;
             report.MatchPlayed = matchDay;
             report.NextMatchInDays = _match != null ? _match.DaysUntilNextMatch(endedDay + 1) : -1;
 
-            // 2) (M.5b) economy day-end runs here.
+            // 2) Economy day end (M.5b): match income (base fee × grade
+            // multiplier) and the promotion streak. No daily costs. The open
+            // report card fills its income row from OnEconomyChanged.
+            if (_economy != null)
+            {
+                _economy.SettleDay(endedDay);
+            }
+
             // 3) (M.8) autosave runs here.
 
             // 4) Roll over and publish. The visual layer re-seeds from the CPU
@@ -101,8 +115,14 @@ namespace Greenkeeper.Gameplay
             // Visual paint fade mirrors the CPU PaintCoverage fade rate
             // (PitchDayEndSimulation) so painted lines dim overnight at the
             // same pace the inspector's logical value drops.
-            _bridge.FadePaint(_growthProfile.paintFadePerDay / 100f);
+            _bridge.FadePaint(paintFade / 100f);
             _dayEndedChannel.Raise(report);
+        }
+
+        private float PaintFadePerDay()
+        {
+            float multiplier = _tools != null ? _tools.Liner.LinerDefinition.paintFadeMultiplier : 1f;
+            return _growthProfile.paintFadePerDay * Mathf.Clamp01(multiplier);
         }
 
         private static uint CombineSeed(uint globalSeed, uint day)

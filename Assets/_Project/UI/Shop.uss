@@ -1,0 +1,94 @@
+/* Shop (M.5b). Shares the report card's variables and the .panel / .title /
+   .subtitle / .items / .feedback / .continue classes (ReportCard.uss,
+   ART_DIRECTION §7); only shop-specific rows here. */
+
+.shop-panel {
+    width: 680px;
+}
+
+.shop-header {
+    justify-content: space-between;
+}
+
+.shop-balance {
+    font-size: 24px;
+    -unity-font-style: bold;
+    color: var(--gk-text);
+    margin: 0;
+    padding: 0;
+}
+
+.offer-row {
+    flex-direction: row;
+    align-items: center;
+    min-height: 74px;
+    padding: 8px 0;
+    border-bottom-width: 1px;
+    border-color: var(--gk-panel-line);
+}
+
+.offer-text {
+    flex-grow: 1;
+    flex-shrink: 1;
+    margin-right: 14px;
+}
+
+.offer-name {
+    font-size: 19px;
+    -unity-font-style: bold;
+    color: var(--gk-text);
+    margin: 0;
+    padding: 0;
+}
+
+.offer-desc {
+    font-size: 14px;
+    color: var(--gk-text-dim);
+    white-space: normal;
+    margin: 2px 0 0 0;
+    padding: 0;
+}
+
+.offer-side {
+    width: 150px;
+    align-items: flex-end;
+}
+
+.offer-price {
+    font-size: 18px;
+    color: var(--gk-text);
+    margin: 0;
+    padding: 0;
+}
+
+.offer-status {
+    font-size: 13px;
+    margin: 2px 0 4px 0;
+    padding: 0;
+}
+
+.offer-buy {
+    min-width: 120px;
+    height: 30px;
+    font-size: 15px;
+    -unity-font-style: bold;
+    color: rgb(30, 30, 30);
+    background-color: var(--gk-accent);
+    border-width: 0;
+    border-radius: 6px;
+    margin: 0;
+}
+
+.offer-buy:hover {
+    background-color: var(--gk-accent-hover);
+}
+
+.offer-buy:disabled {
+    background-color: var(--gk-track);
+    color: var(--gk-text-dim);
+}
+
+.shop-message {
+    -unity-font-style: normal;
+    min-height: 22px;
+}

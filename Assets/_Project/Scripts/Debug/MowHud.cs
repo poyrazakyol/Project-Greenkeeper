@@ -42,6 +42,10 @@ namespace Greenkeeper.Debugging
 
         private void OnGUI()
         {
+            if (DebugHudVisibility.Hidden)
+            {
+                return;
+            }
             MowerTool mower = _toolController != null ? _toolController.Mower : null;
             if (mower == null)
             {

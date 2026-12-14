@@ -51,7 +51,11 @@ namespace Greenkeeper.Tools
         [Tooltip("Cut throughput (summed mm across cells per second) treated as full-volume cutting.")]
         public float cutRateFullScaleMmPerSec = 100f;
 
-        [Header("Progression (data only — economy logic arrives at M.7)")]
+        [Header("Movement (M.5b upgrades)")]
+        [Tooltip("Walk/sprint speed multiplier while this tool is equipped (1 = base). Pro equipment pushes easier.")]
+        public float moveSpeedMultiplier = 1f;
+
+        [Header("Progression (M.5b shop: price in ₺, tier that unlocks it)")]
         public int unlockTier = 1;
         public float price = 0f;
     }

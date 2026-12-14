@@ -34,6 +34,10 @@ namespace Greenkeeper.Debugging
 
         private void OnGUI()
         {
+            if (DebugHudVisibility.Hidden)
+            {
+                return;
+            }
             if (_grass != null && !_grass.RenderingEnabled)
             {
                 GUI.Box(new Rect(8f, 36f, 220f, 24f), GUIContent.none);

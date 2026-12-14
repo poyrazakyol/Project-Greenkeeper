@@ -66,6 +66,31 @@ namespace Greenkeeper.EditorTools
         public const string MatchFinishedChannelPath = ChannelsDir + "/OnMatchFinished.asset";
         public const string ContractPanelUxmlPath = UiDir + "/ContractPanel.uxml";
 
+        // Economy, promotion, shop (M.5b). Public: asset tests load the same paths.
+        public const string ContractTier2Path = "Assets/_Project/Data/Contract_Tier2_ThirdLeague.asset";
+        public const string ShopCatalogPath = "Assets/_Project/Data/ShopCatalog_Default.asset";
+        public const string MowerDefinitionAssetPath = MowerDefinitionPath;
+        public const string LinerDefinitionAssetPath = LinerDefinitionPath;
+        public const string HoseDefinitionAssetPath = HoseDefinitionPath;
+        public const string MowerProDefinitionPath = "Assets/_Project/Data/Tool_PushMower_Pro.asset";
+        public const string LinerProDefinitionPath = "Assets/_Project/Data/Tool_PushLiner_Pro.asset";
+        public const string HoseProDefinitionPath = "Assets/_Project/Data/Tool_PushHose_Pro.asset";
+        public const string EconomyChannelPath = ChannelsDir + "/OnEconomyChanged.asset";
+        public const string PurchaseRequestedChannelPath = ChannelsDir + "/OnPurchaseRequested.asset";
+        public const string ToolUpgradedChannelPath = ChannelsDir + "/OnToolUpgraded.asset";
+        public const string ShopUxmlPath = UiDir + "/Shop.uxml";
+        public const string HudUxmlPath = UiDir + "/Hud.uxml";
+        public const string MowerPrefabPath = PrefabsDir + "/PF_PushMower.prefab";
+        public const string MowerProPrefabPath = PrefabsDir + "/PF_PushMowerPro.prefab";
+        public const string MowerMaterialPath = ArtDir + "/Materials/M_PushMower.mat";
+        public const string MowerProMaterialPath = ArtDir + "/Materials/M_PushMowerPro.mat";
+        public const string MowerAlbedoPath = ArtDir + "/Models/Tools/T_PushMower_Albedo.jpg";
+        public const string MowerProAlbedoPath = ArtDir + "/Models/Tools/T_PushMowerPro_Albedo.png";
+
+        /// <summary>Mower Pro: model X scale so the body (~0.55 m → ~0.65 m) matches the wider cut (Poyraz, M.5b approval).</summary>
+        public const float MowerProModelScaleX = 1.2f;
+        public const float MowerProCutWidthM = 0.65f;
+
         /// <summary>
         /// Vertical FOV of the first-person camera. Set explicitly: the
         /// Cinemachine default (40) hid the held tool until ~30–38° look-down;
@@ -97,6 +122,7 @@ namespace Greenkeeper.EditorTools
             EnsureCameraNoiseAsset();
             EnsureInspectionAssets();
             EnsureMatchAssets();
+            EnsureEconomyAssets();
             EnsureUiAssets();
             GameObject playerPrefab = CreatePlayerPrefab();
             CreateBootScene();
@@ -301,6 +327,208 @@ namespace Greenkeeper.EditorTools
             }
             AssetDatabase.CreateAsset(ScriptableObject.CreateInstance<T>(), path);
             UnityEngine.Debug.Log($"[Greenkeeper] {typeof(T).Name} created at {path}");
+        }
+
+        /// <summary>
+        /// M.5b economy data. Create-if-missing seeds (after creation the
+        /// assets are the authority): channels, the Mower Pro visual (recoloured
+        /// albedo, material, prefab variant), the three Pro tool definitions
+        /// (copies of the base assets with upgraded stats), the Tier 2
+        /// contract, the shop catalog. The existing Tier 1 contract only gets
+        /// its empty promotion link filled.
+        /// </summary>
+        private static void EnsureEconomyAssets()
+        {
+            CreateIfMissing<EconomyEventChannelSO>(EconomyChannelPath);
+            CreateIfMissing<IntEventChannelSO>(PurchaseRequestedChannelPath);
+            CreateIfMissing<ToolUpgradeEventChannelSO>(ToolUpgradedChannelPath);
+
+            EnsureMowerProVisual();
+
+            if (AssetDatabase.LoadAssetAtPath<ToolDefinitionSO>(MowerProDefinitionPath) == null)
+            {
+                var pro = Object.Instantiate(LoadRequired<ToolDefinitionSO>(MowerDefinitionPath));
+                pro.toolName = "Push Mower Pro";
+                pro.mowWidthM = MowerProCutWidthM;
+                pro.basketCapacityL = 80f;
+                pro.moveSpeedMultiplier = 1.25f;
+                pro.modelPrefab = LoadRequired<GameObject>(MowerProPrefabPath);
+                pro.unlockTier = 1;
+                pro.price = 2500f;
+                AssetDatabase.CreateAsset(pro, MowerProDefinitionPath);
+                UnityEngine.Debug.Log("[Greenkeeper] Mower Pro definition created at " + MowerProDefinitionPath);
+            }
+            if (AssetDatabase.LoadAssetAtPath<LinerToolDefinitionSO>(LinerProDefinitionPath) == null)
+            {
+                var pro = Object.Instantiate(LoadRequired<LinerToolDefinitionSO>(LinerDefinitionPath));
+                pro.toolName = "Push Liner Pro";
+                pro.moveSpeedMultiplier = 1.3f;
+                pro.paintFadeMultiplier = 0.5f;
+                pro.modelPrefab = null; // keep the base liner's model (ToolVisualResolver)
+                pro.unlockTier = 1;
+                pro.price = 1500f;
+                AssetDatabase.CreateAsset(pro, LinerProDefinitionPath);
+                UnityEngine.Debug.Log("[Greenkeeper] Liner Pro definition created at " + LinerProDefinitionPath);
+            }
+            if (AssetDatabase.LoadAssetAtPath<HoseToolDefinitionSO>(HoseProDefinitionPath) == null)
+            {
+                var pro = Object.Instantiate(LoadRequired<HoseToolDefinitionSO>(HoseDefinitionPath));
+                pro.toolName = "Hand Hose Pro";
+                pro.pressureStepsLPerSec = new[] { 3f, 7f, 12f };
+                pro.maxRangeM = 10f;
+                pro.modelPrefab = null; // keep the base hose's model (ToolVisualResolver)
+                pro.unlockTier = 1;
+                pro.price = 1000f;
+                AssetDatabase.CreateAsset(pro, HoseProDefinitionPath);
+                UnityEngine.Debug.Log("[Greenkeeper] Hose Pro definition created at " + HoseProDefinitionPath);
+            }
+
+            if (AssetDatabase.LoadAssetAtPath<ContractSO>(ContractTier2Path) == null)
+            {
+                var tier2 = ScriptableObject.CreateInstance<ContractSO>();
+                tier2.clubName = "Kuzeyliman Belediyespor";
+                tier2.league = LoadRequired<LeagueStandardSO>(LeagueTier2Path);
+                tier2.calendar = LoadRequired<SeasonCalendarSO>(SeasonCalendarPath);
+                tier2.baseMatchFee = 2500;
+                tier2.nextContract = null; // top of the MVP career
+                AssetDatabase.CreateAsset(tier2, ContractTier2Path);
+                UnityEngine.Debug.Log("[Greenkeeper] Contract created at " + ContractTier2Path);
+            }
+            var tier1 = LoadRequired<ContractSO>(ContractTier1Path);
+            if (tier1.nextContract == null)
+            {
+                tier1.nextContract = LoadRequired<ContractSO>(ContractTier2Path);
+            }
+            // Persist the M.5b fields (field defaults) on the M.5a asset.
+            EditorUtility.SetDirty(tier1);
+
+            if (AssetDatabase.LoadAssetAtPath<ShopCatalogSO>(ShopCatalogPath) == null)
+            {
+                var catalog = ScriptableObject.CreateInstance<ShopCatalogSO>();
+                catalog.offers = new[]
+                {
+                    new ShopCatalogSO.Offer
+                    {
+                        displayName = "Biçme Makinesi Pro",
+                        description = "Kesim 0,50 → 0,65 m · sepet 50 → 80 L · %25 daha rahat itilir. Kırmızı gövde.",
+                        upgrade = LoadRequired<ToolDefinitionSO>(MowerProDefinitionPath)
+                    },
+                    new ShopCatalogSO.Offer
+                    {
+                        displayName = "Çizgi Arabası Pro",
+                        description = "%30 daha hızlı · boya iki kat dayanıklı (gece solması yarıya iner).",
+                        upgrade = LoadRequired<LinerToolDefinitionSO>(LinerProDefinitionPath)
+                    },
+                    new ShopCatalogSO.Offer
+                    {
+                        displayName = "Yüksek Basınçlı Hortum",
+                        description = "Basınç 2/5/9 → 3/7/12 L/s · menzil 8 → 10 m.",
+                        upgrade = LoadRequired<HoseToolDefinitionSO>(HoseProDefinitionPath)
+                    }
+                };
+                AssetDatabase.CreateAsset(catalog, ShopCatalogPath);
+                UnityEngine.Debug.Log("[Greenkeeper] Shop catalog created at " + ShopCatalogPath);
+            }
+            AssetDatabase.SaveAssets();
+        }
+
+        /// <summary>
+        /// Mower Pro visual (M.5b): same mesh, red body. URP _BaseColor
+        /// multiplies the albedo, so a red tint over the dark-green body only
+        /// darkens it — instead the albedo's green, saturated pixels are
+        /// rotated to red (orange accents, grey metal, charcoal rubber kept).
+        /// 📌 ART_DIRECTION §3 body colour exception, approved by Poyraz.
+        /// The prefab is a variant of PF_PushMower: Pro material on the body
+        /// slot and the Model child widened ×1.2 to match the 0.65 m cut.
+        /// </summary>
+        private static void EnsureMowerProVisual()
+        {
+            if (AssetDatabase.LoadAssetAtPath<Texture2D>(MowerProAlbedoPath) == null)
+            {
+                string source = System.IO.Path.GetFullPath(MowerAlbedoPath);
+                var texture = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+                if (!texture.LoadImage(System.IO.File.ReadAllBytes(source)))
+                {
+                    throw new System.InvalidOperationException("Could not read " + MowerAlbedoPath);
+                }
+                Color32[] pixels = texture.GetPixels32();
+                for (int i = 0; i < pixels.Length; i++)
+                {
+                    pixels[i] = MowerProRecolor.GreenToRed(pixels[i]);
+                }
+                texture.SetPixels32(pixels);
+                System.IO.File.WriteAllBytes(System.IO.Path.GetFullPath(MowerProAlbedoPath), texture.EncodeToPNG());
+                Object.DestroyImmediate(texture);
+                AssetDatabase.ImportAsset(MowerProAlbedoPath);
+                UnityEngine.Debug.Log("[Greenkeeper] Mower Pro albedo generated at " + MowerProAlbedoPath);
+            }
+
+            if (AssetDatabase.LoadAssetAtPath<Material>(MowerProMaterialPath) == null)
+            {
+                if (!AssetDatabase.CopyAsset(MowerMaterialPath, MowerProMaterialPath))
+                {
+                    throw new System.InvalidOperationException("Could not copy " + MowerMaterialPath);
+                }
+                var material = LoadRequired<Material>(MowerProMaterialPath);
+                var albedo = LoadRequired<Texture2D>(MowerProAlbedoPath);
+                material.SetTexture("_BaseMap", albedo);
+                material.SetTexture("_MainTex", albedo);
+                EditorUtility.SetDirty(material);
+                UnityEngine.Debug.Log("[Greenkeeper] Mower Pro material created at " + MowerProMaterialPath);
+            }
+
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(MowerProPrefabPath) == null)
+            {
+                var basePrefab = LoadRequired<GameObject>(MowerPrefabPath);
+                var baseMaterial = LoadRequired<Material>(MowerMaterialPath);
+                var proMaterial = LoadRequired<Material>(MowerProMaterialPath);
+                var instance = (GameObject)PrefabUtility.InstantiatePrefab(basePrefab);
+                try
+                {
+                    Transform model = instance.transform.Find("Model");
+                    if (model == null)
+                    {
+                        throw new System.InvalidOperationException("PF_PushMower has no 'Model' child.");
+                    }
+                    Vector3 scale = model.localScale;
+                    model.localScale = new Vector3(scale.x * MowerProModelScaleX, scale.y, scale.z);
+
+                    int swapped = 0;
+                    foreach (Renderer renderer in instance.GetComponentsInChildren<Renderer>(true))
+                    {
+                        Material[] materials = renderer.sharedMaterials;
+                        for (int i = 0; i < materials.Length; i++)
+                        {
+                            if (materials[i] == baseMaterial)
+                            {
+                                materials[i] = proMaterial;
+                                swapped++;
+                            }
+                        }
+                        renderer.sharedMaterials = materials;
+                    }
+                    if (swapped == 0)
+                    {
+                        throw new System.InvalidOperationException("PF_PushMower uses no M_PushMower slot to swap.");
+                    }
+                    PrefabUtility.SaveAsPrefabAsset(instance, MowerProPrefabPath);
+                    UnityEngine.Debug.Log($"[Greenkeeper] Mower Pro prefab variant created at {MowerProPrefabPath} ({swapped} slot(s) swapped).");
+                }
+                finally
+                {
+                    Object.DestroyImmediate(instance);
+                }
+            }
+        }
+
+        private static T LoadRequired<T>(string path) where T : Object
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<T>(path);
+            if (asset == null)
+            {
+                throw new System.InvalidOperationException($"{typeof(T).Name} missing at {path}.");
+            }
+            return asset;
         }
 
         public static string InspectionItemPath(InspectionItemKind kind) =>
@@ -517,6 +745,9 @@ namespace Greenkeeper.EditorTools
                 var lineGuidanceChannel =
                     AssetDatabase.LoadAssetAtPath<FloatEventChannelSO>(LineGuidanceChannelPath);
                 SetReference(toolController, "_lineGuidanceChannel", lineGuidanceChannel);
+                // Shop upgrades (M.5b): an asset channel, so it lives in the prefab.
+                SetReference(toolController, "_toolUpgradedChannel",
+                    AssetDatabase.LoadAssetAtPath<ToolUpgradeEventChannelSO>(ToolUpgradedChannelPath));
 
                 // Feel layer (F0.7). CameraFeel._noise is a scene object,
                 // wired on the instance.
@@ -791,7 +1022,63 @@ namespace Greenkeeper.EditorTools
             TimeHud timeHud = new GameObject("Debug_TimeHud").AddComponent<TimeHud>();
             SetReference(timeHud, "_timeSystem", timeSystem);
 
+            // Economy, promotion, shop (M.5b). Assets loaded after NewScene.
+            var economyChannel = AssetDatabase.LoadAssetAtPath<EconomyEventChannelSO>(EconomyChannelPath);
+            var purchaseRequested = AssetDatabase.LoadAssetAtPath<IntEventChannelSO>(PurchaseRequestedChannelPath);
+            var toolUpgraded = AssetDatabase.LoadAssetAtPath<ToolUpgradeEventChannelSO>(ToolUpgradedChannelPath);
+            var shopCatalog = AssetDatabase.LoadAssetAtPath<ShopCatalogSO>(ShopCatalogPath);
+
+            EconomyController economy = new GameObject("EconomyController").AddComponent<EconomyController>();
+            SetReference(economy, "_contracts", contract);
+            SetReference(economy, "_catalog", shopCatalog);
+            SetReference(economy, "_inspectionChannel", inspectionChannel);
+            SetReference(economy, "_contractAcceptedChannel", contractAccepted);
+            SetReference(economy, "_economyChannel", economyChannel);
+            SetReference(economy, "_purchaseRequestedChannel", purchaseRequested);
+            SetReference(economy, "_toolUpgradedChannel", toolUpgraded);
+            SetReference(dayEndController, "_economy", economy);
+
+            var shopGo = new GameObject("UI_Shop");
+            UIDocument shopDocument = CreateDocument(shopGo, ShopUxmlPath, 10);
+            ShopScreen shop = shopGo.AddComponent<ShopScreen>();
+            SetReference(shop, "_document", shopDocument);
+            SetReference(shop, "_catalog", shopCatalog);
+            SetReference(shop, "_timeSystem", timeSystem);
+            SetReference(shop, "_economyChannel", economyChannel);
+            SetReference(shop, "_purchaseRequestedChannel", purchaseRequested);
+            SetReference(shop, "_uiModalChannel", uiModalChannel);
+
+            SetReference(reportCard, "_economyChannel", economyChannel);
+            SetReference(reportCard, "_shop", shop);
+            SetReference(summaryPanel, "_economyChannel", economyChannel);
+
+            var hudGo = new GameObject("UI_Hud");
+            UIDocument hudDocument = CreateDocument(hudGo, HudUxmlPath, -10);
+            HudScreen hud = hudGo.AddComponent<HudScreen>();
+            SetReference(hud, "_document", hudDocument);
+            SetReference(hud, "_economyChannel", economyChannel);
+            SetReference(hud, "_contractAcceptedChannel", contractAccepted);
+
+            EconomyHud economyHud = new GameObject("Debug_EconomyHud").AddComponent<EconomyHud>();
+            SetReference(economyHud, "_economy", economy);
+            SetReference(economyHud, "_contracts", contract);
+            new GameObject("Debug_HudToggle").AddComponent<DebugHudToggle>();
+
             EditorSceneManager.SaveScene(scene, ScenesDir + "/Stadium.unity");
+        }
+
+        /// <summary>UIDocument on the shared panel settings; sortingOrder keeps the HUD under modal screens.</summary>
+        private static UIDocument CreateDocument(GameObject go, string uxmlPath, float sortingOrder)
+        {
+            UIDocument document = go.AddComponent<UIDocument>();
+            document.panelSettings = AssetDatabase.LoadAssetAtPath<PanelSettings>(PanelSettingsPath);
+            document.visualTreeAsset = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(uxmlPath);
+            document.sortingOrder = sortingOrder;
+            if (document.panelSettings == null || document.visualTreeAsset == null)
+            {
+                throw new System.InvalidOperationException($"Panel settings or UXML missing ({uxmlPath}).");
+            }
+            return document;
         }
 
         private static void SetReference(Object target, string fieldName, Object value)

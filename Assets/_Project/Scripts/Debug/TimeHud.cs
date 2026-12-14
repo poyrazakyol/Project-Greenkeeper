@@ -13,6 +13,10 @@ namespace Greenkeeper.Debugging
 
         private void OnGUI()
         {
+            if (DebugHudVisibility.Hidden)
+            {
+                return;
+            }
             if (_timeSystem == null)
             {
                 return;

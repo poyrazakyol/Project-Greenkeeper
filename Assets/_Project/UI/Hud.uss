@@ -1,0 +1,64 @@
+/* Player HUD (M.5b): balance + active contract. Shares the
+   report card's variables (ReportCard.uss, ART_DIRECTION §7). Not a debug
+   HUD — the F6 debug toggle leaves it on screen. Bottom right: the top
+   right belongs to the debug HUDs (MowHud, InspectionHud) during
+   development; 80 px clear of the hose HUD strip. */
+
+.hud-root {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    align-items: flex-end;
+    justify-content: flex-end;
+    padding: 16px 20px 80px 20px;
+}
+
+.hud-box {
+    align-items: flex-end;
+    padding: 8px 14px;
+    background-color: var(--gk-panel);
+    border-radius: 8px;
+    border-width: 1px;
+    border-color: var(--gk-panel-line);
+}
+
+.hud-balance-row {
+    flex-direction: row;
+    align-items: center;
+}
+
+.hud-balance {
+    font-size: 26px;
+    -unity-font-style: bold;
+    color: var(--gk-text);
+    margin: 0;
+    padding: 0;
+}
+
+.hud-change {
+    font-size: 18px;
+    -unity-font-style: bold;
+    margin: 0 10px 0 0;
+    padding: 0;
+    color: var(--gk-good);
+}
+
+.hud-change--spend {
+    color: var(--gk-warn);
+}
+
+.hud-contract {
+    font-size: 14px;
+    color: var(--gk-text-dim);
+    margin: 2px 0 0 0;
+    padding: 0;
+}
+
+.hud-hint {
+    font-size: 13px;
+    color: var(--gk-accent);
+    margin: 2px 0 0 0;
+    padding: 0;
+}

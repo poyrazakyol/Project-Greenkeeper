@@ -9,10 +9,14 @@ namespace Greenkeeper.Gameplay
     /// maç akışı"). At game start it offers the initial contract: game time
     /// stops and OnContractOffered opens the contract panel. The panel
     /// re-raises the payload on OnContractAccepted; this controller then
-    /// records the active contract and resumes time. The match schedule and
-    /// the inspection league listen on the same channel. StartDay is stamped
-    /// at offer time — time is paused while the panel is open, so it equals
-    /// the acceptance day. Offer() is reused by M.5b promotion.
+    /// records the active contract and resumes time. The match schedule, the
+    /// inspection league and the economy listen on the same channel.
+    /// StartDay is stamped at offer time — time is paused while the panel is
+    /// open, so it equals the acceptance day.
+    ///
+    /// M.5b promotion: the economy queues the next tier's offer
+    /// (QueueOffer); it is shown once time runs again — after the report
+    /// card and the morning summary have closed — so the modals never stack.
     /// </summary>
     public sealed class ContractController : MonoBehaviour
     {
@@ -25,9 +29,15 @@ namespace Greenkeeper.Gameplay
         [SerializeField] private bool _autoAcceptInEditor;
 
         private bool _awaitingAcceptance;
+        private ContractSO _offeredContract;
+        private ContractSO _queuedContract;
+        private bool _queuedIsPromotion;
 
         public bool HasContract { get; private set; }
         public ContractInfo Active { get; private set; }
+        /// <summary>M.5b: the accepted contract asset (fee, multipliers, promotion rule).</summary>
+        public ContractSO ActiveContract { get; private set; }
+        public bool HasQueuedOffer => _queuedContract != null;
 
         private bool AutoAccept
         {
@@ -65,11 +75,36 @@ namespace Greenkeeper.Gameplay
             }
         }
 
-        public void Offer(ContractSO contract)
+        private void Update()
         {
-            ContractInfo info = contract.ToInfo(_timeSystem.CurrentDay);
+            // A queued (promotion) offer waits for running time: the report
+            // card / shop / morning summary all keep time paused.
+            if (_queuedContract != null && !_awaitingAcceptance && !_timeSystem.Paused)
+            {
+                ContractSO next = _queuedContract;
+                bool promotion = _queuedIsPromotion;
+                _queuedContract = null;
+                Offer(next, promotion);
+            }
+        }
+
+        /// <summary>Queues an offer to show once time runs again (M.5b promotion).</summary>
+        public void QueueOffer(ContractSO contract, bool isPromotion)
+        {
+            if (contract == null)
+            {
+                return;
+            }
+            _queuedContract = contract;
+            _queuedIsPromotion = isPromotion;
+        }
+
+        public void Offer(ContractSO contract, bool isPromotion = false)
+        {
+            ContractInfo info = contract.ToInfo(_timeSystem.CurrentDay, isPromotion);
             _awaitingAcceptance = true;
-            if (AutoAccept)
+            _offeredContract = contract;
+            if (AutoAccept && !isPromotion)
             {
                 Debug.Log("[Contract] autoAcceptInEditor: contract panel skipped.");
                 _acceptedChannel.Raise(info);
@@ -87,6 +122,7 @@ namespace Greenkeeper.Gameplay
             }
             _awaitingAcceptance = false;
             Active = info;
+            ActiveContract = _offeredContract;
             HasContract = true;
             _timeSystem.Paused = false;
         }

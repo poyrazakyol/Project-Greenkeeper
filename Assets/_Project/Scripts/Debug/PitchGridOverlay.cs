@@ -44,6 +44,16 @@ namespace Greenkeeper.Debugging
                 ApplyLayerChange();
             }
 
+            // M.5b: F6 hides every debug view, the overlay quad included.
+            if (_quad != null)
+            {
+                bool show = _layer != OverlayLayer.Off && !DebugHudVisibility.Hidden;
+                if (_quad.activeSelf != show)
+                {
+                    _quad.SetActive(show);
+                }
+            }
+
             if (_layer == OverlayLayer.Off || _pitch == null || _pitch.Grid == null)
             {
                 return;
@@ -161,6 +171,10 @@ namespace Greenkeeper.Debugging
 
         private void OnGUI()
         {
+            if (DebugHudVisibility.Hidden)
+            {
+                return;
+            }
             if (_layer == OverlayLayer.Off)
             {
                 return;

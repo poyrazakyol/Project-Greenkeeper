@@ -38,6 +38,10 @@ namespace Greenkeeper.Debugging
 
         private void OnGUI()
         {
+            if (DebugHudVisibility.Hidden)
+            {
+                return;
+            }
             if (_toolController == null || !_toolController.HoseActive || _toolController.Hose == null)
             {
                 return;

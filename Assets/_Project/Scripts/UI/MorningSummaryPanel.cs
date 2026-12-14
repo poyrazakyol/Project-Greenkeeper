@@ -13,6 +13,8 @@ namespace Greenkeeper.UI
     /// key press that closed it, so one Enter does not dismiss both cards.
     /// M.5a: reports last night's match (OnMatchFinished) and the schedule —
     /// "Maç: N gün sonra", or an orange match-day warning.
+    /// M.5b: match income and balance (OnEconomyChanged), and an orange
+    /// promotion line when the streak earned the next tier's offer.
     /// </summary>
     public sealed class MorningSummaryPanel : MonoBehaviour
     {
@@ -24,10 +26,14 @@ namespace Greenkeeper.UI
         [SerializeField] private BoolEventChannelSO _uiModalChannel;
         [Tooltip("M.5a: last match's damage report. Optional.")]
         [SerializeField] private MatchFinishedEventChannelSO _matchFinishedChannel;
+        [Tooltip("M.5b: match income + promotion. Optional.")]
+        [SerializeField] private EconomyEventChannelSO _economyChannel;
 
         private DayReport _report;
         private MatchDamageReport _match;
         private bool _hasMatch;
+        private EconomyDelta _income;
+        private bool _hasIncome;
         private bool _visible;
         private bool _modalOpen;
         private int _modalClosedFrame = -1;
@@ -47,6 +53,10 @@ namespace Greenkeeper.UI
             {
                 _matchFinishedChannel.Subscribe(OnMatchFinished);
             }
+            if (_economyChannel != null)
+            {
+                _economyChannel.Subscribe(OnEconomyChanged);
+            }
         }
 
         private void OnDisable()
@@ -63,6 +73,10 @@ namespace Greenkeeper.UI
             {
                 _matchFinishedChannel.Unsubscribe(OnMatchFinished);
             }
+            if (_economyChannel != null)
+            {
+                _economyChannel.Unsubscribe(OnEconomyChanged);
+            }
         }
 
         private void OnDayEnded(DayReport report)
@@ -75,6 +89,15 @@ namespace Greenkeeper.UI
         {
             _match = report;
             _hasMatch = true;
+        }
+
+        private void OnEconomyChanged(EconomyDelta delta)
+        {
+            if (delta.Reason == EconomyChangeReason.MatchIncome)
+            {
+                _income = delta;
+                _hasIncome = true;
+            }
         }
 
         private void OnUiModalChanged(bool open)
@@ -118,7 +141,10 @@ namespace Greenkeeper.UI
 
             bool matchLines = _report.MatchPlayed && _hasMatch && _match.Day == _report.Day;
             string matchReason = matchLines ? MatchReason(_match) : "";
-            int extra = (matchLines ? 1 : 0) + (matchReason.Length > 0 ? 1 : 0) + (_report.NextMatchInDays >= 0 ? 1 : 0);
+            bool incomeLine = _hasIncome && _income.Day == _report.Day;
+            bool promotionLine = incomeLine && _income.PromotionEarned;
+            int extra = (matchLines ? 1 : 0) + (matchReason.Length > 0 ? 1 : 0) + (_report.NextMatchInDays >= 0 ? 1 : 0)
+                        + (incomeLine ? 1 : 0) + (promotionLine ? 1 : 0);
             float height = 180f + extra * 26f;
 
             var panel = new Rect(Screen.width * 0.5f - 240f, Screen.height * 0.5f - height * 0.5f, 480f, height);
@@ -140,6 +166,19 @@ namespace Greenkeeper.UI
                     GUI.Label(new Rect(x, y, 440f, 22f), matchReason);
                     y += 26f;
                 }
+            }
+
+            if (incomeLine)
+            {
+                GUI.Label(new Rect(x, y, 440f, 22f),
+                    $"Maç geliri {Money.FormatSigned(_income.Change)} · Bakiye {Money.Format(_income.Balance)}");
+                y += 26f;
+            }
+            if (promotionLine)
+            {
+                GUI.Label(new Rect(x, y, 440f, 22f),
+                    $"TERFİ: {_income.NextClubName} (Kademe {_income.NextTier}) teklif gönderdi", _warningStyle);
+                y += 26f;
             }
 
             GUI.Label(new Rect(x, y, 440f, 22f), $"Gece: çim ortalama +{_report.AverageGrowthMm:F1} mm uzadı");

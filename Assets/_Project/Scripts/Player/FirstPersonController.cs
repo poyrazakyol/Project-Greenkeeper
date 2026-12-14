@@ -19,17 +19,25 @@ namespace Greenkeeper.Gameplay
         private CharacterController _controller;
         private PlayerInputProvider _input;
         private float _verticalVelocity;
+        // M.5b: equipped tool scales walk/sprint (Pro equipment). Same player
+        // object and subsystem — optional, absent in bare test rigs.
+        private ToolController _tools;
 
         private void Awake()
         {
             _controller = GetComponent<CharacterController>();
             _input = GetComponent<PlayerInputProvider>();
+            _tools = GetComponent<ToolController>();
         }
 
         private void Update()
         {
             Vector2 move = _input.Move.ReadValue<Vector2>();
             float speed = _input.Sprint.IsPressed() ? _sprintSpeed : _walkSpeed;
+            if (_tools != null && _tools.Mower != null)
+            {
+                speed *= _tools.CurrentMoveSpeedMultiplier;
+            }
 
             Vector3 planar = (transform.right * move.x + transform.forward * move.y) * speed;
 

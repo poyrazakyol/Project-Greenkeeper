@@ -99,6 +99,10 @@ namespace Greenkeeper.Debugging
 
         private void OnGUI()
         {
+            if (DebugHudVisibility.Hidden)
+            {
+                return;
+            }
             string tool = _toolController != null ? _toolController.CurrentToolName : "-";
             int strokeCount = _toolController != null && _toolController.Liner != null
                 ? _toolController.Liner.Strokes.Count

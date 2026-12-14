@@ -17,6 +17,10 @@ namespace Greenkeeper.Core
         public int FirstMatchOffsetDays;
         /// <summary>Days between matches (SeasonCalendarSO).</summary>
         public int MatchIntervalDays;
+        /// <summary>M.5b: base fee per match in ₺ (ContractSO); paid × the grade multiplier.</summary>
+        public int BaseMatchFee;
+        /// <summary>M.5b: offer earned by promotion (contract panel title).</summary>
+        public bool IsPromotion;
 
         public bool IsValid => MatchIntervalDays > 0 && StartDay > 0;
     }

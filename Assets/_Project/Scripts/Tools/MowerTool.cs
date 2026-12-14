@@ -16,7 +16,7 @@ namespace Greenkeeper.Tools
     /// </summary>
     public sealed class MowerTool : ITool
     {
-        public ToolDefinitionSO Definition { get; }
+        public ToolDefinitionSO Definition { get; private set; }
 
         public float CurrentCutHeightMm => Definition.cutHeightStepsMm[_stepIndex];
         public float BasketFill01 => Definition.basketCapacityL <= 0f
@@ -47,6 +47,37 @@ namespace Greenkeeper.Tools
         {
             Definition = definition;
             _stepIndex = Mathf.Clamp(definition.defaultStepIndex, 0, definition.cutHeightStepsMm.Length - 1);
+        }
+
+        /// <summary>
+        /// Swaps the stats in place (M.5b shop upgrade). The tool instance
+        /// survives, so listeners holding it (audio, camera feel, HUD) stay
+        /// valid. Basket clippings are kept (clamped to the new capacity); the
+        /// cut height stays at the nearest step of the new definition.
+        /// </summary>
+        public void SetDefinition(ToolDefinitionSO definition)
+        {
+            if (definition == null)
+            {
+                return;
+            }
+            float heightMm = CurrentCutHeightMm;
+            Definition = definition;
+            _stepIndex = NearestStep(definition.cutHeightStepsMm, heightMm);
+            _basketFillL = Mathf.Min(_basketFillL, definition.basketCapacityL);
+        }
+
+        private static int NearestStep(float[] steps, float value)
+        {
+            int best = 0;
+            for (int i = 1; i < steps.Length; i++)
+            {
+                if (Mathf.Abs(steps[i] - value) < Mathf.Abs(steps[best] - value))
+                {
+                    best = i;
+                }
+            }
+            return best;
         }
 
         public void OnEquip(ToolContext ctx)

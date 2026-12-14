@@ -158,6 +158,7 @@ MonoBehaviour:
   _linerDefinition: {fileID: 11400000, guid: 4cb78586408f21947aa78ae4a21592c2, type: 2}
   _hoseDefinition: {fileID: 11400000, guid: 0ed05fbf458bbe8438c24c56166e256d, type: 2}
   _lineGuidanceChannel: {fileID: 11400000, guid: 27b716f67b7835645afbd0b4df9ce0ee, type: 2}
+  _toolUpgradedChannel: {fileID: 11400000, guid: d4616c981b723da42a34da24ea1987a9, type: 2}
 --- !u!114 &3258836876534785076
 MonoBehaviour:
   m_ObjectHideFlags: 0

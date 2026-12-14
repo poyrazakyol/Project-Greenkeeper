@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 656bc3463c9991b4aa121ae0bf0ef142, type: 3}
+  m_Name: ShopCatalog_Default
+  m_EditorClassIdentifier: Greenkeeper.Gameplay::Greenkeeper.Gameplay.ShopCatalogSO
+  offers:
+  - displayName: "Bi\xE7me Makinesi Pro"
+    description: "Kesim 0,50 \u2192 0,65 m \xB7 sepet 50 \u2192 80 L \xB7 %25 daha
+      rahat itilir. K\u0131rm\u0131z\u0131 g\xF6vde."
+    upgrade: {fileID: 11400000, guid: 8fd96ac7cf43f544bb32d15284083af3, type: 2}
+  - displayName: "\xC7izgi Arabas\u0131 Pro"
+    description: "%30 daha h\u0131zl\u0131 \xB7 boya iki kat dayan\u0131kl\u0131
+      (gece solmas\u0131 yar\u0131ya iner)."
+    upgrade: {fileID: 11400000, guid: b1df87f344885934f85efa8f009a0392, type: 2}
+  - displayName: "Y\xFCksek Bas\u0131n\xE7l\u0131 Hortum"
+    description: "Bas\u0131n\xE7 2/5/9 \u2192 3/7/12 L/s \xB7 menzil 8 \u2192 10
+      m."
+    upgrade: {fileID: 11400000, guid: 4c0f4a565aa2e834792cd303e9de3445, type: 2}

@@ -22,6 +22,8 @@ namespace Greenkeeper.Gameplay
         [SerializeField] private HoseToolDefinitionSO _hoseDefinition;
         [Tooltip("Announces the equipped tool's line guidance strength (0 when it is not a liner) — M.3.5.")]
         [SerializeField] private FloatEventChannelSO _lineGuidanceChannel;
+        [Tooltip("M.5b: shop purchases arrive here; the payload is the upgrade's tool definition.")]
+        [SerializeField] private ToolUpgradeEventChannelSO _toolUpgradedChannel;
 
         public MowerTool Mower { get; private set; }
         public LinerTool Liner { get; private set; }
@@ -29,6 +31,11 @@ namespace Greenkeeper.Gameplay
         public ITool CurrentTool { get; private set; }
         public bool MowerActive => CurrentTool == Mower;
         public bool HoseActive => CurrentTool == Hose;
+        /// <summary>M.5b: walk/sprint multiplier of the equipped tool's definition (Pro equipment pushes easier).</summary>
+        public float CurrentMoveSpeedMultiplier =>
+            CurrentTool == Mower ? Mower.Definition.moveSpeedMultiplier
+            : CurrentTool == Liner ? Liner.LinerDefinition.moveSpeedMultiplier
+            : Hose.HoseDefinition.moveSpeedMultiplier;
         public string CurrentToolName =>
             CurrentTool == Mower ? "Mower" : CurrentTool == Liner ? "Liner" : "Hose";
 
@@ -39,6 +46,10 @@ namespace Greenkeeper.Gameplay
         private Transform _linerVisual;
         private Transform _hoseVisual;
         private Camera _camera;
+        // Base models (M.5b): an upgrade without its own model keeps these.
+        private GameObject _baseMowerPrefab;
+        private GameObject _baseLinerPrefab;
+        private GameObject _baseHosePrefab;
 
         private void Awake()
         {
@@ -52,6 +63,67 @@ namespace Greenkeeper.Gameplay
             Hose = new HoseTool(_hoseDefinition);
             _tools = new ITool[] { Mower, Liner, Hose };
             CurrentTool = Mower;
+            _baseMowerPrefab = _mowerDefinition.modelPrefab;
+            _baseLinerPrefab = _linerDefinition.modelPrefab;
+            _baseHosePrefab = _hoseDefinition.modelPrefab;
+        }
+
+        private void OnEnable()
+        {
+            if (_toolUpgradedChannel != null)
+            {
+                _toolUpgradedChannel.Subscribe(OnToolUpgraded);
+            }
+        }
+
+        private void OnDisable()
+        {
+            if (_toolUpgradedChannel != null)
+            {
+                _toolUpgradedChannel.Unsubscribe(OnToolUpgraded);
+            }
+        }
+
+        /// <summary>
+        /// M.5b shop upgrade: swaps the matching tool's stats in place (tool
+        /// state — basket, cut step, strokes — survives) and rebuilds its
+        /// model. An upgrade without its own model keeps the base model
+        /// (ToolVisualResolver).
+        /// </summary>
+        private void OnToolUpgraded(ScriptableObject upgrade)
+        {
+            switch (upgrade)
+            {
+                case ToolDefinitionSO mower:
+                    Mower.SetDefinition(mower);
+                    _mowerVisual = RebuildVisual(_mowerVisual, BuildMowerVisual);
+                    break;
+                case LinerToolDefinitionSO liner:
+                    Liner.SetDefinition(liner);
+                    _linerVisual = RebuildVisual(_linerVisual, BuildLinerVisual);
+                    RaiseLineGuidance();
+                    break;
+                case HoseToolDefinitionSO hose:
+                    Hose.SetDefinition(hose);
+                    _hoseVisual = RebuildVisual(_hoseVisual, BuildHoseVisual);
+                    break;
+                default:
+                    Debug.LogWarning("[ToolController] Unknown upgrade type: " + (upgrade != null ? upgrade.GetType().Name : "null"));
+                    return;
+            }
+            ApplyVisualForCurrentTool();
+        }
+
+        private Transform RebuildVisual(Transform old, System.Func<Transform> build)
+        {
+            // Visuals are only built in Start; an upgrade before that just
+            // changes the definitions Start will read.
+            if (old == null)
+            {
+                return null;
+            }
+            Destroy(old.gameObject);
+            return build();
         }
 
         private void Start()
@@ -59,8 +131,8 @@ namespace Greenkeeper.Gameplay
             // Equip stays in Start: the context touches scene-wired Pitch
             // components whose own Awakes must have run.
             _mowerVisual = BuildMowerVisual();
-            _linerVisual = BuildPlaceholderLinerVisual();
-            _hoseVisual = BuildPlaceholderHoseVisual();
+            _linerVisual = BuildLinerVisual();
+            _hoseVisual = BuildHoseVisual();
             CurrentTool.OnEquip(BuildContext());
             ApplyVisualForCurrentTool();
             RaiseLineGuidance();
@@ -154,7 +226,7 @@ namespace Greenkeeper.Gameplay
         {
             if (_lineGuidanceChannel != null)
             {
-                _lineGuidanceChannel.Raise(CurrentTool == Liner ? _linerDefinition.guidanceStrength01 : 0f);
+                _lineGuidanceChannel.Raise(CurrentTool == Liner ? Liner.LinerDefinition.guidanceStrength01 : 0f);
             }
         }
 
@@ -202,13 +274,38 @@ namespace Greenkeeper.Gameplay
         /// </summary>
         private Transform BuildMowerVisual()
         {
-            if (_mowerDefinition.modelPrefab == null)
+            ToolDefinitionSO definition = Mower.Definition;
+            GameObject prefab = ToolVisualResolver.Resolve(definition.modelPrefab, _baseMowerPrefab);
+            if (prefab == null)
             {
                 return BuildPlaceholderMowerVisual();
             }
-            GameObject instance = Instantiate(_mowerDefinition.modelPrefab, transform, false);
-            instance.name = "MowerVisual";
-            instance.transform.localPosition = new Vector3(0f, 0f, _mowerDefinition.mowForwardOffsetM);
+            return InstantiateVisual(prefab, "MowerVisual", new Vector3(0f, 0f, definition.mowForwardOffsetM));
+        }
+
+        /// <summary>Liner cart: model from the definition (M.5b field), else the primitive placeholder.</summary>
+        private Transform BuildLinerVisual()
+        {
+            GameObject prefab = ToolVisualResolver.Resolve(Liner.LinerDefinition.modelPrefab, _baseLinerPrefab);
+            return prefab == null
+                ? BuildPlaceholderLinerVisual()
+                : InstantiateVisual(prefab, "LinerVisual", new Vector3(0f, 0f, Liner.LinerDefinition.forwardOffsetM));
+        }
+
+        /// <summary>Hose nozzle: model from the definition (M.5b field), else the primitive placeholder.</summary>
+        private Transform BuildHoseVisual()
+        {
+            GameObject prefab = ToolVisualResolver.Resolve(Hose.HoseDefinition.modelPrefab, _baseHosePrefab);
+            return prefab == null
+                ? BuildPlaceholderHoseVisual()
+                : InstantiateVisual(prefab, "HoseVisual", new Vector3(0.25f, 1.2f, 0.4f));
+        }
+
+        private Transform InstantiateVisual(GameObject prefab, string name, Vector3 localPosition)
+        {
+            GameObject instance = Instantiate(prefab, transform, false);
+            instance.name = name;
+            instance.transform.localPosition = localPosition;
             instance.transform.localRotation = Quaternion.identity;
             return instance.transform;
         }
@@ -221,14 +318,14 @@ namespace Greenkeeper.Gameplay
         {
             var root = new GameObject("MowerVisual_Placeholder").transform;
             root.SetParent(transform, false);
-            root.localPosition = new Vector3(0f, 0f, _mowerDefinition.mowForwardOffsetM);
+            root.localPosition = new Vector3(0f, 0f, Mower.Definition.mowForwardOffsetM);
 
             GameObject body = GameObject.CreatePrimitive(PrimitiveType.Cube);
             Destroy(body.GetComponent<Collider>());
             body.name = "Body";
             body.transform.SetParent(root, false);
             body.transform.localPosition = new Vector3(0f, 0.18f, 0f);
-            body.transform.localScale = new Vector3(_mowerDefinition.mowWidthM, 0.25f, 0.45f);
+            body.transform.localScale = new Vector3(Mower.Definition.mowWidthM, 0.25f, 0.45f);
 
             GameObject handle = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             Destroy(handle.GetComponent<Collider>());
@@ -246,7 +343,7 @@ namespace Greenkeeper.Gameplay
         {
             var root = new GameObject("LinerVisual_Placeholder").transform;
             root.SetParent(transform, false);
-            root.localPosition = new Vector3(0f, 0f, _linerDefinition.forwardOffsetM);
+            root.localPosition = new Vector3(0f, 0f, Liner.LinerDefinition.forwardOffsetM);
 
             GameObject body = GameObject.CreatePrimitive(PrimitiveType.Cube);
             Destroy(body.GetComponent<Collider>());

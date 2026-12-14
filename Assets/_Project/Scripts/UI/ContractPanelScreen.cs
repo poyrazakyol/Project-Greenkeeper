@@ -11,6 +11,8 @@ namespace Greenkeeper.UI
     /// OnContractOffered: club, league, match calendar. "Kabul et" (or Enter)
     /// closes it and re-raises the offer on OnContractAccepted. Modal while
     /// open (OnUiModalChanged): player input suspended, cursor free.
+    /// M.5b: fee row (base fee × grade multiplier); promotion offers are
+    /// titled "TERFİ TEKLİFİ".
     /// </summary>
     public sealed class ContractPanelScreen : MonoBehaviour
     {
@@ -25,6 +27,8 @@ namespace Greenkeeper.UI
         private Label _schedule;
         private Label _firstMatch;
         private Label _duty;
+        private Label _title;
+        private Label _fee;
         private Button _accept;
         private ContractInfo _pending;
         private int _shownFrame = -1;
@@ -83,6 +87,8 @@ namespace Greenkeeper.UI
             _schedule = root.Q<Label>("schedule");
             _firstMatch = root.Q<Label>("first-match");
             _duty = root.Q<Label>("duty");
+            _title = root.Q<Label>("title");
+            _fee = root.Q<Label>("fee");
             _accept = root.Q<Button>("accept");
             if (_accept != null)
             {
@@ -101,6 +107,11 @@ namespace Greenkeeper.UI
             }
 
             _pending = offer;
+            // M.5b: promotion offers are titled as such; the fee row shows the pay rule.
+            _title.text = offer.IsPromotion ? "TERFİ TEKLİFİ" : "SÖZLEŞME TEKLİFİ";
+            _fee.text = offer.BaseMatchFee > 0
+                ? $"Maç başı {Money.Format(offer.BaseMatchFee)} × karne çarpanı"
+                : "—";
             _club.text = offer.ClubName;
             _league.text = $"{offer.LeagueName} · Kademe {offer.Tier}";
             _schedule.text = offer.MatchIntervalDays == 1
@@ -109,8 +120,11 @@ namespace Greenkeeper.UI
             int firstDay = offer.StartDay + Mathf.Max(0, offer.FirstMatchOffsetDays);
             int inDays = firstDay - offer.StartDay;
             _firstMatch.text = inDays == 0 ? $"Gün {firstDay} (bugün)" : $"Gün {firstDay} ({inDays} gün sonra)";
-            _duty.text = "Sahayı her maça hazırla: biç, çizgileri çek, nemi dengede tut. " +
-                         "Denetçi maçtan önce gelir; maç da sahada iz bırakır.";
+            _duty.text = offer.IsPromotion
+                ? $"Aynı sahada daha sıkı denetim: Kademe {offer.Tier} standardı. " +
+                  "Bakiyen ve aletlerin seninle geliyor."
+                : "Sahayı her maça hazırla: biç, çizgileri çek, nemi dengede tut. " +
+                  "Denetçi maçtan önce gelir; maç da sahada iz bırakır.";
 
             _shownFrame = Time.frameCount;
             IsOpen = true;

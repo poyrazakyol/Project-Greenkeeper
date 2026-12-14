@@ -204,3 +204,58 @@ Label.grade--bad { color: var(--gk-bad); }
 .item-bar-fill.grade--good { background-color: var(--gk-good); }
 .item-bar-fill.grade--warn { background-color: var(--gk-warn); }
 .item-bar-fill.grade--bad { background-color: var(--gk-bad); }
+
+/* M.5b: economy block (match income + promotion streak) and button row. */
+.economy {
+    border-top-width: 1px;
+    border-color: var(--gk-panel-line);
+    padding: 10px 0 0 0;
+    margin: 0 0 16px 0;
+}
+
+.economy-income {
+    font-size: 18px;
+    color: var(--gk-text);
+    margin: 0;
+    padding: 0;
+}
+
+.economy-income--paid {
+    -unity-font-style: bold;
+    color: var(--gk-good);
+}
+
+.economy-promotion {
+    font-size: 15px;
+    color: var(--gk-text-dim);
+    margin: 4px 0 0 0;
+    padding: 0;
+}
+
+.economy-promotion--earned {
+    -unity-font-style: bold;
+    color: var(--gk-accent);
+}
+
+.buttons {
+    flex-direction: row;
+    justify-content: flex-end;
+    align-items: center;
+}
+
+.secondary {
+    min-width: 140px;
+    height: 40px;
+    font-size: 16px;
+    color: var(--gk-text);
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 1px;
+    border-color: var(--gk-text-dim);
+    border-radius: 8px;
+    margin: 0 12px 0 0;
+}
+
+.secondary:hover {
+    border-color: var(--gk-accent);
+    color: var(--gk-accent);
+}

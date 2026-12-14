@@ -16,6 +16,10 @@
                     <ui:Label name="first-match" text="" class="contract-value" />
                 </ui:VisualElement>
                 <ui:VisualElement class="contract-row">
+                    <ui:Label text="Ücret" class="contract-key" />
+                    <ui:Label name="fee" text="" class="contract-value" />
+                </ui:VisualElement>
+                <ui:VisualElement class="contract-row">
                     <ui:Label text="Denetim" class="contract-key" />
                     <ui:Label name="inspection" text="Maç günü akşamı, maçtan önce" class="contract-value" />
                 </ui:VisualElement>

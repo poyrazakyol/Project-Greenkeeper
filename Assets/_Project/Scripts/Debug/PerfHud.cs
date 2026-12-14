@@ -46,6 +46,10 @@ namespace Greenkeeper.Debugging
 
         private void OnGUI()
         {
+            if (DebugHudVisibility.Hidden)
+            {
+                return;
+            }
             if (!_visible || _smoothedDeltaTime <= 0f)
             {
                 return;

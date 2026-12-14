@@ -16,7 +16,7 @@ namespace Greenkeeper.Tools
     public sealed class LinerTool : ITool
     {
         public ToolDefinitionSO Definition => null; // liner uses LinerToolDefinitionSO
-        public LinerToolDefinitionSO LinerDefinition { get; }
+        public LinerToolDefinitionSO LinerDefinition { get; private set; }
 
         /// <summary>Recorded line passes — scorer + save (M.8) input.</summary>
         public IReadOnlyList<LineStroke> Strokes => _strokes;
@@ -30,6 +30,18 @@ namespace Greenkeeper.Tools
         public LinerTool(LinerToolDefinitionSO definition)
         {
             LinerDefinition = definition;
+        }
+
+        /// <summary>
+        /// Swaps the stats in place (M.5b shop upgrade). Recorded strokes are
+        /// kept — they are the line item's scoring input.
+        /// </summary>
+        public void SetDefinition(LinerToolDefinitionSO definition)
+        {
+            if (definition != null)
+            {
+                LinerDefinition = definition;
+            }
         }
 
         public void OnEquip(ToolContext ctx)

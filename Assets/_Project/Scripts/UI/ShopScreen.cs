@@ -1,0 +1,313 @@
+using Greenkeeper.Core;
+using Greenkeeper.Core.Events;
+using Greenkeeper.Gameplay;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UIElements;
+
+namespace Greenkeeper.UI
+{
+    /// <summary>
+    /// Shop screen (M.5b, GDD §4.3), UI Toolkit, report card style. One row
+    /// per catalog offer (one upgrade per tool): name, stat description,
+    /// price and status. "Satın al" raises OnPurchaseRequested; the economy
+    /// answers on OnEconomyChanged, which refreshes balance and rows here.
+    /// Opens with [B] during play (only while time runs and no other modal
+    /// is open) or from the report card's "Dükkân [B]" button — then the
+    /// card hands its modal over, so the morning summary still waits until
+    /// the shop closes. Game time stays paused while the shop is open.
+    /// </summary>
+    public sealed class ShopScreen : MonoBehaviour
+    {
+        [SerializeField] private UIDocument _document;
+        [SerializeField] private ShopCatalogSO _catalog;
+        [SerializeField] private TimeSystem _timeSystem;
+        [SerializeField] private EconomyEventChannelSO _economyChannel;
+        [SerializeField] private IntEventChannelSO _purchaseRequestedChannel;
+        [SerializeField] private BoolEventChannelSO _uiModalChannel;
+
+        private VisualElement _root;
+        private Label _balance;
+        private Label _subtitle;
+        private Label _message;
+        private VisualElement _offerList;
+        private Button _close;
+        private EconomyDelta _economy;
+        private bool _otherModalOpen;
+        private bool _pausedByShop;
+        private bool _raisingModal;
+        private int _shownFrame = -1;
+
+        public bool IsOpen { get; private set; }
+
+        private void OnEnable()
+        {
+            if (_economyChannel != null)
+            {
+                _economyChannel.Subscribe(OnEconomyChanged);
+            }
+            if (_uiModalChannel != null)
+            {
+                _uiModalChannel.Subscribe(OnUiModalChanged);
+            }
+        }
+
+        private void OnDisable()
+        {
+            if (_economyChannel != null)
+            {
+                _economyChannel.Unsubscribe(OnEconomyChanged);
+            }
+            if (_uiModalChannel != null)
+            {
+                _uiModalChannel.Unsubscribe(OnUiModalChanged);
+            }
+            if (_close != null)
+            {
+                _close.clicked -= Close;
+            }
+            _root = null;
+        }
+
+        private void Start()
+        {
+            Bind();
+            if (!IsOpen)
+            {
+                SetVisible(false);
+            }
+        }
+
+        private bool Bind()
+        {
+            if (_root != null)
+            {
+                return true;
+            }
+            if (_document == null || _document.rootVisualElement == null)
+            {
+                return false;
+            }
+            VisualElement root = _document.rootVisualElement.Q<VisualElement>("shop-root");
+            if (root == null)
+            {
+                return false;
+            }
+            _root = root;
+            _balance = root.Q<Label>("balance");
+            _subtitle = root.Q<Label>("subtitle");
+            _message = root.Q<Label>("message");
+            _offerList = root.Q<VisualElement>("offers");
+            _close = root.Q<Button>("close");
+            if (_close != null)
+            {
+                _close.clicked += Close;
+            }
+            return true;
+        }
+
+        private void OnUiModalChanged(bool open)
+        {
+            if (!_raisingModal && !IsOpen)
+            {
+                _otherModalOpen = open;
+            }
+        }
+
+        private void OnEconomyChanged(EconomyDelta delta)
+        {
+            _economy = delta;
+            if (!IsOpen)
+            {
+                return;
+            }
+            if (delta.Reason == EconomyChangeReason.Purchase)
+            {
+                _message.text = PurchaseMessage(delta);
+            }
+            Refresh();
+        }
+
+        private void Update()
+        {
+            Keyboard keyboard = Keyboard.current;
+            if (keyboard == null)
+            {
+                return;
+            }
+            if (IsOpen)
+            {
+                if (Time.frameCount != _shownFrame &&
+                    (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame))
+                {
+                    Close();
+                }
+                return;
+            }
+            // Gameplay hotkey: only over running time, never over another modal.
+            if (keyboard.bKey.wasPressedThisFrame && !_otherModalOpen &&
+                _timeSystem != null && !_timeSystem.Paused)
+            {
+                Open(handedOver: false);
+            }
+        }
+
+        /// <summary>
+        /// Report card "Dükkân [B]": the card closes without releasing its
+        /// modal; the shop takes it over and releases it on close.
+        /// </summary>
+        public void OpenFromReportCard()
+        {
+            Open(handedOver: true);
+        }
+
+        private void Open(bool handedOver)
+        {
+            if (IsOpen || !Bind())
+            {
+                return;
+            }
+            IsOpen = true;
+            _shownFrame = Time.frameCount;
+            _message.text = "";
+            if (_timeSystem != null && !_timeSystem.Paused)
+            {
+                _timeSystem.Paused = true;
+                _pausedByShop = true;
+            }
+            Refresh();
+            SetVisible(true);
+            if (!handedOver)
+            {
+                RaiseModal(true);
+            }
+        }
+
+        private void Close()
+        {
+            if (!IsOpen)
+            {
+                return;
+            }
+            IsOpen = false;
+            SetVisible(false);
+            if (_pausedByShop && _timeSystem != null)
+            {
+                _timeSystem.Paused = false;
+            }
+            _pausedByShop = false;
+            _otherModalOpen = false;
+            RaiseModal(false);
+        }
+
+        private void RaiseModal(bool open)
+        {
+            if (_uiModalChannel == null)
+            {
+                return;
+            }
+            _raisingModal = true;
+            _uiModalChannel.Raise(open);
+            _raisingModal = false;
+        }
+
+        private void Refresh()
+        {
+            int tier = Mathf.Max(1, _economy.Tier);
+            _balance.text = Money.Format(_economy.Balance);
+            _subtitle.text = $"Her alet için tek yükseltme · Kademe {tier}";
+            _offerList.Clear();
+            if (_catalog == null)
+            {
+                return;
+            }
+            for (int i = 0; i < _catalog.Count; i++)
+            {
+                _offerList.Add(BuildRow(i, tier));
+            }
+        }
+
+        private VisualElement BuildRow(int index, int tier)
+        {
+            ShopCatalogSO.Offer offer = _catalog.Get(index);
+            int price = ShopCatalogSO.PriceOf(offer.upgrade);
+            int unlockTier = ShopCatalogSO.UnlockTierOf(offer.upgrade);
+            bool owned = index < 31 && (_economy.OwnedMask & (1 << index)) != 0;
+            PurchaseResult state = ShopRules.Evaluate(
+                _economy.Balance, price, unlockTier, tier, owned, offer.upgrade != null);
+
+            var row = new VisualElement();
+            row.AddToClassList("offer-row");
+
+            var text = new VisualElement();
+            text.AddToClassList("offer-text");
+            var name = new Label(offer.displayName);
+            name.AddToClassList("offer-name");
+            text.Add(name);
+            var desc = new Label(offer.description);
+            desc.AddToClassList("offer-desc");
+            text.Add(desc);
+            row.Add(text);
+
+            var side = new VisualElement();
+            side.AddToClassList("offer-side");
+            var priceLabel = new Label(Money.Format(price));
+            priceLabel.AddToClassList("offer-price");
+            side.Add(priceLabel);
+            var status = new Label(StatusText(state, unlockTier));
+            status.AddToClassList("offer-status");
+            status.AddToClassList(state == PurchaseResult.Ok || state == PurchaseResult.AlreadyOwned
+                ? "grade--good"
+                : state == PurchaseResult.InsufficientFunds ? "grade--warn" : "grade--bad");
+            side.Add(status);
+            var buy = new Button(() => RequestPurchase(index)) { text = owned ? "Sahipsin" : "Satın al" };
+            buy.AddToClassList("offer-buy");
+            buy.SetEnabled(state == PurchaseResult.Ok);
+            side.Add(buy);
+            row.Add(side);
+            return row;
+        }
+
+        private void RequestPurchase(int index)
+        {
+            if (_purchaseRequestedChannel != null)
+            {
+                _purchaseRequestedChannel.Raise(index);
+            }
+        }
+
+        private static string StatusText(PurchaseResult state, int unlockTier)
+        {
+            switch (state)
+            {
+                case PurchaseResult.Ok: return "Alınabilir";
+                case PurchaseResult.AlreadyOwned: return "Sahip";
+                case PurchaseResult.Locked: return $"Kilitli · Kademe {unlockTier}";
+                case PurchaseResult.InsufficientFunds: return "Yetersiz bakiye";
+                default: return "—";
+            }
+        }
+
+        private string PurchaseMessage(in EconomyDelta delta)
+        {
+            ShopCatalogSO.Offer offer = _catalog != null ? _catalog.Get(delta.PurchaseOfferIndex) : null;
+            string name = offer != null ? offer.displayName : "?";
+            switch (delta.LastPurchase)
+            {
+                case PurchaseResult.Ok: return $"Satın alındı: {name} ({Money.FormatSigned(delta.Change)})";
+                case PurchaseResult.InsufficientFunds: return $"Bakiye yetmiyor: {name}";
+                case PurchaseResult.AlreadyOwned: return $"Zaten sahipsin: {name}";
+                case PurchaseResult.Locked: return $"Henüz kilitli: {name}";
+                default: return "";
+            }
+        }
+
+        private void SetVisible(bool visible)
+        {
+            if (_root != null)
+            {
+                _root.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
+            }
+        }
+    }
+}

@@ -1,0 +1,16 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="ReportCard.uss" />
+    <Style src="Shop.uss" />
+    <ui:VisualElement name="shop-root" class="screen-dim" picking-mode="Position">
+        <ui:VisualElement name="panel" class="panel shop-panel">
+            <ui:VisualElement name="header" class="header shop-header">
+                <ui:Label name="title" text="DÜKKÂN" class="title" />
+                <ui:Label name="balance" text="0 ₺" class="shop-balance" />
+            </ui:VisualElement>
+            <ui:Label name="subtitle" text="Her alet için tek yükseltme · Kademe 1" class="subtitle" />
+            <ui:VisualElement name="offers" class="items" />
+            <ui:Label name="message" text="" class="feedback shop-message" />
+            <ui:Button name="close" text="Kapat  [Enter]" class="continue" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

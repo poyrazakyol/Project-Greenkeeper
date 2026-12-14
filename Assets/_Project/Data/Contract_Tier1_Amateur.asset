@@ -15,3 +15,14 @@ MonoBehaviour:
   clubName: "Ye\u015Filvadi Amat\xF6r SK"
   league: {fileID: 11400000, guid: 778674c4dce927d418b5f0cb2878488d, type: 2}
   calendar: {fileID: 11400000, guid: 31d56b795abd6084b85ad601842f0940, type: 2}
+  baseMatchFee: 1000
+  gradeMultipliers:
+  - 1.5
+  - 1.25
+  - 1
+  - 0.5
+  - 0.2
+  - 0
+  promotionMinGrade: 2
+  promotionMatchesRequired: 3
+  nextContract: {fileID: 11400000, guid: 9abbeebbdcc2f8749aa717d9d1b79653, type: 2}

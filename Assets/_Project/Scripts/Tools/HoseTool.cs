@@ -16,7 +16,7 @@ namespace Greenkeeper.Tools
     public sealed class HoseTool : ITool
     {
         public ToolDefinitionSO Definition => null; // hose uses HoseToolDefinitionSO
-        public HoseToolDefinitionSO HoseDefinition { get; }
+        public HoseToolDefinitionSO HoseDefinition { get; private set; }
 
         public float CurrentFlowLPerSec => HoseDefinition.pressureStepsLPerSec[_stepIndex];
         public bool IsSpraying { get; private set; }
@@ -65,6 +65,20 @@ namespace Greenkeeper.Tools
         }
 
         /// <summary>Scroll pressure step cycling, clamped at the ends.</summary>
+        /// <summary>
+        /// Swaps the stats in place (M.5b shop upgrade); the pressure step
+        /// index is kept, clamped to the new step table.
+        /// </summary>
+        public void SetDefinition(HoseToolDefinitionSO definition)
+        {
+            if (definition == null)
+            {
+                return;
+            }
+            HoseDefinition = definition;
+            _stepIndex = Mathf.Clamp(_stepIndex, 0, definition.pressureStepsLPerSec.Length - 1);
+        }
+
         public void CyclePressure(int delta)
         {
             _stepIndex = Mathf.Clamp(_stepIndex + delta, 0, HoseDefinition.pressureStepsLPerSec.Length - 1);

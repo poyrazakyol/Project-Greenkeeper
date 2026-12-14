@@ -24,7 +24,13 @@ namespace Greenkeeper.Tools
         [Tooltip("Moisture units (0-100) added per liter, per cell, per second.")]
         public float moisturePerLiter = 1.4f;
 
-        [Header("Progression (data only — economy logic arrives at M.7)")]
+        [Header("Movement / visual (M.5b)")]
+        [Tooltip("Walk/sprint speed multiplier while the hose is equipped (1 = base).")]
+        public float moveSpeedMultiplier = 1f;
+        [Tooltip("Nozzle model prefab. Empty = primitive placeholder; on an upgrade asset empty = keep the base hose's model.")]
+        public GameObject modelPrefab;
+
+        [Header("Progression (M.5b shop: price in ₺, tier that unlocks it)")]
         public int unlockTier = 1;
         public float price = 0f;
     }
