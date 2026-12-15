@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Greenkeeper.Tools::Greenkeeper.Tools.LinerToolDefinitionSO
   toolName: Push Liner Pro
   lineWidthM: 0.12
-  forwardOffsetM: 0.6
+  forwardOffsetM: 1.3
   paintStrength: 100
   minStrokePointSpacingM: 0.1
   guidanceStrength01: 0.35

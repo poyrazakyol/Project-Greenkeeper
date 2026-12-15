@@ -46,6 +46,8 @@ Faz 0 sorusu "Biçmek keyifli mi?" → **evet.** MVP'ye geçiş Poyraz onayıyla
 - §5.3: Yükseltme = alet SO varyantı; fiyat/kilit alet SO'sunda, katalog `ShopCatalogSO`. Alet SO'larına `moveSpeedMultiplier`, çizgi/hortum SO'larına `modelPrefab` (boşsa taban aletin prefab'ı) eklendi (M.5b)
 - §12: M.7'nin para + ücret/çarpan eğrisi + ekipman satın alma kısmı M.5b'ye alındı; itibar, günlük gider, sarf malzemesi M.7'de kaldı (M.5b)
 - ART §3: Mower Pro gövdesi kırmızı — tek asset'lik istisna (Poyraz isteği); ART_DIRECTION metni değişmedi (M.5b)
+- §4.3: Liner boyama noktası (`forwardOffsetM`) 0.6 → 1.3 m — çizgi arabası modelinin altında, arka tekerleklerin hemen önü; Base ve Pro aynı değer (Poyraz kararı, oyun testinde his kontrolü IDEAS.md'de) (art/line-marker)
+- ART §4: SM_LineMarker ölçeği Blender yerine import Scale Factor 1.47 ile (Blender adımı atlandı) (art/line-marker)
 
 ## Tamamlanan Bloklar
 

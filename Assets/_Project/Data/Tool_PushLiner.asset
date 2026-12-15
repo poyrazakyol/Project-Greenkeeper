@@ -14,9 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Greenkeeper.Tools::Greenkeeper.Tools.LinerToolDefinitionSO
   toolName: Push Liner
   lineWidthM: 0.12
-  forwardOffsetM: 0.6
+  forwardOffsetM: 1.3
   paintStrength: 100
   minStrokePointSpacingM: 0.1
   guidanceStrength01: 0.35
+  paintFadeMultiplier: 1
+  moveSpeedMultiplier: 1
+  modelPrefab: {fileID: 7720666424987195161, guid: 934658f5ca063f142b4eae1221e5baf4, type: 3}
   unlockTier: 1
   price: 0

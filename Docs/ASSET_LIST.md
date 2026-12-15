@@ -13,7 +13,7 @@ Oyuncunun sürekli birinci şahıs gördüğü nesneler; görsel kalitenin en ç
 | # | Nesne | Yol | Bütçe | Not | Durum |
 |---|---|---|---|---|---|
 | 1 | İtme çim biçme makinesi | Tripo | 3–8k | Mevcut kutu+silindir yer tutucunun yerine. Arka toplama sepeti görünür olmalı (sepet mekaniği). Sepet kapağı prefab'da (BagLid, M_Tire). Model ofseti 0,45, FOV 60 ile tutamak ~20° aşağı bakışta görünür. | Oyunda ✅ |
-| 2 | Çizgi arabası (line marker) | Tripo | 3–8k | Tek tekerli veya iki tekerli boya arabası, üstte boya tankı. | Bekliyor |
+| 2 | Çizgi arabası (line marker) | Tripo | 3–8k | Tek tekerli veya iki tekerli boya arabası, üstte boya tankı. | Oyunda ✅ |
 | 3 | Hortum + tabanca ucu | Tripo | 2–5k | Birinci şahısta yalnız tabanca ucu görünür; hortum gövdesi kısa bir parça. | Bekliyor |
 | 4 | Hortum makarası | Tripo | 2–4k | Saha kenarında sabit sahne nesnesi. | Bekliyor |
 
@@ -64,3 +64,4 @@ Her model için kısa not: kullanılan prompt, kaç varyant denendi, Blender'da 
 |---|---|---|
 | 2026-11-15 | İtme çim biçme makinesi | Tripo Akıllı Ağ P2.0, 4 varyant; AI doku 2. denemede; tekerlekler Blender script'iyle silindire çevrildi. 6.100 üçgen, 2048² albedo, 2 materyal (M_PushMower, M_Tire). Tripo dokusu JPEG, .jpg olarak tutuldu. |
 | 2026-12-14 | İtme çim biçme makinesi — Pro varyantı | Yeni model yok: PF_PushMower'ın prefab varyantı (PF_PushMowerPro), aynı mesh, Model X ölçeği 1,2 (gövde ≈ 0,65 m kesim genişliği). Gövde rengi kırmızı (Poyraz isteği, ART §3 için tek asset istisnası): sahne kurucusu taban albedodan yalnız yeşil-doygun pikselleri (ton 0,20–0,55, doygunluk ≥ 0,25) kırmızıya çevirip T_PushMowerPro_Albedo.png (2048², PNG) üretir; turuncu vurgular, gri metal, antrasit lastik korunur. M_PushMowerPro = M_PushMower kopyası + yeni albedo. Tint denenmedi (URP _BaseColor dokuyla çarpılır, koyu yeşil × kırmızı kahverengiye döner). |
+| 2026-12-15 | Çizgi arabası | GPT görseli → Tripo image-to-3D, 4 varyant, Blender yok, Tripo dokusu JPEG. Dört tekerlekli, ön yüz zaten +Z, pivot zaten alt-merkez. Ölçek Blender yerine import Scale Factor 1,47 ile (tutamak 1,00 m; model 0,64 × 1,00 × 1,47 m). 7.721 üçgen, 2048² albedo, 1 materyal (M_LineMarker; lastikler dokuda). PF_LineMarker kökü = boyama noktası, arka tekerleklerin hemen önünde; liner `forwardOffsetM` 0,6 → 1,3 m (boya arabanın altından çıkıyor). Liner Pro aynı modeli kullanır. |

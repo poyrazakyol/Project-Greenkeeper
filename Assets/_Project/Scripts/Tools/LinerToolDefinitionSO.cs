@@ -17,8 +17,8 @@ namespace Greenkeeper.Tools
         [Header("Paint")]
         [Tooltip("Painted line width in meters (FIFA lines are 0.10-0.12 m).")]
         public float lineWidthM = 0.12f;
-        [Tooltip("Cart center distance in front of the player.")]
-        public float forwardOffsetM = 0.6f;
+        [Tooltip("Paint point distance in front of the player: under the cart model, just ahead of its rear wheels (PF_LineMarker root), so the line trails out between them. Base and Pro share the model, so they share this value.")]
+        public float forwardOffsetM = 1.3f;
         [Tooltip("Target paint coverage (0-100) written under the cart.")]
         [Range(0, 100)] public int paintStrength = 100;
 
