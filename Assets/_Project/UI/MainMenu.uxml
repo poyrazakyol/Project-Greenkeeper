@@ -1,0 +1,54 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="ReportCard.uss" />
+    <Style src="Menu.uss" />
+    <ui:Template name="SettingsPanel" src="SettingsPanel.uxml" />
+    <ui:Template name="ConfirmDialog" src="ConfirmDialog.uxml" />
+    <ui:VisualElement name="menu-root" class="menu-root">
+        <ui:VisualElement name="stripes" class="stripes" picking-mode="Ignore">
+            <ui:VisualElement class="stripe stripe--light" picking-mode="Ignore" />
+            <ui:VisualElement class="stripe stripe--dark" picking-mode="Ignore" />
+            <ui:VisualElement class="stripe stripe--light" picking-mode="Ignore" />
+            <ui:VisualElement class="stripe stripe--dark" picking-mode="Ignore" />
+            <ui:VisualElement class="stripe stripe--light" picking-mode="Ignore" />
+            <ui:VisualElement class="stripe stripe--dark" picking-mode="Ignore" />
+            <ui:VisualElement class="stripe stripe--light" picking-mode="Ignore" />
+            <ui:VisualElement class="stripe stripe--dark" picking-mode="Ignore" />
+            <ui:VisualElement class="stripe stripe--light" picking-mode="Ignore" />
+            <ui:VisualElement class="stripe stripe--dark" picking-mode="Ignore" />
+            <ui:VisualElement class="stripe stripe--light" picking-mode="Ignore" />
+            <ui:VisualElement class="stripe stripe--dark" picking-mode="Ignore" />
+            <ui:VisualElement class="stripe stripe--light" picking-mode="Ignore" />
+            <ui:VisualElement class="stripe stripe--dark" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:VisualElement class="menu-column">
+            <ui:VisualElement name="menu-panel" class="menu-panel">
+                <ui:Label name="game-title" text="GREENKEEPER" class="game-title" />
+                <ui:Label text="Stadyum Çim Müdürlüğü Simülasyonu" class="game-subtitle" />
+                <ui:Button name="continue" text="Devam Et" class="menu-button menu-button--primary" />
+                <ui:Label name="continue-detail" text="Kayıt okunuyor…" class="menu-detail" />
+                <ui:Button name="new-game" text="Yeni Oyun" class="menu-button" />
+                <ui:Button name="settings" text="Ayarlar" class="menu-button" />
+                <ui:Button name="about" text="Hakkında" class="menu-button" />
+                <ui:Button name="quit" text="Çıkış" class="menu-button" />
+                <ui:Label name="slot-message" text="" class="menu-message" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="about-root" class="screen-dim" picking-mode="Position">
+            <ui:VisualElement name="about-panel" class="panel about-panel">
+                <ui:Label text="HAKKINDA" class="title" />
+                <ui:Label text="Greenkeeper — Stadyum Çim Müdürlüğü Simülasyonu" class="subtitle" />
+                <ui:Label name="about-author" text="Poyraz Akyol" class="about-line about-line--name" />
+                <ui:Label name="about-school" text="Hacettepe Üniversitesi · Dönem Projesi · 2026" class="about-line" />
+                <ui:Label text="ARAÇLAR" class="about-caption" />
+                <ui:Label name="about-tools" text="Unity 6 · Tripo · Claude Code" class="about-line" />
+                <ui:Label text="SES KAYNAKLARI" class="about-caption" />
+                <ui:Label name="about-sounds" text="Freesound (CC0) — f3bbbo, &quot;Digging in wet course sand (1)&quot;" class="about-line" />
+                <ui:VisualElement class="buttons settings-buttons">
+                    <ui:Button name="about-back" text="Geri  [Esc]" class="continue" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:Instance template="SettingsPanel" name="settings-panel" class="overlay" />
+        <ui:Instance template="ConfirmDialog" name="confirm-dialog" class="overlay" />
+    </ui:VisualElement>
+</ui:UXML>

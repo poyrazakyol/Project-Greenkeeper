@@ -18,11 +18,26 @@ namespace Greenkeeper.Gameplay
         }
 
         public const string SlotFileName = "slot1.gksave";
+        public const string MainMenuScene = "MainMenu";
+        public const string StadiumScene = "Stadium";
 
         public static StartMode Mode { get; private set; } = StartMode.NewGame;
 
         /// <summary>Message for the player after loading (e.g. the backup was used); shown once.</summary>
         public static string Notice { get; set; } = "";
+
+        /// <summary>
+        /// Last save outcome of this run, carried across scene loads so the
+        /// debug view still shows it after F9 / Continue (Poyraz, M.8a tour).
+        /// </summary>
+        public static bool HasLastOutcome { get; private set; }
+        public static Greenkeeper.Core.SaveOutcome LastOutcome { get; private set; }
+
+        public static void RecordOutcome(Greenkeeper.Core.SaveOutcome outcome)
+        {
+            LastOutcome = outcome;
+            HasLastOutcome = true;
+        }
 
         private static SaveGame _pending;
 
@@ -57,6 +72,8 @@ namespace Greenkeeper.Gameplay
             Mode = StartMode.NewGame;
             _pending = null;
             Notice = "";
+            HasLastOutcome = false;
+            LastOutcome = default;
         }
     }
 }

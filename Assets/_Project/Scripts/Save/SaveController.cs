@@ -59,6 +59,11 @@ namespace Greenkeeper.Gameplay
         private void Awake()
         {
             _slotPath = GameSession.SlotPath;
+            if (GameSession.HasLastOutcome)
+            {
+                LastOutcome = GameSession.LastOutcome;
+                HasOutcome = true;
+            }
         }
 
         private void OnEnable()
@@ -178,6 +183,7 @@ namespace Greenkeeper.Gameplay
         {
             LastOutcome = outcome;
             HasOutcome = true;
+            GameSession.RecordOutcome(outcome);
             if (outcome.Success)
             {
                 Debug.Log($"[Save] {outcome.Reason} day {outcome.Day}: {outcome.FileBytes / 1024f:F0} KB " +

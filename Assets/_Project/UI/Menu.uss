@@ -1,0 +1,216 @@
+/* Menus (M.8b): main menu, pause menu, settings panel, confirm dialog.
+   Shares the report card's variables and .panel / .title / .subtitle /
+   .continue / .secondary classes (ReportCard.uss, ART_DIRECTION §7). */
+
+.overlay {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+/* ---------- main menu ---------- */
+
+.menu-root {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgb(20, 44, 28);
+}
+
+/* Mowing-stripe backdrop: alternating light/dark lanes like a cut pitch. */
+.stripes {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    flex-direction: row;
+}
+
+.stripe {
+    flex-grow: 1;
+}
+
+.stripe--light { background-color: rgb(52, 104, 52); }
+.stripe--dark { background-color: rgb(40, 86, 42); }
+
+.menu-column {
+    position: absolute;
+    left: 8%;
+    top: 0;
+    bottom: 0;
+    width: 440px;
+    justify-content: center;
+}
+
+.menu-panel {
+    padding: 34px 34px 28px 34px;
+    background-color: var(--gk-panel);
+    border-radius: 8px;
+    border-width: 1px;
+    border-color: var(--gk-panel-line);
+}
+
+.game-title {
+    font-size: 42px;
+    -unity-font-style: bold;
+    color: var(--gk-accent);
+    letter-spacing: 4px;
+    margin: 0;
+    padding: 0;
+}
+
+.game-subtitle {
+    font-size: 16px;
+    color: var(--gk-text-dim);
+    margin: 2px 0 26px 0;
+    padding: 0;
+}
+
+.menu-button {
+    height: 48px;
+    margin: 0 0 10px 0;
+    font-size: 19px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-left;
+    padding-left: 18px;
+    color: var(--gk-text);
+    background-color: rgba(0, 0, 0, 0.18);
+    border-width: 1px;
+    border-color: var(--gk-panel-line);
+    border-radius: 8px;
+}
+
+.menu-button:hover {
+    border-color: var(--gk-accent);
+    color: var(--gk-accent);
+}
+
+.menu-button:disabled {
+    color: rgba(242, 238, 227, 0.35);
+    border-color: rgba(242, 238, 227, 0.06);
+}
+
+.menu-button--primary {
+    color: rgb(30, 30, 30);
+    background-color: var(--gk-accent);
+    border-width: 0;
+}
+
+.menu-button--primary:hover {
+    color: rgb(30, 30, 30);
+    background-color: var(--gk-accent-hover);
+}
+
+.menu-button--primary:disabled {
+    color: rgba(30, 30, 30, 0.55);
+    background-color: rgba(232, 137, 43, 0.35);
+}
+
+.menu-detail {
+    font-size: 14px;
+    color: var(--gk-text-dim);
+    margin: -4px 0 12px 4px;
+    padding: 0;
+    white-space: normal;
+}
+
+.menu-message {
+    font-size: 14px;
+    color: var(--gk-warn);
+    white-space: normal;
+    margin: 6px 0 0 0;
+    padding: 0;
+}
+
+/* ---------- about ---------- */
+
+.about-panel {
+    width: 560px;
+}
+
+.about-line {
+    font-size: 17px;
+    color: var(--gk-text);
+    white-space: normal;
+    margin: 0 0 8px 0;
+    padding: 0;
+}
+
+.about-line--name {
+    font-size: 22px;
+    -unity-font-style: bold;
+}
+
+.about-caption {
+    font-size: 13px;
+    color: var(--gk-text-dim);
+    letter-spacing: 2px;
+    margin: 14px 0 4px 0;
+    padding: 0;
+}
+
+/* ---------- pause menu ---------- */
+
+.pause-panel {
+    width: 420px;
+}
+
+/* ---------- settings ---------- */
+
+.settings-panel {
+    width: 620px;
+}
+
+.settings-row {
+    flex-direction: row;
+    align-items: center;
+    height: 52px;
+    border-bottom-width: 1px;
+    border-color: var(--gk-panel-line);
+}
+
+.settings-label {
+    width: 190px;
+    font-size: 17px;
+    color: var(--gk-text);
+    margin: 0;
+    padding: 0;
+}
+
+.settings-slider {
+    flex-grow: 1;
+    margin: 0 14px;
+}
+
+.settings-value {
+    width: 70px;
+    font-size: 17px;
+    -unity-font-style: bold;
+    color: var(--gk-text);
+    -unity-text-align: middle-right;
+    margin: 0;
+    padding: 0;
+}
+
+.settings-buttons {
+    margin-top: 18px;
+}
+
+/* ---------- confirm dialog ---------- */
+
+.confirm-panel {
+    width: 520px;
+}
+
+.confirm-message {
+    font-size: 17px;
+    color: var(--gk-text);
+    white-space: normal;
+    margin: 8px 0 20px 0;
+    padding: 0;
+}

@@ -99,6 +99,20 @@ namespace Greenkeeper.EditorTools
         public const string SaveRequestedChannelPath = ChannelsDir + "/OnSaveRequested.asset";
         public const string SaveCompletedChannelPath = ChannelsDir + "/OnSaveCompleted.asset";
 
+        // Menus + settings (M.8b). Public: asset tests load the same paths.
+        public const string SettingsDefinitionPath = "Assets/_Project/Data/Settings_Default.asset";
+        public const string SettingsChannelPath = ChannelsDir + "/OnSettingsChanged.asset";
+        public const string MainMenuUxmlPath = UiDir + "/MainMenu.uxml";
+        public const string PauseMenuUxmlPath = UiDir + "/PauseMenu.uxml";
+        public const string SettingsPanelUxmlPath = UiDir + "/SettingsPanel.uxml";
+        public const string ConfirmDialogUxmlPath = UiDir + "/ConfirmDialog.uxml";
+        public const string BootScenePath = "Assets/_Project/Scenes/Boot.unity";
+        public const string MainMenuScenePath = "Assets/_Project/Scenes/MainMenu.unity";
+        public const string StadiumScenePath = "Assets/_Project/Scenes/Stadium.unity";
+
+        /// <summary>Build order (M.8b): Boot → MainMenu → Stadium.</summary>
+        public static readonly string[] BuildScenePaths = { BootScenePath, MainMenuScenePath, StadiumScenePath };
+
         public const string EconomyChannelPath = ChannelsDir + "/OnEconomyChanged.asset";
         public const string PurchaseRequestedChannelPath = ChannelsDir + "/OnPurchaseRequested.asset";
         public const string ToolUpgradedChannelPath = ChannelsDir + "/OnToolUpgraded.asset";
@@ -150,16 +164,19 @@ namespace Greenkeeper.EditorTools
             EnsureUiAssets();
             EnsureRepairPolishAssets();
             EnsureSaveAssets();
+            EnsureMenuAssets();
             EnsureAlwaysIncludedShaders();
             GameObject playerPrefab = CreatePlayerPrefab();
             CreateBootScene();
+            CreateMainMenuScene();
             CreateStadiumScene(groundMaterial, playerPrefab);
 
-            EditorBuildSettings.scenes = new[]
+            var buildScenes = new EditorBuildSettingsScene[BuildScenePaths.Length];
+            for (int i = 0; i < BuildScenePaths.Length; i++)
             {
-                new EditorBuildSettingsScene(ScenesDir + "/Boot.unity", true),
-                new EditorBuildSettingsScene(ScenesDir + "/Stadium.unity", true)
-            };
+                buildScenes[i] = new EditorBuildSettingsScene(BuildScenePaths[i], true);
+            }
+            EditorBuildSettings.scenes = buildScenes;
 
             AssetDatabase.SaveAssets();
             UnityEngine.Debug.Log("[Greenkeeper] Stadium scene, prefab and build settings generated.");
@@ -459,6 +476,51 @@ namespace Greenkeeper.EditorTools
             registry.repairTools = new[] { LoadRequired<RepairToolDefinitionSO>(RepairDefinitionPath) };
             EditorUtility.SetDirty(registry);
             AssetDatabase.SaveAssets();
+        }
+
+        /// <summary>M.8b: settings definition (FOV / sensitivity / volume ranges) and its channel.</summary>
+        public static void EnsureMenuAssets()
+        {
+            CreateIfMissing<SettingsDefinitionSO>(SettingsDefinitionPath);
+            CreateIfMissing<SettingsEventChannelSO>(SettingsChannelPath);
+            AssetDatabase.SaveAssets();
+        }
+
+        /// <summary>
+        /// MainMenu (M.8b): a camera (clear colour behind the UI, audio
+        /// listener), the slot service, the volume applier and the menu
+        /// document. Boot loads it; "Yeni Oyun" / "Devam Et" load the Stadium.
+        /// </summary>
+        private static void CreateMainMenuScene()
+        {
+            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+            var cameraGo = new GameObject("Main Camera");
+            cameraGo.tag = "MainCamera";
+            Camera camera = cameraGo.AddComponent<Camera>();
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = new Color(0.08f, 0.17f, 0.11f);
+            cameraGo.AddComponent<AudioListener>();
+
+            var settingsDefinition = LoadRequired<SettingsDefinitionSO>(SettingsDefinitionPath);
+            var settingsChannel = LoadRequired<SettingsEventChannelSO>(SettingsChannelPath);
+
+            SaveSlotService slot = new GameObject("SaveSlotService").AddComponent<SaveSlotService>();
+            SetReference(slot, "_registry", LoadRequired<SaveRegistrySO>(SaveRegistryPath));
+
+            SettingsApplier applier = new GameObject("SettingsApplier").AddComponent<SettingsApplier>();
+            SetReference(applier, "_definition", settingsDefinition);
+            SetReference(applier, "_settingsChannel", settingsChannel);
+
+            var menuGo = new GameObject("UI_MainMenu");
+            UIDocument document = CreateDocument(menuGo, MainMenuUxmlPath, 0);
+            MainMenuScreen menu = menuGo.AddComponent<MainMenuScreen>();
+            SetReference(menu, "_document", document);
+            SetReference(menu, "_slot", slot);
+            SetReference(menu, "_settingsDefinition", settingsDefinition);
+            SetReference(menu, "_settingsChannel", settingsChannel);
+
+            EditorSceneManager.SaveScene(scene, MainMenuScenePath);
         }
 
         private static void CreateIfMissing<T>(string path) where T : ScriptableObject
@@ -1255,6 +1317,28 @@ namespace Greenkeeper.EditorTools
             SaveHud saveHud = new GameObject("Debug_SaveHud").AddComponent<SaveHud>();
             SetReference(saveHud, "_save", save);
             SetReference(saveHud, "_bridge", renderBridge);
+
+            // Settings + pause menu (M.8b). Assets loaded after NewScene.
+            var settingsDefinition = AssetDatabase.LoadAssetAtPath<SettingsDefinitionSO>(SettingsDefinitionPath);
+            var settingsChannel = AssetDatabase.LoadAssetAtPath<SettingsEventChannelSO>(SettingsChannelPath);
+            SettingsApplier settingsApplier = new GameObject("SettingsApplier").AddComponent<SettingsApplier>();
+            SetReference(settingsApplier, "_definition", settingsDefinition);
+            SetReference(settingsApplier, "_settingsChannel", settingsChannel);
+            SetReference(settingsApplier, "_camera", cinemachineCamera);
+            SetReference(settingsApplier, "_look", player.GetComponent<MouseLook>());
+
+            var pauseGo = new GameObject("UI_PauseMenu");
+            UIDocument pauseDocument = CreateDocument(pauseGo, PauseMenuUxmlPath, 20);
+            PauseMenuScreen pauseMenu = pauseGo.AddComponent<PauseMenuScreen>();
+            SetReference(pauseMenu, "_document", pauseDocument);
+            SetReference(pauseMenu, "_timeSystem", timeSystem);
+            SetReference(pauseMenu, "_uiModalChannel", uiModalChannel);
+            SetReference(pauseMenu, "_saveRequestedChannel",
+                AssetDatabase.LoadAssetAtPath<SaveRequestEventChannelSO>(SaveRequestedChannelPath));
+            SetReference(pauseMenu, "_saveCompletedChannel",
+                AssetDatabase.LoadAssetAtPath<SaveCompletedEventChannelSO>(SaveCompletedChannelPath));
+            SetReference(pauseMenu, "_settingsDefinition", settingsDefinition);
+            SetReference(pauseMenu, "_settingsChannel", settingsChannel);
 
             EditorSceneManager.SaveScene(scene, ScenesDir + "/Stadium.unity");
         }

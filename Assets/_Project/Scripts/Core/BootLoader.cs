@@ -4,16 +4,16 @@ using UnityEngine.SceneManagement;
 namespace Greenkeeper.Core
 {
     /// <summary>
-    /// Entry point of the Boot scene. Phase 0 has no main menu (GDD §5.1),
-    /// so it loads the Stadium scene directly. The MainMenu hop is added in MVP.
+    /// Entry point of the Boot scene: loads the main menu (M.8b; Phase 0
+    /// loaded the Stadium directly). The scene builder sets the name.
     /// </summary>
     public sealed class BootLoader : MonoBehaviour
     {
-        [SerializeField] private string _stadiumSceneName = "Stadium";
+        [SerializeField] private string _firstSceneName = "MainMenu";
 
         private void Start()
         {
-            SceneManager.LoadSceneAsync(_stadiumSceneName);
+            SceneManager.LoadSceneAsync(_firstSceneName);
         }
     }
 }

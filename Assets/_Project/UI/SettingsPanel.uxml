@@ -1,0 +1,29 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="ReportCard.uss" />
+    <Style src="Menu.uss" />
+    <ui:VisualElement name="settings-root" class="screen-dim" picking-mode="Position">
+        <ui:VisualElement class="panel settings-panel">
+            <ui:Label text="AYARLAR" class="title" />
+            <ui:Label text="Bu bilgisayara kaydedilir; kariyer kaydından ayrıdır." class="subtitle" />
+            <ui:VisualElement class="settings-row">
+                <ui:Label text="Görüş açısı (FOV)" class="settings-label" />
+                <ui:Slider name="fov" low-value="50" high-value="80" value="60" class="settings-slider" />
+                <ui:Label name="fov-value" text="60°" class="settings-value" />
+            </ui:VisualElement>
+            <ui:VisualElement class="settings-row">
+                <ui:Label text="Fare hassasiyeti" class="settings-label" />
+                <ui:Slider name="sensitivity" low-value="0.2" high-value="3" value="1" class="settings-slider" />
+                <ui:Label name="sensitivity-value" text="1,0×" class="settings-value" />
+            </ui:VisualElement>
+            <ui:VisualElement class="settings-row">
+                <ui:Label text="Ana ses" class="settings-label" />
+                <ui:Slider name="volume" low-value="0" high-value="100" value="100" class="settings-slider" />
+                <ui:Label name="volume-value" text="100" class="settings-value" />
+            </ui:VisualElement>
+            <ui:VisualElement class="buttons settings-buttons">
+                <ui:Button name="settings-defaults" text="Varsayılanlar" class="secondary" />
+                <ui:Button name="settings-back" text="Geri  [Esc]" class="continue" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

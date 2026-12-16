@@ -47,9 +47,12 @@ namespace Greenkeeper.Gameplay
             }
         }
 
+        /// <summary>M.8b setting: multiplier on the base sensitivity (SettingsApplier).</summary>
+        public float SensitivityMultiplier { get; set; } = 1f;
+
         private void Update()
         {
-            Vector2 look = _input.Look.ReadValue<Vector2>() * _sensitivity;
+            Vector2 look = _input.Look.ReadValue<Vector2>() * (_sensitivity * SensitivityMultiplier);
 
             transform.Rotate(0f, look.x, 0f);
 

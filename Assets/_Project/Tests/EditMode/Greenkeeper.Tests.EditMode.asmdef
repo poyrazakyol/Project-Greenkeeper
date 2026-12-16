@@ -9,6 +9,7 @@
         "Greenkeeper.Tools",
         "Greenkeeper.Gameplay",
         "Greenkeeper.EditorTools",
+        "Greenkeeper.UI",
         "Unity.Cinemachine",
         "Unity.Mathematics"
     ],

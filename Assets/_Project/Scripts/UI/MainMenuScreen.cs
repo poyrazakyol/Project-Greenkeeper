@@ -1,0 +1,180 @@
+using Greenkeeper.Core;
+using Greenkeeper.Core.Events;
+using Greenkeeper.Gameplay;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UIElements;
+
+namespace Greenkeeper.UI
+{
+    /// <summary>
+    /// Main menu (M.8b), report card style. "Devam Et" is enabled only once
+    /// the slot has been decoded in the background (SaveSlotService) — a
+    /// missing, damaged or newer-version save disables it with the reason.
+    /// "Yeni Oyun" asks first when a slot file exists (its first save will
+    /// overwrite it). "Ayarlar" opens the shared settings panel, "Hakkında"
+    /// the credits, "Çıkış" quits. Esc closes the open sub-panel.
+    /// </summary>
+    public sealed class MainMenuScreen : MonoBehaviour
+    {
+        [SerializeField] private UIDocument _document;
+        [SerializeField] private SaveSlotService _slot;
+        [SerializeField] private SettingsDefinitionSO _settingsDefinition;
+        [SerializeField] private SettingsEventChannelSO _settingsChannel;
+
+        private Button _continue;
+        private Button _newGame;
+        private Label _continueDetail;
+        private Label _slotMessage;
+        private VisualElement _about;
+        private SettingsPanelController _settings;
+        private ConfirmDialogController _confirm;
+        private bool _bound;
+
+        public bool AboutOpen => _about != null && _about.style.display == DisplayStyle.Flex;
+        public bool SettingsOpen => _settings != null && _settings.IsOpen;
+        public bool ConfirmOpen => _confirm != null && _confirm.IsOpen;
+
+        private void OnEnable()
+        {
+            if (_slot != null)
+            {
+                _slot.StateChanged += Refresh;
+            }
+        }
+
+        private void OnDisable()
+        {
+            if (_slot != null)
+            {
+                _slot.StateChanged -= Refresh;
+            }
+        }
+
+        private void Start()
+        {
+            UnityEngine.Cursor.lockState = CursorLockMode.None;
+            UnityEngine.Cursor.visible = true;
+            Bind();
+            Refresh();
+        }
+
+        private void Bind()
+        {
+            if (_bound || _document == null)
+            {
+                return;
+            }
+            VisualElement root = _document.rootVisualElement;
+            _continue = root.Q<Button>("continue");
+            _newGame = root.Q<Button>("new-game");
+            _continueDetail = root.Q<Label>("continue-detail");
+            _slotMessage = root.Q<Label>("slot-message");
+            _about = root.Q<VisualElement>("about-root");
+            _settings = new SettingsPanelController(root.Q<VisualElement>("settings-panel"), _settingsDefinition, _settingsChannel);
+            _confirm = new ConfirmDialogController(root.Q<VisualElement>("confirm-dialog"));
+
+            _continue.clicked += Continue;
+            _newGame.clicked += NewGame;
+            root.Q<Button>("settings").clicked += _settings.Open;
+            root.Q<Button>("about").clicked += () => _about.style.display = DisplayStyle.Flex;
+            root.Q<Button>("about-back").clicked += CloseAbout;
+            root.Q<Button>("quit").clicked += MenuQuit.Quit;
+            CloseAbout();
+            _bound = true;
+        }
+
+        private void Update()
+        {
+            Keyboard keyboard = Keyboard.current;
+            if (keyboard == null || !keyboard.escapeKey.wasPressedThisFrame)
+            {
+                return;
+            }
+            if (ConfirmOpen)
+            {
+                _confirm.Hide();
+            }
+            else if (SettingsOpen)
+            {
+                _settings.Close();
+            }
+            else if (AboutOpen)
+            {
+                CloseAbout();
+            }
+        }
+
+        private void CloseAbout()
+        {
+            if (_about != null)
+            {
+                _about.style.display = DisplayStyle.None;
+            }
+        }
+
+        private void Refresh()
+        {
+            if (!_bound || _slot == null)
+            {
+                return;
+            }
+            bool loading = _slot.IsLoading;
+            _continue.SetEnabled(_slot.CanContinue);
+            _newGame.SetEnabled(!loading);
+            switch (_slot.State)
+            {
+                case SaveSlotService.SlotState.Reading:
+                    _continueDetail.text = "Kayıt okunuyor…";
+                    break;
+                case SaveSlotService.SlotState.Empty:
+                    _continueDetail.text = "Kayıt yok";
+                    break;
+                case SaveSlotService.SlotState.Unavailable:
+                    _continueDetail.text = "Kayıt açılamıyor";
+                    break;
+                default:
+                    _continueDetail.text = Summary(_slot.Game);
+                    break;
+            }
+            _slotMessage.text = loading ? "Yükleniyor…" : _slot.Message;
+        }
+
+        /// <summary>"Gün 4 · 1.000 ₺ · Yeşilvadi Amatör SK"</summary>
+        public static string Summary(SaveGame game)
+        {
+            if (game == null)
+            {
+                return "";
+            }
+            SaveMetaDto m = game.Meta;
+            string club = string.IsNullOrEmpty(m.clubName) ? "" : " · " + m.clubName;
+            return $"Gün {m.day} · {Money.Format(m.balance)}{club}";
+        }
+
+        private void Continue()
+        {
+            _slot.Continue();
+            Refresh();
+        }
+
+        private void NewGame()
+        {
+            if (!_slot.SlotFileExists)
+            {
+                StartNewGame();
+                return;
+            }
+            string which = _slot.Game != null ? $"Gün {_slot.Game.Meta.day} kaydı" : "Mevcut (açılamayan) kayıt";
+            _confirm.Show("YENİ OYUN",
+                $"{which}, yeni oyunun ilk kaydında (ilk gün sonu) üzerine yazılır. Devam edilsin mi?",
+                "Yeni Oyun Başlat", StartNewGame);
+        }
+
+        private void StartNewGame()
+        {
+            _slot.NewGame();
+            Refresh();
+        }
+    }
+}
