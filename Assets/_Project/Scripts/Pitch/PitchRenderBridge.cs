@@ -51,6 +51,19 @@ namespace Greenkeeper.Pitch
         public int PaintMipRebuildCount { get; private set; }
 
         /// <summary>
+        /// M.8: true once a stamp wrote RT_GrassState.R (mower/fork fine
+        /// height) since the last re-seed from the grid. Only then does a save
+        /// need the R channel — after a night it equals the grid re-seed.
+        /// </summary>
+        public bool GrassDetailDirty { get; private set; }
+
+        /// <summary>M.8: main-thread cost of the last save readback (SaveHud).</summary>
+        public double LastCaptureMs { get; private set; }
+
+        /// <summary>M.8: cost of the last load-time snapshot upload (SaveHud).</summary>
+        public double LastRestoreMs { get; private set; }
+
+        /// <summary>
         /// Cached delegate for ToolContext so per-frame context building does
         /// not allocate (System.Action cannot bind the in-parameter overload).
         /// </summary>
@@ -80,6 +93,9 @@ namespace Greenkeeper.Pitch
         private byte[] _damageBytes;
         private float _damageSyncTimer;
         private bool _paintMipsDirty;
+        private Material _channelRestoreMaterial;
+        private PitchGpuSnapshot _pendingSnapshot;
+        private bool _started;
         private float _paintMipTimer;
 
         private void Awake()
@@ -101,6 +117,7 @@ namespace Greenkeeper.Pitch
             _paintFadeMaterial = new Material(Shader.Find("Greenkeeper/PitchPaintFade"));
             _moistureSyncMaterial = new Material(Shader.Find("Greenkeeper/PitchMoistureSync"));
             _damageSyncMaterial = new Material(Shader.Find("Greenkeeper/PitchDamageSync"));
+            _channelRestoreMaterial = new Material(Shader.Find("Greenkeeper/PitchChannelRestore"));
 
             ClearAllTargets();
 
@@ -122,6 +139,57 @@ namespace Greenkeeper.Pitch
             {
                 SeedFromGrid(_pitchController.Grid);
             }
+            _started = true;
+            // M.8 Continue: the saved RT detail goes on top of the re-seed.
+            if (_pendingSnapshot != null)
+            {
+                ApplySnapshot(_pendingSnapshot);
+                _pendingSnapshot = null;
+            }
+        }
+
+        /// <summary>
+        /// M.8 load: applies the saved GPU layers after the start-up re-seed
+        /// from the (already restored) grid; called before Start it waits.
+        /// </summary>
+        public void SetPendingSnapshot(PitchGpuSnapshot snapshot)
+        {
+            if (_started)
+            {
+                ApplySnapshot(snapshot);
+            }
+            else
+            {
+                _pendingSnapshot = snapshot;
+            }
+        }
+
+        private void ApplySnapshot(PitchGpuSnapshot snapshot)
+        {
+            var watch = Stopwatch.StartNew();
+            PitchGpuSnapshotIO.Apply(snapshot, PatternRt, PaintRt, GrassStateRt, _channelRestoreMaterial);
+            GrassDetailDirty = snapshot.Get(GpuLayer.GrassHeight) != null;
+            RebuildPaintMips();
+            watch.Stop();
+            LastRestoreMs = watch.Elapsed.TotalMilliseconds;
+        }
+
+        /// <summary>
+        /// M.8 save: executes any queued stamps, then reads back Pattern,
+        /// Paint mip 0 and — only if today's fine height differs from the
+        /// grid re-seed — RT_GrassState (one synchronous stall).
+        /// </summary>
+        public PitchGpuSnapshot CaptureSnapshot()
+        {
+            var watch = Stopwatch.StartNew();
+            if (_queue.Count > 0)
+            {
+                ExecuteQueuedStamps();
+            }
+            PitchGpuSnapshot snapshot = PitchGpuSnapshotIO.Capture(PatternRt, PaintRt, GrassStateRt, GrassDetailDirty);
+            watch.Stop();
+            LastCaptureMs = watch.Elapsed.TotalMilliseconds;
+            return snapshot;
         }
 
         /// <summary>
@@ -149,6 +217,7 @@ namespace Greenkeeper.Pitch
             Destroy(seedTexture);
             grid.ClearMoistureDirty(); // B was just written from the grid
             grid.ClearDamageDirty();   // ...and G/A
+            GrassDetailDirty = false;  // ...and R
         }
 
         private void TrySyncDamage()
@@ -315,6 +384,10 @@ namespace Greenkeeper.Pitch
         public void EnqueueStamp(in StampRequest stamp)
         {
             _queue.Add(stamp);
+            if (stamp.Target == PitchRenderTarget.GrassState && (stamp.EffectiveMask & ColorWriteMask.Red) != 0)
+            {
+                GrassDetailDirty = true;
+            }
         }
 
         private void LateUpdate()
@@ -330,6 +403,11 @@ namespace Greenkeeper.Pitch
                 return;
             }
 
+            ExecuteQueuedStamps();
+        }
+
+        private void ExecuteQueuedStamps()
+        {
             bool paintedThisFrame = false;
             _stopwatch.Restart();
             _commandBuffer.Clear();
@@ -430,6 +508,10 @@ namespace Greenkeeper.Pitch
             if (_damageSyncMaterial != null)
             {
                 Destroy(_damageSyncMaterial);
+            }
+            if (_channelRestoreMaterial != null)
+            {
+                Destroy(_channelRestoreMaterial);
             }
             if (_damageTexture != null)
             {

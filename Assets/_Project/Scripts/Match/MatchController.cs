@@ -54,6 +54,13 @@ namespace Greenkeeper.Gameplay
             HasContract = contract.IsValid;
         }
 
+        /// <summary>M.8 load: the last match report (morning card / debug HUD continuity).</summary>
+        public void Restore(bool hasPlayedMatch, MatchDamageReport lastReport)
+        {
+            HasPlayedMatch = hasPlayedMatch;
+            LastReport = lastReport;
+        }
+
         public bool IsMatchDay(int day) => HasContract && MatchCalendar.IsMatchDay(day, Contract);
 
         /// <summary>0 on a match day, −1 without a contract.</summary>

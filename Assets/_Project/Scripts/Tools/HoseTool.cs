@@ -79,6 +79,15 @@ namespace Greenkeeper.Tools
             _stepIndex = Mathf.Clamp(_stepIndex, 0, definition.pressureStepsLPerSec.Length - 1);
         }
 
+        /// <summary>M.8 save: index into the definition's pressure steps.</summary>
+        public int PressureStepIndex => _stepIndex;
+
+        /// <summary>M.8 load: restores the pressure step, clamped to the current definition.</summary>
+        public void RestorePressureStep(int stepIndex)
+        {
+            _stepIndex = Mathf.Clamp(stepIndex, 0, HoseDefinition.pressureStepsLPerSec.Length - 1);
+        }
+
         public void CyclePressure(int delta)
         {
             _stepIndex = Mathf.Clamp(_stepIndex + delta, 0, HoseDefinition.pressureStepsLPerSec.Length - 1);

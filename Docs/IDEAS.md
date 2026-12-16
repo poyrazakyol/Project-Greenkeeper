@@ -14,8 +14,8 @@
 | 2026-06-12 | Poyraz | **Kayıt/yükleme kullanıcı akışı:** TDD §9 teknik formatı tanımlıyor ama slot seçimi, otomatik/manuel kayıt, ana menüye dönüş gibi kullanıcı tarafı GDD'de yok. M.8'le birlikte ele alınmalı. |
 | 2026-10-13 | Claude Code | Hortum sesi (sprey hışırtısı, debiye bağlı) — M.3 planında bilinçli ertelendi; `HoseTool.SmoothedSprayRate01` sinyali hazır, M.9 his cilasında değerlendirilir |
 | 2026-11-15 | Poyraz | Ayarlar menüsünde MSAA seçeneği (kapalı/2x/4x) — M.9 |
-| 2026-11-15 | Poyraz | Ayarlar menüsünde FOV kaydırıcısı (M.9), varsayılan 60 |
-| 2026-11-16 | Poyraz | **Stroke kaydının ömrü:** `LinerTool.Strokes` hiç temizlenmiyor; her gün büyüyor (skor maliyeti ve bellek), ve M.8 kaydında kaybolursa yüklemeden sonra çizgi kalemi 0'a düşer (boya PaintCoverage'da durur ama stroke yok). Gün/boya solmasına bağlı budama + TDD §9 Douglas-Peucker kaydı M.8'de ele alınmalı |
+| 2026-11-15 | Poyraz | Ayarlar menüsünde FOV kaydırıcısı (M.9), varsayılan 60 — **M.8b'ye alındı (2026-12-16)** |
+| 2026-11-16 | Poyraz | **Stroke kaydının ömrü:** `LinerTool.Strokes` hiç temizlenmiyor; her gün büyüyor (skor maliyeti ve bellek), ve M.8 kaydında kaybolursa yüklemeden sonra çizgi kalemi 0'a düşer (boya PaintCoverage'da durur ama stroke yok). Gün/boya solmasına bağlı budama + TDD §9 Douglas-Peucker kaydı M.8'de ele alınmalı — **M.8: stroke'lar kayıpsız kaydediliyor (DP yok, skor determinizmi); budama M.9 (Poyraz kararı, 2026-12-16)** |
 | 2026-12-14 | Poyraz | Sabah özeti oyuncu hareket etmeye başlayınca kendiliğinden kapansın (M.9) |
 | 2026-06-12 | Poyraz | **Maç günü risk uyarısı:** saha kötü giderse maç ertelenip itibar kaybı oluyor (GDD), ama oyuncu bu riski önceden nasıl görecek? Bir uyarı/gösterge sistemi gerekebilir. M.4-M.5 denetçi/maç bloklarıyla birlikte değerlendirilmeli. |
 | 2026-12-14 | Claude Code | Maç günü gerçek zamanlı geri sayım + hızlandırma kilidi (TDD §8) — M.5'ten ertelendi (Poyraz kararı); M.9 veya Faz 2 adayı |
@@ -31,3 +31,4 @@
 | 2026-12-15 | Claude Code | **Build riski:** `PitchMoistureSync`, `PitchPaintFade`, `PitchDamageSync` shader'ları `Shader.Find` ile bulunuyor ama GraphicsSettings "Always Included Shaders"da değil — player build'de null dönebilir. ✅ Çözüldü 2026-12-16 (M.6 cilası): Always Included Shaders'a eklendi, `ShaderBuildInclusionTests` koruyor |
 | 2026-12-16 | Poyraz | **M.9 cila — onarım yamasının düz konturu:** taze çim tonu hücre başına yuvarlak stamp'lerden oluşan düz, yonca biçimli bir leke olarak okunuyor (ton kapalıyken 15 mm yama görünmüyor; görünen yalnız ton). Aday çözüm: yama kenarına dünya-uzayı gürültü + yaprak bazlı ton varyasyonu (divot kenarları notuyla birlikte ele alınabilir) |
 | 2026-12-16 | Poyraz | **Kısmi onarımda kel nokta sayısı geçici artıyor:** bir divot ortasından onarılınca 4-komşu kümesi ikiye bölünebiliyor, "Kalan kel nokta" bir anlığına 1 artıyor (ör. 183 → 184 → 183). İstenirse sayım maç sonrası kümelere (başlangıç etiketleri) bağlanabilir — M.9 değerlendirmesi |
+| 2026-12-16 | Claude Code | M.7'nin M.5b'ye alınmayan kalanı — itibar, günlük gider, sarf malzemesi (M.7 M.5b'ye birleştirildi): M.9 denge veya Faz 2 adayı |

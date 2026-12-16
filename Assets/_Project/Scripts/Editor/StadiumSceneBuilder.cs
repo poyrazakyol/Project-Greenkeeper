@@ -92,7 +92,13 @@ namespace Greenkeeper.EditorTools
             "Greenkeeper/PitchPaintFade",
             "Greenkeeper/PitchMoistureSync",
             "Greenkeeper/PitchDamageSync",
+            "Greenkeeper/PitchChannelRestore",
         };
+        // Save/load (M.8a). Public: asset tests load the same paths.
+        public const string SaveRegistryPath = "Assets/_Project/Data/SaveRegistry_Default.asset";
+        public const string SaveRequestedChannelPath = ChannelsDir + "/OnSaveRequested.asset";
+        public const string SaveCompletedChannelPath = ChannelsDir + "/OnSaveCompleted.asset";
+
         public const string EconomyChannelPath = ChannelsDir + "/OnEconomyChanged.asset";
         public const string PurchaseRequestedChannelPath = ChannelsDir + "/OnPurchaseRequested.asset";
         public const string ToolUpgradedChannelPath = ChannelsDir + "/OnToolUpgraded.asset";
@@ -143,6 +149,7 @@ namespace Greenkeeper.EditorTools
             EnsureEconomyAssets();
             EnsureUiAssets();
             EnsureRepairPolishAssets();
+            EnsureSaveAssets();
             EnsureAlwaysIncludedShaders();
             GameObject playerPrefab = CreatePlayerPrefab();
             CreateBootScene();
@@ -407,6 +414,51 @@ namespace Greenkeeper.EditorTools
                 AssetDatabase.SaveAssets();
                 UnityEngine.Debug.Log("[Greenkeeper] Always Included Shaders updated.");
             }
+        }
+
+        /// <summary>
+        /// M.8a save data: the two save channels and the save registry. The
+        /// registry lists every asset a save may name (stadium, contracts,
+        /// all tool definitions incl. Pro); it is derived from the known
+        /// asset paths, so it is refreshed on every build (unlike the tuning
+        /// SOs, it holds no hand-edited values).
+        /// </summary>
+        public static void EnsureSaveAssets()
+        {
+            CreateIfMissing<SaveRequestEventChannelSO>(SaveRequestedChannelPath);
+            CreateIfMissing<SaveCompletedEventChannelSO>(SaveCompletedChannelPath);
+
+            var registry = AssetDatabase.LoadAssetAtPath<SaveRegistrySO>(SaveRegistryPath);
+            if (registry == null)
+            {
+                registry = ScriptableObject.CreateInstance<SaveRegistrySO>();
+                AssetDatabase.CreateAsset(registry, SaveRegistryPath);
+                UnityEngine.Debug.Log("[Greenkeeper] Save registry created at " + SaveRegistryPath);
+            }
+            registry.stadium = LoadRequired<StadiumDefinitionSO>(StadiumDefinitionPath);
+            registry.contracts = new[]
+            {
+                LoadRequired<ContractSO>(ContractTier1Path),
+                LoadRequired<ContractSO>(ContractTier2Path)
+            };
+            registry.mowers = new[]
+            {
+                LoadRequired<ToolDefinitionSO>(MowerDefinitionPath),
+                LoadRequired<ToolDefinitionSO>(MowerProDefinitionPath)
+            };
+            registry.liners = new[]
+            {
+                LoadRequired<LinerToolDefinitionSO>(LinerDefinitionPath),
+                LoadRequired<LinerToolDefinitionSO>(LinerProDefinitionPath)
+            };
+            registry.hoses = new[]
+            {
+                LoadRequired<HoseToolDefinitionSO>(HoseDefinitionPath),
+                LoadRequired<HoseToolDefinitionSO>(HoseProDefinitionPath)
+            };
+            registry.repairTools = new[] { LoadRequired<RepairToolDefinitionSO>(RepairDefinitionPath) };
+            EditorUtility.SetDirty(registry);
+            AssetDatabase.SaveAssets();
         }
 
         private static void CreateIfMissing<T>(string path) where T : ScriptableObject
@@ -1178,6 +1230,31 @@ namespace Greenkeeper.EditorTools
             SetReference(economyHud, "_economy", economy);
             SetReference(economyHud, "_contracts", contract);
             new GameObject("Debug_HudToggle").AddComponent<DebugHudToggle>();
+
+            // Save/load (M.8a): orchestrator like the day-end pipeline (step 3
+            // calls it directly); applies a Continue save before other Starts.
+            SaveController save = new GameObject("SaveController").AddComponent<SaveController>();
+            SetReference(save, "_registry", AssetDatabase.LoadAssetAtPath<SaveRegistrySO>(SaveRegistryPath));
+            SetReference(save, "_timeSystem", timeSystem);
+            SetReference(save, "_pitch", pitchController);
+            SetReference(save, "_bridge", renderBridge);
+            SetReference(save, "_tools", toolController);
+            SetReference(save, "_economy", economy);
+            SetReference(save, "_contracts", contract);
+            SetReference(save, "_match", match);
+            SetReference(save, "_player", player.GetComponent<FirstPersonController>());
+            SetReference(save, "_look", player.GetComponent<MouseLook>());
+            SetReference(save, "_repairTracker", repairTracker);
+            SetReference(save, "_celebration", celebration);
+            SetReference(save, "_saveRequestedChannel",
+                AssetDatabase.LoadAssetAtPath<SaveRequestEventChannelSO>(SaveRequestedChannelPath));
+            SetReference(save, "_saveCompletedChannel",
+                AssetDatabase.LoadAssetAtPath<SaveCompletedEventChannelSO>(SaveCompletedChannelPath));
+            SetReference(dayEndController, "_save", save);
+
+            SaveHud saveHud = new GameObject("Debug_SaveHud").AddComponent<SaveHud>();
+            SetReference(saveHud, "_save", save);
+            SetReference(saveHud, "_bridge", renderBridge);
 
             EditorSceneManager.SaveScene(scene, ScenesDir + "/Stadium.unity");
         }

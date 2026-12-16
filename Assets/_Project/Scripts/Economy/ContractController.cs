@@ -69,10 +69,39 @@ namespace Greenkeeper.Gameplay
 
         private void Start()
         {
-            if (_initialContract != null)
+            // M.8 Continue: the save restored the contract before this Start.
+            if (_initialContract != null && !HasContract)
             {
                 Offer(_initialContract);
             }
+        }
+
+        /// <summary>M.8 save: the promotion offer waiting for running time, if any.</summary>
+        public ContractSO QueuedContract => _queuedContract;
+        public bool QueuedIsPromotion => _queuedIsPromotion;
+
+        /// <summary>
+        /// M.8 load (before Start): reinstates the accepted contract with its
+        /// original StartDay and announces it on OnContractAccepted so the
+        /// match schedule, inspection league and economy rebuild from it — the
+        /// same path as a real acceptance. A queued promotion offer is kept
+        /// and shows once time runs, as it would have.
+        /// </summary>
+        public void Restore(ContractSO active, int startDay, bool isPromotion, ContractSO queued, bool queuedIsPromotion)
+        {
+            if (active == null)
+            {
+                return;
+            }
+            ContractInfo info = active.ToInfo(startDay, isPromotion);
+            _awaitingAcceptance = false;
+            _offeredContract = active;
+            Active = info;
+            ActiveContract = active;
+            HasContract = true;
+            _queuedContract = queued;
+            _queuedIsPromotion = queuedIsPromotion;
+            _acceptedChannel.Raise(info);
         }
 
         private void Update()

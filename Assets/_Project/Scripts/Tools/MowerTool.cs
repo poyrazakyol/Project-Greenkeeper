@@ -67,6 +67,23 @@ namespace Greenkeeper.Tools
             _basketFillL = Mathf.Min(_basketFillL, definition.basketCapacityL);
         }
 
+        /// <summary>M.8 save: index into the definition's cut height steps.</summary>
+        public int HeightStepIndex => _stepIndex;
+
+        /// <summary>M.8 save: clippings in the basket (litres).</summary>
+        public float BasketFillL => _basketFillL;
+
+        /// <summary>
+        /// M.8 load: restores the player-set cut step and the basket, clamped
+        /// to the current definition (call after SetDefinition).
+        /// </summary>
+        public void RestoreRuntime(int heightStepIndex, float basketFillL)
+        {
+            _stepIndex = Mathf.Clamp(heightStepIndex, 0, Definition.cutHeightStepsMm.Length - 1);
+            _basketFillL = Mathf.Clamp(basketFillL, 0f, Definition.basketCapacityL);
+            _emptyHoldSeconds = 0f;
+        }
+
         private static int NearestStep(float[] steps, float value)
         {
             int best = 0;

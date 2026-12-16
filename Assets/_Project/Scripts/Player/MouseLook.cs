@@ -34,6 +34,19 @@ namespace Greenkeeper.Gameplay
             Cursor.visible = true;
         }
 
+        /// <summary>M.8 save: camera pitch in degrees (body yaw is the transform).</summary>
+        public float PitchDeg => _pitch;
+
+        /// <summary>M.8 load: restores the camera pitch.</summary>
+        public void SetPitch(float pitchDeg)
+        {
+            _pitch = Mathf.Clamp(pitchDeg, -_pitchLimit, _pitchLimit);
+            if (_pitchTarget != null)
+            {
+                _pitchTarget.localRotation = Quaternion.Euler(_pitch, 0f, 0f);
+            }
+        }
+
         private void Update()
         {
             Vector2 look = _input.Look.ReadValue<Vector2>() * _sensitivity;

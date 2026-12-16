@@ -44,6 +44,17 @@ namespace Greenkeeper.Core
             _clock.Advance(ScaledDeltaTime, _dayLengthRealSeconds);
         }
 
+        /// <summary>M.8 save: index into the 1x/4x/12x steps.</summary>
+        public int TimeScaleIndex => _scaleIndex;
+
+        /// <summary>M.8 load: day, time of day and speed step as saved (time runs; no modal is open).</summary>
+        public void Restore(int day, float time01, int timeScaleIndex)
+        {
+            _clock = new DayClock { Day = Mathf.Max(1, day), Time01 = Mathf.Clamp01(time01) };
+            _scaleIndex = Mathf.Clamp(timeScaleIndex, 0, TimeScaleSteps.Length - 1);
+            Paused = false;
+        }
+
         public void CycleTimeScale()
         {
             _scaleIndex = (_scaleIndex + 1) % TimeScaleSteps.Length;

@@ -94,6 +94,17 @@ namespace Greenkeeper.Pitch
             TickCount++;
         }
 
+        /// <summary>M.8 save: in-day tick accumulators (game seconds to next tick, fractional evaporation).</summary>
+        public float TickTimer => _tickTimer;
+        public float EvaporationDebt => _evaporationDebt;
+
+        /// <summary>M.8 load: resumes the in-day tick exactly where the save left it.</summary>
+        public void RestoreTickState(float tickTimer, float evaporationDebt)
+        {
+            _tickTimer = Mathf.Max(0f, tickTimer);
+            _evaporationDebt = Mathf.Max(0f, evaporationDebt);
+        }
+
         private void OnDestroy()
         {
             Grid?.Dispose();

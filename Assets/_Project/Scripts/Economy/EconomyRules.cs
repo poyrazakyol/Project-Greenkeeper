@@ -140,6 +140,14 @@ namespace Greenkeeper.Gameplay
             return result;
         }
 
+        /// <summary>M.8 load: puts the saved book back verbatim (values as saved, clamped to sane ranges).</summary>
+        public void Restore(int balance, int streak, int ownedMask)
+        {
+            Balance = Math.Max(0, balance);
+            Streak = Math.Max(0, streak);
+            OwnedMask = ownedMask & 0x7FFFFFFF;
+        }
+
         public void ResetStreak()
         {
             Streak = 0;

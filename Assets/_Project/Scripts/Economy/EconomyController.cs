@@ -164,6 +164,21 @@ namespace Greenkeeper.Gameplay
             _contracts.QueueOffer(contract.nextContract, true);
         }
 
+        /// <summary>M.8 save: a promotion offer was queued and not yet shown.</summary>
+        public bool PromotionQueued => _promotionQueued;
+
+        /// <summary>
+        /// M.8 load: restores the book. Call AFTER the contract restore has
+        /// been announced (acceptance resets the streak). The snapshot is
+        /// published next frame, like after an acceptance.
+        /// </summary>
+        public void Restore(int balance, int streak, int ownedMask, bool promotionQueued)
+        {
+            _ledger.Restore(balance, streak, ownedMask);
+            _promotionQueued = promotionQueued;
+            _refreshPending = true;
+        }
+
         /// <summary>Debug [P] (EconomyHud): adds money.</summary>
         public void DebugAddMoney(int amount)
         {

@@ -221,6 +221,34 @@ namespace Greenkeeper.Gameplay
             }
         }
 
+        /// <summary>M.8 save: 0 Mower, 1 Liner, 2 Hose, 3 Repair.</summary>
+        public int CurrentToolIndex => _currentIndex;
+
+        /// <summary>
+        /// M.8 load, before Start: owned definitions (upgrades included), the
+        /// selected tool and the per-tool settings, plus the liner's stroke
+        /// record. Start then builds the right models, equips the selected
+        /// tool and announces its line guidance as usual.
+        /// </summary>
+        public void RestoreState(ToolDefinitionSO mower, LinerToolDefinitionSO liner, HoseToolDefinitionSO hose,
+            RepairToolDefinitionSO repair, int selectedIndex, int mowerHeightStep, float basketFillL,
+            int hosePressureStep, System.Collections.Generic.IEnumerable<LineStroke> strokes)
+        {
+            Mower.SetDefinition(mower);
+            Liner.SetDefinition(liner);
+            Hose.SetDefinition(hose);
+            if (repair != null && repair != Repair.RepairDefinition)
+            {
+                Repair = new RepairTool(repair);
+                _tools[3] = Repair;
+            }
+            Mower.RestoreRuntime(mowerHeightStep, basketFillL);
+            Hose.RestorePressureStep(hosePressureStep);
+            Liner.RestoreStrokes(strokes);
+            _currentIndex = Mathf.Clamp(selectedIndex, 0, _tools.Length - 1);
+            CurrentTool = _tools[_currentIndex];
+        }
+
         /// <summary>
         /// Ends the current use as if the trigger was released (closes an
         /// open liner stroke). Called before a modal screen suspends input,

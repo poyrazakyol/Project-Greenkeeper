@@ -30,6 +30,20 @@ namespace Greenkeeper.Gameplay
             _tools = GetComponent<ToolController>();
         }
 
+        /// <summary>
+        /// M.8 load: places the player (body yaw only; camera pitch lives on
+        /// MouseLook). The CharacterController is toggled so the move is not
+        /// undone by its cached position.
+        /// </summary>
+        public void Teleport(Vector3 position, float yawDeg)
+        {
+            bool wasEnabled = _controller.enabled;
+            _controller.enabled = false;
+            transform.SetPositionAndRotation(position, Quaternion.Euler(0f, yawDeg, 0f));
+            _controller.enabled = wasEnabled;
+            _verticalVelocity = 0f;
+        }
+
         private void Update()
         {
             Vector2 move = _input.Move.ReadValue<Vector2>();

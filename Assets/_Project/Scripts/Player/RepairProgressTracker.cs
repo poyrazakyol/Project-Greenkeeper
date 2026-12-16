@@ -48,6 +48,16 @@ namespace Greenkeeper.Gameplay
             }
         }
 
+        /// <summary>M.8 save: the day's worst bald-cell count (the HUD percentage base); −1 = not taken yet.</summary>
+        public int ReferenceBaldCells => _referenceBaldCells;
+
+        /// <summary>M.8 load: keeps the repair percentage continuous across a mid-day save.</summary>
+        public void RestoreReference(int referenceBaldCells)
+        {
+            _referenceBaldCells = referenceBaldCells;
+            _lastBaldCells = -1;
+        }
+
         private void OnDayEnded(DayReport report)
         {
             // Overnight erosion and matches change the pitch: re-baseline.

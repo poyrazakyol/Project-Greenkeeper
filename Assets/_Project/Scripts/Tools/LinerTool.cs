@@ -88,6 +88,19 @@ namespace Greenkeeper.Tools
             OnUseReleased(default);
         }
 
+        /// <summary>
+        /// M.8 load: replaces the stroke record with the saved one (the line
+        /// item's scoring input). No stroke is open afterwards.
+        /// </summary>
+        public void RestoreStrokes(IEnumerable<LineStroke> strokes)
+        {
+            ClearStrokes();
+            if (strokes != null)
+            {
+                _strokes.AddRange(strokes);
+            }
+        }
+
         public void ClearStrokes()
         {
             _strokes.Clear();

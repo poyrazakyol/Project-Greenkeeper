@@ -54,6 +54,15 @@ namespace Greenkeeper.Gameplay
             }
         }
 
+        /// <summary>M.8 save: today's completion moment was already celebrated.</summary>
+        public bool Fired => _fired;
+
+        /// <summary>M.8 load: a mid-day save of a finished pitch does not replay the sting.</summary>
+        public void RestoreFired(bool fired)
+        {
+            _fired = fired;
+        }
+
         private void OnDayEnded(Greenkeeper.Core.DayReport report)
         {
             _fired = false; // a new day, a new completion to earn
