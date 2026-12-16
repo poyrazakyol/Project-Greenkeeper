@@ -35,6 +35,17 @@ namespace Greenkeeper.Pitch
 
         public void ClearMoistureDirty() => MoistureDirty = false;
 
+        /// <summary>
+        /// M.6: set by in-day writers of Damage/Health (divot fork, debug damage)
+        /// so the render bridge refreshes RT_GrassState.G/A from this CPU
+        /// authority (same pattern as moisture). The night re-seed clears it.
+        /// </summary>
+        public bool DamageDirty { get; private set; }
+
+        public void MarkDamageDirty() => DamageDirty = true;
+
+        public void ClearDamageDirty() => DamageDirty = false;
+
         public PitchGrid(int width, int height, float cellSize, Vector2 worldOrigin,
             Allocator allocator = Allocator.Persistent)
         {

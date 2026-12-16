@@ -20,6 +20,10 @@ namespace Greenkeeper.Pitch
         public byte ZoneId;          // zone tag (goal area, midfield...) for damage distribution
         public half PatternDirX;     // mowing direction vector (aesthetic scoring)
         public half PatternDirY;
-        public byte _reserved;
+        /// <summary>
+        /// M.6: nights of boosted regrowth left after a divot-fork reseed
+        /// (counterpart of the TDD §4.5 SeedTimer; was _reserved, size unchanged).
+        /// </summary>
+        public byte RegrowthNights;
     }
 }

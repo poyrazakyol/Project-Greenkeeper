@@ -2,6 +2,10 @@
     <Style src="ReportCard.uss" />
     <Style src="Hud.uss" />
     <ui:VisualElement name="hud-root" class="hud-root" picking-mode="Ignore">
+        <ui:VisualElement name="repair-box" class="hud-box hud-repair-box" picking-mode="Ignore">
+            <ui:Label name="repair-progress" text="" class="hud-repair" picking-mode="Ignore" />
+            <ui:Label name="repair-done" text="Saha onarıldı!" class="hud-repair-done" picking-mode="Ignore" />
+        </ui:VisualElement>
         <ui:VisualElement name="hud-box" class="hud-box" picking-mode="Ignore">
             <ui:VisualElement class="hud-balance-row" picking-mode="Ignore">
                 <ui:Label name="change" text="" class="hud-change" picking-mode="Ignore" />

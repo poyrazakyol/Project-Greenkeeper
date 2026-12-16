@@ -12,7 +12,8 @@ namespace Greenkeeper.Pitch
     /// The moisture channel (RT_GrassState.B) is driven from the CPU grid:
     /// whenever the grid's moisture is dirty it is re-uploaded (throttled),
     /// so the screen always reflects the simulation's water, diffusion and
-    /// evaporation included.
+    /// evaporation included. M.6: health and damage (G/A) follow the same
+    /// dirty-flag path while the divot fork repairs.
     /// </summary>
     public sealed class PitchRenderBridge : MonoBehaviour
     {
@@ -44,6 +45,8 @@ namespace Greenkeeper.Pitch
         public double LastBuildExecuteMs { get; private set; }
         /// <summary>CPU cost of the last moisture re-upload (F2 HUD).</summary>
         public double LastMoistureSyncMs { get; private set; }
+        /// <summary>CPU cost of the last health/damage re-upload (M.6 RepairHud).</summary>
+        public double LastDamageSyncMs { get; private set; }
         /// <summary>RT_Paint mip rebuilds since startup (debug: confirms the throttle).</summary>
         public int PaintMipRebuildCount { get; private set; }
 
@@ -72,6 +75,10 @@ namespace Greenkeeper.Pitch
         private CellState[] _cellCopy;
         private byte[] _moistureBytes;
         private float _moistureSyncTimer;
+        private Material _damageSyncMaterial;
+        private Texture2D _damageTexture;
+        private byte[] _damageBytes;
+        private float _damageSyncTimer;
         private bool _paintMipsDirty;
         private float _paintMipTimer;
 
@@ -93,6 +100,7 @@ namespace Greenkeeper.Pitch
             _commandBuffer = new CommandBuffer { name = "Greenkeeper.PitchStamps" };
             _paintFadeMaterial = new Material(Shader.Find("Greenkeeper/PitchPaintFade"));
             _moistureSyncMaterial = new Material(Shader.Find("Greenkeeper/PitchMoistureSync"));
+            _damageSyncMaterial = new Material(Shader.Find("Greenkeeper/PitchDamageSync"));
 
             ClearAllTargets();
 
@@ -140,6 +148,58 @@ namespace Greenkeeper.Pitch
             Graphics.Blit(seedTexture, GrassStateRt);
             Destroy(seedTexture);
             grid.ClearMoistureDirty(); // B was just written from the grid
+            grid.ClearDamageDirty();   // ...and G/A
+        }
+
+        private void TrySyncDamage()
+        {
+            _damageSyncTimer += Time.unscaledDeltaTime;
+            PitchGrid grid = _pitchController != null ? _pitchController.Grid : null;
+            if (grid == null || !grid.DamageDirty || _damageSyncTimer < _moistureSyncIntervalSeconds)
+            {
+                return;
+            }
+            _damageSyncTimer = 0f;
+            SyncDamage(grid);
+        }
+
+        /// <summary>
+        /// M.6: re-uploads CPU health and damage into RT_GrassState.G/A only
+        /// (ColorMask GA) — the mower's fine height (R) and moisture (B) stay.
+        /// Same throttle and CPU authority as the moisture sync.
+        /// </summary>
+        private void SyncDamage(PitchGrid grid)
+        {
+            _syncStopwatch.Restart();
+            int count = grid.CellCount;
+            if (_damageTexture == null)
+            {
+                _damageTexture = new Texture2D(grid.Width, grid.Height, TextureFormat.RG16, false, true)
+                {
+                    name = "DamageSync",
+                    filterMode = FilterMode.Bilinear,
+                    wrapMode = TextureWrapMode.Clamp
+                };
+                _damageBytes = new byte[count * 2];
+            }
+            if (_cellCopy == null || _cellCopy.Length != count)
+            {
+                _cellCopy = new CellState[count];
+            }
+
+            grid.Cells.CopyTo(_cellCopy);
+            for (int i = 0; i < count; i++)
+            {
+                _damageBytes[i * 2] = _cellCopy[i].Health;
+                _damageBytes[i * 2 + 1] = _cellCopy[i].Damage;
+            }
+            _damageTexture.SetPixelData(_damageBytes, 0);
+            _damageTexture.Apply(false);
+            Graphics.Blit(_damageTexture, GrassStateRt, _damageSyncMaterial);
+
+            grid.ClearDamageDirty();
+            _syncStopwatch.Stop();
+            LastDamageSyncMs = _syncStopwatch.Elapsed.TotalMilliseconds;
         }
 
         private void TrySyncMoisture()
@@ -260,6 +320,7 @@ namespace Greenkeeper.Pitch
         private void LateUpdate()
         {
             TrySyncMoisture();
+            TrySyncDamage();
 
             LastStampCount = _queue.Count;
             if (_queue.Count == 0)
@@ -365,6 +426,14 @@ namespace Greenkeeper.Pitch
             if (_moistureTexture != null)
             {
                 Destroy(_moistureTexture);
+            }
+            if (_damageSyncMaterial != null)
+            {
+                Destroy(_damageSyncMaterial);
+            }
+            if (_damageTexture != null)
+            {
+                Destroy(_damageTexture);
             }
             if (_quad != null)
             {

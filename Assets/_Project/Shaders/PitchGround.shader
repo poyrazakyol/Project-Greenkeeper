@@ -56,6 +56,11 @@ Shader "Greenkeeper/PitchGround"
             half _PuddleThreshold;
             half _DryThreshold;
             half4 _MoistureDryColor;
+            // Fresh turf (M.6, globals from GrassRenderer): x = full height01,
+            // y = zero height01, z = strength. Reseeded cells read light green
+            // on the ground too, since 8 mm blades barely show.
+            half4 _FreshTintColor;
+            float4 _FreshTintParams;
             half _WetStart;
             half _WetFull;
             half _WetDarken;
@@ -137,6 +142,8 @@ Shader "Greenkeeper/PitchGround"
                 albedo *= lerp(1.0, _WetDarken, wet); // watered ground reads clearly darker
                 albedo *= _SoilDarken; // ground reads darker than blade tips
                 albedo = lerp(albedo, _DamageColor.rgb, state.a); // mud where damaged
+                half fresh = (1.0 - smoothstep(_FreshTintParams.x, _FreshTintParams.y, state.r)) * (1.0 - state.a);
+                albedo = lerp(albedo, _FreshTintColor.rgb * _SoilDarken, fresh * _FreshTintParams.z);
 
                 // Wet soil/grass base: deeper, more saturated (never lighter).
                 half luma = dot(albedo, half3(0.299, 0.587, 0.114));

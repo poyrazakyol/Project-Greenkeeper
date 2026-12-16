@@ -28,6 +28,8 @@ namespace Greenkeeper.Gameplay
         public InputAction ToolWheel { get; private set; }
         public InputAction EndDay { get; private set; }
         public InputAction TimeScale { get; private set; }
+        /// <summary>M.6: direct tool selection, 1–4 (Mower, Liner, Hose, Repair); Q still cycles.</summary>
+        public InputAction[] ToolSlots { get; private set; }
 
         /// <summary>True while a modal screen suspends player input.</summary>
         public bool ModalOpen { get; private set; }
@@ -46,6 +48,13 @@ namespace Greenkeeper.Gameplay
             ToolWheel = _playerMap.FindAction("ToolWheel", throwIfNotFound: true);
             EndDay = _playerMap.FindAction("EndDay", throwIfNotFound: true);
             TimeScale = _playerMap.FindAction("TimeScale", throwIfNotFound: true);
+            ToolSlots = new[]
+            {
+                _playerMap.FindAction("ToolSlot1", throwIfNotFound: true),
+                _playerMap.FindAction("ToolSlot2", throwIfNotFound: true),
+                _playerMap.FindAction("ToolSlot3", throwIfNotFound: true),
+                _playerMap.FindAction("ToolSlot4", throwIfNotFound: true)
+            };
         }
 
         private void OnEnable()

@@ -27,14 +27,21 @@ namespace Greenkeeper.Pitch
         /// <summary>Cells whose DAY-END moisture (before overnight dew) is below this count as "dried" in the report.</summary>
         public float DriedMoistureThreshold;
         public float PaintFadePerDay;
+        /// <summary>
+        /// M.6: growth multiplier for cells with RegrowthNights &gt; 0 (reseeded by
+        /// the divot fork). Values below 1 (incl. the struct default 0) mean 1.
+        /// </summary>
+        public float RegrowthGrowthMultiplier;
     }
 
     /// <summary>
     /// Pure, seeded day-end simulation (TDD §3.4): growth = f(health,
     /// moisture, season) with deterministic per-cell jitter, overnight
     /// moisture equalization, paint fade. Same grid + same seed = identical
-    /// result (save/load and test guarantee). Fertilizer (Phase 2), seed
-    /// germination and neglect erosion (M.6) are intentionally absent.
+    /// result (save/load and test guarantee). Fertilizer (Phase 2) and seed
+    /// germination are intentionally absent. M.6: reseeded cells (RegrowthNights
+    /// &gt; 0) grow faster and count their nights down; neglect erosion is a
+    /// separate pure pass (PitchNeglectErosion) the pipeline runs first.
     /// </summary>
     public static class PitchDayEndSimulation
     {
@@ -53,6 +60,11 @@ namespace Greenkeeper.Pitch
                 float moistureFactor = MoistureGrowthFactor(cell.Moisture, p.MoistureLowOpt, p.MoistureHighOpt);
                 float jitter = 1f + (Hash01((uint)i, daySeed) * 2f - 1f) * p.GrowthJitterFraction;
                 float growthMm = p.BaseGrowthMmPerDay * p.SeasonMultiplier * health01 * moistureFactor * jitter;
+                if (cell.RegrowthNights > 0)
+                {
+                    growthMm *= math.max(1f, p.RegrowthGrowthMultiplier);
+                    cell.RegrowthNights--;
+                }
 
                 float oldHeight = cell.GrassHeightMm;
                 float newHeight = math.min(p.MaxGrassHeightMm, oldHeight + growthMm);

@@ -9,7 +9,9 @@ namespace Greenkeeper.Gameplay
     /// Player-side tool host (TDD §4.1): owns the tool lifecycle, builds a
     /// ToolContext per frame and routes input to the current tool. M.2 adds a
     /// second tool (liner); Q (ToolWheel) cycles mower↔liner — a real radial
-    /// wheel + OnToolChanged channel arrive at M.9. Scene references
+    /// wheel + OnToolChanged channel arrive at M.9. M.6: fourth tool (divot
+    /// fork), Q cycles Mower → Liner → Hose → Repair and keys 1–4 select
+    /// directly. Scene references
     /// (_pitch/_bridge) are wired on the scene instance by the builder.
     /// </summary>
     [RequireComponent(typeof(PlayerInputProvider))]
@@ -20,6 +22,20 @@ namespace Greenkeeper.Gameplay
         [SerializeField] private ToolDefinitionSO _mowerDefinition;
         [SerializeField] private LinerToolDefinitionSO _linerDefinition;
         [SerializeField] private HoseToolDefinitionSO _hoseDefinition;
+        [Tooltip("M.6 divot fork.")]
+        [SerializeField] private RepairToolDefinitionSO _repairDefinition;
+        [Header("Divot fork visual (M.6)")]
+        [Tooltip("Fork root (tine tips) in the player's hand, local to the player.")]
+        [SerializeField] private Vector3 _forkHandLocalPosition = new Vector3(0.3f, 0.25f, 1.0f);
+        [Tooltip("Fork tilt in hand (deg about X; negative leans the handle back to the hand, tines forward-down).")]
+        [SerializeField] private float _forkHandTiltDeg = -40f;
+        [Tooltip("Depth the tines sink per poke while repairing (m).")]
+        [SerializeField] private float _forkPokeDepthM = 0.12f;
+        [Tooltip("Wind-up height above the aim point before each stab (m).")]
+        [SerializeField] private float _forkPokeLiftM = 0.08f;
+        [Tooltip("Overshoot above the aim point when the fork is pulled out (m).")]
+        [SerializeField] private float _forkPokeRecoilM = 0.04f;
+        [SerializeField] private float _forkPokePeriodSeconds = 0.45f;
         [Tooltip("Announces the equipped tool's line guidance strength (0 when it is not a liner) — M.3.5.")]
         [SerializeField] private FloatEventChannelSO _lineGuidanceChannel;
         [Tooltip("M.5b: shop purchases arrive here; the payload is the upgrade's tool definition.")]
@@ -28,16 +44,27 @@ namespace Greenkeeper.Gameplay
         public MowerTool Mower { get; private set; }
         public LinerTool Liner { get; private set; }
         public HoseTool Hose { get; private set; }
+        public RepairTool Repair { get; private set; }
         public ITool CurrentTool { get; private set; }
         public bool MowerActive => CurrentTool == Mower;
         public bool HoseActive => CurrentTool == Hose;
+        public bool RepairActive => CurrentTool == Repair;
+
+        /// <summary>True on the frame the fork poke reaches full depth (M.6 polish) — the poke sound fires here.</summary>
+        public bool ForkStruckThisFrame { get; private set; }
+
+        /// <summary>Seconds per fork poke cycle (visual + sound cadence).</summary>
+        public float ForkPokePeriodSeconds => _forkPokePeriodSeconds;
+
+        private float _forkPokeTime;
         /// <summary>M.5b: walk/sprint multiplier of the equipped tool's definition (Pro equipment pushes easier).</summary>
         public float CurrentMoveSpeedMultiplier =>
             CurrentTool == Mower ? Mower.Definition.moveSpeedMultiplier
             : CurrentTool == Liner ? Liner.LinerDefinition.moveSpeedMultiplier
-            : Hose.HoseDefinition.moveSpeedMultiplier;
+            : CurrentTool == Hose ? Hose.HoseDefinition.moveSpeedMultiplier
+            : Repair.RepairDefinition.moveSpeedMultiplier;
         public string CurrentToolName =>
-            CurrentTool == Mower ? "Mower" : CurrentTool == Liner ? "Liner" : "Hose";
+            CurrentTool == Mower ? "Mower" : CurrentTool == Liner ? "Liner" : CurrentTool == Hose ? "Hose" : "Repair";
 
         private PlayerInputProvider _input;
         private ITool[] _tools;
@@ -45,6 +72,7 @@ namespace Greenkeeper.Gameplay
         private Transform _mowerVisual;
         private Transform _linerVisual;
         private Transform _hoseVisual;
+        private Transform _repairVisual;
         private Camera _camera;
         // Base models (M.5b): an upgrade without its own model keeps these.
         private GameObject _baseMowerPrefab;
@@ -61,7 +89,8 @@ namespace Greenkeeper.Gameplay
             Mower = new MowerTool(_mowerDefinition);
             Liner = new LinerTool(_linerDefinition);
             Hose = new HoseTool(_hoseDefinition);
-            _tools = new ITool[] { Mower, Liner, Hose };
+            Repair = new RepairTool(_repairDefinition);
+            _tools = new ITool[] { Mower, Liner, Hose, Repair };
             CurrentTool = Mower;
             _baseMowerPrefab = _mowerDefinition.modelPrefab;
             _baseLinerPrefab = _linerDefinition.modelPrefab;
@@ -133,6 +162,7 @@ namespace Greenkeeper.Gameplay
             _mowerVisual = BuildMowerVisual();
             _linerVisual = BuildLinerVisual();
             _hoseVisual = BuildHoseVisual();
+            _repairVisual = BuildRepairVisual();
             CurrentTool.OnEquip(BuildContext());
             ApplyVisualForCurrentTool();
             RaiseLineGuidance();
@@ -145,6 +175,14 @@ namespace Greenkeeper.Gameplay
             if (_input.ToolWheel.WasPressedThisFrame())
             {
                 CycleTool(ctx);
+            }
+            for (int slot = 0; slot < _input.ToolSlots.Length && slot < _tools.Length; slot++)
+            {
+                if (_input.ToolSlots[slot].WasPressedThisFrame())
+                {
+                    SelectTool(slot, ctx);
+                    break;
+                }
             }
 
             if (MowerActive)
@@ -171,6 +209,15 @@ namespace Greenkeeper.Gameplay
             else if (_input.UseTool.WasReleasedThisFrame())
             {
                 CurrentTool.OnUseReleased(ctx);
+            }
+
+            if (RepairActive)
+            {
+                if (!_input.UseTool.IsPressed())
+                {
+                    Repair.UpdateAim(ctx); // HUD readout while just looking
+                }
+                UpdateForkVisual();
             }
         }
 
@@ -208,9 +255,25 @@ namespace Greenkeeper.Gameplay
 
         private void CycleTool(in ToolContext ctx)
         {
+            SelectTool((_currentIndex + 1) % _tools.Length, ctx);
+        }
+
+        /// <summary>
+        /// Equips tool <paramref name="index"/> (0 Mower, 1 Liner, 2 Hose, 3
+        /// Repair) — keys 1–4 (M.6) and the Q cycle share this path.
+        /// Re-selecting the equipped tool does nothing.
+        /// </summary>
+        public void SelectTool(int index) => SelectTool(index, BuildContext());
+
+        public void SelectTool(int index, in ToolContext ctx)
+        {
+            if (index < 0 || index >= _tools.Length || index == _currentIndex)
+            {
+                return;
+            }
             CurrentTool.OnUseReleased(ctx); // close any active stroke
             CurrentTool.OnUnequip();
-            _currentIndex = (_currentIndex + 1) % _tools.Length;
+            _currentIndex = index;
             CurrentTool = _tools[_currentIndex];
             CurrentTool.OnEquip(ctx);
             ApplyVisualForCurrentTool();
@@ -243,6 +306,10 @@ namespace Greenkeeper.Gameplay
             if (_hoseVisual != null)
             {
                 _hoseVisual.gameObject.SetActive(CurrentTool == Hose);
+            }
+            if (_repairVisual != null)
+            {
+                _repairVisual.gameObject.SetActive(CurrentTool == Repair);
             }
         }
 
@@ -299,6 +366,62 @@ namespace Greenkeeper.Gameplay
             return prefab == null
                 ? BuildPlaceholderHoseVisual()
                 : InstantiateVisual(prefab, "HoseVisual", new Vector3(0.25f, 1.2f, 0.4f));
+        }
+
+        /// <summary>
+        /// Divot fork (M.6): model from the definition, else the primitive
+        /// placeholder (ASSET_LIST #7 pending). The prefab root is the tine
+        /// tips, so the same transform can be planted at the aim point.
+        /// </summary>
+        private Transform BuildRepairVisual()
+        {
+            GameObject prefab = Repair.RepairDefinition.modelPrefab;
+            return prefab == null
+                ? BuildPlaceholderRepairVisual()
+                : InstantiateVisual(prefab, "RepairVisual", _forkHandLocalPosition);
+        }
+
+        /// <summary>
+        /// Fork placement (visual only): in hand while idle; while the trigger
+        /// is held with a valid aim the tines stand on the aim point and poke
+        /// into the ground.
+        /// </summary>
+        private void UpdateForkVisual()
+        {
+            ForkStruckThisFrame = false;
+            bool poking = Repair.IsRepairing && (Repair.RepairedThisFrame || Repair.SmoothedRepairRate01 > 0.1f);
+            if (poking)
+            {
+                float previous = _forkPokeTime;
+                _forkPokeTime += Time.deltaTime;
+                ForkStruckThisFrame = ForkPokeAnimation.CrossedStrike(previous, _forkPokeTime, _forkPokePeriodSeconds);
+            }
+            else
+            {
+                _forkPokeTime = 0f; // the next poke starts with a fresh wind-up
+            }
+            if (_repairVisual == null)
+            {
+                return;
+            }
+
+            if (Repair.IsRepairing)
+            {
+                float phase = _forkPokeTime / Mathf.Max(_forkPokePeriodSeconds, 0.05f);
+                ForkPokeAnimation.Evaluate(phase, _forkPokeDepthM, _forkPokeLiftM, _forkPokeRecoilM,
+                    out float offsetY, out float tiltDeg);
+                _repairVisual.position = Repair.AimPoint + Vector3.up * offsetY;
+                Vector3 toPlayer = transform.position - Repair.AimPoint;
+                toPlayer.y = 0f;
+                _repairVisual.rotation = toPlayer.sqrMagnitude > 1e-4f
+                    ? Quaternion.LookRotation(-toPlayer.normalized, Vector3.up) * Quaternion.Euler(-15f + tiltDeg, 0f, 0f)
+                    : transform.rotation;
+            }
+            else
+            {
+                _repairVisual.localPosition = _forkHandLocalPosition;
+                _repairVisual.localRotation = Quaternion.Euler(_forkHandTiltDeg, 0f, 0f);
+            }
         }
 
         private Transform InstantiateVisual(GameObject prefab, string name, Vector3 localPosition)
@@ -360,6 +483,43 @@ namespace Greenkeeper.Gameplay
             handle.transform.localRotation = Quaternion.Euler(35f, 0f, 0f);
             handle.transform.localScale = new Vector3(0.05f, 0.45f, 0.05f);
 
+            return root;
+        }
+
+        /// <summary>
+        /// Primitive divot fork: a handle and two tines; the root sits at the
+        /// tine tips (TDD §4.5 placeholder until the Tripo model, ASSET_LIST #7).
+        /// </summary>
+        private Transform BuildPlaceholderRepairVisual()
+        {
+            var root = new GameObject("RepairVisual_Placeholder").transform;
+            root.SetParent(transform, false);
+            root.localPosition = _forkHandLocalPosition;
+            root.localRotation = Quaternion.Euler(_forkHandTiltDeg, 0f, 0f);
+
+            GameObject handle = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            Destroy(handle.GetComponent<Collider>());
+            handle.name = "Handle";
+            handle.transform.SetParent(root, false);
+            handle.transform.localPosition = new Vector3(0f, 0.5f, 0f);
+            handle.transform.localScale = new Vector3(0.03f, 0.35f, 0.03f);
+
+            GameObject head = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            Destroy(head.GetComponent<Collider>());
+            head.name = "Head";
+            head.transform.SetParent(root, false);
+            head.transform.localPosition = new Vector3(0f, 0.15f, 0f);
+            head.transform.localScale = new Vector3(0.07f, 0.02f, 0.02f);
+
+            for (int i = 0; i < 2; i++)
+            {
+                GameObject tine = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                Destroy(tine.GetComponent<Collider>());
+                tine.name = "Tine" + i;
+                tine.transform.SetParent(root, false);
+                tine.transform.localPosition = new Vector3(i == 0 ? -0.025f : 0.025f, 0.07f, 0f);
+                tine.transform.localScale = new Vector3(0.008f, 0.14f, 0.008f);
+            }
             return root;
         }
 

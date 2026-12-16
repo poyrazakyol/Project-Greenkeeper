@@ -45,6 +45,15 @@ namespace Greenkeeper.Pitch
         [Tooltip("RT damage channel value above which a blade is culled (bald spot).")]
         [Range(0f, 1f)] public float damageDiscardThreshold = 0.5f;
 
+        [Header("Fresh turf (M.6 — re-laid grass reads short and light green)")]
+        [Tooltip("Light green of new turf. Keyed on grass height: full at or below freshTintFullMm, gone at freshTintZeroMm.")]
+        public Color freshTintColor = new Color(0.52f, 0.80f, 0.30f);
+        [Range(0f, 1f)] public float freshTintStrength = 0.3f;
+        [Tooltip("Grass height (mm) at or below which the fresh tint is complete. Re-laid turf starts at the divot fork's regrowHeightMm (15 mm → half tint).")]
+        [Range(0f, 60f)] public float freshTintFullMm = 10f;
+        [Tooltip("Grass height (mm) where the fresh tint has faded out (boosted regrowth passes it in ~3 nights). Grass mown at 10–15 mm reads slightly lighter too (accepted).")]
+        [Range(0f, 60f)] public float freshTintZeroMm = 20f;
+
         [Header("Moisture dose visuals (M.3, TDD §4.4, GDD §3.1.4)")]
         [Tooltip("Moisture (0-1) above which standing water patches form on the ground.")]
         [Range(0f, 1f)] public float puddleThreshold = 0.85f;

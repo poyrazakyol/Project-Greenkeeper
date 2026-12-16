@@ -149,5 +149,43 @@ namespace Greenkeeper.Tests
             // Cell 0 grows +2, cell 1 (health 0) grows 0 -> average 1.
             Assert.That(report.AverageGrowthMm, Is.EqualTo(1f).Within(0.05f));
         }
+
+        [Test]
+        public void Run_RegrowthCounter_BoostsGrowthAndCountsDown()
+        {
+            var p = DefaultParams();
+            p.RegrowthGrowthMultiplier = 4f;
+            CellState fresh = Cell(8f, 100, 55);
+            fresh.RegrowthNights = 2;
+            using NativeArray<CellState> cells = MakeCells(fresh, Cell(8f, 100, 55));
+
+            PitchDayEndSimulation.Run(cells, p, 1u);
+            Assert.That((float)cells[0].GrassHeightMm, Is.EqualTo(16f).Within(0.05f), "Reseeded turf grows ×4 (2 mm × 4).");
+            Assert.That((float)cells[1].GrassHeightMm, Is.EqualTo(10f).Within(0.05f), "Ordinary cell grows normally.");
+            Assert.That(cells[0].RegrowthNights, Is.EqualTo(1));
+
+            PitchDayEndSimulation.Run(cells, p, 2u);
+            Assert.That(cells[0].RegrowthNights, Is.EqualTo(0));
+            Assert.That((float)cells[0].GrassHeightMm, Is.EqualTo(24f).Within(0.05f));
+
+            PitchDayEndSimulation.Run(cells, p, 3u);
+            Assert.That(cells[0].RegrowthNights, Is.EqualTo(0), "The counter stops at zero.");
+            Assert.That((float)cells[0].GrassHeightMm, Is.EqualTo(26f).Within(0.05f), "Back to normal growth once the counter runs out.");
+        }
+
+        [Test]
+        public void Run_RegrowthMultiplierUnset_KeepsPreviousBehaviour()
+        {
+            // DayEndParams built without the M.6 field (struct default 0) must
+            // grow a counted cell exactly like before (multiplier treated as 1).
+            CellState fresh = Cell(30f, 100, 55);
+            fresh.RegrowthNights = 3;
+            using NativeArray<CellState> cells = MakeCells(fresh);
+
+            PitchDayEndSimulation.Run(cells, DefaultParams(), 1u);
+
+            Assert.That((float)cells[0].GrassHeightMm, Is.EqualTo(32f).Within(0.05f));
+            Assert.That(cells[0].RegrowthNights, Is.EqualTo(2));
+        }
     }
 }

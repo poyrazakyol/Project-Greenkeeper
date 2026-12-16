@@ -122,6 +122,104 @@ namespace Greenkeeper.Gameplay
             return samples;
         }
 
+        /// <summary>
+        /// Soil rustle (M.6 divot fork poke fallback; used only when the
+        /// definition has no pokeClip): a short burst of band-passed noise
+        /// (~1–4 kHz, no low body — turf hisses, it does not thud) with a fast
+        /// attack and exponential decay, plus a few seeded micro-crackles
+        /// (granular) for grit. Deterministic per seed, starts and ends silent.
+        /// </summary>
+        public static float[] GenerateSoilCrunchSamples(float seconds = 0.12f, uint seed = 0x2545F491u, int sampleRate = SampleRate)
+        {
+            int count = Mathf.Max(1, Mathf.RoundToInt(seconds * sampleRate));
+            uint noiseState = seed == 0 ? 1u : seed;
+
+            // Source: decaying noise + sparse crackle grains.
+            var source = new float[count];
+            for (int i = 0; i < count; i++)
+            {
+                float t = i / (float)sampleRate;
+                float attack = Mathf.Clamp01(t / 0.002f);
+                float decay = Mathf.Exp(-t / (seconds * 0.25f));
+                source[i] = (NextNoise(ref noiseState) * 2f - 1f) * attack * decay;
+            }
+            int grains = 6 + (int)(NextNoise(ref noiseState) * 5f);
+            int grainLength = Mathf.Max(1, Mathf.RoundToInt(0.0015f * sampleRate));
+            for (int g = 0; g < grains; g++)
+            {
+                float u = NextNoise(ref noiseState);
+                int start = Mathf.RoundToInt(u * u * 0.8f * count); // denser early
+                float amplitude = 0.8f + 0.8f * NextNoise(ref noiseState);
+                for (int k = 0; k < grainLength && start + k < count; k++)
+                {
+                    float env = 1f - k / (float)grainLength;
+                    source[start + k] += (NextNoise(ref noiseState) * 2f - 1f) * amplitude * env * env;
+                }
+            }
+
+            // Band-pass: two one-pole high-passes at ~1 kHz, three low-passes at ~4 kHz.
+            float hpAlpha = 1f - Mathf.Exp(-2f * Mathf.PI * 1000f / sampleRate);
+            float lpAlpha = 1f - Mathf.Exp(-2f * Mathf.PI * 4000f / sampleRate);
+            float hp1 = 0f, hp2 = 0f, lp1 = 0f, lp2 = 0f, lp3 = 0f;
+            var samples = new float[count];
+            float peak = 0f;
+            for (int i = 0; i < count; i++)
+            {
+                hp1 += hpAlpha * (source[i] - hp1);
+                float h1 = source[i] - hp1;
+                hp2 += hpAlpha * (h1 - hp2);
+                float h2 = h1 - hp2;
+                lp1 += lpAlpha * (h2 - lp1);
+                lp2 += lpAlpha * (lp1 - lp2);
+                lp3 += lpAlpha * (lp2 - lp3);
+                samples[i] = lp3;
+                peak = Mathf.Max(peak, Mathf.Abs(lp3));
+            }
+
+            // Normalise to a soft peak and fade the tail to exact silence.
+            float gain = peak > 1e-6f ? 0.4f / peak : 0f;
+            int fade = Mathf.Max(1, Mathf.RoundToInt(0.01f * sampleRate));
+            for (int i = 0; i < count; i++)
+            {
+                float tail = Mathf.Clamp01((count - 1 - i) / (float)fade);
+                samples[i] = Mathf.Clamp(samples[i] * gain * tail, -1f, 1f);
+            }
+            return samples;
+        }
+
+        /// <summary>
+        /// Repair-complete chime (M.6 polish): two bright, bell-like notes
+        /// rising a fifth (A5 → E6) with a soft octave partial — clearly
+        /// brighter than the 330 Hz per-spot tick, shorter than the mow sting.
+        /// </summary>
+        public static float[] GenerateChimeSamples(int sampleRate = SampleRate)
+        {
+            float[] notesHz = { 880f, 1318.51f };
+            const float noteSpacing = 0.1f;
+            const float noteLength = 0.42f;
+            float total = noteSpacing * (notesHz.Length - 1) + noteLength;
+
+            int count = Mathf.RoundToInt(total * sampleRate);
+            var samples = new float[count];
+            for (int n = 0; n < notesHz.Length; n++)
+            {
+                int start = Mathf.RoundToInt(n * noteSpacing * sampleRate);
+                int length = Mathf.Min(Mathf.RoundToInt(noteLength * sampleRate), count - start);
+                for (int i = 0; i < length; i++)
+                {
+                    float t = i / (float)sampleRate;
+                    float envelope = Mathf.Clamp01(t / 0.006f) * Mathf.Exp(-t / 0.12f) * (1f - t / noteLength);
+                    float w = 2f * Mathf.PI * notesHz[n] * t;
+                    samples[start + i] += (Mathf.Sin(w) + 0.35f * Mathf.Sin(2f * w)) * envelope * 0.28f;
+                }
+            }
+            for (int i = 0; i < count; i++)
+            {
+                samples[i] = Mathf.Clamp(samples[i], -1f, 1f);
+            }
+            return samples;
+        }
+
         public static AudioClip CreateClip(string clipName, float[] samples, int sampleRate = SampleRate)
         {
             var clip = AudioClip.Create(clipName, samples.Length, 1, sampleRate, false);

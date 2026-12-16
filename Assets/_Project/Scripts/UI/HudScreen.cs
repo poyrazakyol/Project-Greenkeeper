@@ -16,12 +16,20 @@ namespace Greenkeeper.UI
         [SerializeField] private UIDocument _document;
         [SerializeField] private EconomyEventChannelSO _economyChannel;
         [SerializeField] private ContractEventChannelSO _contractAcceptedChannel;
+        [Tooltip("M.6 polish: repair progress while the divot fork is equipped.")]
+        [SerializeField] private RepairProgressEventChannelSO _repairProgressChannel;
         [Tooltip("Seconds the balance change stays visible.")]
         [SerializeField] private float _changeFlashSeconds = 4f;
+        [Tooltip("Seconds \"Saha onarıldı!\" stays visible after the last bald spot is repaired.")]
+        [SerializeField] private float _repairDoneSeconds = 4f;
 
         private Label _balance;
         private Label _change;
         private Label _contract;
+        private VisualElement _repairBox;
+        private Label _repairProgress;
+        private Label _repairDone;
+        private float _repairDoneHideTime = -1f;
         private float _changeHideTime;
         private EconomyDelta _economy;
         private ContractInfo _contractInfo;
@@ -30,6 +38,9 @@ namespace Greenkeeper.UI
         /// <summary>Text currently shown, for verification drivers.</summary>
         public string BalanceText => _balance != null ? _balance.text : "";
         public string ContractText => _contract != null ? _contract.text : "";
+        public string RepairText => _repairProgress != null ? _repairProgress.text : "";
+        public bool RepairShown => _repairBox != null && _repairBox.ClassListContains("hud-repair-box--shown");
+        public bool RepairDoneShown => _repairDone != null && _repairDone.ClassListContains("hud-repair-done--shown");
 
         private void OnEnable()
         {
@@ -40,6 +51,10 @@ namespace Greenkeeper.UI
             if (_contractAcceptedChannel != null)
             {
                 _contractAcceptedChannel.Subscribe(OnContractAccepted);
+            }
+            if (_repairProgressChannel != null)
+            {
+                _repairProgressChannel.Subscribe(OnRepairProgress);
             }
         }
 
@@ -52,6 +67,10 @@ namespace Greenkeeper.UI
             if (_contractAcceptedChannel != null)
             {
                 _contractAcceptedChannel.Unsubscribe(OnContractAccepted);
+            }
+            if (_repairProgressChannel != null)
+            {
+                _repairProgressChannel.Unsubscribe(OnRepairProgress);
             }
             _balance = null;
         }
@@ -80,6 +99,9 @@ namespace Greenkeeper.UI
             _balance = root.Q<Label>("balance");
             _change = root.Q<Label>("change");
             _contract = root.Q<Label>("contract");
+            _repairBox = root.Q<VisualElement>("repair-box");
+            _repairProgress = root.Q<Label>("repair-progress");
+            _repairDone = root.Q<Label>("repair-done");
             _change.text = "";
             return true;
         }
@@ -96,6 +118,26 @@ namespace Greenkeeper.UI
             Refresh();
         }
 
+        private void OnRepairProgress(RepairProgress progress)
+        {
+            if (!Bind() || _repairBox == null)
+            {
+                return;
+            }
+            _repairBox.EnableInClassList("hud-repair-box--shown", progress.Active);
+            if (!progress.Active)
+            {
+                return;
+            }
+            int percent = UnityEngine.Mathf.FloorToInt(progress.Progress01 * 100f);
+            _repairProgress.text = $"Saha onarımı %{percent} · Kalan kel nokta: {progress.BaldSpots}";
+            if (progress.JustCompleted)
+            {
+                _repairDone.EnableInClassList("hud-repair-done--shown", true);
+                _repairDoneHideTime = Time.unscaledTime + _repairDoneSeconds;
+            }
+        }
+
         private void OnContractAccepted(ContractInfo info)
         {
             _contractInfo = info;
@@ -108,6 +150,11 @@ namespace Greenkeeper.UI
             if (_change != null && _change.text.Length > 0 && Time.unscaledTime >= _changeHideTime)
             {
                 _change.text = "";
+            }
+            if (_repairDoneHideTime >= 0f && Time.unscaledTime >= _repairDoneHideTime)
+            {
+                _repairDoneHideTime = -1f;
+                _repairDone?.EnableInClassList("hud-repair-done--shown", false);
             }
         }
 

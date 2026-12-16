@@ -23,5 +23,11 @@ namespace Greenkeeper.Core
 
         /// <summary>M.5a: a match was played on <see cref="Day"/> (its report arrived on OnMatchFinished).</summary>
         public bool MatchPlayed;
+
+        /// <summary>M.6: unrepaired damaged cells that grew overnight (neglect erosion).</summary>
+        public int ErodedCellCount;
+
+        /// <summary>M.6: cells newly damaged by erosion spreading from a neighbour.</summary>
+        public int ErosionSpreadCellCount;
     }
 }

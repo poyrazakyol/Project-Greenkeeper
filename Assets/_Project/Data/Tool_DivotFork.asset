@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b917d85d2066e73498307a558df89a5e, type: 3}
+  m_Name: Tool_DivotFork
+  m_EditorClassIdentifier: Greenkeeper.Tools::Greenkeeper.Tools.RepairToolDefinitionSO
+  toolName: Divot Fork
+  maxRangeM: 3.5
+  repairRadiusM: 0.7
+  repairRatePerSec: 90
+  reseedAboveDamage: 50
+  regrowHeightMm: 15
+  regrowthNights: 4
+  healthFloorOnRepair: 70
+  pokeClip: {fileID: 8300000, guid: c07fd23da5139aa4f9623d2dc96ac903, type: 3}
+  completeClip: {fileID: 0}
+  moveSpeedMultiplier: 1
+  modelPrefab: {fileID: 0}
+  unlockTier: 1
+  price: 0

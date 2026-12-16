@@ -108,6 +108,12 @@ namespace Greenkeeper.Pitch
             Shader.SetGlobalFloat("_PuddleThreshold", _settings.puddleThreshold);
             Shader.SetGlobalFloat("_DryThreshold", _settings.dryThreshold);
             Shader.SetGlobalColor("_MoistureDryColor", _settings.moistureDryColor);
+            // Fresh turf tint (M.6): height-keyed, normalized like RT_GrassState.R.
+            Shader.SetGlobalColor("_FreshTintColor", _settings.freshTintColor);
+            Shader.SetGlobalVector("_FreshTintParams", new Vector4(
+                _settings.freshTintFullMm / GrassStateEncoding.MaxGrassHeightMm,
+                Mathf.Max(_settings.freshTintZeroMm, _settings.freshTintFullMm + 0.5f) / GrassStateEncoding.MaxGrassHeightMm,
+                _settings.freshTintStrength, 0f));
             Shader.SetGlobalFloat("_WetStart", _settings.wetStart);
             // Guard against an inverted/zero-width ramp from inspector edits.
             Shader.SetGlobalFloat("_WetFull", Mathf.Max(_settings.wetFull, _settings.wetStart + 0.01f));

@@ -23,7 +23,7 @@ namespace Greenkeeper.Tests
                 ZoneId = 3,
                 PatternDirX = (half)0.7f,
                 PatternDirY = (half)(-0.7f),
-                _reserved = 0
+                RegrowthNights = 0
             };
         }
 

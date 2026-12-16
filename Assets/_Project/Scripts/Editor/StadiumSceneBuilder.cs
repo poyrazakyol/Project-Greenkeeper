@@ -75,6 +75,24 @@ namespace Greenkeeper.EditorTools
         public const string MowerProDefinitionPath = "Assets/_Project/Data/Tool_PushMower_Pro.asset";
         public const string LinerProDefinitionPath = "Assets/_Project/Data/Tool_PushLiner_Pro.asset";
         public const string HoseProDefinitionPath = "Assets/_Project/Data/Tool_PushHose_Pro.asset";
+
+        // Repair (M.6). Public: asset tests load the same path.
+        public const string RepairDefinitionPath = "Assets/_Project/Data/Tool_DivotFork.asset";
+        public const string GrowthProfileAssetPath = GrowthProfilePath;
+        public const string RepairProgressChannelPath = ChannelsDir + "/OnRepairProgress.asset";
+        public const string RepairBurstMaterialPath = "Assets/_Project/Art/Materials/M_RepairBurst.mat";
+
+        /// <summary>
+        /// Runtime shaders created only via Shader.Find (no material or field
+        /// references them), so a player build strips them unless they are in
+        /// GraphicsSettings' Always Included Shaders (M.6 polish).
+        /// </summary>
+        public static readonly string[] AlwaysIncludedProjectShaders =
+        {
+            "Greenkeeper/PitchPaintFade",
+            "Greenkeeper/PitchMoistureSync",
+            "Greenkeeper/PitchDamageSync",
+        };
         public const string EconomyChannelPath = ChannelsDir + "/OnEconomyChanged.asset";
         public const string PurchaseRequestedChannelPath = ChannelsDir + "/OnPurchaseRequested.asset";
         public const string ToolUpgradedChannelPath = ChannelsDir + "/OnToolUpgraded.asset";
@@ -124,6 +142,8 @@ namespace Greenkeeper.EditorTools
             EnsureMatchAssets();
             EnsureEconomyAssets();
             EnsureUiAssets();
+            EnsureRepairPolishAssets();
+            EnsureAlwaysIncludedShaders();
             GameObject playerPrefab = CreatePlayerPrefab();
             CreateBootScene();
             CreateStadiumScene(groundMaterial, playerPrefab);
@@ -218,6 +238,12 @@ namespace Greenkeeper.EditorTools
                 AssetDatabase.CreateAsset(
                     ScriptableObject.CreateInstance<HoseToolDefinitionSO>(), HoseDefinitionPath);
                 UnityEngine.Debug.Log("[Greenkeeper] Hose definition created at " + HoseDefinitionPath);
+            }
+            if (AssetDatabase.LoadAssetAtPath<RepairToolDefinitionSO>(RepairDefinitionPath) == null)
+            {
+                AssetDatabase.CreateAsset(
+                    ScriptableObject.CreateInstance<RepairToolDefinitionSO>(), RepairDefinitionPath);
+                UnityEngine.Debug.Log("[Greenkeeper] Divot fork definition created at " + RepairDefinitionPath);
             }
             if (AssetDatabase.LoadAssetAtPath<LineLayoutSO>(LineLayoutPath) == null)
             {
@@ -317,6 +343,70 @@ namespace Greenkeeper.EditorTools
             CreateIfMissing<ContractEventChannelSO>(ContractAcceptedChannelPath);
             CreateIfMissing<MatchFinishedEventChannelSO>(MatchFinishedChannelPath);
             AssetDatabase.SaveAssets();
+        }
+
+        /// <summary>
+        /// M.6 polish: repair progress channel + the burst particle material
+        /// (URP Particles/Unlit, vertex colour carries soil/grass tint). The
+        /// material is a scene reference, so its shader ships in builds.
+        /// </summary>
+        private static void EnsureRepairPolishAssets()
+        {
+            CreateIfMissing<RepairProgressEventChannelSO>(RepairProgressChannelPath);
+            if (AssetDatabase.LoadAssetAtPath<Material>(RepairBurstMaterialPath) == null)
+            {
+                Shader shader = Shader.Find("Universal Render Pipeline/Particles/Unlit");
+                if (shader == null)
+                {
+                    throw new System.InvalidOperationException("URP Particles/Unlit shader not found.");
+                }
+                var material = new Material(shader) { name = "M_RepairBurst" };
+                material.SetColor("_BaseColor", Color.white);
+                AssetDatabase.CreateAsset(material, RepairBurstMaterialPath);
+                UnityEngine.Debug.Log("[Greenkeeper] Repair burst material created at " + RepairBurstMaterialPath);
+            }
+        }
+
+        /// <summary>
+        /// Adds the Shader.Find-only runtime shaders to GraphicsSettings'
+        /// Always Included Shaders (idempotent). Guarded by
+        /// ShaderBuildInclusionTests.
+        /// </summary>
+        public static void EnsureAlwaysIncludedShaders()
+        {
+            Object graphicsSettings = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/GraphicsSettings.asset")[0];
+            var serialized = new SerializedObject(graphicsSettings);
+            SerializedProperty list = serialized.FindProperty("m_AlwaysIncludedShaders");
+            bool changed = false;
+            foreach (string shaderName in AlwaysIncludedProjectShaders)
+            {
+                Shader shader = Shader.Find(shaderName);
+                if (shader == null)
+                {
+                    throw new System.InvalidOperationException($"Shader '{shaderName}' not found.");
+                }
+                bool present = false;
+                for (int i = 0; i < list.arraySize; i++)
+                {
+                    if (list.GetArrayElementAtIndex(i).objectReferenceValue == shader)
+                    {
+                        present = true;
+                        break;
+                    }
+                }
+                if (!present)
+                {
+                    list.arraySize++;
+                    list.GetArrayElementAtIndex(list.arraySize - 1).objectReferenceValue = shader;
+                    changed = true;
+                }
+            }
+            if (changed)
+            {
+                serialized.ApplyModifiedPropertiesWithoutUndo();
+                AssetDatabase.SaveAssets();
+                UnityEngine.Debug.Log("[Greenkeeper] Always Included Shaders updated.");
+            }
         }
 
         private static void CreateIfMissing<T>(string path) where T : ScriptableObject
@@ -741,6 +831,8 @@ namespace Greenkeeper.EditorTools
                 SetReference(toolController, "_linerDefinition", linerDefinition);
                 var hoseDefinition = AssetDatabase.LoadAssetAtPath<HoseToolDefinitionSO>(HoseDefinitionPath);
                 SetReference(toolController, "_hoseDefinition", hoseDefinition);
+                SetReference(toolController, "_repairDefinition",
+                    AssetDatabase.LoadAssetAtPath<RepairToolDefinitionSO>(RepairDefinitionPath));
                 // Line guidance channel (M.3.5): an asset, so it lives in the prefab.
                 var lineGuidanceChannel =
                     AssetDatabase.LoadAssetAtPath<FloatEventChannelSO>(LineGuidanceChannelPath);
@@ -752,6 +844,12 @@ namespace Greenkeeper.EditorTools
                 // Feel layer (F0.7). CameraFeel._noise is a scene object,
                 // wired on the instance.
                 root.AddComponent<MowerAudio>();
+                RepairAudio repairAudio = root.AddComponent<RepairAudio>(); // M.6 divot fork pokes
+                SetReference(repairAudio, "_progressChannel",
+                    AssetDatabase.LoadAssetAtPath<RepairProgressEventChannelSO>(RepairProgressChannelPath));
+                RepairBurstFx repairBurst = root.AddComponent<RepairBurstFx>(); // M.6 polish
+                SetReference(repairBurst, "_particleMaterial",
+                    AssetDatabase.LoadAssetAtPath<Material>(RepairBurstMaterialPath));
                 root.AddComponent<CameraFeel>();
 
                 var cameraTarget = new GameObject("CameraTarget").transform;
@@ -911,6 +1009,11 @@ namespace Greenkeeper.EditorTools
             SetReference(hoseHud, "_pitch", pitchController);
             SetReference(hoseHud, "_grassSettings", grassSettings);
 
+            // Divot fork debug view (M.6)
+            RepairHud repairHud = new GameObject("Debug_RepairHud").AddComponent<RepairHud>();
+            SetReference(repairHud, "_toolController", toolController);
+            SetReference(repairHud, "_bridge", renderBridge);
+
             // Feel wiring (F0.7).
             CameraFeel cameraFeel = player.GetComponent<CameraFeel>();
             SetReference(cameraFeel, "_noise", cameraNoise);
@@ -1058,6 +1161,18 @@ namespace Greenkeeper.EditorTools
             SetReference(hud, "_document", hudDocument);
             SetReference(hud, "_economyChannel", economyChannel);
             SetReference(hud, "_contractAcceptedChannel", contractAccepted);
+
+            // Player-facing repair progress (M.6 polish).
+            var repairProgressChannel =
+                AssetDatabase.LoadAssetAtPath<RepairProgressEventChannelSO>(RepairProgressChannelPath);
+            SetReference(hud, "_repairProgressChannel", repairProgressChannel);
+            RepairProgressTracker repairTracker =
+                new GameObject("RepairProgressTracker").AddComponent<RepairProgressTracker>();
+            SetReference(repairTracker, "_pitch", pitchController);
+            SetReference(repairTracker, "_toolController", toolController);
+            SetReference(repairTracker, "_progressChannel", repairProgressChannel);
+            SetReference(repairTracker, "_dayEndedChannel", dayEndedChannel);
+            SetReference(repairHud, "_tracker", repairTracker);
 
             EconomyHud economyHud = new GameObject("Debug_EconomyHud").AddComponent<EconomyHud>();
             SetReference(economyHud, "_economy", economy);

@@ -143,8 +143,10 @@ namespace Greenkeeper.UI
             string matchReason = matchLines ? MatchReason(_match) : "";
             bool incomeLine = _hasIncome && _income.Day == _report.Day;
             bool promotionLine = incomeLine && _income.PromotionEarned;
+            int erodedCells = _report.ErodedCellCount + _report.ErosionSpreadCellCount;
+            bool erosionLine = erodedCells > 0;
             int extra = (matchLines ? 1 : 0) + (matchReason.Length > 0 ? 1 : 0) + (_report.NextMatchInDays >= 0 ? 1 : 0)
-                        + (incomeLine ? 1 : 0) + (promotionLine ? 1 : 0);
+                        + (incomeLine ? 1 : 0) + (promotionLine ? 1 : 0) + (erosionLine ? 1 : 0);
             float height = 180f + extra * 26f;
 
             var panel = new Rect(Screen.width * 0.5f - 240f, Screen.height * 0.5f - height * 0.5f, 480f, height);
@@ -188,6 +190,13 @@ namespace Greenkeeper.UI
             y += 26f;
             GUI.Label(new Rect(x, y, 440f, 22f), $"Nem değişimi: {_report.AverageMoistureDelta:+0.0;-0.0} (ortalama)");
             y += 26f;
+            if (erosionLine)
+            {
+                // M.6: neglect is visible on the card — a nudge to repair, not a penalty line.
+                GUI.Label(new Rect(x, y, 440f, 22f),
+                    $"Onarılmayan hasar büyüdü: {erodedCells} hücre", _warningStyle);
+                y += 26f;
+            }
 
             if (_report.NextMatchInDays == 0)
             {

@@ -31,6 +31,22 @@ namespace Greenkeeper.Pitch
         [Tooltip("PaintCoverage units (0-100) lost per night. The liner writes paint from M.2 on.")]
         public float paintFadePerDay = 6f;
 
+        [Header("Regrowth after repair (M.6)")]
+        [Tooltip("Growth multiplier for cells reseeded by the divot fork while their RegrowthNights counter runs.")]
+        public float regrowthGrowthMultiplier = 4f;
+
+        [Header("Neglect erosion (M.6)")]
+        [Tooltip("Cells at or above this damage are unrepaired damage: they lose health and grow overnight.")]
+        [Range(1, 100)] public int erosionMinDamage = 30;
+        [Tooltip("Damage an eroding cell gains per night.")]
+        public float erosionDamagePerNight = 2f;
+        [Tooltip("Fraction of an eroding cell's damage pushed into each 4-neighbour per night (spots widen).")]
+        [Range(0f, 0.5f)] public float erosionSpreadFraction = 0.08f;
+        [Tooltip("Per-cell seeded variation of the spread (± this fraction).")]
+        [Range(0f, 1f)] public float erosionSpreadJitter = 0.5f;
+        [Tooltip("Health lost per night by a cell at damage 100 (scales linearly with damage).")]
+        public float erosionHealthLossAtFullDamage = 6f;
+
         public DayEndParams ToParams()
         {
             return new DayEndParams
@@ -44,7 +60,20 @@ namespace Greenkeeper.Pitch
                 OvernightMoistureTarget = overnightMoistureTarget,
                 OvernightMoistureLerp = overnightMoistureLerp,
                 DriedMoistureThreshold = driedMoistureThreshold,
-                PaintFadePerDay = paintFadePerDay
+                PaintFadePerDay = paintFadePerDay,
+                RegrowthGrowthMultiplier = regrowthGrowthMultiplier
+            };
+        }
+
+        public ErosionParams ToErosionParams()
+        {
+            return new ErosionParams
+            {
+                MinDamage = erosionMinDamage,
+                DamagePerNight = erosionDamagePerNight,
+                SpreadFraction = erosionSpreadFraction,
+                SpreadJitter = erosionSpreadJitter,
+                HealthLossAtFullDamage = erosionHealthLossAtFullDamage
             };
         }
 
@@ -54,6 +83,9 @@ namespace Greenkeeper.Pitch
             maxGrassHeightMm = Mathf.Clamp(maxGrassHeightMm, 1f, 60f);
             baseGrowthMmPerDay = Mathf.Max(0f, baseGrowthMmPerDay);
             paintFadePerDay = Mathf.Max(0f, paintFadePerDay);
+            regrowthGrowthMultiplier = Mathf.Max(1f, regrowthGrowthMultiplier);
+            erosionDamagePerNight = Mathf.Max(0f, erosionDamagePerNight);
+            erosionHealthLossAtFullDamage = Mathf.Max(0f, erosionHealthLossAtFullDamage);
         }
     }
 }

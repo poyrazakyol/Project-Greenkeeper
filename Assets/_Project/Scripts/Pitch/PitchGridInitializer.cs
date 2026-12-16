@@ -49,7 +49,7 @@ namespace Greenkeeper.Pitch
                         ZoneId = 0,
                         PatternDirX = (half)0f,
                         PatternDirY = (half)0f,
-                        _reserved = 0
+                        RegrowthNights = 0
                     };
                 }
             }

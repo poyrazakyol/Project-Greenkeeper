@@ -62,3 +62,35 @@
     margin: 2px 0 0 0;
     padding: 0;
 }
+
+/* Repair progress (M.6 polish): only while the divot fork is equipped,
+   stacked above the balance box, same panel style. */
+.hud-repair-box {
+    margin-bottom: 8px;
+    display: none;
+}
+
+.hud-repair-box--shown {
+    display: flex;
+}
+
+.hud-repair {
+    font-size: 16px;
+    -unity-font-style: bold;
+    color: var(--gk-text);
+    margin: 0;
+    padding: 0;
+}
+
+.hud-repair-done {
+    font-size: 18px;
+    -unity-font-style: bold;
+    color: var(--gk-good);
+    margin: 2px 0 0 0;
+    padding: 0;
+    display: none;
+}
+
+.hud-repair-done--shown {
+    display: flex;
+}

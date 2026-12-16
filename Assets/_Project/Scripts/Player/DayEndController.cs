@@ -48,7 +48,7 @@ namespace Greenkeeper.Gameplay
         ///                            holds the morning summary until closed)
         /// 0b) match                 (M.5a — match days only: seeded damage on
         ///                            the CPU grid, OnMatchFinished)
-        /// 1) pitch day-end simulation
+        /// 1) pitch day-end simulation (M.6: neglect erosion, then growth)
         /// 2) economy day end        (M.5b — match income + promotion streak)
         /// 3) autosave               (M.8 — hook position, nothing yet)
         /// 4) day rollover + OnDayEnded publish
@@ -89,10 +89,20 @@ namespace Greenkeeper.Gameplay
             // The owned liner's paint durability scales the fade (M.5b Pro liner;
             // 📌 pitch-wide, not per stroke). Visual fade below uses the same rate.
             float paintFade = PaintFadePerDay();
+            // 1a) Neglect erosion (M.6) first: unrepaired damage costs health
+            // and grows/spreads a little; the lost health slows tonight's
+            // growth. 📌 TDD §3.4 lists erosion inside the night simulation;
+            // it is a separate pure pass (it needs the grid neighbourhood).
+            ErosionReport erosion = PitchNeglectErosion.Apply(_pitch.Grid.Cells, _pitch.Grid.Width,
+                _pitch.Grid.Height, _growthProfile.ToErosionParams(), daySeed ^ ErosionSeedSalt);
+
+            // 1b) Growth (boosted on re-laid turf), moisture, paint fade.
             DayEndParams simParams = _growthProfile.ToParams();
             simParams.PaintFadePerDay = paintFade;
             DayReport report = PitchDayEndSimulation.Run(_pitch.Grid.Cells, simParams, daySeed);
             report.Day = endedDay;
+            report.ErodedCellCount = erosion.ErodedCellCount;
+            report.ErosionSpreadCellCount = erosion.SpreadCellCount;
             report.MatchPlayed = matchDay;
             report.NextMatchInDays = _match != null ? _match.DaysUntilNextMatch(endedDay + 1) : -1;
 
@@ -118,6 +128,9 @@ namespace Greenkeeper.Gameplay
             _bridge.FadePaint(paintFade / 100f);
             _dayEndedChannel.Raise(report);
         }
+
+        /// <summary>Keeps the erosion jitter stream independent of the growth jitter.</summary>
+        private const uint ErosionSeedSalt = 0x7F4A7C15u;
 
         private float PaintFadePerDay()
         {

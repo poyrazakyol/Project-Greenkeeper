@@ -74,6 +74,10 @@ Shader "Greenkeeper/GrassBlade"
             // the ground (PitchGround), never by whitening blades.
             half _DryThreshold;
             half4 _MoistureDryColor;
+            // Fresh turf (M.6, globals from GrassRenderer): x = full height01,
+            // y = zero height01, z = strength.
+            half4 _FreshTintColor;
+            float4 _FreshTintParams;
             half _WetStart;
             half _WetFull;
             half _WetDarken;
@@ -202,6 +206,10 @@ Shader "Greenkeeper/GrassBlade"
                 half3 lighting = mainLight.color * (halfLambert + specular) + SampleSH(normalWS);
 
                 half3 albedo = lerp(_GrassDryColor.rgb, _GrassHealthyColor.rgb, state.g);
+                // Re-laid turf (M.6) reads light green while it is short; the
+                // tint fades as boosted regrowth lifts it past the zero height.
+                half fresh = 1.0 - smoothstep(_FreshTintParams.x, _FreshTintParams.y, state.r);
+                albedo = lerp(albedo, _FreshTintColor.rgb, fresh * _FreshTintParams.z);
                 albedo *= lerp(1.0, _GrassMoistureDarken, moisture);
                 albedo *= lerp(1.0, _WetDarken, wet); // watered grass reads clearly darker
                 albedo *= lerp(_RootDarken, 1.0, heightFrac);
