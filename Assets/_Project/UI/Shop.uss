@@ -1,94 +1,160 @@
-/* Shop (M.5b). Shares the report card's variables and the .panel / .title /
-   .subtitle / .items / .feedback / .continue classes (ReportCard.uss,
-   ART_DIRECTION §7); only shop-specific rows here. */
+/* Shop (M.5b → M.9-UI): order form clipped to a board. Shared look:
+   GreenkeeperTheme.uss. Only the rows scroll; the paper never leaves the
+   1920×1080 reference frame (board + paper ≤ ~860 px). */
 
-.shop-panel {
-    width: 680px;
+.shop-sheet {
+    width: 1000px;
 }
 
-.shop-header {
-    justify-content: space-between;
+.shop-paper {
+    padding: 34px 44px 24px 44px;
+}
+
+.shop-balance-box {
+    align-items: flex-end;
 }
 
 .shop-balance {
-    font-size: 24px;
-    -unity-font-style: bold;
-    color: var(--gk-text);
-    margin: 0;
-    padding: 0;
+    font-size: 46px;
+}
+
+.shop-head {
+    flex-direction: row;
+    align-items: flex-end;
+    padding-bottom: 4px;
+    border-bottom-width: 3px;
+    border-color: var(--gk-ink-black);
+}
+
+.shop-col-price {
+    width: 150px;
+    -unity-text-align: middle-right;
+}
+
+.shop-col-status {
+    width: 200px;
+    -unity-text-align: middle-right;
+}
+
+.shop-col-buy {
+    width: 150px;
+}
+
+/* Rows scroll inside the paper when the catalog grows. */
+.shop-scroll {
+    max-height: 520px;
+    flex-shrink: 1;
+}
+
+.shop-scroll .unity-scroller--vertical {
+    width: 10px;
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.shop-scroll .unity-scroller--vertical .unity-base-slider__tracker {
+    background-color: var(--gk-paper-line);
+    border-width: 0;
+    border-radius: 4px;
+}
+
+.shop-scroll .unity-scroller--vertical .unity-base-slider__dragger {
+    background-color: var(--gk-ink-faint);
+    border-width: 0;
+    border-radius: 4px;
+}
+
+.shop-scroll .unity-scroller--vertical .unity-repeat-button {
+    display: none;
 }
 
 .offer-row {
     flex-direction: row;
     align-items: center;
-    min-height: 74px;
-    padding: 8px 0;
+    min-height: 104px;
+    padding: 10px 0;
     border-bottom-width: 1px;
-    border-color: var(--gk-panel-line);
+    border-color: var(--gk-paper-line);
 }
 
 .offer-text {
     flex-grow: 1;
     flex-shrink: 1;
-    margin-right: 14px;
+    padding-right: 16px;
+}
+
+.offer-name-row {
+    flex-direction: row;
+    align-items: center;
 }
 
 .offer-name {
-    font-size: 19px;
-    -unity-font-style: bold;
-    color: var(--gk-text);
-    margin: 0;
-    padding: 0;
+    -unity-font-definition: url("Fonts/FA_Barlow-SemiBold.asset");
+    font-size: 26px;
+    color: var(--gk-ink-black);
+}
+
+.offer-owned {
+    margin-left: 16px;
+    font-size: 16px;
 }
 
 .offer-desc {
-    font-size: 14px;
-    color: var(--gk-text-dim);
+    -unity-font-definition: url("Fonts/FA_Barlow-Regular.asset");
+    font-size: 18px;
+    color: var(--gk-ink-faint);
     white-space: normal;
-    margin: 2px 0 0 0;
-    padding: 0;
-}
-
-.offer-side {
-    width: 150px;
-    align-items: flex-end;
+    margin-top: 4px;
 }
 
 .offer-price {
-    font-size: 18px;
-    color: var(--gk-text);
-    margin: 0;
-    padding: 0;
+    -unity-font-definition: url("Fonts/FA_BarlowCondensed-Bold.asset");
+    width: 150px;
+    font-size: 30px;
+    color: var(--gk-ink-black);
+    -unity-text-align: middle-right;
 }
 
 .offer-status {
-    font-size: 13px;
-    margin: 2px 0 4px 0;
-    padding: 0;
+    width: 200px;
+    font-size: 30px;
+    -unity-text-align: middle-right;
 }
 
+.offer-status--locked {
+    color: var(--gk-ink-faint);
+}
+
+/* "Satın al": small ink-framed button printed on the form. */
 .offer-buy {
-    min-width: 120px;
-    height: 30px;
-    font-size: 15px;
-    -unity-font-style: bold;
-    color: rgb(30, 30, 30);
-    background-color: var(--gk-accent);
-    border-width: 0;
-    border-radius: 6px;
-    margin: 0;
+    -unity-font-definition: url("Fonts/FA_BarlowCondensed-Bold.asset");
+    width: 130px;
+    height: 46px;
+    margin: 0 0 0 20px;
+    padding: 0;
+    font-size: 21px;
+    letter-spacing: 2px;
+    color: var(--gk-ink-blue);
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 2px;
+    border-color: var(--gk-ink-blue);
+    border-radius: 4px;
+    -unity-text-align: middle-center;
 }
 
-.offer-buy:hover {
-    background-color: var(--gk-accent-hover);
+.offer-buy:hover,
+.offer-buy:focus {
+    color: var(--gk-paper);
+    background-color: var(--gk-ink-blue);
 }
 
 .offer-buy:disabled {
-    background-color: var(--gk-track);
-    color: var(--gk-text-dim);
+    opacity: 0.35;
 }
 
 .shop-message {
-    -unity-font-style: normal;
-    min-height: 22px;
+    min-height: 44px;
+    margin-top: 12px;
+    font-size: 32px;
+    white-space: normal;
 }

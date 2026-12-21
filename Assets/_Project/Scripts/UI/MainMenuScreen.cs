@@ -8,7 +8,7 @@ using UnityEngine.UIElements;
 namespace Greenkeeper.UI
 {
     /// <summary>
-    /// Main menu (M.8b), report card style. "Devam Et" is enabled only once
+    /// Main menu (M.8b; M.9-UI: slanted dark panel over PitchArt, ana-menu.png). "Devam Et" is enabled only once
     /// the slot has been decoded in the background (SaveSlotService) — a
     /// missing, damaged or newer-version save disables it with the reason.
     /// "Yeni Oyun" asks first when a slot file exists (its first save will
@@ -26,6 +26,8 @@ namespace Greenkeeper.UI
         private Button _newGame;
         private Label _continueDetail;
         private Label _slotMessage;
+        private VisualElement _lastSaveNote;
+        private Label _lastSave;
         private VisualElement _about;
         private SettingsPanelController _settings;
         private ConfirmDialogController _confirm;
@@ -70,6 +72,8 @@ namespace Greenkeeper.UI
             _newGame = root.Q<Button>("new-game");
             _continueDetail = root.Q<Label>("continue-detail");
             _slotMessage = root.Q<Label>("slot-message");
+            _lastSaveNote = root.Q<VisualElement>("last-save-note");
+            _lastSave = root.Q<Label>("last-save");
             _about = root.Q<VisualElement>("about-root");
             _settings = new SettingsPanelController(root.Q<VisualElement>("settings-panel"), _settingsDefinition, _settingsChannel);
             _confirm = new ConfirmDialogController(root.Q<VisualElement>("confirm-dialog"));
@@ -125,19 +129,39 @@ namespace Greenkeeper.UI
             switch (_slot.State)
             {
                 case SaveSlotService.SlotState.Reading:
-                    _continueDetail.text = "Kayıt okunuyor…";
+                    _continueDetail.text = "KAYIT OKUNUYOR…";
                     break;
                 case SaveSlotService.SlotState.Empty:
-                    _continueDetail.text = "Kayıt yok";
+                    _continueDetail.text = "KAYIT YOK";
                     break;
                 case SaveSlotService.SlotState.Unavailable:
-                    _continueDetail.text = "Kayıt açılamıyor";
+                    _continueDetail.text = "KAYIT AÇILAMIYOR";
                     break;
                 default:
-                    _continueDetail.text = Summary(_slot.Game);
+                    _continueDetail.text = ContinueDetail(_slot.Game);
                     break;
             }
+            // M.9-UI: taped "SON KAYIT" note, only with a readable save.
+            string summary = _slot.Game != null && !loading ? Summary(_slot.Game) : "";
+            if (_lastSave != null)
+            {
+                _lastSave.text = summary;
+            }
+            if (_lastSaveNote != null)
+            {
+                _lastSaveNote.style.display = summary.Length > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+            }
             _slotMessage.text = loading ? "Yükleniyor…" : _slot.Message;
+        }
+
+        /// <summary>M.9-UI "DEVAM ET" bar detail: "GÜN 4 · 3.250 ₺".</summary>
+        public static string ContinueDetail(SaveGame game)
+        {
+            if (game == null)
+            {
+                return "";
+            }
+            return TrText.Upper($"Gün {game.Meta.day} · {Money.Format(game.Meta.balance)}");
         }
 
         /// <summary>"Gün 4 · 1.000 ₺ · Yeşilvadi Amatör SK"</summary>

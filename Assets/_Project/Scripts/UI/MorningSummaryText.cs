@@ -1,0 +1,104 @@
+using System.Collections.Generic;
+using Greenkeeper.Core;
+
+namespace Greenkeeper.UI
+{
+    /// <summary>
+    /// Morning summary lines (pure; M.9-UI moved them out of the M.1–M.6
+    /// OnGUI panel unchanged so the note can be tested). Red lines are the
+    /// ones the old panel drew in orange (promotion, erosion); the match-day
+    /// warning becomes its own small red note.
+    /// </summary>
+    public static class MorningSummaryText
+    {
+        public readonly struct Line
+        {
+            public readonly string Text;
+            public readonly bool Red;
+
+            public Line(string text, bool red = false)
+            {
+                Text = text;
+                Red = red;
+            }
+        }
+
+        public sealed class Summary
+        {
+            public string Title;
+            public readonly List<Line> Lines = new List<Line>();
+            /// <summary>Non-empty on a match day: the separate red note.</summary>
+            public string MatchDayNote = "";
+            public string Footer;
+        }
+
+        public const string MatchDayWarning = "BUGÜN MAÇ GÜNÜ — akşam [K] ile maç öncesi denetim";
+
+        public static Summary Build(in DayReport report, bool hasMatch, in MatchDamageReport match,
+            bool hasIncome, in EconomyDelta income)
+        {
+            var s = new Summary
+            {
+                Title = TrText.Upper($"Gün {report.Day} bitti"),
+                Footer = $"[Enter/E] Gün {report.Day + 1} — yeni güne başla",
+            };
+
+            bool matchLines = report.MatchPlayed && hasMatch && match.Day == report.Day;
+            if (matchLines)
+            {
+                s.Lines.Add(new Line($"Maç oynandı: {match.DivotCount} divot, sahanın %{match.BaldRatio * 100f:0.0}'i kel"));
+                string reason = MatchReason(match);
+                if (reason.Length > 0)
+                {
+                    s.Lines.Add(new Line(reason));
+                }
+            }
+
+            bool incomeLine = hasIncome && income.Day == report.Day;
+            if (incomeLine)
+            {
+                s.Lines.Add(new Line($"Maç geliri {Money.FormatSigned(income.Change)} · Bakiye {Money.Format(income.Balance)}"));
+                if (income.PromotionEarned)
+                {
+                    s.Lines.Add(new Line($"TERFİ: {income.NextClubName} (Kademe {income.NextTier}) teklif gönderdi", red: true));
+                }
+            }
+
+            s.Lines.Add(new Line($"Gece: çim ortalama +{report.AverageGrowthMm:F1} mm uzadı"));
+            s.Lines.Add(new Line(report.DriedCellCount > 0 ? $"{report.DriedCellCount} bölge kurudu" : "Kuruyan bölge yok"));
+            s.Lines.Add(new Line($"Nem değişimi: {report.AverageMoistureDelta:+0.0;-0.0} (ortalama)"));
+            int eroded = report.ErodedCellCount + report.ErosionSpreadCellCount;
+            if (eroded > 0)
+            {
+                // M.6: neglect is visible on the card — a nudge to repair, not a penalty line.
+                s.Lines.Add(new Line($"Onarılmayan hasar büyüdü: {eroded} hücre", red: true));
+            }
+
+            if (report.NextMatchInDays == 0)
+            {
+                s.MatchDayNote = MatchDayWarning;
+            }
+            else if (report.NextMatchInDays > 0)
+            {
+                s.Lines.Add(new Line(report.NextMatchInDays == 1 ? "Maç: yarın" : $"Maç: {report.NextMatchInDays} gün sonra"));
+            }
+            return s;
+        }
+
+        /// <summary>Why the match hurt more than usual (kick-off conditions), or empty.</summary>
+        public static string MatchReason(in MatchDamageReport m)
+        {
+            bool wet = m.WetBoostAvg >= 1.05f;
+            bool longGrass = m.LongGrassBoostAvg >= 1.05f;
+            if (wet && longGrass)
+            {
+                return "Islak zemin ve uzun çim hasarı artırdı.";
+            }
+            if (wet)
+            {
+                return "Islak zemin hasarı artırdı.";
+            }
+            return longGrass ? "Uzun çim hasarı artırdı." : "";
+        }
+    }
+}

@@ -1,0 +1,78 @@
+/* Morning summary (M.1 OnGUI → M.9-UI): a large taped note a little
+   right of centre; on a match-day morning a small red note sticks to its
+   corner. Shared look: GreenkeeperTheme.uss (.note, .note-tape). */
+
+.morning-root {
+    align-items: center;
+    justify-content: center;
+}
+
+.morning-stack {
+    flex-direction: row;
+    align-items: flex-start;
+    translate: 140px -20px;
+}
+
+.morning-note {
+    width: 640px;
+    padding: 40px 40px 26px 40px;
+    rotate: -1.4deg;
+}
+
+.morning-title {
+    -unity-font-definition: url("Fonts/FA_BarlowCondensed-ExtraBold.asset");
+    font-size: 48px;
+    letter-spacing: 1px;
+    color: var(--gk-ink-black);
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+    border-bottom-width: 2px;
+    border-color: var(--gk-ink-black);
+}
+
+.morning-lines {
+    margin-bottom: 14px;
+}
+
+.morning-line {
+    -unity-font-definition: url("Fonts/FA_Caveat-SemiBold.asset");
+    font-size: 31px;
+    color: var(--gk-ink-blue);
+    white-space: normal;
+    padding: 2px 0;
+    border-bottom-width: 1px;
+    border-color: var(--gk-paper-line);
+}
+
+.morning-line.ink--red {
+    color: var(--gk-ink-red);
+}
+
+.morning-footer-row {
+    flex-direction: row;
+    align-items: center;
+}
+
+.morning-footer {
+    font-size: 19px;
+}
+
+.morning-enter {
+    color: var(--gk-ink-faint);
+}
+
+/* Red match-day note on the summary's top-right corner. */
+.morning-match-note {
+    width: 300px;
+    margin: 70px 0 0 -40px;
+    padding: 32px 26px 22px 26px;
+    rotate: 3.5deg;
+}
+
+.morning-match-note .note-text {
+    font-size: 32px;
+}
+
+.note--red .note-kicker {
+    color: var(--gk-ink-red);
+}

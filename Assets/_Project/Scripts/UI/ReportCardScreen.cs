@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Greenkeeper.Core;
 using Greenkeeper.Core.Events;
 using UnityEngine;
@@ -21,6 +22,12 @@ namespace Greenkeeper.UI
     /// OnEconomyChanged raised in the same day-end pass) and the promotion
     /// streak; "Dükkân [B]" hands the card's modal over to the shop, so the
     /// morning summary waits until the shop closes.
+    /// M.9-UI: the card is an inspection form clipped to a board
+    /// (ART_DIRECTION §7.1): fields, handwritten scores, the inspector's
+    /// note and signature, and the total as a red stamp. It slides in, the
+    /// scores are written line by line and the stamp lands (DocumentReveal;
+    /// optional stamp SFX). Enter during the animation finishes it; the next
+    /// Enter closes the card. Button clicks act at once.
     /// </summary>
     public sealed class ReportCardScreen : MonoBehaviour
     {
@@ -31,27 +38,38 @@ namespace Greenkeeper.UI
         [SerializeField] private EconomyEventChannelSO _economyChannel;
         [Tooltip("M.5b: the card's shop button opens this screen (same UI subsystem).")]
         [SerializeField] private ShopScreen _shop;
+        [Tooltip("M.9-UI: played when the stamp lands. Empty = silent.")]
+        [SerializeField] private AudioClip _stampClip;
+        [SerializeField] private AudioSource _sfx;
 
         private VisualElement _root;
         private Label _title;
-        private Label _subtitle;
         private Label _matchBadge;
+        private Label _club;
+        private Label _league;
+        private Label _date;
         private Label _nextMatch;
-        private VisualElement _panel;
         private VisualElement _itemList;
         private Label _totalGrade;
         private Label _totalScore;
         private Label _feedback;
         private Button _continue;
         private Button _shopButton;
+        private VisualElement _economyBlock;
         private Label _income;
+        private Label _incomeDetail;
         private Label _promotion;
+        private StampElement _stamp;
+        private DocumentReveal _reveal;
+        private readonly List<VisualElement> _inkLines = new List<VisualElement>();
         private InspectionReport _report;
         private EconomyDelta _economy;
         private bool _hasEconomy;
         private int _shownFrame = -1;
 
         public bool IsOpen { get; private set; }
+        /// <summary>True while the entrance animation runs (verification drivers).</summary>
+        public bool IsAnimating => _reveal != null && _reveal.IsPlaying;
 
         private void OnEnable()
         {
@@ -110,16 +128,24 @@ namespace Greenkeeper.UI
             }
             _root = root;
             _title = root.Q<Label>("title");
-            _subtitle = root.Q<Label>("subtitle");
             _matchBadge = root.Q<Label>("match-badge");
+            _club = root.Q<Label>("club");
+            _league = root.Q<Label>("league");
+            _date = root.Q<Label>("date");
             _nextMatch = root.Q<Label>("next-match");
-            _panel = root.Q<VisualElement>("panel");
             _itemList = root.Q<VisualElement>("items");
             _totalGrade = root.Q<Label>("total-grade");
             _totalScore = root.Q<Label>("total-score");
             _feedback = root.Q<Label>("feedback");
+            _economyBlock = root.Q<VisualElement>("economy");
             _income = root.Q<Label>("income");
+            _incomeDetail = root.Q<Label>("income-detail");
             _promotion = root.Q<Label>("promotion");
+            _stamp = root.Q<StampElement>("stamp");
+            _reveal = new DocumentReveal(root, root.Q<VisualElement>("sheet"), root.Q<VisualElement>("board"));
+            DocumentReveal.AddCover(_totalScore);
+            DocumentReveal.AddCover(_feedback);
+            DocumentReveal.AddCover(_income);
             _shopButton = root.Q<Button>("shop");
             if (_shopButton != null)
             {
@@ -143,38 +169,61 @@ namespace Greenkeeper.UI
             }
 
             // M.5a: pre-match inspection vs. daily review (no income, M.5b).
-            _title.text = report.IsMatchDay ? "MAÇ ÖNCESİ DENETİM" : "GÜNLÜK DEĞERLENDİRME";
+            _title.text = ReportCardText.FormNumber(report);
             SetShown(_matchBadge, report.IsMatchDay);
-            _panel?.EnableInClassList("panel--match", report.IsMatchDay);
-            string club = string.IsNullOrEmpty(report.ClubName) ? "" : $"{report.ClubName} · ";
-            _subtitle.text = $"{club}{report.LeagueName} · Kademe {report.Tier} · Gün {report.Day}";
-            string nextMatch = NextMatchText(report);
-            _nextMatch.text = nextMatch;
-            SetShown(_nextMatch, nextMatch.Length > 0);
-            _subtitle.EnableInClassList("subtitle--tight", nextMatch.Length > 0);
+            _club.text = string.IsNullOrEmpty(report.ClubName) ? "—" : report.ClubName;
+            _league.text = ReportCardText.League(report);
+            _date.text = ReportCardText.Date(report);
+            _nextMatch.text = ReportCardText.NextMatch(report);
 
+            _inkLines.Clear();
             _itemList.Clear();
             if (report.Items != null)
             {
                 foreach (InspectionItemResult item in report.Items)
                 {
-                    _itemList.Add(BuildRow(item));
+                    VisualElement row = BuildRow(item, out VisualElement ink);
+                    _itemList.Add(row);
+                    _inkLines.Add(ink);
                 }
             }
 
             _totalGrade.text = InspectionGradeText.ToLabel(report.Grade);
-            SetGradeClass(_totalGrade, report.Grade);
-            _totalScore.text = $"{report.TotalScore:0} / 100";
-            _feedback.text = string.IsNullOrEmpty(report.FeedbackLine) ? "" : $"“{report.FeedbackLine}”";
+            _totalScore.text = StampText.Score(report.TotalScore);
+            GradeStyle.Apply(_totalScore, report.Grade);
+            _inkLines.Add(_totalScore);
+            if (_stamp != null)
+            {
+                _stamp.TopText = StampText.For(report.Grade);
+                _stamp.BottomText = StampText.Score(report.TotalScore);
+            }
+            _feedback.text = report.FeedbackLine ?? "";
+            if (_feedback.text.Length > 0)
+            {
+                _inkLines.Add(_feedback);
+            }
             _report = report;
             FillEconomy();
+            if (_economyBlock != null && _economyBlock.style.display != DisplayStyle.None)
+            {
+                _inkLines.Add(_income);
+            }
 
             _shownFrame = Time.frameCount;
             SetVisible(true);
+            _reveal.Play(_inkLines, _stamp, PlayStampSound);
             IsOpen = true;
             if (_uiModalChannel != null)
             {
                 _uiModalChannel.Raise(true);
+            }
+        }
+
+        private void PlayStampSound()
+        {
+            if (_sfx != null && _stampClip != null)
+            {
+                _sfx.PlayOneShot(_stampClip);
             }
         }
 
@@ -188,7 +237,15 @@ namespace Greenkeeper.UI
             if (keyboard != null &&
                 (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame))
             {
-                Close();
+                // M.9-UI: the first Enter during the entrance only finishes it.
+                if (_reveal != null && _reveal.IsPlaying)
+                {
+                    _reveal.Finish();
+                }
+                else
+                {
+                    Close();
+                }
             }
             else if (keyboard != null && keyboard.bKey.wasPressedThisFrame)
             {
@@ -204,6 +261,7 @@ namespace Greenkeeper.UI
                 return;
             }
             IsOpen = false;
+            _reveal?.Finish();
             SetVisible(false);
             _shop.OpenFromReportCard();
         }
@@ -219,8 +277,9 @@ namespace Greenkeeper.UI
         }
 
         /// <summary>
-        /// Match day: "1.000 ₺ × 1,25 (A) = +1.250 ₺" once the economy has
-        /// settled this day; other days: no income. Promotion streak below.
+        /// Match day: big "+1.250 ₺" with "1.000 ₺ × 1,25 (A)" under it once
+        /// the economy has settled this day; other days: no income. Promotion
+        /// streak below (ReportCardText.Economy keeps the M.5b branches).
         /// </summary>
         private void FillEconomy()
         {
@@ -228,37 +287,13 @@ namespace Greenkeeper.UI
             {
                 return;
             }
-            bool paidToday = _hasEconomy && _economy.Reason == EconomyChangeReason.MatchIncome && _economy.Day == _report.Day;
-            if (!_report.IsMatchDay)
-            {
-                _income.text = _report.DaysUntilNextMatch < 0 ? "" : "Bugün maç yok · gelir maç günü ödenir";
-            }
-            else if (paidToday)
-            {
-                _income.text = $"Maç geliri: {Money.Format(_economy.IncomeBaseFee)} × {Money.FormatMultiplier(_economy.IncomeMultiplier)} " +
-                               $"({InspectionGradeText.ToLabel(_economy.IncomeGrade)}) = {Money.FormatSigned(_economy.Change)}";
-            }
-            else
-            {
-                _income.text = "Maç geliri hesaplanıyor…";
-            }
-            _income.EnableInClassList("economy-income--paid", paidToday && _economy.Change > 0);
-
-            string promotion = "";
-            bool earned = paidToday && _economy.PromotionEarned;
-            if (earned)
-            {
-                promotion = $"TERFİ! {_economy.NextClubName} (Kademe {_economy.NextTier}) teklif gönderecek";
-            }
-            else if (_hasEconomy && _economy.PromotionRequired > 0)
-            {
-                promotion = $"Terfi serisi {_economy.PromotionStreak}/{_economy.PromotionRequired} " +
-                            $"({InspectionGradeText.ToLabel(_economy.PromotionMinGrade)} ve üstü, art arda maç)";
-            }
-            _promotion.text = promotion;
-            _promotion.EnableInClassList("economy-promotion--earned", earned);
-            SetShown(_promotion, promotion.Length > 0);
-            SetShown(_income, _income.text.Length > 0);
+            ReportCardText.EconomyLines lines = ReportCardText.Economy(_report, _hasEconomy, _economy);
+            SetShown(_economyBlock, lines.Visible);
+            _income.text = lines.Amount;
+            _incomeDetail.text = lines.Detail;
+            _promotion.text = lines.Promotion;
+            _promotion.EnableInClassList("promotion--earned", lines.PromotionEarned);
+            SetShown(_promotion, lines.Promotion.Length > 0);
         }
 
         private void Close()
@@ -268,24 +303,12 @@ namespace Greenkeeper.UI
                 return;
             }
             IsOpen = false;
+            _reveal?.Finish();
             SetVisible(false);
             if (_uiModalChannel != null)
             {
                 _uiModalChannel.Raise(false);
             }
-        }
-
-        private static string NextMatchText(in InspectionReport report)
-        {
-            if (report.IsMatchDay)
-            {
-                return "Maç bu akşam oynanacak; saha hasar alacak.";
-            }
-            if (report.DaysUntilNextMatch < 0)
-            {
-                return "";
-            }
-            return report.DaysUntilNextMatch == 1 ? "Maç yarın" : $"Maça {report.DaysUntilNextMatch} gün kaldı";
         }
 
         private static void SetShown(VisualElement element, bool shown)
@@ -296,7 +319,12 @@ namespace Greenkeeper.UI
             }
         }
 
-        private static VisualElement BuildRow(in InspectionItemResult item)
+        /// <summary>
+        /// Printed item name, handwritten score and grade (paper status
+        /// colours; an F also gets the correction loop). <paramref name="ink"/>
+        /// is the part written in during the entrance.
+        /// </summary>
+        private static VisualElement BuildRow(in InspectionItemResult item, out VisualElement ink)
         {
             var row = new VisualElement();
             row.AddToClassList("item-row");
@@ -305,24 +333,28 @@ namespace Greenkeeper.UI
             name.AddToClassList("item-name");
             row.Add(name);
 
-            var barTrack = new VisualElement();
-            barTrack.AddToClassList("item-bar");
-            var barFill = new VisualElement();
-            barFill.AddToClassList("item-bar-fill");
-            barFill.style.width = Length.Percent(Mathf.Clamp(item.Score, 0f, 100f));
-            SetGradeClass(barFill, item.Grade);
-            barTrack.Add(barFill);
-            row.Add(barTrack);
-
+            ink = new VisualElement();
+            ink.AddToClassList("row");
             var score = new Label($"{item.Score:0}");
+            score.AddToClassList("ink");
             score.AddToClassList("item-score");
-            row.Add(score);
+            SetGradeClass(score, item.Grade);
+            ink.Add(score);
 
+            var cell = new VisualElement();
+            cell.AddToClassList("item-grade-cell");
             var grade = new Label(InspectionGradeText.ToLabel(item.Grade));
+            grade.AddToClassList("ink");
             grade.AddToClassList("item-grade");
             SetGradeClass(grade, item.Grade);
-            row.Add(grade);
-
+            if (GradeStyle.ClassFor(item.Grade) == GradeStyle.Bad)
+            {
+                grade.Add(new InkCircle());
+            }
+            cell.Add(grade);
+            ink.Add(cell);
+            DocumentReveal.AddCover(ink);
+            row.Add(ink);
             return row;
         }
 

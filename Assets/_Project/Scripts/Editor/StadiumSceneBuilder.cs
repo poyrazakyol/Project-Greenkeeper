@@ -126,6 +126,10 @@ namespace Greenkeeper.EditorTools
         public const string ToolUpgradedChannelPath = ChannelsDir + "/OnToolUpgraded.asset";
         public const string ShopUxmlPath = UiDir + "/Shop.uxml";
         public const string HudUxmlPath = UiDir + "/Hud.uxml";
+        /// <summary>M.9-UI: morning summary note (was OnGUI).</summary>
+        public const string MorningSummaryUxmlPath = UiDir + "/MorningSummary.uxml";
+        /// <summary>M.9-UI stamp sound slot: wired only when the file exists (silent otherwise).</summary>
+        public const string StampSfxPath = "Assets/_Project/Audio/SFX_Stamp.wav";
         public const string MowerPrefabPath = PrefabsDir + "/PF_PushMower.prefab";
         public const string MowerProPrefabPath = PrefabsDir + "/PF_PushMowerPro.prefab";
         public const string MowerMaterialPath = ArtDir + "/Materials/M_PushMower.mat";
@@ -866,6 +870,8 @@ namespace Greenkeeper.EditorTools
         /// </summary>
         private static void EnsureUiAssets()
         {
+            // M.9-UI: dynamic font assets the theme points at (built once).
+            UiFontAssetBuilder.EnsureFontAssets();
             if (AssetDatabase.LoadAssetAtPath<PanelSettings>(PanelSettingsPath) != null)
             {
                 return;
@@ -1213,6 +1219,7 @@ namespace Greenkeeper.EditorTools
             SetReference(reportCard, "_document", reportDocument);
             SetReference(reportCard, "_reportChannel", inspectionChannel);
             SetReference(reportCard, "_uiModalChannel", uiModalChannel);
+            WireStampSound(reportCard);
 
             InspectionHud inspectionHud = new GameObject("Debug_InspectionHud").AddComponent<InspectionHud>();
             SetReference(inspectionHud, "_inspection", inspection);
@@ -1224,6 +1231,8 @@ namespace Greenkeeper.EditorTools
             SetReference(summaryPanel, "_dayEndedChannel", dayEndedChannel);
             SetReference(summaryPanel, "_timeSystem", timeSystem);
             SetReference(summaryPanel, "_uiModalChannel", uiModalChannel);
+            // M.9-UI: the note sits under the report card / shop (modal screens).
+            SetReference(summaryPanel, "_document", CreateDocument(summaryPanel.gameObject, MorningSummaryUxmlPath, 5));
 
             // Contract + match day (M.5a). Assets loaded after NewScene (see above).
             var contractOffered = AssetDatabase.LoadAssetAtPath<ContractEventChannelSO>(ContractOfferedChannelPath);
@@ -1396,12 +1405,30 @@ namespace Greenkeeper.EditorTools
             SetReference(seasonScreen, "_completedChannel", seasonCompleted);
             SetReference(seasonScreen, "_screenClosedChannel", seasonClosed);
             SetReference(seasonScreen, "_uiModalChannel", uiModalChannel);
+            WireStampSound(seasonScreen);
             SetReference(seasonScreen, "_saveRequestedChannel",
                 AssetDatabase.LoadAssetAtPath<SaveRequestEventChannelSO>(SaveRequestedChannelPath));
             SetReference(seasonScreen, "_saveCompletedChannel",
                 AssetDatabase.LoadAssetAtPath<SaveCompletedEventChannelSO>(SaveCompletedChannelPath));
 
             EditorSceneManager.SaveScene(scene, ScenesDir + "/Stadium.unity");
+        }
+
+        /// <summary>
+        /// M.9-UI stamp SFX slot: a 2D AudioSource on the screen; the clip is
+        /// wired only if <see cref="StampSfxPath"/> exists, else the stamp lands silently.
+        /// </summary>
+        private static void WireStampSound(MonoBehaviour screen)
+        {
+            AudioSource source = screen.gameObject.AddComponent<AudioSource>();
+            source.playOnAwake = false;
+            source.spatialBlend = 0f;
+            SetReference(screen, "_sfx", source);
+            var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(StampSfxPath);
+            if (clip != null)
+            {
+                SetReference(screen, "_stampClip", clip);
+            }
         }
 
         /// <summary>UIDocument on the shared panel settings; sortingOrder keeps the HUD under modal screens.</summary>

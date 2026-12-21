@@ -8,7 +8,8 @@ using UnityEngine.UIElements;
 namespace Greenkeeper.UI
 {
     /// <summary>
-    /// Shop screen (M.5b, GDD §4.3), UI Toolkit, report card style. One row
+    /// Shop screen (M.5b, GDD §4.3), UI Toolkit; since M.9-UI an order form
+    /// clipped to a board (rows scroll inside the paper). One row
     /// per catalog offer (one upgrade per tool): name, stat description,
     /// price and status. "Satın al" raises OnPurchaseRequested; the economy
     /// answers on OnEconomyChanged, which refreshes balance and rows here.
@@ -30,8 +31,9 @@ namespace Greenkeeper.UI
         private Label _balance;
         private Label _subtitle;
         private Label _message;
-        private VisualElement _offerList;
+        private ScrollView _offerList;
         private Button _close;
+        private DocumentReveal _reveal;
         private EconomyDelta _economy;
         private bool _otherModalOpen;
         private bool _pausedByShop;
@@ -97,8 +99,9 @@ namespace Greenkeeper.UI
             _balance = root.Q<Label>("balance");
             _subtitle = root.Q<Label>("subtitle");
             _message = root.Q<Label>("message");
-            _offerList = root.Q<VisualElement>("offers");
+            _offerList = root.Q<ScrollView>("offers");
             _close = root.Q<Button>("close");
+            _reveal = new DocumentReveal(root, root.Q<VisualElement>("sheet"), root.Q<VisualElement>("board"));
             if (_close != null)
             {
                 _close.clicked += Close;
@@ -124,6 +127,7 @@ namespace Greenkeeper.UI
             if (delta.Reason == EconomyChangeReason.Purchase)
             {
                 _message.text = PurchaseMessage(delta);
+                _message.EnableInClassList("ink--red", delta.LastPurchase != PurchaseResult.Ok);
             }
             Refresh();
         }
@@ -140,7 +144,15 @@ namespace Greenkeeper.UI
                 if (Time.frameCount != _shownFrame &&
                     (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame))
                 {
-                    Close();
+                    // First Enter during the slide-in only finishes it (M.9-UI).
+                    if (_reveal != null && _reveal.IsPlaying)
+                    {
+                        _reveal.Finish();
+                    }
+                    else
+                    {
+                        Close();
+                    }
                 }
                 return;
             }
@@ -170,6 +182,7 @@ namespace Greenkeeper.UI
             IsOpen = true;
             _shownFrame = Time.frameCount;
             _message.text = "";
+            _message.RemoveFromClassList("ink--red");
             if (_timeSystem != null && !_timeSystem.Paused)
             {
                 _timeSystem.Paused = true;
@@ -177,6 +190,7 @@ namespace Greenkeeper.UI
             }
             Refresh();
             SetVisible(true);
+            _reveal?.Play(null, null, null);
             if (!handedOver)
             {
                 RaiseModal(true);
@@ -190,6 +204,7 @@ namespace Greenkeeper.UI
                 return;
             }
             IsOpen = false;
+            _reveal?.Finish();
             SetVisible(false);
             if (_pausedByShop && _timeSystem != null)
             {
@@ -216,14 +231,18 @@ namespace Greenkeeper.UI
             int tier = Mathf.Max(1, _economy.Tier);
             _balance.text = Money.Format(_economy.Balance);
             _subtitle.text = $"Her alet için tek yükseltme · Kademe {tier}";
-            _offerList.Clear();
+            if (_offerList == null)
+            {
+                return;
+            }
+            _offerList.contentContainer.Clear();
             if (_catalog == null)
             {
                 return;
             }
             for (int i = 0; i < _catalog.Count; i++)
             {
-                _offerList.Add(BuildRow(i, tier));
+                _offerList.contentContainer.Add(BuildRow(i, tier));
             }
         }
 
@@ -241,30 +260,38 @@ namespace Greenkeeper.UI
 
             var text = new VisualElement();
             text.AddToClassList("offer-text");
+            var nameRow = new VisualElement();
+            nameRow.AddToClassList("offer-name-row");
             var name = new Label(offer.displayName);
             name.AddToClassList("offer-name");
-            text.Add(name);
+            nameRow.Add(name);
+            if (owned)
+            {
+                var ownedStamp = new Label("ALINDI");
+                ownedStamp.AddToClassList("stamp-box");
+                ownedStamp.AddToClassList("offer-owned");
+                nameRow.Add(ownedStamp);
+            }
+            text.Add(nameRow);
             var desc = new Label(offer.description);
             desc.AddToClassList("offer-desc");
             text.Add(desc);
             row.Add(text);
 
-            var side = new VisualElement();
-            side.AddToClassList("offer-side");
             var priceLabel = new Label(Money.Format(price));
             priceLabel.AddToClassList("offer-price");
-            side.Add(priceLabel);
+            row.Add(priceLabel);
             var status = new Label(StatusText(state, unlockTier));
+            status.AddToClassList("ink");
             status.AddToClassList("offer-status");
             status.AddToClassList(state == PurchaseResult.Ok || state == PurchaseResult.AlreadyOwned
                 ? "grade--good"
-                : state == PurchaseResult.InsufficientFunds ? "grade--warn" : "grade--bad");
-            side.Add(status);
-            var buy = new Button(() => RequestPurchase(index)) { text = owned ? "Sahipsin" : "Satın al" };
+                : state == PurchaseResult.InsufficientFunds ? "grade--warn" : "offer-status--locked");
+            row.Add(status);
+            var buy = new Button(() => RequestPurchase(index)) { text = owned ? "SAHİPSİN" : "SATIN AL" };
             buy.AddToClassList("offer-buy");
             buy.SetEnabled(state == PurchaseResult.Ok);
-            side.Add(buy);
-            row.Add(side);
+            row.Add(buy);
             return row;
         }
 

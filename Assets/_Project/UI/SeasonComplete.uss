@@ -1,113 +1,101 @@
-/* Season report card (M.8.5b): ReportCard.uss base + a large season grade.
-   Colours from the shared ReportCard variables (ART_DIRECTION §7). */
+/* Season report card (M.8.5b → M.9-UI): the inspection form's season
+   version — same board and paper, wider, a larger stamp with the season
+   grade, the match list in ink. Shared look: GreenkeeperTheme.uss;
+   table classes: ReportCard.uss. */
 
-.panel--season {
-    width: 620px;
-    border-width: 2px;
-    border-color: var(--gk-accent);
+.season-sheet {
+    width: 1000px;
 }
 
-.season-hero {
+.season-paper {
+    padding: 34px 44px 26px 44px;
+}
+
+.season-top {
     flex-direction: row;
     align-items: center;
-    justify-content: space-between;
-    border-top-width: 1px;
-    border-color: var(--gk-panel-line);
-    padding: 12px 0 14px 0;
+    margin-bottom: 10px;
 }
 
-.season-hero-text {
+.season-fields {
     flex-grow: 1;
-}
-
-.season-caption {
-    width: auto;
-    margin-bottom: 6px;
-}
-
-.season-score {
-    font-size: 26px;
-    -unity-font-style: bold;
-    color: var(--gk-text);
-    margin: 0;
-    padding: 0;
+    margin-right: 24px;
 }
 
 .season-stats {
-    font-size: 15px;
-    color: var(--gk-text-dim);
-    margin: 6px 0 0 0;
-    padding: 0;
+    font-size: 30px;
 }
 
-.season-grade {
-    font-size: 96px;
-    color: var(--gk-text-dim); /* no match: "—" without a status colour */
-    -unity-font-style: bold;
-    -unity-text-align: middle-center;
-    min-width: 150px;
-    margin: 0;
-    padding: 0;
+.season-stamp {
+    width: 270px;
+    height: 270px;
+    margin: -6px -10px -10px 0;
 }
 
-.season-matches {
-    margin-bottom: 10px;
+.season-stamp .stamp-grade {
+    font-size: 132px;
+}
+
+/* Long seasons scroll inside the paper; the paper never leaves the screen. */
+.season-scroll {
+    max-height: 300px;
 }
 
 .season-row {
     flex-direction: row;
-    align-items: center;
-    height: 32px;
+    align-items: flex-end;
+    height: 46px;
+    border-bottom-width: 1px;
+    border-color: var(--gk-paper-line);
 }
 
+.season-col-day,
 .season-day {
-    width: 70px;
-    font-size: 16px;
-    color: var(--gk-text);
-    margin: 0;
-    padding: 0;
+    width: 150px;
 }
 
+.season-col-tier,
 .season-tier {
-    width: 36px;
-    font-size: 15px;
-    color: var(--gk-text-dim);
-    margin: 0;
-    padding: 0;
+    width: 120px;
 }
 
+.season-col-score,
+.season-score-cell {
+    flex-grow: 1;
+    -unity-text-align: lower-right;
+}
+
+.season-col-grade,
+.season-grade-cell {
+    width: 120px;
+    -unity-text-align: lower-right;
+}
+
+.season-col-income,
 .season-income-cell {
-    width: 96px;
-    font-size: 16px;
-    color: var(--gk-text);
-    -unity-text-align: middle-right;
-    margin: 0;
-    padding: 0;
+    width: 190px;
+    -unity-text-align: lower-right;
+}
+
+.season-day,
+.season-tier {
+    -unity-font-definition: url("Fonts/FA_Barlow-Regular.asset");
+    font-size: 22px;
+    color: var(--gk-ink-black);
+    margin-bottom: 8px;
+}
+
+.season-score-cell,
+.season-grade-cell,
+.season-income-cell {
+    font-size: 36px;
 }
 
 .season-income {
-    font-size: 18px;
-    -unity-font-style: bold;
-    color: var(--gk-text);
-    margin: 0 0 6px 0;
-    padding: 0;
-}
-
-.season-note {
-    font-size: 15px;
-    color: var(--gk-text-dim);
-    white-space: normal;
-    margin: 0 0 4px 0;
-    padding: 0;
+    margin-top: 12px;
 }
 
 .season-message {
-    font-size: 15px;
-    color: var(--gk-accent);
-    margin: 0 0 8px 0;
-    padding: 0;
-}
-
-.season-continue {
-    min-width: 230px;
+    font-size: 28px;
+    margin-top: 4px;
 }

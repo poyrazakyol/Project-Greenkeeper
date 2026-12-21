@@ -1,31 +1,61 @@
-<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
-    <Style src="ReportCard.uss" />
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:gk="Greenkeeper.UI" editor-extension-mode="False">
     <Style src="ContractPanel.uss" />
-    <ui:VisualElement name="contract-root" class="screen-dim" picking-mode="Position">
-        <ui:VisualElement name="panel" class="panel">
-            <ui:Label name="title" text="SÖZLEŞME TEKLİFİ" class="title" />
-            <ui:Label name="club" text="Kulüp" class="contract-club" />
-            <ui:Label name="league" text="Lig · Kademe" class="subtitle" />
-            <ui:VisualElement name="terms" class="items">
-                <ui:VisualElement class="contract-row">
-                    <ui:Label text="Maç takvimi" class="contract-key" />
-                    <ui:Label name="schedule" text="" class="contract-value" />
+    <ui:VisualElement name="contract-root" class="doc-backdrop" picking-mode="Position">
+        <ui:VisualElement name="sheet" class="doc-sheet contract-sheet">
+            <ui:VisualElement class="drop drop--far" picking-mode="Ignore" />
+            <ui:VisualElement class="drop drop--near" picking-mode="Ignore" />
+            <ui:VisualElement name="board" class="clipboard">
+                <ui:VisualElement name="panel" class="paper contract-paper">
+                    <ui:VisualElement class="form-header">
+                        <ui:Label name="title" text="SÖZLEŞME TEKLİFİ" class="form-title" />
+                        <ui:Label text="SAHA BAKIM SÖZLEŞMESİ" class="form-no" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="terms" class="contract-terms">
+                        <ui:VisualElement class="form-field form-field--wide">
+                            <ui:Label text="Kulüp" class="field-name contract-key" />
+                            <ui:Label name="club" text="Kulüp" class="ink field-value" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="form-field form-field--wide">
+                            <ui:Label text="Lig" class="field-name contract-key" />
+                            <ui:Label name="league" text="Lig · Kademe" class="ink field-value" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="form-field form-field--wide">
+                            <ui:Label text="Maç takvimi" class="field-name contract-key" />
+                            <ui:Label name="schedule" text="" class="ink field-value" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="form-field form-field--wide">
+                            <ui:Label text="İlk maç" class="field-name contract-key" />
+                            <ui:Label name="first-match" text="" class="ink field-value" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="form-field form-field--wide">
+                            <ui:Label text="Ücret" class="field-name contract-key" />
+                            <ui:Label name="fee" text="" class="ink field-value" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="form-field form-field--wide">
+                            <ui:Label text="Denetim" class="field-name contract-key" />
+                            <ui:Label name="inspection" text="Maç günü akşamı, maçtan önce" class="ink field-value" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:Label name="duty" text="" class="printed contract-duty" />
+                    <ui:VisualElement class="contract-signatures">
+                        <ui:VisualElement class="contract-sign">
+                            <gk:SignatureElement name="club-signature" class="signature contract-signature" />
+                            <ui:Label text="Kulüp adına" class="field-name signature-line" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="contract-sign">
+                            <gk:SignatureElement name="player-signature" seed-text="Saha sorumlusu" class="signature contract-signature" />
+                            <ui:Label text="Saha sorumlusu" class="field-name signature-line" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
                 </ui:VisualElement>
-                <ui:VisualElement class="contract-row">
-                    <ui:Label text="İlk maç" class="contract-key" />
-                    <ui:Label name="first-match" text="" class="contract-value" />
-                </ui:VisualElement>
-                <ui:VisualElement class="contract-row">
-                    <ui:Label text="Ücret" class="contract-key" />
-                    <ui:Label name="fee" text="" class="contract-value" />
-                </ui:VisualElement>
-                <ui:VisualElement class="contract-row">
-                    <ui:Label text="Denetim" class="contract-key" />
-                    <ui:Label name="inspection" text="Maç günü akşamı, maçtan önce" class="contract-value" />
-                </ui:VisualElement>
+                <ui:VisualElement class="clip" picking-mode="Ignore" />
             </ui:VisualElement>
-            <ui:Label name="duty" text="" class="feedback contract-duty" />
-            <ui:Button name="accept" text="Kabul et  [Enter]" class="continue" />
+        </ui:VisualElement>
+        <ui:VisualElement name="buttons" class="doc-buttons">
+            <ui:Button name="accept" class="btn-primary">
+                <ui:Label text="KABUL ET" class="btn-label" />
+                <gk:EnterGlyph />
+            </ui:Button>
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

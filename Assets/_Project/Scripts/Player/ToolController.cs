@@ -186,12 +186,22 @@ namespace Greenkeeper.Gameplay
         /// M.8.5a: publishes the mower cut state when it changed (tool
         /// switch, scroll, upgrade, load) — checked once per frame, so every
         /// source of change is covered without hooks in each path.
+        /// M.9-UI: also the basket fill (whole-percent steps) for the player HUD.
         /// </summary>
         private void RaiseMowerCut()
         {
-            var info = new MowerCutInfo { MowerSelected = MowerActive, CutMm = Mower.CurrentCutHeightMm };
+            var info = new MowerCutInfo
+            {
+                MowerSelected = MowerActive,
+                CutMm = Mower.CurrentCutHeightMm,
+                BasketFill01 = Mower.BasketFill01,
+                BasketFull = Mower.BasketFull,
+            };
+            // M.9-UI: basket changes count only per whole percent (no per-frame events while mowing).
             if (_cutAnnounced && info.MowerSelected == _lastCut.MowerSelected
-                && Mathf.Approximately(info.CutMm, _lastCut.CutMm))
+                && Mathf.Approximately(info.CutMm, _lastCut.CutMm)
+                && info.BasketFull == _lastCut.BasketFull
+                && MowerCutInfo.BasketPercent(info.BasketFill01) == MowerCutInfo.BasketPercent(_lastCut.BasketFill01))
             {
                 return;
             }

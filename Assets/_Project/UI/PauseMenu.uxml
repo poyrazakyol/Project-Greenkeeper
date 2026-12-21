@@ -1,18 +1,28 @@
-<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
-    <Style src="ReportCard.uss" />
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:gk="Greenkeeper.UI" editor-extension-mode="False">
     <Style src="Menu.uss" />
     <ui:Template name="SettingsPanel" src="SettingsPanel.uxml" />
     <ui:Template name="ConfirmDialog" src="ConfirmDialog.uxml" />
     <ui:VisualElement name="pause-root" class="overlay" picking-mode="Ignore">
-        <ui:VisualElement name="pause-main" class="screen-dim" picking-mode="Position">
-            <ui:VisualElement class="panel pause-panel">
-                <ui:Label text="DURAKLATILDI" class="title" />
-                <ui:Label name="pause-subtitle" text="Saat durdu." class="subtitle" />
-                <ui:Button name="resume" text="Devam  [Esc]" class="menu-button menu-button--primary" />
-                <ui:Button name="settings" text="Ayarlar" class="menu-button" />
-                <ui:Button name="save-menu" text="Kaydet ve Ana Menü" class="menu-button" />
-                <ui:Button name="quit" text="Çıkış" class="menu-button" />
-                <ui:Label name="pause-message" text="" class="menu-message" />
+        <ui:VisualElement name="pause-main" class="pause-dim" picking-mode="Position">
+            <gk:SlantBlock name="pause-side" side="Right" class="menu-side pause-side" picking-mode="Ignore" />
+            <ui:VisualElement class="menu-panel pause-panel">
+                <ui:Label text="OYUN" class="dark-kicker menu-kicker" />
+                <ui:Label text="DURAKLATILDI" class="pause-title" />
+                <ui:Label name="pause-subtitle" text="Saat durdu." class="dark-text pause-subtitle" />
+                <ui:Button name="resume" class="btn-primary menu-continue">
+                    <ui:Label text="DEVAM" class="btn-label menu-continue-label" />
+                    <ui:Label text="ESC" class="btn-detail" />
+                </ui:Button>
+                <ui:Button name="settings" text="Ayarlar" class="menu-bar">
+                    <gk:SlantBlock class="menu-bar__mark" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="save-menu" text="Kaydet ve Ana Menü" class="menu-bar">
+                    <gk:SlantBlock class="menu-bar__mark" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="quit" text="Çıkış" class="menu-bar">
+                    <gk:SlantBlock class="menu-bar__mark" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Label name="pause-message" text="" class="dark-text menu-message" />
             </ui:VisualElement>
         </ui:VisualElement>
         <ui:Instance template="SettingsPanel" name="settings-panel" class="overlay" />

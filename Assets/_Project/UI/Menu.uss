@@ -1,14 +1,6 @@
-/* Menus (M.8b): main menu, pause menu, settings panel, confirm dialog.
-   Shares the report card's variables and .panel / .title / .subtitle /
-   .continue / .secondary classes (ReportCard.uss, ART_DIRECTION §7). */
-
-.overlay {
-    position: absolute;
-    left: 0;
-    top: 0;
-    right: 0;
-    bottom: 0;
-}
+/* Main menu, pause, settings, confirm, about (M.8b → M.9-UI).
+   World layer: flat dark-green blocks, Barlow Condensed
+   (Docs/ui-ref/ana-menu.png). Shared look: GreenkeeperTheme.uss. */
 
 /* ---------- main menu ---------- */
 
@@ -18,199 +10,243 @@
     top: 0;
     right: 0;
     bottom: 0;
-    background-color: rgb(20, 44, 28);
+    background-color: var(--gk-green-800);
 }
 
-/* Mowing-stripe backdrop: alternating light/dark lanes like a cut pitch. */
-.stripes {
+.menu-pitch {
     position: absolute;
     left: 0;
     top: 0;
     right: 0;
     bottom: 0;
-    flex-direction: row;
 }
 
-.stripe {
-    flex-grow: 1;
-}
-
-.stripe--light { background-color: rgb(52, 104, 52); }
-.stripe--dark { background-color: rgb(40, 86, 42); }
-
-.menu-column {
+/* Left dark panel, right edge slanted (SlantBlock). */
+.menu-side {
     position: absolute;
-    left: 8%;
+    left: 0;
     top: 0;
     bottom: 0;
-    width: 440px;
-    justify-content: center;
+    width: 54%;
+    --slant-fill: #14281C;
+    --slant-px: 90;
 }
 
 .menu-panel {
-    padding: 34px 34px 28px 34px;
-    background-color: var(--gk-panel);
-    border-radius: 8px;
-    border-width: 1px;
-    border-color: var(--gk-panel-line);
+    position: absolute;
+    left: 108px;
+    top: 84px;
+    width: 660px;
+}
+
+.menu-kicker {
+    font-size: 26px;
+    letter-spacing: 8px;
+    color: var(--gk-orange-soft);
 }
 
 .game-title {
+    -unity-font-definition: url("Fonts/FA_BarlowCondensed-ExtraBold.asset");
+    font-size: 134px;
+    letter-spacing: 2px;
+    color: var(--gk-offwhite);
+    margin: -10px 0 -40px -5px;
+}
+
+.game-title--second {
+    margin-bottom: 26px;
+}
+
+/* Primary bar: "DEVAM ET" left, save summary right. */
+.menu-continue {
+    width: 660px;
+    height: 86px;
+    padding: 0 34px;
+    margin-bottom: 18px;
+}
+
+.menu-continue-label {
+    -unity-font-definition: url("Fonts/FA_BarlowCondensed-ExtraBold.asset");
+    font-size: 52px;
+    letter-spacing: 2px;
+}
+
+.menu-continue .btn-detail {
+    font-size: 26px;
+}
+
+.menu-panel > .menu-bar {
+    height: 64px;
+    margin-bottom: 12px;
     font-size: 42px;
-    -unity-font-style: bold;
-    color: var(--gk-accent);
-    letter-spacing: 4px;
-    margin: 0;
-    padding: 0;
-}
-
-.game-subtitle {
-    font-size: 16px;
-    color: var(--gk-text-dim);
-    margin: 2px 0 26px 0;
-    padding: 0;
-}
-
-.menu-button {
-    height: 48px;
-    margin: 0 0 10px 0;
-    font-size: 19px;
-    -unity-font-style: bold;
-    -unity-text-align: middle-left;
-    padding-left: 18px;
-    color: var(--gk-text);
-    background-color: rgba(0, 0, 0, 0.18);
-    border-width: 1px;
-    border-color: var(--gk-panel-line);
-    border-radius: 8px;
-}
-
-.menu-button:hover {
-    border-color: var(--gk-accent);
-    color: var(--gk-accent);
-}
-
-.menu-button:disabled {
-    color: rgba(242, 238, 227, 0.35);
-    border-color: rgba(242, 238, 227, 0.06);
-}
-
-.menu-button--primary {
-    color: rgb(30, 30, 30);
-    background-color: var(--gk-accent);
-    border-width: 0;
-}
-
-.menu-button--primary:hover {
-    color: rgb(30, 30, 30);
-    background-color: var(--gk-accent-hover);
-}
-
-.menu-button--primary:disabled {
-    color: rgba(30, 30, 30, 0.55);
-    background-color: rgba(232, 137, 43, 0.35);
-}
-
-.menu-detail {
-    font-size: 14px;
-    color: var(--gk-text-dim);
-    margin: -4px 0 12px 4px;
-    padding: 0;
-    white-space: normal;
 }
 
 .menu-message {
-    font-size: 14px;
-    color: var(--gk-warn);
-    white-space: normal;
-    margin: 6px 0 0 0;
-    padding: 0;
+    margin-top: 6px;
+    min-height: 26px;
 }
 
-/* ---------- about ---------- */
-
-.about-panel {
-    width: 560px;
+.menu-footer {
+    position: absolute;
+    left: 108px;
+    bottom: 50px;
+    font-size: 20px;
+    letter-spacing: 1px;
+    color: var(--gk-offwhite-dim);
 }
 
-.about-line {
-    font-size: 17px;
-    color: var(--gk-text);
-    white-space: normal;
-    margin: 0 0 8px 0;
-    padding: 0;
+/* Taped "SON KAYIT" note on the pitch (only with a readable save). */
+.menu-note {
+    position: absolute;
+    right: 100px;
+    bottom: 80px;
+    width: 520px;
+    rotate: 1.6deg;
 }
 
-.about-line--name {
+.menu-note .note-text {
+    font-size: 44px;
+}
+
+/* ---------- pause ---------- */
+
+.pause-dim {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(8, 18, 12, 0.45);
+}
+
+.pause-side {
+    width: 42%;
+}
+
+.pause-title {
+    -unity-font-definition: url("Fonts/FA_BarlowCondensed-ExtraBold.asset");
+    font-size: 110px;
+    color: var(--gk-offwhite);
+    margin: 0 0 4px -4px;
+}
+
+.pause-subtitle {
     font-size: 22px;
-    -unity-font-style: bold;
+    margin-bottom: 40px;
 }
-
-.about-caption {
-    font-size: 13px;
-    color: var(--gk-text-dim);
-    letter-spacing: 2px;
-    margin: 14px 0 4px 0;
-    padding: 0;
-}
-
-/* ---------- pause menu ---------- */
 
 .pause-panel {
-    width: 420px;
+    top: 150px;
+    width: 600px;
 }
 
-/* ---------- settings ---------- */
+.pause-panel > .menu-continue {
+    width: 600px;
+    height: 84px;
+}
+
+/* ---------- dialogs: settings, confirm, about ---------- */
+
+.dialog-buttons {
+    flex-direction: row;
+    justify-content: flex-end;
+    margin-top: 34px;
+}
+
+.dialog-buttons > Button {
+    margin-left: 16px;
+    -unity-text-align: middle-center;
+    justify-content: center;
+}
 
 .settings-panel {
-    width: 620px;
+    width: 900px;
+}
+
+.settings-subtitle {
+    margin: 4px 0 26px 0;
 }
 
 .settings-row {
     flex-direction: row;
     align-items: center;
-    height: 52px;
+    height: 70px;
     border-bottom-width: 1px;
-    border-color: var(--gk-panel-line);
+    border-color: var(--gk-track);
 }
 
 .settings-label {
-    width: 190px;
-    font-size: 17px;
-    color: var(--gk-text);
-    margin: 0;
-    padding: 0;
+    -unity-font-definition: url("Fonts/FA_BarlowCondensed-Bold.asset");
+    width: 300px;
+    font-size: 26px;
+    letter-spacing: 3px;
+    color: var(--gk-offwhite);
 }
 
 .settings-slider {
     flex-grow: 1;
-    margin: 0 14px;
+    margin: 0 24px;
 }
 
 .settings-value {
-    width: 70px;
-    font-size: 17px;
-    -unity-font-style: bold;
-    color: var(--gk-text);
+    -unity-font-definition: url("Fonts/FA_BarlowCondensed-Bold.asset");
+    width: 90px;
+    font-size: 30px;
+    color: var(--gk-orange);
     -unity-text-align: middle-right;
-    margin: 0;
-    padding: 0;
 }
-
-.settings-buttons {
-    margin-top: 18px;
-}
-
-/* ---------- confirm dialog ---------- */
 
 .confirm-panel {
-    width: 520px;
+    width: 820px;
 }
 
 .confirm-message {
-    font-size: 17px;
-    color: var(--gk-text);
+    font-size: 22px;
+    margin-top: 14px;
+}
+
+.about-panel {
+    width: 860px;
+}
+
+.about-subtitle {
+    margin: 4px 0 26px 0;
+}
+
+.about-line {
+    font-size: 22px;
+    color: var(--gk-offwhite);
     white-space: normal;
-    margin: 8px 0 20px 0;
-    padding: 0;
+    margin-bottom: 6px;
+}
+
+.about-line--name {
+    -unity-font-definition: url("Fonts/FA_BarlowCondensed-Bold.asset");
+    font-size: 40px;
+    letter-spacing: 1px;
+}
+
+.about-caption {
+    font-size: 18px;
+    margin: 22px 0 6px 0;
+}
+
+/* Slider parts: more specific than the default runtime theme. */
+.settings-slider .unity-base-slider__tracker {
+    background-color: var(--gk-track);
+    border-width: 0;
+    border-radius: 0;
+}
+
+.settings-slider .unity-base-slider__dragger {
+    background-color: var(--gk-orange);
+    border-width: 0;
+    border-radius: 0;
+    width: 14px;
+    height: 24px;
+    margin-top: -12px;
+}
+
+.settings-slider .unity-base-slider__dragger-border {
+    border-width: 0;
 }

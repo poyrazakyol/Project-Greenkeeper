@@ -1,8 +1,9 @@
-/* Player HUD (M.5b): balance + active contract. Shares the
-   report card's variables (ReportCard.uss, ART_DIRECTION §7). Not a debug
-   HUD — the F6 debug toggle leaves it on screen. Bottom right: the top
-   right belongs to the debug HUDs (MowHud, InspectionHud) during
-   development; 80 px clear of the hose HUD strip. */
+/* Player HUD (M.5b → M.9-UI): world layer — flat dark-green blocks,
+   Barlow Condensed caps (layout from Docs/ui-ref/hud.png). Top left: club
+   monogram + day / match countdown on a slanted block, day bar and phase.
+   Bottom left: the selected tool's block. Bottom right: balance, contract
+   strip, shop chip. The dusk warning is a taped note. The 80 px bottom
+   margin keeps the debug hose strip clear. Not a debug HUD: F6 keeps it. */
 
 .hud-root {
     position: absolute;
@@ -10,147 +11,116 @@
     top: 0;
     right: 0;
     bottom: 0;
-    align-items: flex-end;
-    justify-content: flex-end;
-    padding: 16px 20px 80px 20px;
 }
 
-.hud-box {
-    align-items: flex-end;
-    padding: 8px 14px;
-    background-color: var(--gk-panel);
-    border-radius: 8px;
-    border-width: 1px;
-    border-color: var(--gk-panel-line);
-}
-
-.hud-balance-row {
-    flex-direction: row;
-    align-items: center;
-}
-
-.hud-balance {
-    font-size: 26px;
-    -unity-font-style: bold;
-    color: var(--gk-text);
-    margin: 0;
-    padding: 0;
-}
-
-.hud-change {
-    font-size: 18px;
-    -unity-font-style: bold;
-    margin: 0 10px 0 0;
-    padding: 0;
-    color: var(--gk-good);
-}
-
-.hud-change--spend {
-    color: var(--gk-warn);
-}
-
-.hud-contract {
-    font-size: 14px;
-    color: var(--gk-text-dim);
-    margin: 2px 0 0 0;
-    padding: 0;
-}
-
-.hud-hint {
-    font-size: 13px;
-    color: var(--gk-accent);
-    margin: 2px 0 0 0;
-    padding: 0;
-}
-
-/* Repair progress (M.6 polish): only while the divot fork is equipped,
-   stacked above the balance box, same panel style. */
-.hud-repair-box {
-    margin-bottom: 8px;
-    display: none;
-}
-
-.hud-repair-box--shown {
-    display: flex;
-}
-
-.hud-repair {
-    font-size: 16px;
-    -unity-font-style: bold;
-    color: var(--gk-text);
-    margin: 0;
-    padding: 0;
-}
-
-.hud-repair-done {
-    font-size: 18px;
-    -unity-font-style: bold;
-    color: var(--gk-good);
-    margin: 2px 0 0 0;
-    padding: 0;
-    display: none;
-}
-
-.hud-repair-done--shown {
-    display: flex;
-}
-
-/* Day indicator (M.8.5a): same panel style, left of the balance box.
-   Thin morning → evening bar; turns orange with the dusk warning. */
-.hud-bottom-row {
-    flex-direction: row;
-    align-items: flex-end;
-}
+/* ---------- top left: day ---------- */
 
 .hud-day-box {
-    margin-right: 8px;
+    position: absolute;
+    left: 48px;
+    top: 42px;
     align-items: flex-start;
-    min-width: 190px;
+}
+
+.hud-day-head {
+    flex-direction: row;
+    height: 78px;
+}
+
+.hud-club-mark {
+    -unity-font-definition: url("Fonts/FA_BarlowCondensed-ExtraBold.asset");
+    width: 78px;
+    height: 78px;
+    font-size: 36px;
+    letter-spacing: 1px;
+    color: var(--gk-green-900);
+    background-color: var(--gk-orange);
+    -unity-text-align: middle-center;
+}
+
+.hud-day-block {
+    flex-direction: row;
+    align-items: center;
+    height: 78px;
+    padding: 0 64px 0 30px;
+    --slant-fill: #14281C;
+    --slant-px: 38;
 }
 
 .hud-day {
-    font-size: 16px;
-    -unity-font-style: bold;
-    color: var(--gk-text);
-    margin: 0;
-    padding: 0;
+    -unity-font-definition: url("Fonts/FA_BarlowCondensed-Bold.asset");
+    font-size: 46px;
+    letter-spacing: 1px;
+    color: var(--gk-offwhite);
 }
 
 .hud-day--match {
-    color: var(--gk-accent);
+    color: var(--gk-orange);
+}
+
+.hud-day-sep {
+    width: 3px;
+    height: 36px;
+    margin: 0 20px;
+    background-color: var(--gk-green-700);
+}
+
+.hud-match {
+    -unity-font-definition: url("Fonts/FA_BarlowCondensed-Bold.asset");
+    font-size: 46px;
+    letter-spacing: 1px;
+    color: var(--gk-orange-soft);
+}
+
+.hud-match--today {
+    color: var(--gk-orange);
 }
 
 .hud-day-bar {
-    width: 100%;
-    height: 5px;
-    margin-top: 6px;
-    background-color: var(--gk-track);
-    border-radius: 3px;
-    overflow: hidden;
+    width: 450px;
+    height: 8px;
+    margin-top: 10px;
+    background-color: rgba(20, 40, 28, 0.72);
 }
 
 .hud-day-bar-fill {
     height: 100%;
-    width: 0%;
-    background-color: var(--gk-good);
-    border-radius: 3px;
+    width: 0;
+    background-color: var(--gk-offwhite);
 }
 
 .hud-day-bar-fill--dusk {
-    background-color: var(--gk-accent);
+    background-color: var(--gk-orange);
 }
 
-/* Dusk warning band (M.8.5a), shown once per day like "Saha onarıldı!". */
+.hud-day-phase {
+    -unity-font-definition: url("Fonts/FA_BarlowCondensed-SemiBold.asset");
+    margin-top: 8px;
+    font-size: 21px;
+    letter-spacing: 4px;
+    color: var(--gk-offwhite);
+    text-shadow: 0 1px 3px rgba(8, 18, 12, 0.85);
+}
+
+.hud-day-phase--dusk {
+    color: var(--gk-orange-soft);
+}
+
+/* ---------- dusk warning: taped note, top centre ---------- */
+
 .hud-dusk-banner {
-    font-size: 18px;
-    -unity-font-style: bold;
-    color: var(--gk-accent);
-    background-color: var(--gk-panel);
-    border-radius: 8px;
-    border-width: 1px;
-    border-color: var(--gk-accent);
-    padding: 6px 14px;
-    margin-bottom: 8px;
+    -unity-font-definition: url("Fonts/FA_Caveat-SemiBold.asset");
+    position: absolute;
+    top: 170px;
+    left: 50%;
+    translate: -50% 0;
+    padding: 26px 40px 18px 40px;
+    font-size: 40px;
+    color: var(--gk-ink-red);
+    background-color: var(--gk-paper);
+    border-bottom-width: 2px;
+    border-color: var(--gk-paper-line);
+    rotate: -2deg;
     display: none;
 }
 
@@ -158,24 +128,166 @@
     display: flex;
 }
 
-/* Cut line (M.8.5a): mower selected only, above the balance box. */
-.hud-cut-box {
-    margin-bottom: 8px;
+/* ---------- bottom left: selected tool ---------- */
+
+.hud-tool-stack {
+    position: absolute;
+    left: 48px;
+    bottom: 80px;
+    align-items: flex-start;
+}
+
+.hud-tool-box {
+    align-items: flex-start;
     display: none;
 }
 
+.hud-repair-box--shown,
 .hud-cut-box--shown {
     display: flex;
 }
 
+.hud-tool-block {
+    width: 510px;
+    padding: 18px 30px 20px 30px;
+}
+
+.hud-cut-row {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+}
+
 .hud-cut {
-    font-size: 16px;
-    -unity-font-style: bold;
-    color: var(--gk-text);
-    margin: 0;
-    padding: 0;
+    -unity-font-definition: url("Fonts/FA_BarlowCondensed-ExtraBold.asset");
+    font-size: 58px;
+    color: var(--gk-offwhite);
+}
+
+.hud-cut-ideal {
+    -unity-font-definition: url("Fonts/FA_BarlowCondensed-SemiBold.asset");
+    font-size: 30px;
+    color: var(--gk-good);
+    margin-bottom: 8px;
 }
 
 .hud-cut--outside {
     color: var(--gk-warn);
+}
+
+.hud-basket-row {
+    flex-direction: row;
+    align-items: center;
+    margin-top: 10px;
+}
+
+.hud-basket-caption {
+    -unity-font-definition: url("Fonts/FA_Barlow-Regular.asset");
+    width: 96px;
+    font-size: 21px;
+    letter-spacing: 2px;
+    color: var(--gk-offwhite-dim);
+}
+
+.hud-basket-bar {
+    flex-grow: 1;
+    height: 12px;
+    margin-right: 22px;
+    background-color: var(--gk-green-700);
+}
+
+.hud-basket-fill {
+    height: 100%;
+    width: 0;
+    background-color: var(--gk-offwhite);
+}
+
+.hud-basket-text {
+    -unity-font-definition: url("Fonts/FA_BarlowCondensed-Bold.asset");
+    width: 84px;
+    font-size: 32px;
+    color: var(--gk-offwhite);
+    -unity-text-align: middle-right;
+}
+
+/* Basket full: the mower stops collecting — mustard, like the cut warning. */
+.hud-cut-box--full .hud-basket-caption,
+.hud-cut-box--full .hud-basket-text {
+    color: var(--gk-warn);
+}
+
+.hud-cut-box--full .hud-basket-fill {
+    background-color: var(--gk-warn);
+}
+
+.hud-repair {
+    -unity-font-definition: url("Fonts/FA_BarlowCondensed-Bold.asset");
+    font-size: 34px;
+    letter-spacing: 1px;
+    color: var(--gk-offwhite);
+    white-space: normal;
+}
+
+.hud-repair-done {
+    -unity-font-definition: url("Fonts/FA_BarlowCondensed-ExtraBold.asset");
+    margin-top: 6px;
+    font-size: 40px;
+    color: var(--gk-good);
+    display: none;
+}
+
+.hud-repair-done--shown {
+    display: flex;
+}
+
+/* ---------- bottom right: money ---------- */
+
+.hud-money-box {
+    position: absolute;
+    right: 48px;
+    bottom: 80px;
+    align-items: flex-end;
+}
+
+.hud-balance-row {
+    flex-direction: row;
+    align-items: center;
+    padding: 6px 34px 4px 34px;
+    background-color: var(--gk-green-900);
+}
+
+.hud-balance {
+    -unity-font-definition: url("Fonts/FA_BarlowCondensed-ExtraBold.asset");
+    font-size: 82px;
+    color: var(--gk-offwhite);
+}
+
+.hud-change {
+    -unity-font-definition: url("Fonts/FA_BarlowCondensed-Bold.asset");
+    font-size: 34px;
+    color: var(--gk-good);
+    margin-right: 18px;
+}
+
+.hud-change--spend {
+    color: var(--gk-bad);
+}
+
+.hud-contract {
+    -unity-font-definition: url("Fonts/FA_BarlowCondensed-Bold.asset");
+    padding: 8px 32px;
+    font-size: 24px;
+    letter-spacing: 3px;
+    color: var(--gk-green-900);
+    background-color: var(--gk-offwhite);
+}
+
+.hud-hint {
+    -unity-font-definition: url("Fonts/FA_BarlowCondensed-Bold.asset");
+    margin-top: 12px;
+    padding: 5px 16px;
+    font-size: 20px;
+    letter-spacing: 3px;
+    color: var(--gk-green-900);
+    background-color: rgba(242, 238, 227, 0.82);
 }

@@ -2,24 +2,26 @@ using Greenkeeper.Core;
 using Greenkeeper.Core.Events;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UIElements;
 
 namespace Greenkeeper.UI
 {
     /// <summary>
     /// Morning summary card (TDD §8, pipeline step 5 — first real UI
     /// component): listens on OnDayEnded, shows the night report and holds
-    /// game time until dismissed. OnGUI-based for M.1; visual polish is M.9.
+    /// game time until dismissed. OnGUI-based for M.1; since M.9-UI a taped
+    /// note in UI Toolkit (lines from the pure MorningSummaryText, unchanged).
     /// M.4: waits behind any modal screen (the report card) and ignores the
     /// key press that closed it, so one Enter does not dismiss both cards.
     /// M.5a: reports last night's match (OnMatchFinished) and the schedule —
-    /// "Maç: N gün sonra", or an orange match-day warning.
-    /// M.5b: match income and balance (OnEconomyChanged), and an orange
+    /// "Maç: N gün sonra", or a match-day warning (M.9-UI: its own red note).
+    /// M.5b: match income and balance (OnEconomyChanged), and a red-ink
     /// promotion line when the streak earned the next tier's offer.
     /// </summary>
     public sealed class MorningSummaryPanel : MonoBehaviour
     {
-        private static readonly Color AccentOrange = new Color32(232, 137, 43, 255);
-
+        [Tooltip("M.9-UI: UIDocument with MorningSummary.uxml.")]
+        [SerializeField] private UIDocument _document;
         [SerializeField] private DayEndedEventChannelSO _dayEndedChannel;
         [SerializeField] private TimeSystem _timeSystem;
         [Tooltip("Modal screen open/closed (M.4 report card). Optional.")]
@@ -37,7 +39,17 @@ namespace Greenkeeper.UI
         private bool _visible;
         private bool _modalOpen;
         private int _modalClosedFrame = -1;
-        private GUIStyle _warningStyle;
+        private VisualElement _root;
+        private VisualElement _note;
+        private VisualElement _matchNote;
+        private Label _title;
+        private Label _matchText;
+        private Label _footer;
+        private VisualElement _lines;
+        private bool _shown;
+
+        /// <summary>The note is on screen (CLI verification).</summary>
+        public bool IsShowing => _shown;
 
         private void OnEnable()
         {
@@ -77,18 +89,30 @@ namespace Greenkeeper.UI
             {
                 _economyChannel.Unsubscribe(OnEconomyChanged);
             }
+            _root = null;
+        }
+
+        private void Start()
+        {
+            if (Bind() && !_shown)
+            {
+                _root.style.display = DisplayStyle.None;
+            }
+            Render();
         }
 
         private void OnDayEnded(DayReport report)
         {
             _report = report;
             _visible = true;
+            Render();
         }
 
         private void OnMatchFinished(MatchDamageReport report)
         {
             _match = report;
             _hasMatch = true;
+            Render();
         }
 
         private void OnEconomyChanged(EconomyDelta delta)
@@ -97,6 +121,7 @@ namespace Greenkeeper.UI
             {
                 _income = delta;
                 _hasIncome = true;
+                Render();
             }
         }
 
@@ -107,6 +132,7 @@ namespace Greenkeeper.UI
             {
                 _modalClosedFrame = Time.frameCount;
             }
+            Render();
         }
 
         private void Update()
@@ -120,6 +146,7 @@ namespace Greenkeeper.UI
                 (keyboard.enterKey.wasPressedThisFrame || keyboard.eKey.wasPressedThisFrame))
             {
                 _visible = false;
+                Render();
                 if (_timeSystem != null)
                 {
                     _timeSystem.Paused = false; // resume the new morning
@@ -127,107 +154,79 @@ namespace Greenkeeper.UI
             }
         }
 
-        private void OnGUI()
+        private bool Bind()
         {
-            if (!_visible || _modalOpen)
+            if (_root != null)
+            {
+                return true;
+            }
+            if (_document == null || _document.rootVisualElement == null)
+            {
+                return false;
+            }
+            VisualElement root = _document.rootVisualElement.Q<VisualElement>("morning-root");
+            if (root == null)
+            {
+                return false;
+            }
+            _root = root;
+            _note = root.Q<VisualElement>("summary-note");
+            _matchNote = root.Q<VisualElement>("match-note");
+            _title = root.Q<Label>("summary-title");
+            _matchText = root.Q<Label>("match-note-text");
+            _footer = root.Q<Label>("summary-footer");
+            _lines = root.Q<VisualElement>("summary-lines");
+            return true;
+        }
+
+        /// <summary>
+        /// Shown while the summary waits and no modal (report card, shop) is
+        /// on top — the same rule the OnGUI panel drew under.
+        /// </summary>
+        private void Render()
+        {
+            if (!Bind())
             {
                 return;
             }
-            if (_warningStyle == null)
+            bool show = _visible && !_modalOpen;
+            if (show)
             {
-                _warningStyle = new GUIStyle(GUI.skin.label) { fontStyle = FontStyle.Bold };
-                _warningStyle.normal.textColor = AccentOrange;
-            }
-
-            bool matchLines = _report.MatchPlayed && _hasMatch && _match.Day == _report.Day;
-            string matchReason = matchLines ? MatchReason(_match) : "";
-            bool incomeLine = _hasIncome && _income.Day == _report.Day;
-            bool promotionLine = incomeLine && _income.PromotionEarned;
-            int erodedCells = _report.ErodedCellCount + _report.ErosionSpreadCellCount;
-            bool erosionLine = erodedCells > 0;
-            int extra = (matchLines ? 1 : 0) + (matchReason.Length > 0 ? 1 : 0) + (_report.NextMatchInDays >= 0 ? 1 : 0)
-                        + (incomeLine ? 1 : 0) + (promotionLine ? 1 : 0) + (erosionLine ? 1 : 0);
-            float height = 180f + extra * 26f;
-
-            var panel = new Rect(Screen.width * 0.5f - 240f, Screen.height * 0.5f - height * 0.5f, 480f, height);
-            GUI.Box(panel, GUIContent.none);
-            GUI.Box(panel, GUIContent.none); // double box: stronger backdrop without a skin
-
-            float x = panel.x + 20f;
-            float y = panel.y + 16f;
-            GUI.Label(new Rect(x, y, 440f, 26f), $"— Gün {_report.Day} bitti —");
-            y += 36f;
-
-            if (matchLines)
-            {
-                GUI.Label(new Rect(x, y, 440f, 22f),
-                    $"Maç oynandı: {_match.DivotCount} divot, sahanın %{_match.BaldRatio * 100f:0.0}'i kel");
-                y += 26f;
-                if (matchReason.Length > 0)
+                MorningSummaryText.Summary s = MorningSummaryText.Build(_report, _hasMatch, _match, _hasIncome, _income);
+                _title.text = s.Title;
+                _footer.text = s.Footer;
+                _lines.Clear();
+                foreach (MorningSummaryText.Line line in s.Lines)
                 {
-                    GUI.Label(new Rect(x, y, 440f, 22f), matchReason);
-                    y += 26f;
+                    var label = new Label(line.Text);
+                    label.AddToClassList("morning-line");
+                    label.EnableInClassList("ink--red", line.Red);
+                    _lines.Add(label);
                 }
+                _matchText.text = s.MatchDayNote;
+                _matchNote.style.display = s.MatchDayNote.Length > 0 ? DisplayStyle.Flex : DisplayStyle.None;
             }
-
-            if (incomeLine)
+            if (show == _shown)
             {
-                GUI.Label(new Rect(x, y, 440f, 22f),
-                    $"Maç geliri {Money.FormatSigned(_income.Change)} · Bakiye {Money.Format(_income.Balance)}");
-                y += 26f;
+                return;
             }
-            if (promotionLine)
+            _shown = show;
+            _root.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
+            if (show)
             {
-                GUI.Label(new Rect(x, y, 440f, 22f),
-                    $"TERFİ: {_income.NextClubName} (Kademe {_income.NextTier}) teklif gönderdi", _warningStyle);
-                y += 26f;
+                // Taped notes drop in: start lifted, then settle (USS transition).
+                _note.AddToClassList("no-anim");
+                _matchNote.AddToClassList("no-anim");
+                _note.AddToClassList("note--away");
+                _matchNote.AddToClassList("note--away");
+                _root.schedule.Execute(() =>
+                {
+                    _note.RemoveFromClassList("no-anim");
+                    _matchNote.RemoveFromClassList("no-anim");
+                    _note.RemoveFromClassList("note--away");
+                }).StartingIn(30);
+                _root.schedule.Execute(() => _matchNote.RemoveFromClassList("note--away")).StartingIn(200);
             }
-
-            GUI.Label(new Rect(x, y, 440f, 22f), $"Gece: çim ortalama +{_report.AverageGrowthMm:F1} mm uzadı");
-            y += 26f;
-            GUI.Label(new Rect(x, y, 440f, 22f),
-                _report.DriedCellCount > 0 ? $"{_report.DriedCellCount} bölge kurudu" : "Kuruyan bölge yok");
-            y += 26f;
-            GUI.Label(new Rect(x, y, 440f, 22f), $"Nem değişimi: {_report.AverageMoistureDelta:+0.0;-0.0} (ortalama)");
-            y += 26f;
-            if (erosionLine)
-            {
-                // M.6: neglect is visible on the card — a nudge to repair, not a penalty line.
-                GUI.Label(new Rect(x, y, 440f, 22f),
-                    $"Onarılmayan hasar büyüdü: {erodedCells} hücre", _warningStyle);
-                y += 26f;
-            }
-
-            if (_report.NextMatchInDays == 0)
-            {
-                GUI.Label(new Rect(x, y, 440f, 22f), "BUGÜN MAÇ GÜNÜ — akşam [K] ile maç öncesi denetim", _warningStyle);
-                y += 26f;
-            }
-            else if (_report.NextMatchInDays > 0)
-            {
-                GUI.Label(new Rect(x, y, 440f, 22f),
-                    _report.NextMatchInDays == 1 ? "Maç: yarın" : $"Maç: {_report.NextMatchInDays} gün sonra");
-                y += 26f;
-            }
-
-            GUI.Label(new Rect(x, panel.yMax - 34f, 440f, 22f),
-                $"[Enter/E] Gün {_report.Day + 1} — yeni güne başla");
-        }
-
-        /// <summary>Why the match hurt more than usual (kick-off conditions), or empty.</summary>
-        private static string MatchReason(in MatchDamageReport m)
-        {
-            bool wet = m.WetBoostAvg >= 1.05f;
-            bool longGrass = m.LongGrassBoostAvg >= 1.05f;
-            if (wet && longGrass)
-            {
-                return "Islak zemin ve uzun çim hasarı artırdı.";
-            }
-            if (wet)
-            {
-                return "Islak zemin hasarı artırdı.";
-            }
-            return longGrass ? "Uzun çim hasarı artırdı." : "";
         }
     }
 }

@@ -1,261 +1,157 @@
-/* Report card (M.4). Colours: ART_DIRECTION §7 —
-   panel: translucent dark forest green, 8 px corners; text: off-white;
-   accent: orange; status scale: good = green, warning = mustard,
-   bad = reddish orange (report card grades take their colour from it). */
+/* Report card (M.4 → M.9-UI): inspection form clipped to a board
+   (Docs/ui-ref/karne-pano.png). Shared look: GreenkeeperTheme.uss. */
 
-:root {
-    --gk-panel: rgba(27, 56, 37, 0.92);
-    --gk-panel-line: rgba(242, 238, 227, 0.12);
-    --gk-text: rgb(242, 238, 227);
-    --gk-text-dim: rgba(242, 238, 227, 0.65);
-    --gk-accent: rgb(232, 137, 43);
-    --gk-accent-hover: rgb(245, 158, 70);
-    --gk-good: rgb(118, 196, 78);
-    --gk-warn: rgb(214, 170, 46);
-    --gk-bad: rgb(226, 98, 60);
-    --gk-track: rgba(0, 0, 0, 0.28);
+.report-sheet {
+    width: 880px;
 }
 
-.screen-dim {
-    position: absolute;
-    left: 0;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    align-items: center;
-    justify-content: center;
-    background-color: rgba(0, 0, 0, 0.35);
+.report-paper {
+    padding: 34px 44px 26px 44px;
 }
 
-.panel {
-    width: 560px;
-    padding: 28px 32px 24px 32px;
-    background-color: var(--gk-panel);
-    border-radius: 8px;
-    border-width: 1px;
-    border-color: var(--gk-panel-line);
+.form-header-side {
+    align-items: flex-end;
 }
 
-.title {
-    font-size: 26px;
-    -unity-font-style: bold;
-    color: var(--gk-accent);
-    letter-spacing: 2px;
-    margin: 0;
-    padding: 0;
+.report-badge {
+    margin-bottom: 8px;
 }
 
-.subtitle {
-    font-size: 15px;
-    color: var(--gk-text-dim);
-    margin: 4px 0 18px 0;
-    padding: 0;
+.field-value {
+    flex-grow: 1;
+    margin-bottom: -2px;
 }
 
-/* M.5a: title row with the match-day badge; next-match line under the subtitle. */
-.header {
+.table-head {
     flex-direction: row;
-    align-items: center;
+    align-items: flex-end;
+    padding-bottom: 4px;
+    border-bottom-width: 3px;
+    border-color: var(--gk-ink-black);
 }
 
-.badge {
-    font-size: 14px;
-    -unity-font-style: bold;
-    letter-spacing: 1px;
-    padding: 4px 10px;
-    margin: 0 0 0 14px;
-    border-radius: 4px;
+.col-name {
+    flex-grow: 1;
 }
 
-.badge--match {
-    color: rgb(30, 30, 30);
-    background-color: var(--gk-accent);
+.col-score {
+    width: 110px;
+    -unity-text-align: middle-right;
 }
 
-/* Match-day card stands out: accent frame around the panel. */
-.panel--match {
-    border-width: 2px;
-    border-color: var(--gk-accent);
-}
-
-.subtitle--tight {
-    margin-bottom: 4px;
-}
-
-.next-match {
-    font-size: 16px;
-    -unity-font-style: bold;
-    color: var(--gk-text);
-    margin: 0 0 18px 0;
-    padding: 0;
-}
-
-.items {
-    border-top-width: 1px;
-    border-bottom-width: 1px;
-    border-color: var(--gk-panel-line);
-    padding: 10px 0;
+.col-grade {
+    width: 100px;
+    -unity-text-align: middle-right;
 }
 
 .item-row {
     flex-direction: row;
-    align-items: center;
-    height: 38px;
+    align-items: flex-end;
+    height: 48px;
+    border-bottom-width: 1px;
+    border-color: var(--gk-paper-line);
 }
 
 .item-name {
-    width: 140px;
-    font-size: 18px;
-    color: var(--gk-text);
-    margin: 0;
-    padding: 0;
-}
-
-.item-bar {
+    -unity-font-definition: url("Fonts/FA_Barlow-Regular.asset");
     flex-grow: 1;
-    height: 10px;
-    margin: 0 14px;
-    background-color: var(--gk-track);
-    border-radius: 5px;
-    overflow: hidden;
-}
-
-.item-bar-fill {
-    height: 100%;
-    border-radius: 5px;
+    font-size: 24px;
+    color: var(--gk-ink-black);
+    margin-bottom: 8px;
 }
 
 .item-score {
-    width: 44px;
-    font-size: 18px;
-    color: var(--gk-text);
-    -unity-text-align: middle-right;
-    margin: 0;
-    padding: 0;
+    width: 110px;
+    font-size: 40px;
+    -unity-text-align: lower-right;
 }
 
 .item-grade {
-    width: 52px;
-    font-size: 20px;
-    -unity-font-style: bold;
-    -unity-text-align: middle-right;
-    margin: 0;
-    padding: 0;
+    width: 100px;
+    font-size: 44px;
+    -unity-text-align: lower-right;
 }
 
-.total {
+/* F: the grade sits inside the correction loop, a bit narrower. */
+.item-grade-cell {
+    width: 100px;
     flex-direction: row;
-    align-items: center;
-    margin-top: 14px;
+    justify-content: flex-end;
 }
 
-.total-caption {
-    font-size: 16px;
-    color: var(--gk-text-dim);
-    letter-spacing: 2px;
-    margin: 0;
-    padding: 0;
-    width: 140px;
+.item-grade-cell > .item-grade {
+    width: auto;
+    padding: 0 6px;
 }
 
-.total-grade {
-    font-size: 56px;
-    -unity-font-style: bold;
-    margin: 0 16px 0 0;
-    padding: 0;
+.total-row {
+    border-bottom-width: 0;
+    height: 50px;
 }
 
-.total-score {
-    font-size: 20px;
-    color: var(--gk-text);
-    margin: 0;
-    padding: 0;
+.total-name {
+    -unity-font-definition: url("Fonts/FA_BarlowCondensed-Bold.asset");
+    font-size: 22px;
+    letter-spacing: 3px;
+    color: var(--gk-ink-faint);
+}
+
+.item-total {
+    font-size: 36px;
+    -unity-text-align: lower-right;
+}
+
+.note-caption {
+    margin-top: 10px;
 }
 
 .feedback {
-    font-size: 17px;
-    -unity-font-style: italic;
-    color: var(--gk-text);
-    white-space: normal;
-    margin: 12px 0 18px 0;
-    padding: 0;
+    min-height: 44px;
+    margin-top: -2px;
 }
 
-.continue {
-    align-self: flex-end;
-    min-width: 160px;
-    height: 40px;
-    font-size: 17px;
-    -unity-font-style: bold;
-    color: rgb(30, 30, 30);
-    background-color: var(--gk-accent);
-    border-width: 0;
-    border-radius: 8px;
-}
-
-.continue:hover {
-    background-color: var(--gk-accent-hover);
-}
-
-/* Status scale: Label text colour; bar fills use the background. */
-Label.grade--good { color: var(--gk-good); }
-Label.grade--warn { color: var(--gk-warn); }
-Label.grade--bad { color: var(--gk-bad); }
-.item-bar-fill.grade--good { background-color: var(--gk-good); }
-.item-bar-fill.grade--warn { background-color: var(--gk-warn); }
-.item-bar-fill.grade--bad { background-color: var(--gk-bad); }
-
-/* M.5b: economy block (match income + promotion streak) and button row. */
-.economy {
-    border-top-width: 1px;
-    border-color: var(--gk-panel-line);
-    padding: 10px 0 0 0;
-    margin: 0 0 16px 0;
-}
-
-.economy-income {
-    font-size: 18px;
-    color: var(--gk-text);
-    margin: 0;
-    padding: 0;
-}
-
-.economy-income--paid {
-    -unity-font-style: bold;
-    color: var(--gk-good);
-}
-
-.economy-promotion {
-    font-size: 15px;
-    color: var(--gk-text-dim);
-    margin: 4px 0 0 0;
-    padding: 0;
-}
-
-.economy-promotion--earned {
-    -unity-font-style: bold;
-    color: var(--gk-accent);
-}
-
-.buttons {
+.report-bottom {
     flex-direction: row;
-    justify-content: flex-end;
-    align-items: center;
+    align-items: flex-end;
+    margin-top: 4px;
+    height: 172px;
 }
 
-.secondary {
-    min-width: 140px;
-    height: 40px;
-    font-size: 16px;
-    color: var(--gk-text);
-    background-color: rgba(0, 0, 0, 0);
-    border-width: 1px;
-    border-color: var(--gk-text-dim);
-    border-radius: 8px;
-    margin: 0 12px 0 0;
+.economy {
+    width: 300px;
+    padding-bottom: 14px;
 }
 
-.secondary:hover {
-    border-color: var(--gk-accent);
-    color: var(--gk-accent);
+.money {
+    -unity-font-definition: url("Fonts/FA_BarlowCondensed-ExtraBold.asset");
+    font-size: 54px;
+    color: var(--gk-ink-black);
+    margin: -2px 0 0 0;
+}
+
+.promotion {
+    margin-top: 2px;
+}
+
+.promotion--earned {
+    -unity-font-definition: url("Fonts/FA_BarlowCondensed-Bold.asset");
+    font-size: 20px;
+    letter-spacing: 1px;
+    color: var(--gk-stamp);
+}
+
+.report-signature {
+    flex-grow: 1;
+    height: 90px;
+    margin: 0 10px 30px 10px;
+}
+
+.report-stamp {
+    width: 210px;
+    height: 210px;
+    margin: 0 -20px -24px 0;
+}
+
+.report-stamp .stamp-grade {
+    font-size: 104px;
 }

@@ -41,6 +41,80 @@ namespace Greenkeeper.UI
             return HasWindow(idealMinMm, idealMaxMm) && (cutMm < idealMinMm || cutMm > idealMaxMm);
         }
 
+        // ---------- M.9-UI HUD blocks (hud.png layout; condensed caps) ----------
+
+        /// <summary>"GÜN 3".</summary>
+        public static string DayNumber(in DayStatus status) =>
+            "GÜN " + status.Day.ToString(CultureInfo.InvariantCulture);
+
+        /// <summary>"MAÇA 2 GÜN" / "MAÇ YARIN" / "MAÇ GÜNÜ"; empty without a contract.</summary>
+        public static string MatchCountdown(in DayStatus status)
+        {
+            if (status.IsMatchDay)
+            {
+                return "MAÇ GÜNÜ";
+            }
+            if (status.DaysUntilMatch == 1)
+            {
+                return "MAÇ YARIN";
+            }
+            return status.DaysUntilMatch > 1
+                ? "MAÇA " + status.DaysUntilMatch.ToString(CultureInfo.InvariantCulture) + " GÜN"
+                : "";
+        }
+
+        public const string PhaseMorning = "SABAH";
+        public const string PhaseNoon = "ÖĞLE";
+        public const string PhaseAfternoon = "ÖĞLEDEN SONRA";
+        public const string PhaseEvening = "AKŞAM";
+
+        /// <summary>
+        /// Time-of-day word from the normalized day (no clock — the game has
+        /// none): quarters of Time01; the dusk warning always reads AKŞAM.
+        /// </summary>
+        public static string Phase(float time01, bool duskWarning)
+        {
+            if (duskWarning || time01 >= 0.75f)
+            {
+                return PhaseEvening;
+            }
+            if (time01 >= 0.5f)
+            {
+                return PhaseAfternoon;
+            }
+            return time01 >= 0.25f ? PhaseNoon : PhaseMorning;
+        }
+
+        /// <summary>"KESİM 25 MM".</summary>
+        public static string CutHeight(float cutMm) => "KESİM " + Mm(cutMm) + " MM";
+
+        /// <summary>"İDEAL 25–35"; empty without a known window.</summary>
+        public static string IdealWindow(float idealMinMm, float idealMaxMm) =>
+            HasWindow(idealMinMm, idealMaxMm) ? "İDEAL " + Mm(idealMinMm) + "–" + Mm(idealMaxMm) : "";
+
+        /// <summary>Whole basket percent, 0..100, floored (same bucket as the event change key).</summary>
+        public static int BasketPercent(float fill01) => MowerCutInfo.BasketPercent(fill01);
+
+        /// <summary>"%70" / "DOLU".</summary>
+        public static string BasketText(float fill01, bool full) =>
+            full ? "DOLU" : "%" + BasketPercent(fill01).ToString(CultureInfo.InvariantCulture);
+
+        /// <summary>Club monogram: initials of the first two words ("Yeşilvadi Amatör SK" → "YA").</summary>
+        public static string ClubMark(string clubName)
+        {
+            if (string.IsNullOrWhiteSpace(clubName))
+            {
+                return "—";
+            }
+            string[] words = clubName.Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries);
+            string mark = words[0].Substring(0, 1);
+            if (words.Length > 1)
+            {
+                mark += words[1].Substring(0, 1);
+            }
+            return TrText.Upper(mark);
+        }
+
         private static bool HasWindow(float min, float max) => max > 0f && max >= min;
 
         private static string Mm(float v) => System.Math.Round(v).ToString("0", CultureInfo.InvariantCulture);

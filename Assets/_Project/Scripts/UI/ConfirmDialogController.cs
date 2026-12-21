@@ -38,13 +38,13 @@ namespace Greenkeeper.UI
         public void Show(string title, string message, string primaryText, Action onPrimary,
             string secondaryText = null, Action onSecondary = null)
         {
-            _title.text = title;
+            _title.text = TrText.Upper(title);
             _message.text = message;
-            _primary.text = primaryText;
+            _primary.text = TrText.Upper(primaryText);
             _onPrimary = onPrimary;
             _onSecondary = onSecondary;
             bool hasSecondary = !string.IsNullOrEmpty(secondaryText) && onSecondary != null;
-            _secondary.text = secondaryText ?? "";
+            _secondary.text = TrText.Upper(secondaryText ?? "");
             _secondary.style.display = hasSecondary ? DisplayStyle.Flex : DisplayStyle.None;
             IsOpen = true;
             _root.style.display = DisplayStyle.Flex;

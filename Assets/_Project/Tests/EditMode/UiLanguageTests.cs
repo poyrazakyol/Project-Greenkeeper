@@ -1,0 +1,308 @@
+using System.IO;
+using System.Linq;
+using Greenkeeper.Core;
+using Greenkeeper.EditorTools;
+using Greenkeeper.UI;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.TextCore.Text;
+using UnityEngine.UIElements;
+
+namespace Greenkeeper.Tests
+{
+    /// <summary>
+    /// M.9-UI: the UI language — font assets (Turkish coverage, only the kept
+    /// weights), Turkish upper-casing, stamp / signature / HUD / morning
+    /// summary / report card text rules, the basket bucket and the UXML
+    /// contracts of the reworked screens (custom elements resolve).
+    /// </summary>
+    public class UiLanguageTests
+    {
+        private const string FontsDir = "Assets/_Project/UI/Fonts";
+
+        // ---------------- fonts ----------------
+
+        [Test]
+        public void FontAssets_ExistAndAreDynamic()
+        {
+            foreach (UiFontAssetBuilder.Entry e in UiFontAssetBuilder.All)
+            {
+                var asset = AssetDatabase.LoadAssetAtPath<FontAsset>(e.Asset);
+                Assert.IsNotNull(asset, $"{e.Asset} missing — run Greenkeeper/UI/Build Font Assets.");
+                Assert.That(asset.atlasPopulationMode, Is.EqualTo(AtlasPopulationMode.Dynamic), e.Asset);
+            }
+        }
+
+        [Test]
+        public void FontAssets_CoverTurkishAndSymbols()
+        {
+            string required = UiFontAssetBuilder.TurkishSet + "₺×·";
+            foreach (UiFontAssetBuilder.Entry e in UiFontAssetBuilder.All)
+            {
+                var asset = AssetDatabase.LoadAssetAtPath<FontAsset>(e.Asset);
+                Assert.IsNotNull(asset, e.Asset);
+                foreach (char c in required)
+                {
+                    bool own = asset.characterLookupTable.ContainsKey(c);
+                    bool fallback = asset.fallbackFontAssetTable != null &&
+                                    asset.fallbackFontAssetTable.Any(f => f != null && f.characterLookupTable.ContainsKey(c));
+                    Assert.That(own || fallback, Is.True, $"{e.Asset}: '{c}' has no glyph and no fallback");
+                }
+            }
+        }
+
+        [Test]
+        public void FontsFolder_KeepsOnlyTheUsedWeights()
+        {
+            string[] expected = UiFontAssetBuilder.All
+                .Select(e => e.Ttf.Replace('\\', '/'))
+                .OrderBy(p => p, System.StringComparer.Ordinal).ToArray();
+            string[] actual = Directory.GetFiles(FontsDir, "*.ttf", SearchOption.AllDirectories)
+                .Select(p => p.Replace('\\', '/'))
+                .OrderBy(p => p, System.StringComparer.Ordinal).ToArray();
+            Assert.That(actual, Is.EqualTo(expected));
+        }
+
+        // ---------------- text rules ----------------
+
+        [Test]
+        public void TrText_UppercasesTurkishLetters()
+        {
+            Assert.That(TrText.Upper("Yeşilvadi Amatör SK"), Is.EqualTo("YEŞİLVADİ AMATÖR SK"));
+            Assert.That(TrText.Upper("ıiğüşöç"), Is.EqualTo("IİĞÜŞÖÇ"));
+            Assert.That(TrText.Upper("Gün 4 bitti"), Is.EqualTo("GÜN 4 BİTTİ"));
+            Assert.That(TrText.Upper(null), Is.EqualTo(""));
+        }
+
+        [Test]
+        public void StampText_FollowsTheThreeLevelScale()
+        {
+            Assert.That(StampText.For(InspectionGrade.APlus), Is.EqualTo(StampText.Approved));
+            Assert.That(StampText.For(InspectionGrade.A), Is.EqualTo(StampText.Approved));
+            Assert.That(StampText.For(InspectionGrade.B), Is.EqualTo(StampText.Approved));
+            Assert.That(StampText.For(InspectionGrade.C), Is.EqualTo(StampText.Conditional));
+            Assert.That(StampText.For(InspectionGrade.D), Is.EqualTo(StampText.Conditional));
+            Assert.That(StampText.For(InspectionGrade.F), Is.EqualTo(StampText.Insufficient));
+            Assert.That(StampText.Score(89.4f), Is.EqualTo("89 / 100"));
+        }
+
+        [Test]
+        public void SignaturePath_IsDeterministicPerSeed()
+        {
+            int a = SignaturePath.Seed("Saha sorumlusu");
+            Assert.That(SignaturePath.Seed("Saha sorumlusu"), Is.EqualTo(a));
+            Assert.That(SignaturePath.Seed("Yeşilvadi Amatör SK"), Is.Not.EqualTo(a));
+            Vector2[] p1 = SignaturePath.Build(a);
+            Vector2[] p2 = SignaturePath.Build(a);
+            Assert.That(p1.Length, Is.EqualTo(SignaturePath.PointCount));
+            Assert.That(p2, Is.EqualTo(p1));
+            Assert.That(SignaturePath.Build(a + 1), Is.Not.EqualTo(p1));
+            foreach (Vector2 p in p1)
+            {
+                Assert.That(p.x, Is.InRange(-0.01f, 1.01f));
+                Assert.That(p.y, Is.InRange(-0.01f, 1.01f));
+            }
+        }
+
+        [Test]
+        public void DayIndicator_HudBlocks()
+        {
+            var s = new DayStatus { Day = 3, DaysUntilMatch = 2, Time01 = 0.6f };
+            Assert.That(DayIndicatorText.DayNumber(s), Is.EqualTo("GÜN 3"));
+            Assert.That(DayIndicatorText.MatchCountdown(s), Is.EqualTo("MAÇA 2 GÜN"));
+            s.DaysUntilMatch = 1;
+            Assert.That(DayIndicatorText.MatchCountdown(s), Is.EqualTo("MAÇ YARIN"));
+            s.IsMatchDay = true;
+            s.DaysUntilMatch = 0;
+            Assert.That(DayIndicatorText.MatchCountdown(s), Is.EqualTo("MAÇ GÜNÜ"));
+            s = new DayStatus { Day = 1, DaysUntilMatch = -1 };
+            Assert.That(DayIndicatorText.MatchCountdown(s), Is.EqualTo(""), "no contract: no countdown");
+
+            Assert.That(DayIndicatorText.Phase(0.1f, false), Is.EqualTo(DayIndicatorText.PhaseMorning));
+            Assert.That(DayIndicatorText.Phase(0.3f, false), Is.EqualTo(DayIndicatorText.PhaseNoon));
+            Assert.That(DayIndicatorText.Phase(0.6f, false), Is.EqualTo(DayIndicatorText.PhaseAfternoon));
+            Assert.That(DayIndicatorText.Phase(0.8f, false), Is.EqualTo(DayIndicatorText.PhaseEvening));
+            Assert.That(DayIndicatorText.Phase(0.3f, true), Is.EqualTo(DayIndicatorText.PhaseEvening), "dusk warning reads AKŞAM");
+
+            Assert.That(DayIndicatorText.CutHeight(25f), Is.EqualTo("KESİM 25 MM"));
+            Assert.That(DayIndicatorText.IdealWindow(25f, 35f), Is.EqualTo("İDEAL 25–35"));
+            Assert.That(DayIndicatorText.IdealWindow(0f, 0f), Is.EqualTo(""));
+            Assert.That(DayIndicatorText.BasketText(0.704f, false), Is.EqualTo("%70"));
+            Assert.That(DayIndicatorText.BasketText(1f, true), Is.EqualTo("DOLU"));
+            Assert.That(DayIndicatorText.ClubMark("Yeşilvadi Amatör SK"), Is.EqualTo("YA"));
+            Assert.That(DayIndicatorText.ClubMark("Kuzeyliman Belediyespor"), Is.EqualTo("KB"));
+            Assert.That(DayIndicatorText.ClubMark(""), Is.EqualTo("—"));
+        }
+
+        [Test]
+        public void MowerCutInfo_BasketBucketIsWholeFlooredPercent()
+        {
+            Assert.That(MowerCutInfo.BasketPercent(0f), Is.EqualTo(0));
+            Assert.That(MowerCutInfo.BasketPercent(0.0099f), Is.EqualTo(0));
+            Assert.That(MowerCutInfo.BasketPercent(0.01f), Is.EqualTo(1));
+            Assert.That(MowerCutInfo.BasketPercent(0.999f), Is.EqualTo(99), "never 100 before the basket is full");
+            Assert.That(MowerCutInfo.BasketPercent(1f), Is.EqualTo(100));
+            Assert.That(MowerCutInfo.BasketPercent(-1f), Is.EqualTo(0));
+            Assert.That(MowerCutInfo.BasketPercent(2f), Is.EqualTo(100));
+        }
+
+        [Test]
+        public void MorningSummary_KeepsTheOldLinesAndSplitsTheMatchDayNote()
+        {
+            var report = new DayReport
+            {
+                Day = 4, AverageGrowthMm = 2f, DriedCellCount = 0, AverageMoistureDelta = -1f,
+                NextMatchInDays = 0, MatchPlayed = false, ErodedCellCount = 3, ErosionSpreadCellCount = 2,
+            };
+            MorningSummaryText.Summary s = MorningSummaryText.Build(report, false, default, false, default);
+            Assert.That(s.Title, Is.EqualTo("GÜN 4 BİTTİ"));
+            Assert.That(s.Footer, Is.EqualTo("[Enter/E] Gün 5 — yeni güne başla"));
+            Assert.That(s.MatchDayNote, Is.EqualTo(MorningSummaryText.MatchDayWarning));
+            string[] texts = s.Lines.Select(l => l.Text).ToArray();
+            Assert.That(texts.Length, Is.EqualTo(4));
+            StringAssert.StartsWith("Gece: çim ortalama +", texts[0]);
+            Assert.That(texts[1], Is.EqualTo("Kuruyan bölge yok"));
+            StringAssert.StartsWith("Nem değişimi: ", texts[2]);
+            Assert.That(texts[3], Is.EqualTo("Onarılmayan hasar büyüdü: 5 hücre"));
+            Assert.That(s.Lines[3].Red, Is.True, "erosion: red ink");
+            Assert.That(s.Lines.Take(3).Any(l => l.Red), Is.False);
+
+            report.NextMatchInDays = 2;
+            report.ErodedCellCount = 0;
+            report.ErosionSpreadCellCount = 0;
+            report.MatchPlayed = true;
+            var match = new MatchDamageReport { Day = 4, DivotCount = 12, BaldRatio = 0.05f, WetBoostAvg = 1.2f };
+            var income = new EconomyDelta
+            {
+                Reason = EconomyChangeReason.MatchIncome, Day = 4, Change = 1250, Balance = 3250,
+                PromotionEarned = true, NextClubName = "Kuzeyliman Belediyespor", NextTier = 2,
+            };
+            s = MorningSummaryText.Build(report, true, match, true, income);
+            Assert.That(s.MatchDayNote, Is.EqualTo(""));
+            texts = s.Lines.Select(l => l.Text).ToArray();
+            StringAssert.StartsWith("Maç oynandı: 12 divot", texts[0]);
+            Assert.That(texts[1], Is.EqualTo("Islak zemin hasarı artırdı."));
+            StringAssert.StartsWith("Maç geliri ", texts[2]);
+            Assert.That(texts[3], Is.EqualTo("TERFİ: Kuzeyliman Belediyespor (Kademe 2) teklif gönderdi"));
+            Assert.That(s.Lines[3].Red, Is.True, "promotion: red ink");
+            Assert.That(texts.Last(), Is.EqualTo("Maç: 2 gün sonra"));
+        }
+
+        [Test]
+        public void ReportCardText_FormFieldsAndEconomyBranches()
+        {
+            var r = new InspectionReport
+            {
+                Day = 5, LeagueName = "Amatör Lig", Tier = 1, IsMatchDay = true, DaysUntilNextMatch = 0,
+                ClubName = "Yeşilvadi Amatör SK",
+            };
+            Assert.That(ReportCardText.FormNumber(r), Is.EqualTo("No. 005 · MAÇ ÖNCESİ"));
+            Assert.That(ReportCardText.League(r), Is.EqualTo("Amatör Lig · Kademe 1"));
+            Assert.That(ReportCardText.Date(r), Is.EqualTo("Gün 5"));
+            Assert.That(ReportCardText.NextMatch(r), Is.EqualTo("Bu akşam"));
+
+            ReportCardText.EconomyLines pending = ReportCardText.Economy(r, false, default);
+            Assert.That(pending.Amount, Is.EqualTo("…"));
+
+            r.IsMatchDay = false;
+            r.DaysUntilNextMatch = 1;
+            Assert.That(ReportCardText.FormNumber(r), Is.EqualTo("No. 005 · GÜNLÜK"));
+            Assert.That(ReportCardText.NextMatch(r), Is.EqualTo("Yarın"));
+            r.DaysUntilNextMatch = 3;
+            Assert.That(ReportCardText.NextMatch(r), Is.EqualTo("3 gün sonra"));
+            ReportCardText.EconomyLines idle = ReportCardText.Economy(r, false, default);
+            Assert.That(idle.Visible, Is.True);
+            Assert.That(idle.Detail, Is.EqualTo("Bugün maç yok · gelir maç günü ödenir"));
+            r.DaysUntilNextMatch = -1;
+            Assert.That(ReportCardText.NextMatch(r), Is.EqualTo("—"));
+            Assert.That(ReportCardText.Economy(r, false, default).Visible, Is.False, "no contract: hidden");
+        }
+
+        // ---------------- UXML contracts ----------------
+
+        private static VisualElement Clone(string path)
+        {
+            var tree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(path);
+            Assert.IsNotNull(tree, path);
+            return tree.CloneTree();
+        }
+
+        private static void AssertHas<T>(VisualElement root, params string[] names) where T : VisualElement
+        {
+            foreach (string name in names)
+            {
+                Assert.IsNotNull(root.Q<T>(name), $"{typeof(T).Name} '{name}' missing");
+            }
+        }
+
+        [Test]
+        public void ReportCard_IsAClippedForm()
+        {
+            VisualElement root = Clone(StadiumSceneBuilder.ReportCardUxmlPath);
+            AssertHas<VisualElement>(root, "report-card-root", "sheet", "board", "panel", "items", "economy");
+            AssertHas<Label>(root, "title", "match-badge", "club", "league", "date", "next-match",
+                "total-score", "feedback", "income", "income-detail", "promotion", "total-grade");
+            AssertHas<Button>(root, "continue", "shop");
+            AssertHas<StampElement>(root, "stamp");
+            AssertHas<SignatureElement>(root, "inspector-signature");
+            Assert.That(root.Q<VisualElement>("panel").ClassListContains("paper"), Is.True);
+            Assert.That(root.Q<VisualElement>("board").ClassListContains("clipboard"), Is.True);
+        }
+
+        [Test]
+        public void Contract_HasFieldsAndTwoSignatures()
+        {
+            VisualElement root = Clone(StadiumSceneBuilder.ContractPanelUxmlPath);
+            AssertHas<VisualElement>(root, "contract-root", "sheet", "board", "panel", "terms");
+            AssertHas<Label>(root, "title", "club", "league", "schedule", "first-match", "fee", "inspection", "duty");
+            AssertHas<SignatureElement>(root, "club-signature", "player-signature");
+            AssertHas<Button>(root, "accept");
+        }
+
+        [Test]
+        public void Shop_RowsScrollInsideThePaper()
+        {
+            VisualElement root = Clone(StadiumSceneBuilder.ShopUxmlPath);
+            AssertHas<VisualElement>(root, "shop-root", "sheet", "board", "panel");
+            AssertHas<Label>(root, "title", "balance", "subtitle", "message");
+            AssertHas<Button>(root, "close");
+            ScrollView offers = root.Q<ScrollView>("offers");
+            Assert.IsNotNull(offers, "offers is a ScrollView");
+            Assert.That(root.Q<VisualElement>("panel").Contains(offers), Is.True, "rows scroll inside the paper");
+            Assert.That(root.Q<VisualElement>("panel").Contains(root.Q<Button>("close")), Is.False, "close button outside the paper");
+        }
+
+        [Test]
+        public void MorningSummary_IsATapedNote()
+        {
+            VisualElement root = Clone(StadiumSceneBuilder.MorningSummaryUxmlPath);
+            AssertHas<VisualElement>(root, "morning-root", "summary-note", "summary-lines", "match-note");
+            AssertHas<Label>(root, "summary-title", "summary-footer", "match-note-text");
+            Assert.That(root.Q<VisualElement>("summary-note").ClassListContains("note"), Is.True);
+            Assert.That(root.Q<VisualElement>("match-note").ClassListContains("note"), Is.True);
+        }
+
+        [Test]
+        public void MainMenu_UsesTheSlantedPanelPitchAndSaveNote()
+        {
+            VisualElement root = Clone(StadiumSceneBuilder.MainMenuUxmlPath);
+            AssertHas<SlantBlock>(root, "menu-side");
+            AssertHas<PitchArt>(root, "pitch");
+            AssertHas<VisualElement>(root, "last-save-note");
+            AssertHas<Label>(root, "last-save", "menu-footer");
+            Assert.That(root.Q<Label>("menu-footer").text,
+                Is.EqualTo("Poyraz Akyol · Hacettepe Üniversitesi · Dönem Projesi 2026–2027 Güz"));
+            Assert.That(root.Q<Button>("continue").Contains(root.Q<Label>("continue-detail")), Is.True,
+                "save summary sits inside the DEVAM ET bar");
+        }
+
+        [Test]
+        public void Theme_ImportsTheGreenkeeperSheet()
+        {
+            string tss = File.ReadAllText(StadiumSceneBuilder.ThemePath);
+            StringAssert.Contains("GreenkeeperTheme.uss", tss);
+            Assert.IsNotNull(AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/_Project/UI/GreenkeeperTheme.uss"));
+        }
+    }
+}

@@ -5,7 +5,7 @@
 
 ## Aktif
 
-- **MVP** — **M.8** (kayıt/yükleme + ana menü) ✅ 2026-12-16 kapandı (M.8a + M.8b, Poyraz editör turları geçti). **M.8.5a** (gün süresi + otomatik bitiş, koşu kuralı, pay eğrisi + ideal pencere, HUD gün göstergesi + kesim satırı, kalibrasyon düzeneği → `Docs/BALANCE.md`) ✅ 2026-12-21 (Poyraz editör turu geçti; oyun alanı sınırı + düşme güvenlik ağı aynı commit'te). **M.8.5b** — sezon karnesi ekranı + kayıt (Elite iptal → IDEAS) uygulandı 2026-12-21 (462/462 test, CLI play turu geçti); Poyraz editör turu bekleniyor. Ardından M.9 cila — Poyraz onayıyla. M.7 M.5b'ye birleştirildi. Son kapanan: M.8.5a ✅ 2026-12-21.
+- **MVP** — **M.9-UI** (arayüzün yeni tasarım diline geçişi: ortak tema + fontlar, karne/sezon karnesi/sözleşme/dükkân kâğıt belgeleri, menüler, not kâğıdı bildirimleri, HUD) başladı 2026-12-21, plan 22–28 Aralık. Sıradaki: **M.10 cila** (29 Aralık – 3 Ocak; TDD §12 M.9 cilasının yerine, TDD metni değişmedi). Özellik dondurma 3 Ocak 2027, teslim 11 Ocak 2027 (resmi son gün 20 Ocak). Son kapanan: **M.8.5** ✅ 2026-12-21 (M.8.5a + M.8.5b, Poyraz editör turları geçti; `feature/m8.5-balance` main'e birleşti). M.7 M.5b'ye birleştirildi.
 - **Tasarım notu:** Taban aletlerle sahanın tamamına yetişmek kasıtlı olarak imkânsız; ilerleme hissi yükseltmelerden gelir (Poyraz, editör turu 2026-12-21).
 
 ## Faz 0 Kapanışı — 2026-06-12 ✅
@@ -122,10 +122,11 @@ Faz 0 sorusu "Biçmek keyifli mi?" → **evet.** MVP'ye geçiş Poyraz onayıyla
 - [x] M.8 — SaveSystem (json + pitch.bin + migration) + ana menü ✅ 2026-12-16
   - [x] M.8a — kayıt/yükleme çekirdeği, GPU durumu, testler, debug görünümü (2026-12-16, Poyraz editör turu geçti)
   - [x] M.8b — ana menü, duraklatma menüsü, ayarlar, Boot → MainMenu akışı (2026-12-16, Poyraz editör turu geçti)
-- [ ] M.8.5 — Denge ve sezon hedefi (oyun temposu, sezon bitişi)
+- [x] M.8.5 — Denge ve sezon hedefi (oyun temposu, sezon bitişi) ✅ 2026-12-21
   - [x] M.8.5a ✅ 2026-12-21 — gün süresi + otomatik bitiş, sepet, büyüme, takvim, pay eğrisi + ideal pencere, koşu kuralı, HUD gün göstergesi + kesim satırı, kalibrasyon düzeneği → `Docs/BALANCE.md` (2026-12-21; 432/432 test, CLI play turu geçti; Poyraz editör turu geçti; + oyun alanı sınırı, düşme güvenlik ağı, debug [R])
-  - [ ] M.8.5b — sezon karnesi ekranı + kayıt (Elite iptal → IDEAS, sezon sonrası içerik) — uygulandı 2026-12-21 (462/462, CLI play turu: gerçek gün sonlarıyla sezon bitişi, F9 ile bekleyen karne, Ana menü → Devam Et, sezon sonrası donma, eski kayıt); Poyraz editör turu bekleniyor
-- [ ] M.9 — MVP cilası (görev listesi, tutorial, denge)
+  - [x] M.8.5b ✅ 2026-12-21 — sezon karnesi ekranı + kayıt (Elite iptal → IDEAS, sezon sonrası içerik) — uygulandı 2026-12-21 (462/462, CLI play turu: gerçek gün sonlarıyla sezon bitişi, F9 ile bekleyen karne, Ana menü → Devam Et, sezon sonrası donma, eski kayıt); Poyraz editör turu geçti, main'e birleşti
+- [ ] M.9-UI — arayüz dili (tema, fontlar, kâğıt belgeler, menüler, not bildirimleri, HUD; 22–28 Aralık)
+- [ ] M.10 — MVP cilası (görev listesi, tutorial, denge; TDD §12 M.9'un yerine, TDD metni değişmedi; 29 Aralık – 3 Ocak)
   - [ ] Pay şeridine görünür zemin (düz mesh, koyu çim / pist rengi; IDEAS 2026-12-21)
 
 ## Faz 0 Kontrol Listesi

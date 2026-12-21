@@ -10,6 +10,11 @@ namespace Greenkeeper.UI
     /// the shop key. Listens on OnEconomyChanged (balance + a short "+1.250 ₺"
     /// flash on a change) and OnContractAccepted. Not a debug HUD — the F6
     /// debug toggle does not hide it.
+    /// M.9-UI: world-layer blocks (Docs/ui-ref/hud.png) — club monogram and
+    /// day / match countdown top left with a day bar and a time-of-day phase
+    /// (no clock), the selected tool's block bottom left (cut height, ideal
+    /// window, basket fill), money bottom right; the dusk warning is a taped
+    /// note. Verification texts keep their M.8.5a wording (DayLine, CutLine).
     /// </summary>
     public sealed class HudScreen : MonoBehaviour
     {
@@ -37,6 +42,13 @@ namespace Greenkeeper.UI
         private Label _repairDone;
         private float _repairDoneHideTime = -1f;
         private Label _dayLine;
+        private Label _matchLine;
+        private VisualElement _daySep;
+        private Label _dayPhase;
+        private Label _clubMark;
+        private Label _cutIdeal;
+        private VisualElement _basketFill;
+        private Label _basketText;
         private VisualElement _dayBarFill;
         private Label _duskBanner;
         private float _duskBannerHideTime = -1f;
@@ -57,10 +69,14 @@ namespace Greenkeeper.UI
         public string RepairText => _repairProgress != null ? _repairProgress.text : "";
         public bool RepairShown => _repairBox != null && _repairBox.ClassListContains("hud-repair-box--shown");
         public bool RepairDoneShown => _repairDone != null && _repairDone.ClassListContains("hud-repair-done--shown");
-        public string DayText => _dayLine != null ? _dayLine.text : "";
+        public string DayText => _dayLine != null && _hasDay ? DayIndicatorText.DayLine(_day) : "";
+        public string PhaseText => _dayPhase != null ? _dayPhase.text : "";
+        public string BasketText => _basketText != null ? _basketText.text : "";
         public bool DayBarDusk => _dayBarFill != null && _dayBarFill.ClassListContains("hud-day-bar-fill--dusk");
         public bool DuskBannerShown => _duskBanner != null && _duskBanner.ClassListContains("hud-dusk-banner--shown");
-        public string CutText => _cutLine != null ? _cutLine.text : "";
+        public string CutText => _cutLine != null
+            ? DayIndicatorText.CutLine(_cut.CutMm, IdealMin, IdealMax)
+            : "";
         public bool CutShown => _cutBox != null && _cutBox.ClassListContains("hud-cut-box--shown");
 
         private void OnEnable()
@@ -145,6 +161,13 @@ namespace Greenkeeper.UI
             _repairProgress = root.Q<Label>("repair-progress");
             _repairDone = root.Q<Label>("repair-done");
             _dayLine = root.Q<Label>("day-line");
+            _matchLine = root.Q<Label>("match-line");
+            _daySep = root.Q<VisualElement>("day-sep");
+            _dayPhase = root.Q<Label>("day-phase");
+            _clubMark = root.Q<Label>("club-mark");
+            _cutIdeal = root.Q<Label>("cut-ideal");
+            _basketFill = root.Q<VisualElement>("basket-fill");
+            _basketText = root.Q<Label>("basket-text");
             _dayBarFill = root.Q<VisualElement>("day-bar-fill");
             _duskBanner = root.Q<Label>("dusk-banner");
             _cutBox = root.Q<VisualElement>("cut-box");
@@ -177,7 +200,7 @@ namespace Greenkeeper.UI
                 return;
             }
             int percent = UnityEngine.Mathf.FloorToInt(progress.Progress01 * 100f);
-            _repairProgress.text = $"Saha onarımı %{percent} · Kalan kel nokta: {progress.BaldSpots}";
+            _repairProgress.text = $"ONARIM %{percent} · KALAN KEL NOKTA {progress.BaldSpots}";
             if (progress.JustCompleted)
             {
                 _repairDone.EnableInClassList("hud-repair-done--shown", true);
@@ -201,10 +224,17 @@ namespace Greenkeeper.UI
             {
                 return;
             }
-            _dayLine.text = DayIndicatorText.DayLine(status);
-            _dayLine.EnableInClassList("hud-day--match", status.IsMatchDay);
+            _dayLine.text = DayIndicatorText.DayNumber(status);
+            string countdown = DayIndicatorText.MatchCountdown(status);
+            _matchLine.text = countdown;
+            _matchLine.EnableInClassList("hud-match--today", status.IsMatchDay);
+            DisplayStyle countdownDisplay = countdown.Length > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+            _matchLine.style.display = countdownDisplay;
+            _daySep.style.display = countdownDisplay;
             _dayBarFill.style.width = Length.Percent(Mathf.Clamp01(status.Time01) * 100f);
             _dayBarFill.EnableInClassList("hud-day-bar-fill--dusk", status.DuskWarning);
+            _dayPhase.text = DayIndicatorText.Phase(status.Time01, status.DuskWarning);
+            _dayPhase.EnableInClassList("hud-day-phase--dusk", status.DuskWarning);
             // The band shows once per day, when the warning first turns on.
             if (status.DuskWarning && _duskBannerDay != status.Day)
             {
@@ -232,11 +262,18 @@ namespace Greenkeeper.UI
                 return;
             }
             _cutBox.EnableInClassList("hud-cut-box--shown", _cut.MowerSelected);
-            float min = _hasContract ? _contractInfo.IdealCutMinMm : 0f;
-            float max = _hasContract ? _contractInfo.IdealCutMaxMm : 0f;
-            _cutLine.text = DayIndicatorText.CutLine(_cut.CutMm, min, max);
-            _cutLine.EnableInClassList("hud-cut--outside", DayIndicatorText.CutOutsideWindow(_cut.CutMm, min, max));
+            float min = IdealMin;
+            float max = IdealMax;
+            _cutLine.text = DayIndicatorText.CutHeight(_cut.CutMm);
+            _cutIdeal.text = DayIndicatorText.IdealWindow(min, max);
+            _cutIdeal.EnableInClassList("hud-cut--outside", DayIndicatorText.CutOutsideWindow(_cut.CutMm, min, max));
+            _basketFill.style.width = Length.Percent(DayIndicatorText.BasketPercent(_cut.BasketFill01));
+            _basketText.text = DayIndicatorText.BasketText(_cut.BasketFill01, _cut.BasketFull);
+            _cutBox.EnableInClassList("hud-cut-box--full", _cut.BasketFull);
         }
+
+        private float IdealMin => _hasContract ? _contractInfo.IdealCutMinMm : 0f;
+        private float IdealMax => _hasContract ? _contractInfo.IdealCutMaxMm : 0f;
 
         private void Update()
         {
@@ -263,9 +300,13 @@ namespace Greenkeeper.UI
                 return;
             }
             _balance.text = Money.Format(_economy.Balance);
-            _contract.text = _hasContract
+            _contract.text = TrText.Upper(_hasContract
                 ? $"Kademe {_contractInfo.Tier} · {_contractInfo.ClubName}"
-                : "Sözleşme yok";
+                : "Sözleşme yok");
+            if (_clubMark != null)
+            {
+                _clubMark.text = _hasContract ? DayIndicatorText.ClubMark(_contractInfo.ClubName) : "—";
+            }
         }
     }
 }

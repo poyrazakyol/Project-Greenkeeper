@@ -1,0 +1,645 @@
+/* Greenkeeper UI theme (M.9-UI, ART_DIRECTION §7.1). Imported by
+   UI_DefaultTheme.tss, so every UIDocument gets the variables, the
+   default font and the shared classes below.
+
+   Two layers:
+   (1) world / HUD — flat dark-green blocks, Barlow Condensed;
+   (2) documents (report card, season card, contract, shop) — cream paper
+       clipped to a board over a darkened scene; field names printed,
+       values in blue ballpoint (Caveat); the result is a red stamp.
+   Notifications are small taped notes.
+   No box-shadow / clip-path in USS: shadows are offset dark elements
+   (.drop), slanted edges / stamp rings / signatures are Painter2D
+   elements (SlantBlock, StampElement, SignatureElement, InkCircle). */
+
+:root {
+    /* world / HUD */
+    --gk-green-900: #14281C;
+    --gk-green-800: #1C3426;
+    --gk-green-700: #2A4A35;
+    --gk-orange: #E8782A;
+    --gk-orange-hover: #F08C44;
+    --gk-orange-soft: #F2B383;
+    --gk-offwhite: #F2EEE3;
+    --gk-offwhite-dim: rgba(242, 238, 227, 0.62);
+    /* paper */
+    --gk-paper: #F4EEDC;
+    --gk-paper-line: #CFC6AE;
+    --gk-ink-faint: #6B655A;
+    --gk-ink-black: #2A2A26;
+    --gk-ink-blue: #2B4C8C;
+    --gk-ink-red: #B5462A;
+    --gk-stamp: #C8442A;
+    --gk-board: #8A5E3B;
+    --gk-board-edge: #6E4A2E;
+    --gk-clip: #B7BDC1;
+    --gk-clip-edge: #8C9397;
+    --gk-tape: rgba(222, 216, 196, 0.82);
+    /* status scale (ART_DIRECTION §7, kept for the world layer) */
+    --gk-good: #76C44E;
+    --gk-warn: #D6AA2E;
+    --gk-bad: #E2623C;
+    --gk-track: rgba(242, 238, 227, 0.16);
+    --gk-dim: rgba(8, 18, 12, 0.78);
+
+    -unity-font-definition: url("Fonts/FA_Barlow-Regular.asset");
+    color: var(--gk-offwhite);
+}
+
+/* ---------- fonts ---------- */
+
+.f-display { -unity-font-definition: url("Fonts/FA_BarlowCondensed-Bold.asset"); -unity-font-style: normal; }
+.f-display-xb { -unity-font-definition: url("Fonts/FA_BarlowCondensed-ExtraBold.asset"); -unity-font-style: normal; }
+.f-caps { -unity-font-definition: url("Fonts/FA_BarlowCondensed-SemiBold.asset"); -unity-font-style: normal; letter-spacing: 3px; }
+.f-body { -unity-font-definition: url("Fonts/FA_Barlow-Regular.asset"); -unity-font-style: normal; }
+.f-body-sb { -unity-font-definition: url("Fonts/FA_Barlow-SemiBold.asset"); -unity-font-style: normal; }
+.f-hand { -unity-font-definition: url("Fonts/FA_Caveat-SemiBold.asset"); -unity-font-style: normal; }
+
+Label {
+    margin: 0;
+    padding: 0;
+}
+
+/* ---------- layout helpers ---------- */
+
+.overlay {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.row {
+    flex-direction: row;
+    align-items: center;
+}
+
+.grow {
+    flex-grow: 1;
+}
+
+/* ---------- buttons ---------- */
+
+.btn-primary,
+.btn-ghost {
+    -unity-font-definition: url("Fonts/FA_BarlowCondensed-Bold.asset");
+    -unity-font-style: normal;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    min-width: 240px;
+    height: 64px;
+    margin: 0;
+    padding: 0 26px;
+    font-size: 28px;
+    letter-spacing: 3px;
+    -unity-text-align: middle-left;
+    border-radius: 0;
+    transition-property: background-color, border-color, color, translate;
+    transition-duration: 0.12s;
+}
+
+.btn-primary {
+    color: var(--gk-green-900);
+    background-color: var(--gk-orange);
+    border-width: 0;
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+    background-color: var(--gk-orange-hover);
+}
+
+.btn-ghost {
+    color: var(--gk-offwhite);
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 3px;
+    border-color: var(--gk-offwhite);
+}
+
+.btn-ghost:hover,
+.btn-ghost:focus {
+    color: var(--gk-orange);
+    border-color: var(--gk-orange);
+}
+
+.btn-primary:disabled,
+.btn-ghost:disabled {
+    opacity: 0.4;
+}
+
+.btn-label {
+    -unity-font-definition: url("Fonts/FA_BarlowCondensed-Bold.asset");
+    font-size: 28px;
+    letter-spacing: 3px;
+}
+
+.btn-detail {
+    -unity-font-definition: url("Fonts/FA_BarlowCondensed-Bold.asset");
+    font-size: 22px;
+    letter-spacing: 1px;
+    margin-left: auto;
+}
+
+/* Labels / glyphs inside buttons: TextElements take the default theme
+   colour, so the button states are spelled out (USS has no "inherit"). */
+.btn-primary > Label,
+.btn-primary > .enter-glyph {
+    color: var(--gk-green-900);
+}
+
+.btn-ghost > Label,
+.btn-ghost > .enter-glyph {
+    color: var(--gk-offwhite);
+}
+
+.btn-ghost:hover > Label,
+.btn-ghost:focus > Label,
+.btn-ghost:hover > .enter-glyph,
+.btn-ghost:focus > .enter-glyph {
+    color: var(--gk-orange);
+}
+
+/* ⏎ glyph inside a button (EnterGlyph draws with the text colour). */
+.enter-glyph {
+    width: 22px;
+    height: 18px;
+    margin-left: 14px;
+}
+
+/* ---------- world / HUD layer ---------- */
+
+.hud-block {
+    background-color: var(--gk-green-900);
+    padding: 12px 20px;
+}
+
+.hud-tab {
+    -unity-font-definition: url("Fonts/FA_BarlowCondensed-Bold.asset");
+    align-self: flex-start;
+    font-size: 20px;
+    letter-spacing: 3px;
+    color: var(--gk-green-900);
+    background-color: var(--gk-orange);
+    padding: 3px 16px;
+}
+
+.dark-panel {
+    background-color: var(--gk-green-900);
+    padding: 36px 44px 32px 44px;
+}
+
+.dark-title {
+    -unity-font-definition: url("Fonts/FA_BarlowCondensed-ExtraBold.asset");
+    font-size: 48px;
+    letter-spacing: 2px;
+    color: var(--gk-offwhite);
+}
+
+.dark-kicker {
+    -unity-font-definition: url("Fonts/FA_BarlowCondensed-SemiBold.asset");
+    font-size: 20px;
+    letter-spacing: 6px;
+    color: var(--gk-orange-soft);
+}
+
+.dark-text {
+    font-size: 18px;
+    color: var(--gk-offwhite-dim);
+    white-space: normal;
+}
+
+.screen-dim {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--gk-dim);
+}
+
+/* Menu bar: slanted marker on the left; hover / focus / selected → orange. */
+.menu-bar {
+    -unity-font-definition: url("Fonts/FA_BarlowCondensed-Bold.asset");
+    -unity-font-style: normal;
+    flex-direction: row;
+    align-items: center;
+    height: 62px;
+    margin: 0 0 14px 0;
+    padding: 0 0 0 30px;
+    font-size: 34px;
+    letter-spacing: 3px;
+    -unity-text-align: middle-left;
+    color: var(--gk-offwhite);
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    border-radius: 0;
+    transition-property: background-color, color, padding-left;
+    transition-duration: 0.12s;
+}
+
+.menu-bar__mark {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 12px;
+    --slant-fill: var(--gk-green-700);
+    --slant-px: 5;
+    transition-property: width;
+    transition-duration: 0.12s;
+}
+
+.menu-bar:hover,
+.menu-bar:focus,
+.menu-bar--selected {
+    color: var(--gk-green-900);
+    background-color: var(--gk-orange);
+    padding-left: 44px;
+}
+
+.menu-bar:hover > .menu-bar__mark,
+.menu-bar:focus > .menu-bar__mark,
+.menu-bar--selected > .menu-bar__mark {
+    --slant-fill: var(--gk-green-900);
+    width: 16px;
+}
+
+.menu-bar:disabled {
+    opacity: 0.38;
+}
+
+/* Sliders (settings): off-white rail, orange handle. */
+.unity-base-slider__tracker {
+    background-color: var(--gk-track);
+    border-width: 0;
+    border-radius: 0;
+    height: 4px;
+    margin-top: -2px;
+}
+
+.unity-base-slider__dragger {
+    background-color: var(--gk-orange);
+    border-width: 0;
+    border-radius: 0;
+    width: 14px;
+    height: 24px;
+    margin-top: -12px;
+}
+
+/* ---------- documents layer ---------- */
+
+.doc-backdrop {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--gk-dim);
+}
+
+/* Slides in from below (DocumentReveal removes --away). */
+.doc-sheet {
+    translate: 0 0;
+    transition-property: translate;
+    transition-duration: 0.45s;
+    transition-timing-function: ease-out-cubic;
+}
+
+.doc-sheet--away {
+    translate: 0 120%;
+}
+
+/* Two offset dark layers behind the board = soft drop shadow. */
+.drop {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    border-radius: 20px;
+    background-color: rgba(0, 0, 0, 0.18);
+    rotate: -1.2deg;
+}
+
+.drop--near {
+    translate: 6px 8px;
+}
+
+.drop--far {
+    translate: 14px 20px;
+}
+
+.clipboard {
+    padding: 58px 34px 34px 34px;
+    background-color: var(--gk-board);
+    border-radius: 20px;
+    border-bottom-width: 6px;
+    border-color: var(--gk-board-edge);
+    rotate: -1.2deg;
+    translate: 0 0;
+    transition-property: translate;
+    transition-duration: 0.07s;
+}
+
+/* Stamp impact: the board jolts a few pixels. */
+.clipboard--jolt {
+    translate: 0 4px;
+}
+
+.clip {
+    position: absolute;
+    top: -16px;
+    left: 50%;
+    width: 220px;
+    height: 70px;
+    margin-left: -110px;
+    background-color: var(--gk-clip);
+    border-radius: 12px;
+    border-bottom-width: 7px;
+    border-color: var(--gk-clip-edge);
+}
+
+.paper {
+    background-color: var(--gk-paper);
+    color: var(--gk-ink-black);
+    padding: 44px 48px 36px 48px;
+    border-bottom-width: 3px;
+    border-color: var(--gk-paper-line);
+}
+
+.form-header {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding-bottom: 12px;
+    border-bottom-width: 3px;
+    border-color: var(--gk-ink-black);
+    margin-bottom: 22px;
+}
+
+.form-title {
+    -unity-font-definition: url("Fonts/FA_BarlowCondensed-ExtraBold.asset");
+    font-size: 50px;
+    letter-spacing: 1px;
+    color: var(--gk-ink-black);
+}
+
+.form-no {
+    -unity-font-definition: url("Fonts/FA_BarlowCondensed-Bold.asset");
+    font-size: 22px;
+    letter-spacing: 1px;
+    color: var(--gk-ink-faint);
+    margin-bottom: 6px;
+}
+
+.form-fields {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    margin-bottom: 18px;
+}
+
+.form-field {
+    flex-direction: row;
+    align-items: flex-end;
+    width: 48%;
+    height: 50px;
+    border-bottom-width: 1px;
+    border-color: var(--gk-paper-line);
+    margin-bottom: 6px;
+    overflow: hidden;
+}
+
+.form-field--wide {
+    width: 100%;
+}
+
+.field-name {
+    -unity-font-definition: url("Fonts/FA_Barlow-Regular.asset");
+    font-size: 19px;
+    color: var(--gk-ink-faint);
+    margin: 0 14px 6px 0;
+}
+
+.field-caps {
+    -unity-font-definition: url("Fonts/FA_BarlowCondensed-Bold.asset");
+    font-size: 20px;
+    letter-spacing: 3px;
+    color: var(--gk-ink-faint);
+}
+
+.printed {
+    -unity-font-definition: url("Fonts/FA_Barlow-Regular.asset");
+    font-size: 22px;
+    color: var(--gk-ink-black);
+    white-space: normal;
+}
+
+.printed-faint {
+    -unity-font-definition: url("Fonts/FA_Barlow-Regular.asset");
+    font-size: 17px;
+    color: var(--gk-ink-faint);
+    white-space: normal;
+}
+
+/* Handwritten value: blue ballpoint. */
+.ink {
+    -unity-font-definition: url("Fonts/FA_Caveat-SemiBold.asset");
+    -unity-font-style: normal;
+    font-size: 34px;
+    color: var(--gk-ink-blue);
+    white-space: nowrap;
+}
+
+.ink--red {
+    color: var(--gk-ink-red);
+}
+
+.ink--note {
+    white-space: normal;
+    font-size: 32px;
+}
+
+/* Status scale on paper (ART_DIRECTION §7.1): good = blue ink,
+   warning = correction red, bad = correction red + ink circle. */
+.paper .grade--good { color: var(--gk-ink-blue); }
+.paper .grade--warn { color: var(--gk-ink-red); }
+.paper .grade--bad { color: var(--gk-ink-red); }
+
+/* Write-in cover: paper-coloured, pulled right → left so the ink appears
+   to be written left → right (DocumentReveal adds it, then --written). */
+.ink-cover {
+    position: absolute;
+    left: -4px;
+    top: -2px;
+    right: -4px;
+    bottom: -2px;
+    background-color: var(--gk-paper);
+    transform-origin: 100% 50%;
+    scale: 1 1;
+    transition-property: scale;
+    transition-duration: 0.18s;
+    transition-timing-function: ease-in-sine;
+}
+
+.ink-line--written > .ink-cover {
+    scale: 0 1;
+}
+
+.ink-circle {
+    position: absolute;
+    left: -10px;
+    top: -2px;
+    right: -10px;
+    bottom: -6px;
+    color: var(--gk-ink-red);
+}
+
+.signature {
+    width: 220px;
+    height: 70px;
+    color: var(--gk-ink-blue);
+}
+
+.signature-line {
+    border-top-width: 2px;
+    border-color: var(--gk-ink-faint);
+    padding-top: 4px;
+}
+
+/* Stamp: StampElement draws the ring and the arc text in this colour. */
+.stamp {
+    width: 240px;
+    height: 240px;
+    align-items: center;
+    justify-content: center;
+    color: var(--gk-stamp);
+    opacity: 0.94;
+    rotate: -12deg;
+    scale: 1 1;
+    transition-property: scale, rotate, opacity;
+    transition-duration: 0.22s;
+    transition-timing-function: ease-out-back;
+}
+
+.stamp--raised {
+    scale: 2.4 2.4;
+    rotate: -28deg;
+    opacity: 0;
+}
+
+.stamp--large {
+    width: 300px;
+    height: 300px;
+}
+
+.stamp--small {
+    width: 96px;
+    height: 96px;
+}
+
+.stamp-grade {
+    -unity-font-definition: url("Fonts/FA_BarlowCondensed-ExtraBold.asset");
+    font-size: 118px;
+    color: var(--gk-stamp);
+    -unity-text-align: middle-center;
+    margin-top: -4px;
+}
+
+.stamp--large .stamp-grade {
+    font-size: 150px;
+}
+
+.stamp-char {
+    -unity-font-definition: url("Fonts/FA_BarlowCondensed-ExtraBold.asset");
+    position: absolute;
+    -unity-text-align: middle-center;
+    color: var(--gk-stamp);
+}
+
+/* Rectangular rubber stamp (MAÇ GÜNÜ, ALINDI). */
+.stamp-box {
+    -unity-font-definition: url("Fonts/FA_BarlowCondensed-ExtraBold.asset");
+    font-size: 20px;
+    letter-spacing: 3px;
+    color: var(--gk-stamp);
+    border-width: 3px;
+    border-color: var(--gk-stamp);
+    border-radius: 4px;
+    padding: 2px 10px;
+    rotate: -6deg;
+    opacity: 0.9;
+}
+
+/* ---------- notes ---------- */
+
+.note {
+    background-color: var(--gk-paper);
+    padding: 34px 34px 26px 34px;
+    rotate: -1.5deg;
+    opacity: 1;
+    translate: 0 0;
+    border-bottom-width: 2px;
+    border-color: var(--gk-paper-line);
+    transition-property: opacity, translate, rotate;
+    transition-duration: 0.25s;
+    transition-timing-function: ease-out-cubic;
+}
+
+.note--away {
+    opacity: 0;
+    translate: 0 -14px;
+    rotate: -4deg;
+}
+
+.note-tape {
+    position: absolute;
+    top: -14px;
+    left: 50%;
+    width: 130px;
+    height: 34px;
+    margin-left: -65px;
+    background-color: var(--gk-tape);
+    rotate: 2deg;
+}
+
+.note-kicker {
+    -unity-font-definition: url("Fonts/FA_BarlowCondensed-Bold.asset");
+    font-size: 20px;
+    letter-spacing: 3px;
+    color: var(--gk-ink-faint);
+    margin-bottom: 4px;
+}
+
+.note-text {
+    -unity-font-definition: url("Fonts/FA_Caveat-SemiBold.asset");
+    font-size: 34px;
+    color: var(--gk-ink-blue);
+    white-space: normal;
+}
+
+/* Instant end state (Enter skips the animation). */
+.no-anim,
+.no-anim * {
+    transition-duration: 0s;
+}
+
+/* Buttons outside the paper, bottom right (karne-pano.png). */
+.doc-buttons {
+    position: absolute;
+    right: 96px;
+    bottom: 96px;
+    align-items: stretch;
+}
+
+.doc-buttons > Button {
+    width: 330px;
+    margin-top: 18px;
+}

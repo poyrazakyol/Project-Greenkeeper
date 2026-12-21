@@ -1,16 +1,38 @@
-<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
-    <Style src="ReportCard.uss" />
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:gk="Greenkeeper.UI" editor-extension-mode="False">
     <Style src="Shop.uss" />
-    <ui:VisualElement name="shop-root" class="screen-dim" picking-mode="Position">
-        <ui:VisualElement name="panel" class="panel shop-panel">
-            <ui:VisualElement name="header" class="header shop-header">
-                <ui:Label name="title" text="DÜKKÂN" class="title" />
-                <ui:Label name="balance" text="0 ₺" class="shop-balance" />
+    <ui:VisualElement name="shop-root" class="doc-backdrop" picking-mode="Position">
+        <ui:VisualElement name="sheet" class="doc-sheet shop-sheet">
+            <ui:VisualElement class="drop drop--far" />
+            <ui:VisualElement class="drop drop--near" />
+            <ui:VisualElement name="board" class="clipboard">
+                <ui:VisualElement name="panel" class="paper shop-paper">
+                    <ui:VisualElement name="header" class="form-header">
+                        <ui:VisualElement class="grow">
+                            <ui:Label name="title" text="SİPARİŞ FORMU · DÜKKÂN" class="form-title" />
+                            <ui:Label name="subtitle" text="Her alet için tek yükseltme · Kademe 1" class="printed-faint" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="shop-balance-box">
+                            <ui:Label text="Bakiye" class="field-name" />
+                            <ui:Label name="balance" text="0 ₺" class="ink shop-balance" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="shop-head">
+                        <ui:Label text="ÜRÜN" class="field-caps grow" />
+                        <ui:Label text="FİYAT" class="field-caps shop-col-price" />
+                        <ui:Label text="DURUM" class="field-caps shop-col-status" />
+                        <ui:Label text="" class="field-caps shop-col-buy" />
+                    </ui:VisualElement>
+                    <ui:ScrollView name="offers" mode="Vertical" horizontal-scroller-visibility="Hidden" class="shop-scroll" />
+                    <ui:Label name="message" text="" class="ink shop-message" />
+                </ui:VisualElement>
+                <ui:VisualElement class="clip" />
             </ui:VisualElement>
-            <ui:Label name="subtitle" text="Her alet için tek yükseltme · Kademe 1" class="subtitle" />
-            <ui:VisualElement name="offers" class="items" />
-            <ui:Label name="message" text="" class="feedback shop-message" />
-            <ui:Button name="close" text="Kapat  [Enter]" class="continue" />
+        </ui:VisualElement>
+        <ui:VisualElement name="buttons" class="doc-buttons">
+            <ui:Button name="close" class="btn-primary">
+                <ui:Label text="KAPAT" class="btn-label" />
+                <gk:EnterGlyph />
+            </ui:Button>
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

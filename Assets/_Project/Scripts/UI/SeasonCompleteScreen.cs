@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Greenkeeper.Core;
 using Greenkeeper.Core.Events;
 using Greenkeeper.Gameplay;
@@ -19,6 +20,9 @@ namespace Greenkeeper.UI
     /// "Ana menü" saves and leaves like the pause menu's "Kaydet ve Ana
     /// Menü". Closing is reported on OnSeasonScreenClosed before any save,
     /// so the saved slot no longer has the card pending.
+    /// M.9-UI: the report card's form on a wider paper — match list in ink,
+    /// the season grade as a large stamp (ART_DIRECTION §7.1); same entrance
+    /// as the report card, the first Enter during it only finishes it.
     /// </summary>
     public sealed class SeasonCompleteScreen : MonoBehaviour
     {
@@ -29,6 +33,9 @@ namespace Greenkeeper.UI
         [SerializeField] private BoolEventChannelSO _uiModalChannel;
         [SerializeField] private SaveRequestEventChannelSO _saveRequestedChannel;
         [SerializeField] private SaveCompletedEventChannelSO _saveCompletedChannel;
+        [Tooltip("M.9-UI: played when the stamp lands. Empty = silent.")]
+        [SerializeField] private AudioClip _stampClip;
+        [SerializeField] private AudioSource _sfx;
 
         private VisualElement _root;
         private Label _subtitle;
@@ -41,11 +48,15 @@ namespace Greenkeeper.UI
         private Label _message;
         private Button _continue;
         private Button _mainMenu;
+        private StampElement _stamp;
+        private DocumentReveal _reveal;
+        private readonly List<VisualElement> _inkLines = new List<VisualElement>();
         private bool _pausedByScreen;
         private bool _saving;
         private int _shownFrame = -1;
 
         public bool IsOpen { get; private set; }
+        public bool IsAnimating => _reveal != null && _reveal.IsPlaying;
 
         private void OnEnable()
         {
@@ -110,6 +121,10 @@ namespace Greenkeeper.UI
             _income = root.Q<Label>("season-income");
             _partial = root.Q<Label>("partial-note");
             _message = root.Q<Label>("message");
+            _stamp = root.Q<StampElement>("hero");
+            _reveal = new DocumentReveal(root, root.Q<VisualElement>("sheet"), root.Q<VisualElement>("board"));
+            DocumentReveal.AddCover(_score);
+            DocumentReveal.AddCover(_income);
             _continue = root.Q<Button>("continue");
             if (_continue != null)
             {
@@ -136,28 +151,38 @@ namespace Greenkeeper.UI
             _subtitle.text = SeasonCardText.Subtitle(summary);
             _grade.text = SeasonCardText.Grade(summary);
             bool hasMatches = summary.Matches != null && summary.Matches.Length > 0;
+            // The stamp keeps its own red; the season score field takes the paper status colour.
+            _score.text = SeasonCardText.Score(summary);
             if (hasMatches)
             {
-                GradeStyle.Apply(_grade, summary.SeasonGrade);
+                GradeStyle.Apply(_score, summary.SeasonGrade);
             }
             else
             {
-                GradeStyle.Clear(_grade); // "—": no grade, no status colour
+                GradeStyle.Clear(_score); // "—": no grade, no status colour
             }
-            _score.text = SeasonCardText.Score(summary);
+            if (_stamp != null)
+            {
+                _stamp.TopText = SeasonCardText.GradeCaption;
+                _stamp.BottomText = SeasonCardText.Score(summary);
+            }
             _stats.text = SeasonCardText.Stats(summary);
             _income.text = SeasonCardText.TotalIncome(summary);
             SetShown(_partial, summary.PartialLog);
             _message.text = "";
 
+            _inkLines.Clear();
+            _inkLines.Add(_score);
             _matches.Clear();
             if (summary.Matches != null)
             {
                 foreach (SeasonMatchEntry m in summary.Matches)
                 {
-                    _matches.Add(BuildRow(m));
+                    _matches.Add(BuildRow(m, out VisualElement ink));
+                    _inkLines.Add(ink);
                 }
             }
+            _inkLines.Add(_income);
 
             if (_timeSystem != null && !_timeSystem.Paused)
             {
@@ -168,6 +193,11 @@ namespace Greenkeeper.UI
             IsOpen = true;
             SetButtonsEnabled(true);
             SetVisible(true);
+            _reveal.Play(_inkLines, hasMatches ? _stamp : null, PlayStampSound);
+            if (!hasMatches && _stamp != null)
+            {
+                _stamp.RemoveFromClassList(DocumentReveal.StampRaisedClass);
+            }
             if (_uiModalChannel != null)
             {
                 _uiModalChannel.Raise(true);
@@ -184,7 +214,15 @@ namespace Greenkeeper.UI
             if (keyboard != null &&
                 (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame))
             {
-                Continue();
+                // M.9-UI: the first Enter during the entrance only finishes it.
+                if (_reveal != null && _reveal.IsPlaying)
+                {
+                    _reveal.Finish();
+                }
+                else
+                {
+                    Continue();
+                }
             }
         }
 
@@ -195,6 +233,7 @@ namespace Greenkeeper.UI
                 return;
             }
             IsOpen = false;
+            _reveal?.Finish();
             SetVisible(false);
             if (_screenClosedChannel != null)
             {
@@ -246,27 +285,42 @@ namespace Greenkeeper.UI
             SceneManager.LoadScene(GameSession.MainMenuScene);
         }
 
-        private static VisualElement BuildRow(in SeasonMatchEntry m)
+        private void PlayStampSound()
+        {
+            if (_sfx != null && _stampClip != null)
+            {
+                _sfx.PlayOneShot(_stampClip);
+            }
+        }
+
+        /// <summary>Printed day + tier; score, grade and income in ink (<paramref name="ink"/>).</summary>
+        private static VisualElement BuildRow(in SeasonMatchEntry m, out VisualElement ink)
         {
             var row = new VisualElement();
             row.AddToClassList("season-row");
             row.Add(Cell(SeasonCardText.MatchDay(m), "season-day"));
             row.Add(Cell(SeasonCardText.MatchTier(m), "season-tier"));
 
-            var barTrack = new VisualElement();
-            barTrack.AddToClassList("item-bar");
-            var barFill = new VisualElement();
-            barFill.AddToClassList("item-bar-fill");
-            barFill.style.width = Length.Percent(Mathf.Clamp(m.Score, 0f, 100f));
-            GradeStyle.Apply(barFill, m.Grade);
-            barTrack.Add(barFill);
-            row.Add(barTrack);
-
-            row.Add(Cell(SeasonCardText.MatchScore(m), "item-score"));
-            Label grade = Cell(InspectionGradeText.ToLabel(m.Grade), "item-grade");
+            ink = new VisualElement();
+            ink.AddToClassList("row");
+            ink.AddToClassList("grow");
+            Label score = Cell(SeasonCardText.MatchScore(m), "season-score-cell");
+            score.AddToClassList("ink");
+            GradeStyle.Apply(score, m.Grade);
+            ink.Add(score);
+            Label grade = Cell(InspectionGradeText.ToLabel(m.Grade), "season-grade-cell");
+            grade.AddToClassList("ink");
             GradeStyle.Apply(grade, m.Grade);
-            row.Add(grade);
-            row.Add(Cell(SeasonCardText.MatchIncome(m), "season-income-cell"));
+            if (GradeStyle.ClassFor(m.Grade) == GradeStyle.Bad)
+            {
+                grade.Add(new InkCircle());
+            }
+            ink.Add(grade);
+            Label income = Cell(SeasonCardText.MatchIncome(m), "season-income-cell");
+            income.AddToClassList("ink");
+            ink.Add(income);
+            DocumentReveal.AddCover(ink);
+            row.Add(ink);
             return row;
         }
 

@@ -139,13 +139,20 @@ namespace Greenkeeper.Tests
         [Test]
         public void Hud_HasDayIndicator_DuskBanner_AndCutLine()
         {
-            // M.8.5a: the day indicator sits next to the balance box (same row),
-            // the cut line and the dusk banner above it.
+            // M.8.5a names kept. M.9-UI (hud.png layout): the day block and the
+            // money block are separate corners (top left / bottom right), both
+            // directly under hud-root; the cut box carries the basket readout.
             VisualElement root = Clone(StadiumSceneBuilder.HudUxmlPath);
-            AssertHas<Label>(root, "day-line", "dusk-banner", "cut-line", "balance", "contract");
-            AssertHas<VisualElement>(root, "day-box", "day-bar", "day-bar-fill", "cut-box", "hud-box");
-            Assert.That(root.Q<VisualElement>("day-box").parent, Is.SameAs(root.Q<VisualElement>("hud-box").parent),
-                "day box shares the balance box's row");
+            AssertHas<Label>(root, "day-line", "dusk-banner", "cut-line", "balance", "contract",
+                "match-line", "day-phase", "club-mark", "cut-ideal", "basket-text");
+            AssertHas<VisualElement>(root, "day-box", "day-bar", "day-bar-fill", "cut-box", "hud-box", "basket-fill");
+            VisualElement hudRoot = root.Q<VisualElement>("hud-root");
+            VisualElement dayBox = root.Q<VisualElement>("day-box");
+            VisualElement moneyBox = root.Q<VisualElement>("hud-box");
+            Assert.That(dayBox.parent, Is.SameAs(hudRoot), "day box directly under hud-root");
+            Assert.That(moneyBox.parent, Is.SameAs(hudRoot), "money box directly under hud-root");
+            Assert.That(dayBox.ClassListContains("hud-day-box"), Is.True, "day box: top-left corner class");
+            Assert.That(moneyBox.ClassListContains("hud-money-box"), Is.True, "money box: bottom-right corner class");
         }
 
         [Test]

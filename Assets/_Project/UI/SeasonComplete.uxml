@@ -1,27 +1,60 @@
-<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
-    <Style src="ReportCard.uss" />
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:gk="Greenkeeper.UI" editor-extension-mode="False">
     <Style src="SeasonComplete.uss" />
-    <ui:VisualElement name="season-root" class="screen-dim" picking-mode="Position">
-        <ui:VisualElement name="panel" class="panel panel--season">
-            <ui:Label name="title" text="SEZON TAMAMLANDI" class="title" />
-            <ui:Label name="subtitle" text="Kulüp · Lig · Kademe" class="subtitle" />
-            <ui:VisualElement name="hero" class="season-hero">
-                <ui:VisualElement class="season-hero-text">
-                    <ui:Label text="SEZON KARNESİ" class="total-caption season-caption" />
-                    <ui:Label name="season-score" text="0 / 100" class="season-score" />
-                    <ui:Label name="season-stats" text="" class="season-stats" />
+    <ui:VisualElement name="season-root" class="doc-backdrop" picking-mode="Position">
+        <ui:VisualElement name="sheet" class="doc-sheet season-sheet">
+            <ui:VisualElement class="drop drop--far" picking-mode="Ignore" />
+            <ui:VisualElement class="drop drop--near" picking-mode="Ignore" />
+            <ui:VisualElement name="board" class="clipboard">
+                <ui:VisualElement name="panel" class="paper season-paper">
+                    <ui:VisualElement class="form-header">
+                        <ui:Label name="title" text="SEZON TAMAMLANDI" class="form-title" />
+                        <ui:Label text="SEZON KARNESİ" class="form-no" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="season-top">
+                        <ui:VisualElement class="season-fields">
+                            <ui:VisualElement class="form-field form-field--wide">
+                                <ui:Label text="Kulüp · Lig" class="field-name" />
+                                <ui:Label name="subtitle" text="" class="ink field-value" />
+                            </ui:VisualElement>
+                            <ui:VisualElement class="form-field form-field--wide">
+                                <ui:Label text="Sezon" class="field-name" />
+                                <ui:Label name="season-stats" text="" class="ink field-value season-stats" />
+                            </ui:VisualElement>
+                            <ui:VisualElement class="form-field form-field--wide">
+                                <ui:Label text="Sezon puanı" class="field-name" />
+                                <ui:Label name="season-score" text="0 / 100" class="ink field-value" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                        <gk:StampElement name="hero" top-text="SEZON KARNESİ" bottom-text="0 / 100" class="stamp stamp--large season-stamp" picking-mode="Ignore">
+                            <ui:Label name="season-grade" text="A" class="stamp-grade" />
+                        </gk:StampElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="table-head season-head">
+                        <ui:Label text="MAÇ" class="field-caps season-col-day" />
+                        <ui:Label text="KADEME" class="field-caps season-col-tier" />
+                        <ui:Label text="PUAN" class="field-caps season-col-score" />
+                        <ui:Label text="NOT" class="field-caps season-col-grade" />
+                        <ui:Label text="GELİR" class="field-caps season-col-income" />
+                    </ui:VisualElement>
+                    <ui:ScrollView name="matches-scroll" class="season-scroll" vertical-scroller-visibility="Auto" horizontal-scroller-visibility="Hidden">
+                        <ui:VisualElement name="matches" class="season-matches" />
+                    </ui:ScrollView>
+                    <ui:Label name="season-income" text="" class="printed season-income" />
+                    <ui:Label name="partial-note" text="Kayıt bu sürümden eski: önceki maçlar bu karneye girmedi." class="printed-faint" />
+                    <ui:Label name="hint" text="Aynı sözleşmeyle oynamaya devam edebilirsin." class="printed-faint" />
+                    <ui:Label name="message" text="" class="ink ink--red season-message" />
                 </ui:VisualElement>
-                <ui:Label name="season-grade" text="A" class="season-grade grade--good" />
+                <ui:VisualElement class="clip" picking-mode="Ignore" />
             </ui:VisualElement>
-            <ui:VisualElement name="matches" class="items season-matches" />
-            <ui:Label name="season-income" text="" class="season-income" />
-            <ui:Label name="partial-note" text="Kayıt bu sürümden eski: önceki maçlar bu karneye girmedi." class="season-note" />
-            <ui:Label name="hint" text="Aynı sözleşmeyle oynamaya devam edebilirsin." class="season-note" />
-            <ui:Label name="message" text="" class="season-message" />
-            <ui:VisualElement name="buttons" class="buttons">
-                <ui:Button name="main-menu" text="Ana menü" class="secondary" />
-                <ui:Button name="continue" text="Oynamaya devam et  [Enter]" class="continue season-continue" />
-            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="buttons" class="doc-buttons">
+            <ui:Button name="continue" class="btn-primary">
+                <ui:Label text="OYNAMAYA DEVAM ET" class="btn-label" />
+                <gk:EnterGlyph />
+            </ui:Button>
+            <ui:Button name="main-menu" class="btn-ghost">
+                <ui:Label text="ANA MENÜ" class="btn-label" />
+            </ui:Button>
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

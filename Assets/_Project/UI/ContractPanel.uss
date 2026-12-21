@@ -1,38 +1,40 @@
-/* Contract panel (M.5a). Shares the report card's variables and the
-   .panel / .title / .subtitle / .items / .feedback / .continue classes
-   (ReportCard.uss, ART_DIRECTION §7); only contract-specific rows here. */
+/* Contract / promotion offer (M.5a → M.9-UI): a maintenance contract on
+   the clipboard. Terms in ink, duty paragraph printed, two signature
+   lines — the club has signed; the player's signature is drawn when
+   "KABUL ET" is pressed. Shared look: GreenkeeperTheme.uss. */
 
-.contract-club {
-    font-size: 30px;
-    -unity-font-style: bold;
-    color: var(--gk-text);
-    margin: 14px 0 0 0;
-    padding: 0;
+.contract-sheet {
+    width: 860px;
 }
 
-.contract-row {
-    flex-direction: row;
-    align-items: center;
-    height: 34px;
+.contract-paper {
+    padding: 34px 48px 30px 48px;
+}
+
+.contract-terms {
+    margin-bottom: 18px;
 }
 
 .contract-key {
-    width: 140px;
-    font-size: 16px;
-    color: var(--gk-text-dim);
-    margin: 0;
-    padding: 0;
-}
-
-.contract-value {
-    flex-grow: 1;
-    font-size: 18px;
-    color: var(--gk-text);
-    margin: 0;
-    padding: 0;
+    width: 150px;
 }
 
 .contract-duty {
-    -unity-font-style: normal;
-    color: var(--gk-text-dim);
+    font-size: 21px;
+    margin-bottom: 24px;
+}
+
+.contract-signatures {
+    flex-direction: row;
+    justify-content: space-between;
+}
+
+.contract-sign {
+    width: 44%;
+}
+
+.contract-signature {
+    width: 100%;
+    height: 84px;
+    margin-bottom: -8px;
 }

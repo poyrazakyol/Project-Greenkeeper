@@ -1,14 +1,13 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
-    <Style src="ReportCard.uss" />
     <Style src="Menu.uss" />
     <ui:VisualElement name="confirm-root" class="screen-dim" picking-mode="Position">
-        <ui:VisualElement class="panel confirm-panel">
-            <ui:Label name="confirm-title" text="EMİN MİSİN?" class="title" />
-            <ui:Label name="confirm-message" text="" class="subtitle confirm-message" />
-            <ui:VisualElement class="buttons">
-                <ui:Button name="confirm-cancel" text="Vazgeç" class="secondary" />
-                <ui:Button name="confirm-secondary" text="" class="secondary" />
-                <ui:Button name="confirm-primary" text="Tamam" class="continue" />
+        <ui:VisualElement class="dark-panel confirm-panel">
+            <ui:Label name="confirm-title" text="EMİN MİSİN?" class="dark-title" />
+            <ui:Label name="confirm-message" text="" class="dark-text confirm-message" />
+            <ui:VisualElement class="dialog-buttons">
+                <ui:Button name="confirm-cancel" text="VAZGEÇ" class="btn-ghost" />
+                <ui:Button name="confirm-secondary" text="" class="btn-ghost" />
+                <ui:Button name="confirm-primary" text="TAMAM" class="btn-primary" />
             </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>

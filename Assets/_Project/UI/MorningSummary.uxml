@@ -1,0 +1,22 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:gk="Greenkeeper.UI" editor-extension-mode="False">
+    <Style src="MorningSummary.uss" />
+    <ui:VisualElement name="morning-root" class="overlay morning-root" picking-mode="Ignore">
+        <ui:VisualElement name="morning-stack" class="morning-stack" picking-mode="Ignore">
+            <ui:VisualElement name="summary-note" class="note morning-note" picking-mode="Ignore">
+                <ui:VisualElement class="note-tape" />
+                <ui:Label text="SABAH ÖZETİ" class="note-kicker" />
+                <ui:Label name="summary-title" text="GÜN 1 BİTTİ" class="morning-title" />
+                <ui:VisualElement name="summary-lines" class="morning-lines" />
+                <ui:VisualElement class="morning-footer-row">
+                    <ui:Label name="summary-footer" text="[Enter/E] Gün 2 — yeni güne başla" class="printed-faint morning-footer" />
+                    <gk:EnterGlyph class="morning-enter" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="match-note" class="note note--red morning-match-note" picking-mode="Ignore">
+                <ui:VisualElement class="note-tape" />
+                <ui:Label text="DİKKAT" class="note-kicker" />
+                <ui:Label name="match-note-text" text="" class="note-text ink--red" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

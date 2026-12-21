@@ -1,28 +1,72 @@
-<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:gk="Greenkeeper.UI" editor-extension-mode="False">
     <Style src="ReportCard.uss" />
-    <ui:VisualElement name="report-card-root" class="screen-dim" picking-mode="Position">
-        <ui:VisualElement name="panel" class="panel">
-            <ui:VisualElement name="header" class="header">
-                <ui:Label name="title" text="DENETİM KARNESİ" class="title" />
-                <ui:Label name="match-badge" text="MAÇ GÜNÜ" class="badge badge--match" />
+    <ui:VisualElement name="report-card-root" class="doc-backdrop" picking-mode="Position">
+        <ui:VisualElement name="sheet" class="doc-sheet report-sheet">
+            <ui:VisualElement class="drop drop--far" picking-mode="Ignore" />
+            <ui:VisualElement class="drop drop--near" picking-mode="Ignore" />
+            <ui:VisualElement name="board" class="clipboard">
+                <ui:VisualElement name="panel" class="paper report-paper">
+                    <ui:VisualElement class="form-header">
+                        <ui:Label text="SAHA DENETİM FORMU" class="form-title" />
+                        <ui:VisualElement class="form-header-side">
+                            <ui:Label name="match-badge" text="MAÇ GÜNÜ" class="stamp-box report-badge" />
+                            <ui:Label name="title" text="No. 001 · GÜNLÜK" class="form-no" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="form-fields">
+                        <ui:VisualElement class="form-field">
+                            <ui:Label text="Kulüp" class="field-name" />
+                            <ui:Label name="club" text="" class="ink field-value" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="form-field">
+                            <ui:Label text="Lig" class="field-name" />
+                            <ui:Label name="league" text="" class="ink field-value" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="form-field">
+                            <ui:Label text="Tarih" class="field-name" />
+                            <ui:Label name="date" text="" class="ink field-value" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="form-field">
+                            <ui:Label text="Sonraki maç" class="field-name" />
+                            <ui:Label name="next-match" text="" class="ink field-value" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="table-head">
+                        <ui:Label text="KALEM" class="field-caps col-name" />
+                        <ui:Label text="PUAN" class="field-caps col-score" />
+                        <ui:Label text="NOT" class="field-caps col-grade" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="items" class="items" />
+                    <ui:VisualElement name="total-row" class="item-row total-row">
+                        <ui:Label text="Toplam" class="item-name total-name" />
+                        <ui:Label name="total-score" text="0 / 100" class="ink item-total" />
+                    </ui:VisualElement>
+                    <ui:Label text="Denetçi notu" class="field-name note-caption" />
+                    <ui:Label name="feedback" text="" class="ink ink--note feedback" />
+                    <ui:VisualElement class="report-bottom">
+                        <ui:VisualElement name="economy" class="economy">
+                            <ui:Label text="Maç geliri" class="field-name" />
+                            <ui:Label name="income" text="" class="money" />
+                            <ui:Label name="income-detail" text="" class="printed-faint" />
+                            <ui:Label name="promotion" text="" class="printed-faint promotion" />
+                        </ui:VisualElement>
+                        <gk:SignatureElement name="inspector-signature" seed-text="Saha denetçisi" class="signature report-signature" />
+                        <gk:StampElement name="stamp" top-text="ONAYLANDI" bottom-text="0 / 100" class="stamp report-stamp" picking-mode="Ignore">
+                            <ui:Label name="total-grade" text="A" class="stamp-grade" />
+                        </gk:StampElement>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement class="clip" picking-mode="Ignore" />
             </ui:VisualElement>
-            <ui:Label name="subtitle" text="Lig · Kademe · Gün" class="subtitle" />
-            <ui:Label name="next-match" text="" class="next-match" />
-            <ui:VisualElement name="items" class="items" />
-            <ui:VisualElement name="total" class="total">
-                <ui:Label text="TOPLAM" class="total-caption" />
-                <ui:Label name="total-grade" text="A" class="total-grade grade--good" />
-                <ui:Label name="total-score" text="0 / 100" class="total-score" />
-            </ui:VisualElement>
-            <ui:Label name="feedback" text="" class="feedback" />
-            <ui:VisualElement name="economy" class="economy">
-                <ui:Label name="income" text="" class="economy-income" />
-                <ui:Label name="promotion" text="" class="economy-promotion" />
-            </ui:VisualElement>
-            <ui:VisualElement name="buttons" class="buttons">
-                <ui:Button name="shop" text="Dükkân  [B]" class="secondary" />
-                <ui:Button name="continue" text="Devam  [Enter]" class="continue" />
-            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="buttons" class="doc-buttons">
+            <ui:Button name="continue" class="btn-primary">
+                <ui:Label text="DEVAM" class="btn-label" />
+                <gk:EnterGlyph />
+            </ui:Button>
+            <ui:Button name="shop" class="btn-ghost">
+                <ui:Label text="DÜKKÂN · B" class="btn-label" />
+            </ui:Button>
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>
