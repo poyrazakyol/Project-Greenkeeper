@@ -1,3 +1,4 @@
+using Greenkeeper.Core;
 using Greenkeeper.Core.Events;
 using Greenkeeper.Pitch;
 using Greenkeeper.Tools;
@@ -40,6 +41,8 @@ namespace Greenkeeper.Gameplay
         [SerializeField] private FloatEventChannelSO _lineGuidanceChannel;
         [Tooltip("M.5b: shop purchases arrive here; the payload is the upgrade's tool definition.")]
         [SerializeField] private ToolUpgradeEventChannelSO _toolUpgradedChannel;
+        [Tooltip("M.8.5a: announces the mower cut height while the mower is selected (player HUD cut line).")]
+        [SerializeField] private MowerCutEventChannelSO _mowerCutChannel;
 
         public MowerTool Mower { get; private set; }
         public LinerTool Liner { get; private set; }
@@ -49,6 +52,16 @@ namespace Greenkeeper.Gameplay
         public bool MowerActive => CurrentTool == Mower;
         public bool HoseActive => CurrentTool == Hose;
         public bool RepairActive => CurrentTool == Repair;
+
+        /// <summary>
+        /// M.8.5a: a push tool (mower or liner) is equipped and its trigger is
+        /// held — the player walks (MoveSpeedRule), sprint is ignored.
+        /// </summary>
+        public bool IsPushToolInUse =>
+            _input != null && (CurrentTool == Mower || CurrentTool == Liner) && _input.UseTool.IsPressed();
+
+        private MowerCutInfo _lastCut;
+        private bool _cutAnnounced;
 
         /// <summary>True on the frame the fork poke reaches full depth (M.6 polish) — the poke sound fires here.</summary>
         public bool ForkStruckThisFrame { get; private set; }
@@ -166,6 +179,28 @@ namespace Greenkeeper.Gameplay
             CurrentTool.OnEquip(BuildContext());
             ApplyVisualForCurrentTool();
             RaiseLineGuidance();
+            RaiseMowerCut();
+        }
+
+        /// <summary>
+        /// M.8.5a: publishes the mower cut state when it changed (tool
+        /// switch, scroll, upgrade, load) — checked once per frame, so every
+        /// source of change is covered without hooks in each path.
+        /// </summary>
+        private void RaiseMowerCut()
+        {
+            var info = new MowerCutInfo { MowerSelected = MowerActive, CutMm = Mower.CurrentCutHeightMm };
+            if (_cutAnnounced && info.MowerSelected == _lastCut.MowerSelected
+                && Mathf.Approximately(info.CutMm, _lastCut.CutMm))
+            {
+                return;
+            }
+            _lastCut = info;
+            _cutAnnounced = true;
+            if (_mowerCutChannel != null)
+            {
+                _mowerCutChannel.Raise(info);
+            }
         }
 
         private void Update()
@@ -219,6 +254,7 @@ namespace Greenkeeper.Gameplay
                 }
                 UpdateForkVisual();
             }
+            RaiseMowerCut();
         }
 
         /// <summary>M.8 save: 0 Mower, 1 Liner, 2 Hose, 3 Repair.</summary>

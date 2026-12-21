@@ -51,8 +51,7 @@ namespace Greenkeeper.Tests
 
             Assert.That(t2.grassHeightMaxMm - t2.grassHeightMinMm, Is.LessThan(t1.grassHeightMaxMm - t1.grassHeightMinMm), "band width");
             Assert.That(t2.grassHeightToleranceMm, Is.LessThan(t1.grassHeightToleranceMm), "height tolerance");
-            Assert.That(t2.heightUniformityFullStdDevMm, Is.LessThan(t1.heightUniformityFullStdDevMm), "uniformity full");
-            Assert.That(t2.heightUniformityZeroStdDevMm, Is.LessThan(t1.heightUniformityZeroStdDevMm), "uniformity zero");
+            Assert.That(t2.idealHeightMaxMm - t2.idealHeightMinMm, Is.LessThan(t1.idealHeightMaxMm - t1.idealHeightMinMm), "ideal window width");
             Assert.That(t2.lineDeviationMaxCm, Is.LessThan(t1.lineDeviationMaxCm), "line deviation");
             Assert.That(t2.lineCoverageFullCredit, Is.GreaterThan(t1.lineCoverageFullCredit), "line coverage credit");
             Assert.That(t2.lineFreshPaintFullCredit, Is.GreaterThan(t1.lineFreshPaintFullCredit), "paint freshness");
@@ -60,6 +59,25 @@ namespace Greenkeeper.Tests
             Assert.That(t2.moistureTolerance, Is.LessThan(t1.moistureTolerance), "moisture tolerance");
             Assert.That(t2.damageCellThreshold, Is.LessThan(t1.damageCellThreshold), "damage threshold");
             Assert.That(t2.damagedRatioForZero, Is.LessThan(t1.damagedRatioForZero), "damaged ratio");
+        }
+
+        [Test]
+        public void DefaultCut_LiesInEveryIdealWindow()
+        {
+            // M.8.5 decision 2: the mower's default step (25 mm) is inside both
+            // leagues' ideal windows, so a new player never mows out of the window.
+            var mower = AssetDatabase.LoadAssetAtPath<Greenkeeper.Tools.ToolDefinitionSO>(StadiumSceneBuilder.MowerDefinitionAssetPath);
+            Assert.IsNotNull(mower);
+            float cut = mower.cutHeightStepsMm[mower.defaultStepIndex];
+            Assert.That(cut, Is.EqualTo(25f));
+            foreach (string path in new[] { StadiumSceneBuilder.LeagueTier1Path, StadiumSceneBuilder.LeagueTier2Path })
+            {
+                LeagueStandardSO league = Load(path);
+                Assert.That(cut, Is.InRange(league.idealHeightMinMm, league.idealHeightMaxMm), path);
+                Assert.That(league.idealHeightMinMm, Is.GreaterThanOrEqualTo(league.grassHeightMinMm), path + " window inside band");
+                Assert.That(league.idealHeightMaxMm, Is.LessThanOrEqualTo(league.grassHeightMaxMm), path + " window inside band");
+                Assert.That(league.areaFullShare, Is.GreaterThan(league.areaKneeShare), path + " A+ share above the A share");
+            }
         }
 
         [Test]

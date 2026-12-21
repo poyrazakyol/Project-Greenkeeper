@@ -21,9 +21,10 @@ namespace Greenkeeper.Tests
                 HeightMinMm = 20f,
                 HeightMaxMm = 30f,
                 HeightToleranceMm = 10f,
-                UniformityFullStdDevMm = 1f,
-                UniformityZeroStdDevMm = 5f,
+                IdealHeightMinMm = 22f,
+                IdealHeightMaxMm = 28f,
                 HeightBandWeight = 0.5f,
+                // Area curve left at 0 = identity (credit = share): hand-checkable.
                 LineDeviationMaxCm = 2f,
                 LineDeviationZeroCm = 10f,
                 LineCoverageFullCredit = 1f,

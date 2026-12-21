@@ -94,3 +94,88 @@
 .hud-repair-done--shown {
     display: flex;
 }
+
+/* Day indicator (M.8.5a): same panel style, left of the balance box.
+   Thin morning → evening bar; turns orange with the dusk warning. */
+.hud-bottom-row {
+    flex-direction: row;
+    align-items: flex-end;
+}
+
+.hud-day-box {
+    margin-right: 8px;
+    align-items: flex-start;
+    min-width: 190px;
+}
+
+.hud-day {
+    font-size: 16px;
+    -unity-font-style: bold;
+    color: var(--gk-text);
+    margin: 0;
+    padding: 0;
+}
+
+.hud-day--match {
+    color: var(--gk-accent);
+}
+
+.hud-day-bar {
+    width: 100%;
+    height: 5px;
+    margin-top: 6px;
+    background-color: var(--gk-track);
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.hud-day-bar-fill {
+    height: 100%;
+    width: 0%;
+    background-color: var(--gk-good);
+    border-radius: 3px;
+}
+
+.hud-day-bar-fill--dusk {
+    background-color: var(--gk-accent);
+}
+
+/* Dusk warning band (M.8.5a), shown once per day like "Saha onarıldı!". */
+.hud-dusk-banner {
+    font-size: 18px;
+    -unity-font-style: bold;
+    color: var(--gk-accent);
+    background-color: var(--gk-panel);
+    border-radius: 8px;
+    border-width: 1px;
+    border-color: var(--gk-accent);
+    padding: 6px 14px;
+    margin-bottom: 8px;
+    display: none;
+}
+
+.hud-dusk-banner--shown {
+    display: flex;
+}
+
+/* Cut line (M.8.5a): mower selected only, above the balance box. */
+.hud-cut-box {
+    margin-bottom: 8px;
+    display: none;
+}
+
+.hud-cut-box--shown {
+    display: flex;
+}
+
+.hud-cut {
+    font-size: 16px;
+    -unity-font-style: bold;
+    color: var(--gk-text);
+    margin: 0;
+    padding: 0;
+}
+
+.hud-cut--outside {
+    color: var(--gk-warn);
+}

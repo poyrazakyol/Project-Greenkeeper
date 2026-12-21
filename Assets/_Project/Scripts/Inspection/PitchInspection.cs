@@ -9,10 +9,15 @@ namespace Greenkeeper.Gameplay
 {
     public struct HeightBreakdown
     {
-        /// <summary>Mean per-cell band score, 0–1.</summary>
+        /// <summary>Mean per-cell band score, 0–1 (the band share).</summary>
         public float Band01;
-        /// <summary>Uniformity from the height standard deviation, 0–1.</summary>
-        public float Uniformity01;
+        /// <summary>M.8.5a: share of cells inside the league's ideal window, 0–1.</summary>
+        public float IdealShare01;
+        /// <summary>M.8.5a: band share through the league's area curve, 0–1.</summary>
+        public float BandCredit01;
+        /// <summary>M.8.5a: ideal-window share through the area curve, 0–1.</summary>
+        public float IdealCredit01;
+        /// <summary>Information only since M.8.5a (no longer scored).</summary>
         public float MeanMm;
         public float StdDevMm;
     }
@@ -40,7 +45,10 @@ namespace Greenkeeper.Gameplay
 
         public HeightBreakdown Height;
         public LineBreakdown Line;
+        /// <summary>Moisture share: mean per-cell range score, 0–1.</summary>
         public float MoistureInRange01;
+        /// <summary>M.8.5a: moisture share through the area curve, 0–1.</summary>
+        public float MoistureCredit01;
         public float DamagedRatio;
 
         public float Get(InspectionItemKind kind)
@@ -112,7 +120,8 @@ namespace Greenkeeper.Gameplay
             scores.Lines = 100f * scores.Line.Coverage01 * scores.Line.Smoothness01 * scores.Line.Freshness01;
 
             scores.MoistureInRange01 = MeasureMoisture(cells, pitchMask, s);
-            scores.Moisture = 100f * scores.MoistureInRange01;
+            scores.MoistureCredit01 = s.AreaCredit(scores.MoistureInRange01);
+            scores.Moisture = 100f * scores.MoistureCredit01;
 
             scores.DamagedRatio = MeasureDamagedRatio(cells, pitchMask, s.DamageCellThreshold);
             scores.Damage = DamageScore(scores.DamagedRatio, s);
@@ -129,6 +138,7 @@ namespace Greenkeeper.Gameplay
         public static HeightBreakdown MeasureHeight(NativeArray<CellState> cells, bool[] mask, in InspectionStandard s)
         {
             double bandSum = 0.0;
+            int idealCount = 0;
             double sum = 0.0;
             double sumSq = 0.0;
             int count = 0;
@@ -140,6 +150,10 @@ namespace Greenkeeper.Gameplay
                 }
                 float h = cells[i].GrassHeightMm;
                 bandSum += RangeCellScore(h, s.HeightMinMm, s.HeightMaxMm, s.HeightToleranceMm);
+                if (h >= s.IdealHeightMinMm && h <= s.IdealHeightMaxMm)
+                {
+                    idealCount++;
+                }
                 sum += h;
                 sumSq += (double)h * h;
                 count++;
@@ -153,16 +167,23 @@ namespace Greenkeeper.Gameplay
             double mean = sum / count;
             double variance = Math.Max(0.0, sumSq / count - mean * mean);
             result.Band01 = (float)(bandSum / count);
+            result.IdealShare01 = idealCount / (float)count;
+            result.BandCredit01 = s.AreaCredit(result.Band01);
+            result.IdealCredit01 = s.AreaCredit(result.IdealShare01);
             result.MeanMm = (float)mean;
             result.StdDevMm = (float)Math.Sqrt(variance);
-            result.Uniformity01 = Falloff01(result.StdDevMm, s.UniformityFullStdDevMm, s.UniformityZeroStdDevMm);
             return result;
         }
 
         public static float HeightScore(in HeightBreakdown h, in InspectionStandard s)
         {
             float w = Mathf.Clamp01(s.HeightBandWeight);
-            return 100f * (w * h.Band01 + (1f - w) * h.Uniformity01);
+            // M.8.5a: band share + ideal-window share, each through the league's
+            // monotone area curve (📌 TDD §6.2: the σ uniformity term is gone —
+            // with an 8-minute day the whole pitch is never mowed at once, and
+            // σ only paid out on a fully mowed pitch). Mowing more cells into
+            // the band/window can never lower either share.
+            return 100f * (w * h.BandCredit01 + (1f - w) * h.IdealCredit01);
         }
 
         // ---------------------------------------------------------------

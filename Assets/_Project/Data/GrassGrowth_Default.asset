@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 52c6553f8ce177a43ad85b15da705b14, type: 3}
   m_Name: GrassGrowth_Default
   m_EditorClassIdentifier: Greenkeeper.Pitch::Greenkeeper.Pitch.GrassGrowthProfileSO
-  baseGrowthMmPerDay: 1.4
+  baseGrowthMmPerDay: 4.4
   seasonMultiplier: 1
   moistureLowOpt: 40
   moistureHighOpt: 75
@@ -22,3 +22,4 @@ MonoBehaviour:
   overnightMoistureLerp: 0.6
   driedMoistureThreshold: 18
   paintFadePerDay: 6
+  regrowthGrowthMultiplier: 1.3

@@ -43,7 +43,9 @@ namespace Greenkeeper.Gameplay
                 FirstMatchOffsetDays = calendar != null ? calendar.firstMatchOffsetDays : 2,
                 MatchIntervalDays = calendar != null ? calendar.matchIntervalDays : 3,
                 BaseMatchFee = baseMatchFee,
-                IsPromotion = isPromotion
+                IsPromotion = isPromotion,
+                IdealCutMinMm = league != null ? league.idealHeightMinMm : 0f,
+                IdealCutMaxMm = league != null ? league.idealHeightMaxMm : 0f
             };
         }
     }

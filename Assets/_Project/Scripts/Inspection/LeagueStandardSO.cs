@@ -24,12 +24,19 @@ namespace Greenkeeper.Gameplay
         public float grassHeightMaxMm = 50f;
         [Tooltip("Inspector tolerance: distance outside the band at which a cell scores 0 (linear).")]
         public float grassHeightToleranceMm = 10f;
-        [Tooltip("Height standard deviation at/below which uniformity is full.")]
-        public float heightUniformityFullStdDevMm = 1.5f;
-        [Tooltip("Height standard deviation at/above which uniformity is 0.")]
-        public float heightUniformityZeroStdDevMm = 3f;
-        [Tooltip("Share of the band term inside the height item; the rest is uniformity.")]
+        [Tooltip("M.8.5a: narrow ideal window inside the band. Its cell share replaces the old σ uniformity term; growth empties it, so it asks for re-mowing. The default cut (25 mm) must lie inside it.")]
+        public float idealHeightMinMm = 25f;
+        public float idealHeightMaxMm = 35f;
+        [Tooltip("Share of the band term inside the height item; the rest is the ideal window.")]
         [Range(0f, 1f)] public float heightBandWeight = 0.6f;
+
+        [Header("Area share curve (M.8.5a): band, ideal window, moisture")]
+        [Tooltip("Share (0-1 in-pitch mean) that earns areaKneeCredit — the 'A share'.")]
+        [Range(0.01f, 1f)] public float areaKneeShare = 0.5f;
+        [Tooltip("Credit at the knee share.")]
+        [Range(0f, 1f)] public float areaKneeCredit = 0.85f;
+        [Tooltip("Share that earns full credit — the 'A+ share', clearly above the knee. Never above 1.")]
+        [Range(0.02f, 1f)] public float areaFullShare = 0.7f;
 
         [Header("Lines")]
         [Tooltip("Average deviation (cm) at/below which smoothness is full (TDD §5.3 table).")]
@@ -73,9 +80,12 @@ namespace Greenkeeper.Gameplay
                 HeightMinMm = grassHeightMinMm,
                 HeightMaxMm = grassHeightMaxMm,
                 HeightToleranceMm = grassHeightToleranceMm,
-                UniformityFullStdDevMm = heightUniformityFullStdDevMm,
-                UniformityZeroStdDevMm = heightUniformityZeroStdDevMm,
+                IdealHeightMinMm = idealHeightMinMm,
+                IdealHeightMaxMm = idealHeightMaxMm,
                 HeightBandWeight = heightBandWeight,
+                AreaKneeShare = areaKneeShare,
+                AreaKneeCredit = areaKneeCredit,
+                AreaFullShare = areaFullShare,
                 LineDeviationMaxCm = lineDeviationMaxCm,
                 LineDeviationZeroCm = lineDeviationMaxCm * lineDeviationZeroMultiplier,
                 LineCoverageFullCredit = lineCoverageFullCredit,
@@ -101,8 +111,9 @@ namespace Greenkeeper.Gameplay
         {
             grassHeightMaxMm = Mathf.Max(grassHeightMinMm, grassHeightMaxMm);
             grassHeightToleranceMm = Mathf.Max(0.1f, grassHeightToleranceMm);
-            heightUniformityFullStdDevMm = Mathf.Max(0f, heightUniformityFullStdDevMm);
-            heightUniformityZeroStdDevMm = Mathf.Max(heightUniformityFullStdDevMm + 0.1f, heightUniformityZeroStdDevMm);
+            idealHeightMinMm = Mathf.Clamp(idealHeightMinMm, grassHeightMinMm, grassHeightMaxMm);
+            idealHeightMaxMm = Mathf.Clamp(idealHeightMaxMm, idealHeightMinMm, grassHeightMaxMm);
+            areaFullShare = Mathf.Max(areaFullShare, areaKneeShare + 0.01f);
             lineDeviationMaxCm = Mathf.Max(0.1f, lineDeviationMaxCm);
             lineDeviationZeroMultiplier = Mathf.Max(1.1f, lineDeviationZeroMultiplier);
             moistureTargetMax = Mathf.Max(moistureTargetMin, moistureTargetMax);

@@ -69,18 +69,39 @@ namespace Greenkeeper.Tests
         }
 
         [Test]
-        public void Height_FlatAtToleranceEdge_BandZero_UniformityStillFull()
+        public void Height_FlatAtToleranceEdge_BandZero_IdealWindowEmpty()
         {
             InspectionTestUtil.FillAll(_grid, 40f, 50); // 10 mm over max, tolerance 10
             HeightBreakdown h = PitchInspection.MeasureHeight(_grid.Cells, _mask, _s);
 
             Assert.That(h.Band01, Is.EqualTo(0f));
-            Assert.That(h.Uniformity01, Is.EqualTo(1f));
+            Assert.That(h.IdealShare01, Is.EqualTo(0f));
+            Assert.That(h.StdDevMm, Is.EqualTo(0f).Within(1e-4f), "σ is still measured (information only).");
+            Assert.That(PitchInspection.HeightScore(h, _s), Is.EqualTo(0f).Within(1e-3f));
+        }
+
+        [Test]
+        public void Height_FlatInBandOutsideIdealWindow_ScoresBandHalfOnly()
+        {
+            InspectionTestUtil.FillAll(_grid, 30f, 50); // band 20–30 (edge, inside), window 22–28
+            HeightBreakdown h = PitchInspection.MeasureHeight(_grid.Cells, _mask, _s);
+
+            Assert.That(h.Band01, Is.EqualTo(1f));
+            Assert.That(h.IdealShare01, Is.EqualTo(0f));
             Assert.That(PitchInspection.HeightScore(h, _s), Is.EqualTo(50f).Within(1e-3f), "Band weight 0.5.");
         }
 
         [Test]
-        public void Height_HalfShortHalfLong_UniformityCollapses()
+        public void Height_IdealWindowBoundsAreInclusive()
+        {
+            InspectionTestUtil.FillAll(_grid, 22f, 50);
+            Assert.That(PitchInspection.MeasureHeight(_grid.Cells, _mask, _s).IdealShare01, Is.EqualTo(1f));
+            InspectionTestUtil.FillAll(_grid, 28f, 50);
+            Assert.That(PitchInspection.MeasureHeight(_grid.Cells, _mask, _s).IdealShare01, Is.EqualTo(1f));
+        }
+
+        [Test]
+        public void Height_HalfShortHalfLong_IdealShareIsHalf()
         {
             InspectionTestUtil.FillAll(_grid, 25f, 50);
             var cells = _grid.Cells;
@@ -93,8 +114,10 @@ namespace Greenkeeper.Tests
             HeightBreakdown h = PitchInspection.MeasureHeight(_grid.Cells, _mask, _s);
 
             Assert.That(h.StdDevMm, Is.EqualTo(10f).Within(1e-3f));
-            Assert.That(h.Uniformity01, Is.EqualTo(0f));
+            Assert.That(h.IdealShare01, Is.EqualTo(0.5f).Within(1e-5f), "Only the 25 mm half is in the window.");
             Assert.That(h.Band01, Is.EqualTo(0.5f).Within(1e-5f));
+            Assert.That(PitchInspection.HeightScore(h, _s), Is.EqualTo(50f).Within(1e-3f),
+                "A mixed pitch keeps the credit of its in-window half (σ no longer zeroes it).");
         }
 
         [Test]

@@ -43,6 +43,7 @@ GameObject:
   - component: {fileID: 6601561672426434199}
   - component: {fileID: 2838005753851391540}
   - component: {fileID: 7841909817862893429}
+  - component: {fileID: 6579320287956785638}
   - component: {fileID: 7923292461522653447}
   - component: {fileID: 6282163578347633038}
   - component: {fileID: 3258836876534785076}
@@ -127,6 +128,21 @@ MonoBehaviour:
   _sprintSpeed: 6
   _gravity: -9.81
   _groundedStickVelocity: -2
+--- !u!114 &6579320287956785638
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8991932003401334463}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 24c387b9c9f195847a27e1d503e01500, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Greenkeeper.Gameplay::Greenkeeper.Gameplay.PlayerSafetyNet
+  _spawnPosition: {x: 0, y: 0.05, z: 0}
+  _spawnYawDeg: 0
+  _fallLimitY: -5
 --- !u!114 &7923292461522653447
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -168,6 +184,7 @@ MonoBehaviour:
   _forkPokePeriodSeconds: 0.45
   _lineGuidanceChannel: {fileID: 11400000, guid: 27b716f67b7835645afbd0b4df9ce0ee, type: 2}
   _toolUpgradedChannel: {fileID: 11400000, guid: d4616c981b723da42a34da24ea1987a9, type: 2}
+  _mowerCutChannel: {fileID: 11400000, guid: 787fa658b800e86428f09ff9522de7f8, type: 2}
 --- !u!114 &3258836876534785076
 MonoBehaviour:
   m_ObjectHideFlags: 0

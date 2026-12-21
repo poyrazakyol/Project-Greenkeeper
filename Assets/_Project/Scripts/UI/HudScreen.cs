@@ -18,6 +18,12 @@ namespace Greenkeeper.UI
         [SerializeField] private ContractEventChannelSO _contractAcceptedChannel;
         [Tooltip("M.6 polish: repair progress while the divot fork is equipped.")]
         [SerializeField] private RepairProgressEventChannelSO _repairProgressChannel;
+        [Tooltip("M.8.5a: day indicator (day, match countdown, day bar, dusk warning).")]
+        [SerializeField] private DayStatusEventChannelSO _dayStatusChannel;
+        [Tooltip("M.8.5a: mower cut height while the mower is selected.")]
+        [SerializeField] private MowerCutEventChannelSO _mowerCutChannel;
+        [Tooltip("Seconds the dusk warning band stays visible.")]
+        [SerializeField] private float _duskBannerSeconds = 6f;
         [Tooltip("Seconds the balance change stays visible.")]
         [SerializeField] private float _changeFlashSeconds = 4f;
         [Tooltip("Seconds \"Saha onarıldı!\" stays visible after the last bald spot is repaired.")]
@@ -30,6 +36,16 @@ namespace Greenkeeper.UI
         private Label _repairProgress;
         private Label _repairDone;
         private float _repairDoneHideTime = -1f;
+        private Label _dayLine;
+        private VisualElement _dayBarFill;
+        private Label _duskBanner;
+        private float _duskBannerHideTime = -1f;
+        private int _duskBannerDay = -1;
+        private VisualElement _cutBox;
+        private Label _cutLine;
+        private MowerCutInfo _cut;
+        private DayStatus _day;
+        private bool _hasDay;
         private float _changeHideTime;
         private EconomyDelta _economy;
         private ContractInfo _contractInfo;
@@ -41,6 +57,11 @@ namespace Greenkeeper.UI
         public string RepairText => _repairProgress != null ? _repairProgress.text : "";
         public bool RepairShown => _repairBox != null && _repairBox.ClassListContains("hud-repair-box--shown");
         public bool RepairDoneShown => _repairDone != null && _repairDone.ClassListContains("hud-repair-done--shown");
+        public string DayText => _dayLine != null ? _dayLine.text : "";
+        public bool DayBarDusk => _dayBarFill != null && _dayBarFill.ClassListContains("hud-day-bar-fill--dusk");
+        public bool DuskBannerShown => _duskBanner != null && _duskBanner.ClassListContains("hud-dusk-banner--shown");
+        public string CutText => _cutLine != null ? _cutLine.text : "";
+        public bool CutShown => _cutBox != null && _cutBox.ClassListContains("hud-cut-box--shown");
 
         private void OnEnable()
         {
@@ -55,6 +76,14 @@ namespace Greenkeeper.UI
             if (_repairProgressChannel != null)
             {
                 _repairProgressChannel.Subscribe(OnRepairProgress);
+            }
+            if (_dayStatusChannel != null)
+            {
+                _dayStatusChannel.Subscribe(OnDayStatus);
+            }
+            if (_mowerCutChannel != null)
+            {
+                _mowerCutChannel.Subscribe(OnMowerCut);
             }
         }
 
@@ -72,6 +101,14 @@ namespace Greenkeeper.UI
             {
                 _repairProgressChannel.Unsubscribe(OnRepairProgress);
             }
+            if (_dayStatusChannel != null)
+            {
+                _dayStatusChannel.Unsubscribe(OnDayStatus);
+            }
+            if (_mowerCutChannel != null)
+            {
+                _mowerCutChannel.Unsubscribe(OnMowerCut);
+            }
             _balance = null;
         }
 
@@ -79,6 +116,11 @@ namespace Greenkeeper.UI
         {
             Bind();
             Refresh();
+            RefreshCut();
+            if (_hasDay)
+            {
+                OnDayStatus(_day);
+            }
         }
 
         private bool Bind()
@@ -102,6 +144,11 @@ namespace Greenkeeper.UI
             _repairBox = root.Q<VisualElement>("repair-box");
             _repairProgress = root.Q<Label>("repair-progress");
             _repairDone = root.Q<Label>("repair-done");
+            _dayLine = root.Q<Label>("day-line");
+            _dayBarFill = root.Q<VisualElement>("day-bar-fill");
+            _duskBanner = root.Q<Label>("dusk-banner");
+            _cutBox = root.Q<VisualElement>("cut-box");
+            _cutLine = root.Q<Label>("cut-line");
             _change.text = "";
             return true;
         }
@@ -143,6 +190,52 @@ namespace Greenkeeper.UI
             _contractInfo = info;
             _hasContract = true;
             Refresh();
+            RefreshCut();
+        }
+
+        private void OnDayStatus(DayStatus status)
+        {
+            _day = status;
+            _hasDay = true;
+            if (!Bind() || _dayLine == null)
+            {
+                return;
+            }
+            _dayLine.text = DayIndicatorText.DayLine(status);
+            _dayLine.EnableInClassList("hud-day--match", status.IsMatchDay);
+            _dayBarFill.style.width = Length.Percent(Mathf.Clamp01(status.Time01) * 100f);
+            _dayBarFill.EnableInClassList("hud-day-bar-fill--dusk", status.DuskWarning);
+            // The band shows once per day, when the warning first turns on.
+            if (status.DuskWarning && _duskBannerDay != status.Day)
+            {
+                _duskBannerDay = status.Day;
+                _duskBanner.EnableInClassList("hud-dusk-banner--shown", true);
+                _duskBannerHideTime = Time.unscaledTime + _duskBannerSeconds;
+            }
+            else if (!status.DuskWarning && _duskBannerHideTime >= 0f)
+            {
+                _duskBannerHideTime = -1f;
+                _duskBanner.EnableInClassList("hud-dusk-banner--shown", false);
+            }
+        }
+
+        private void OnMowerCut(MowerCutInfo info)
+        {
+            _cut = info;
+            RefreshCut();
+        }
+
+        private void RefreshCut()
+        {
+            if (!Bind() || _cutBox == null)
+            {
+                return;
+            }
+            _cutBox.EnableInClassList("hud-cut-box--shown", _cut.MowerSelected);
+            float min = _hasContract ? _contractInfo.IdealCutMinMm : 0f;
+            float max = _hasContract ? _contractInfo.IdealCutMaxMm : 0f;
+            _cutLine.text = DayIndicatorText.CutLine(_cut.CutMm, min, max);
+            _cutLine.EnableInClassList("hud-cut--outside", DayIndicatorText.CutOutsideWindow(_cut.CutMm, min, max));
         }
 
         private void Update()
@@ -150,6 +243,11 @@ namespace Greenkeeper.UI
             if (_change != null && _change.text.Length > 0 && Time.unscaledTime >= _changeHideTime)
             {
                 _change.text = "";
+            }
+            if (_duskBannerHideTime >= 0f && Time.unscaledTime >= _duskBannerHideTime)
+            {
+                _duskBannerHideTime = -1f;
+                _duskBanner?.EnableInClassList("hud-dusk-banner--shown", false);
             }
             if (_repairDoneHideTime >= 0f && Time.unscaledTime >= _repairDoneHideTime)
             {

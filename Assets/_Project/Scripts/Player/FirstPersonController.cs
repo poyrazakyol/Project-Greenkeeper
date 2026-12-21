@@ -44,14 +44,19 @@ namespace Greenkeeper.Gameplay
             _verticalVelocity = 0f;
         }
 
+        /// <summary>Horizontal speed chosen this frame (m/s), for verification drivers.</summary>
+        public float CurrentSpeed { get; private set; }
+
         private void Update()
         {
             Vector2 move = _input.Move.ReadValue<Vector2>();
-            float speed = _input.Sprint.IsPressed() ? _sprintSpeed : _walkSpeed;
-            if (_tools != null && _tools.Mower != null)
-            {
-                speed *= _tools.CurrentMoveSpeedMultiplier;
-            }
+            // M.8.5a: push tools run at walking pace while in use; sprint is
+            // for getting around (MoveSpeedRule).
+            bool hasTools = _tools != null && _tools.Mower != null;
+            float speed = MoveSpeedRule.Resolve(_walkSpeed, _sprintSpeed,
+                hasTools ? _tools.CurrentMoveSpeedMultiplier : 1f,
+                _input.Sprint.IsPressed(), hasTools && _tools.IsPushToolInUse);
+            CurrentSpeed = speed;
 
             Vector3 planar = (transform.right * move.x + transform.forward * move.y) * speed;
 

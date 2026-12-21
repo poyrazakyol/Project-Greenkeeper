@@ -27,11 +27,12 @@ namespace Greenkeeper.Tests
         }
 
         [Test]
-        public void DefaultCalendar_FirstMatchOnDay3_ThenEveryThirdDay()
+        public void DefaultCalendar_FirstMatchOnDay2_ThenEveryThirdDay()
         {
+            // M.8.5 item 4: firstMatchOffsetDays 2 → 1 (first match on day 2, was day 3).
             var contract = AssetDatabase.LoadAssetAtPath<ContractSO>(StadiumSceneBuilder.ContractTier1Path);
             ContractInfo info = contract.ToInfo(1);
-            Assert.AreEqual(3, MatchCalendar.FirstMatchDay(info));
+            Assert.AreEqual(2, MatchCalendar.FirstMatchDay(info));
             Assert.AreEqual(3, info.MatchIntervalDays);
             Assert.AreEqual(contract.league.leagueName, info.LeagueName);
             Assert.AreEqual(1, info.Tier);

@@ -15,12 +15,20 @@ namespace Greenkeeper.Gameplay
         public float HeightMaxMm;
         /// <summary>Distance outside the band at which a cell scores 0 (linear falloff).</summary>
         public float HeightToleranceMm;
-        /// <summary>Height standard deviation at/below which uniformity is full.</summary>
-        public float UniformityFullStdDevMm;
-        /// <summary>Height standard deviation at/above which uniformity is 0.</summary>
-        public float UniformityZeroStdDevMm;
-        /// <summary>Share of the band term inside the height item (rest is uniformity), 0–1.</summary>
+        /// <summary>M.8.5a: narrow ideal window inside the band (the evenness term counts cells in it).</summary>
+        public float IdealHeightMinMm;
+        public float IdealHeightMaxMm;
+        /// <summary>Share of the band term inside the height item (rest is the ideal window), 0–1.</summary>
         public float HeightBandWeight;
+
+        // --- Area share curve (M.8.5a): band, ideal window and moisture shares → credit ---
+        /// <summary>Share that earns <see cref="AreaKneeCredit"/> (the "A share").</summary>
+        public float AreaKneeShare;
+        public float AreaKneeCredit;
+        /// <summary>Share that earns full credit (the "A+ share"). 0 = identity curve.</summary>
+        public float AreaFullShare;
+
+        public float AreaCredit(float share) => ShareCurve.Evaluate(share, AreaKneeShare, AreaKneeCredit, AreaFullShare);
 
         // --- Lines (stroke score × paint freshness) ---
         /// <summary>Average deviation at/below which smoothness is full (TDD §5.3 lineDeviationMaxCm).</summary>

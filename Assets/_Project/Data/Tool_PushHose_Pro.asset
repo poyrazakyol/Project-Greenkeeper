@@ -18,7 +18,7 @@ MonoBehaviour:
   - 7
   - 12
   defaultStepIndex: 1
-  coneRadiusM: 1.2
+  coneRadiusM: 2
   maxRangeM: 10
   moisturePerLiter: 1.4
   moveSpeedMultiplier: 1

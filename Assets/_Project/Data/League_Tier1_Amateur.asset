@@ -17,9 +17,12 @@ MonoBehaviour:
   grassHeightMinMm: 25
   grassHeightMaxMm: 50
   grassHeightToleranceMm: 10
-  heightUniformityFullStdDevMm: 1.5
-  heightUniformityZeroStdDevMm: 3
+  idealHeightMinMm: 25
+  idealHeightMaxMm: 35
   heightBandWeight: 0.6
+  areaKneeShare: 0.5
+  areaKneeCredit: 0.8
+  areaFullShare: 0.7
   lineDeviationMaxCm: 5
   lineDeviationZeroMultiplier: 4
   lineCoverageFullCredit: 0.85

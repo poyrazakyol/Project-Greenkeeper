@@ -12,5 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8c89b547a159d82488911482e89f98a9, type: 3}
   m_Name: SeasonCalendar_Default
   m_EditorClassIdentifier: Greenkeeper.Gameplay::Greenkeeper.Gameplay.SeasonCalendarSO
-  firstMatchOffsetDays: 2
+  firstMatchOffsetDays: 1
   matchIntervalDays: 3

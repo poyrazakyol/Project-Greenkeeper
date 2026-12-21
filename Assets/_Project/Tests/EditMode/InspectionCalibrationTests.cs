@@ -95,7 +95,7 @@ namespace Greenkeeper.Tests
                     grid, mask, liner.Strokes, _ideal, _layout.ToScoreParams(), League(tier).ToStandard());
                 TestContext.WriteLine(
                     $"T{tier} {scenario}: total {scores.Total:0.0} ({InspectionGradeText.ToLabel(scores.Grade)}) | " +
-                    $"height {scores.GrassHeight:0.0} (band {scores.Height.Band01:0.000}, unif {scores.Height.Uniformity01:0.000}, σ {scores.Height.StdDevMm:0.00}) " +
+                    $"height {scores.GrassHeight:0.0} (band {scores.Height.Band01:0.000}, ideal {scores.Height.IdealShare01:0.000}, σ {scores.Height.StdDevMm:0.00}) " +
                     $"lines {scores.Lines:0.0} (cov {scores.Line.Coverage:0.000}, dev {scores.Line.AvgDeviationCm:0.00} cm, paint {scores.Line.MeanFreshPaint:0}) " +
                     $"moisture {scores.Moisture:0.0} damage {scores.Damage:0.0}");
                 Cache[(scenario, tier)] = scores;
@@ -167,11 +167,17 @@ namespace Greenkeeper.Tests
         }
 
         [Test]
-        public void Tier1_HalfMowed_HeightClearlyBelowFullyMowed()
+        public void Tier1_HalfMowed_HeightBelowFullyMowed_AtTheAShare()
         {
+            // M.8.5 decision 7 (Poyraz): about half of the pitch in the ideal
+            // window is the T1 "A share" (areaKneeShare 0.5). Before M.8.5 the
+            // σ-based uniformity kept half-mowed ≥ 30 points below fully mowed
+            // (old assert half ≤ full − 30); with the share curve half-mowed sits
+            // at the knee (height 92 vs 100), still clearly below full, never above.
             float half = Evaluate(Scenario.HalfMowed, 1).GrassHeight;
             float full = Evaluate(Scenario.Mowed, 1).GrassHeight;
-            Assert.That(half, Is.LessThanOrEqualTo(full - 30f));
+            Assert.That(half, Is.LessThanOrEqualTo(full - 5f));
+            Assert.That(half, Is.GreaterThanOrEqualTo(80f), "half the pitch in the window earns the knee credit");
         }
 
         // --- Progress is monotone (Poyraz review): mowing more never lowers the total ---

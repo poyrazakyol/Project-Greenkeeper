@@ -137,6 +137,27 @@ namespace Greenkeeper.Tests
         }
 
         [Test]
+        public void Hud_HasDayIndicator_DuskBanner_AndCutLine()
+        {
+            // M.8.5a: the day indicator sits next to the balance box (same row),
+            // the cut line and the dusk banner above it.
+            VisualElement root = Clone(StadiumSceneBuilder.HudUxmlPath);
+            AssertHas<Label>(root, "day-line", "dusk-banner", "cut-line", "balance", "contract");
+            AssertHas<VisualElement>(root, "day-box", "day-bar", "day-bar-fill", "cut-box", "hud-box");
+            Assert.That(root.Q<VisualElement>("day-box").parent, Is.SameAs(root.Q<VisualElement>("hud-box").parent),
+                "day box shares the balance box's row");
+        }
+
+        [Test]
+        public void M85a_ChannelsExist()
+        {
+            Assert.IsNotNull(AssetDatabase.LoadAssetAtPath<Greenkeeper.Core.Events.DayStatusEventChannelSO>(StadiumSceneBuilder.DayStatusChannelPath),
+                "OnDayStatus channel missing — run the scene builder.");
+            Assert.IsNotNull(AssetDatabase.LoadAssetAtPath<Greenkeeper.Core.Events.MowerCutEventChannelSO>(StadiumSceneBuilder.MowerCutChannelPath),
+                "OnMowerCutChanged channel missing — run the scene builder.");
+        }
+
+        [Test]
         public void MainMenu_HasItsButtons_SettingsDialog_AndAbout()
         {
             VisualElement root = Clone(StadiumSceneBuilder.MainMenuUxmlPath);

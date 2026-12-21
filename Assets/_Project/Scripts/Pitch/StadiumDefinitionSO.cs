@@ -31,6 +31,15 @@ namespace Greenkeeper.Pitch
         public float grassHeightJitterMm = 6f;
         public int initialStateSeed = 1337;
 
+        [Header("Play area (M.8.5a)")]
+        [Tooltip("Walkable margin outside the pitch lines (m). The invisible boundary walls sit here; " +
+                 "narrow or widen it when the stands arrive.")]
+        [Min(0.5f)] public float boundaryMarginM = 3f;
+
+        /// <summary>Half size of the walkable area on world X/Z (pitch is centred on the origin).</summary>
+        public Vector2 PlayAreaHalfExtentsM =>
+            new Vector2(pitchLengthM * 0.5f + boundaryMarginM, pitchWidthM * 0.5f + boundaryMarginM);
+
         public PitchInitParams ToInitParams()
         {
             return new PitchInitParams

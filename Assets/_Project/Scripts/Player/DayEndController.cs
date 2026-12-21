@@ -29,6 +29,19 @@ namespace Greenkeeper.Gameplay
         [SerializeField] private EconomyController _economy;
         [Tooltip("Pipeline step 3 (M.8): day-end autosave.")]
         [SerializeField] private SaveController _save;
+        [Tooltip("M.8.5a: day status for the player HUD day indicator (day, time of day, match countdown, dusk warning).")]
+        [SerializeField] private DayStatusEventChannelSO _dayStatusChannel;
+        [Tooltip("M.8.5a: game seconds before the day ends at which the dusk warning starts (60 = one real minute at 1x).")]
+        [SerializeField] private float _duskWarningGameSeconds = 60f;
+        [Tooltip("M.8.5a: day status publish interval (real seconds).")]
+        [SerializeField] private float _statusIntervalSeconds = 0.25f;
+
+        private float _nextStatusTime;
+        private DayStatus _lastStatus;
+        private bool _hasStatus;
+
+        /// <summary>Latest published day status (verification drivers, tests).</summary>
+        public DayStatus LastStatus => _lastStatus;
 
         private void Update()
         {
@@ -41,6 +54,54 @@ namespace Greenkeeper.Gameplay
             {
                 EndDay();
             }
+            // M.8.5a: the day ends on its own when the evening runs out — the
+            // same pipeline as [K]. Game time stands still while any modal is
+            // open (Paused), so this never fires over the shop or pause menu.
+            else if (_timeSystem.DayOver && !_timeSystem.Paused)
+            {
+                EndDay();
+            }
+            PublishStatus();
+        }
+
+        /// <summary>
+        /// Day status for the HUD (M.8.5a): throttled, plus immediately when a
+        /// field the indicator shows as a state (day, countdown, dusk) flips.
+        /// </summary>
+        private void PublishStatus()
+        {
+            int day = _timeSystem.CurrentDay;
+            var status = new DayStatus
+            {
+                Day = day,
+                Time01 = _timeSystem.DayTime01,
+                DaysUntilMatch = _match != null ? _match.DaysUntilNextMatch(day) : -1,
+                IsMatchDay = _match != null && _match.IsMatchDay(day),
+                DuskWarning = IsDusk(_timeSystem.RemainingGameSeconds, _timeSystem.DayLengthSeconds, _duskWarningGameSeconds)
+            };
+            bool flipped = !_hasStatus || status.Day != _lastStatus.Day || status.DuskWarning != _lastStatus.DuskWarning
+                || status.DaysUntilMatch != _lastStatus.DaysUntilMatch;
+            if (!flipped && Time.unscaledTime < _nextStatusTime)
+            {
+                return;
+            }
+            _nextStatusTime = Time.unscaledTime + _statusIntervalSeconds;
+            _lastStatus = status;
+            _hasStatus = true;
+            if (_dayStatusChannel != null)
+            {
+                _dayStatusChannel.Raise(status);
+            }
+        }
+
+        /// <summary>
+        /// Pure dusk rule (M.8.5a): the warning is on while the day has at most
+        /// <paramref name="warningGameSeconds"/> left. Game seconds, not real:
+        /// at 4x/12x the whole day is shorter in real time, and so is the warning.
+        /// </summary>
+        public static bool IsDusk(float remainingGameSeconds, float dayLengthSeconds, float warningGameSeconds)
+        {
+            return dayLengthSeconds > 0f && warningGameSeconds > 0f && remainingGameSeconds <= warningGameSeconds;
         }
 
         /// <summary>

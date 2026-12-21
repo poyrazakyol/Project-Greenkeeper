@@ -21,6 +21,9 @@ namespace Greenkeeper.Core
         public int BaseMatchFee;
         /// <summary>M.5b: offer earned by promotion (contract panel title).</summary>
         public bool IsPromotion;
+        /// <summary>M.8.5a: the league's ideal height window (player HUD cut line); 0 when unknown.</summary>
+        public float IdealCutMinMm;
+        public float IdealCutMaxMm;
 
         public bool IsValid => MatchIntervalDays > 0 && StartDay > 0;
     }

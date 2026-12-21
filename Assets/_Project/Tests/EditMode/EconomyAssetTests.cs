@@ -32,7 +32,8 @@ namespace Greenkeeper.Tests
             Assert.AreEqual(1, Tier1.Tier);
             Assert.AreEqual(2, Tier2.Tier);
             Assert.AreEqual(InspectionGrade.B, Tier1.promotionMinGrade);
-            Assert.AreEqual(3, Tier1.promotionMatchesRequired);
+            // M.8.5 decision 8 (Poyraz): 3 → 2, so the 13-day season fits two T1 matches.
+            Assert.AreEqual(2, Tier1.promotionMatchesRequired);
             Assert.AreNotEqual(Tier1.clubName, Tier2.clubName);
             Assert.Greater(Tier2.baseMatchFee, Tier1.baseMatchFee);
         }
@@ -87,7 +88,8 @@ namespace Greenkeeper.Tests
             Assert.Greater(mowerPro.basketCapacityL, mower.basketCapacityL);
             Assert.Greater(mowerPro.moveSpeedMultiplier, mower.moveSpeedMultiplier);
             CollectionAssert.AreEqual(mower.cutHeightStepsMm, mowerPro.cutHeightStepsMm, "same cut steps");
-            Assert.AreEqual(1f, mower.moveSpeedMultiplier, 1e-5f);
+            // M.8.5 decision 5: mowing pace base ×1.5 / Pro ×1.9 (sprint is locked while mowing).
+            Assert.AreEqual(1.5f, mower.moveSpeedMultiplier, 1e-5f);
 
             var liner = AssetDatabase.LoadAssetAtPath<LinerToolDefinitionSO>(StadiumSceneBuilder.LinerDefinitionAssetPath);
             var linerPro = (LinerToolDefinitionSO)Catalog.Get(1).upgrade;

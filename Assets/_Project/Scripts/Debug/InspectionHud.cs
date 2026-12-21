@@ -69,9 +69,9 @@ namespace Greenkeeper.Debugging
             InspectionScores s = _inspection.Evaluate(_toolController.Liner.Strokes);
             _preview =
                 $"Toplam {s.Total:0.0} → {InspectionGradeText.ToLabel(s.Grade)}   ({_inspection.LastEvaluationMs:F1} ms)\n" +
-                $"Boy {s.GrassHeight:0}: bant %{s.Height.Band01 * 100f:0}  tekdüzelik %{s.Height.Uniformity01 * 100f:0}  ort {s.Height.MeanMm:0.0} mm  σ {s.Height.StdDevMm:0.0}\n" +
+                $"Boy {s.GrassHeight:0}: bant pay %{s.Height.Band01 * 100f:0}→{s.Height.BandCredit01 * 100f:0}  pencere pay %{s.Height.IdealShare01 * 100f:0}→{s.Height.IdealCredit01 * 100f:0}  ort {s.Height.MeanMm:0.0} mm  σ {s.Height.StdDevMm:0.0}\n" +
                 $"Çizgi {s.Lines:0}: kapsama %{s.Line.Coverage * 100f:0}  sapma {s.Line.AvgDeviationCm:0.0} cm  tazelik {s.Line.MeanFreshPaint:0}\n" +
-                $"Nem {s.Moisture:0}: aralıkta %{s.MoistureInRange01 * 100f:0}   Hasar {s.Damage:0}: hasarlı %{s.DamagedRatio * 100f:0.0}";
+                $"Nem {s.Moisture:0}: pay %{s.MoistureInRange01 * 100f:0}→{s.MoistureCredit01 * 100f:0}   Hasar {s.Damage:0}: hasarlı %{s.DamagedRatio * 100f:0.0}";
         }
 
         private void PlayDebugMatch()

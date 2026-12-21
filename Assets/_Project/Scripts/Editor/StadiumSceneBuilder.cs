@@ -82,6 +82,10 @@ namespace Greenkeeper.EditorTools
         public const string RepairProgressChannelPath = ChannelsDir + "/OnRepairProgress.asset";
         public const string RepairBurstMaterialPath = "Assets/_Project/Art/Materials/M_RepairBurst.mat";
 
+        // Balance + day indicator (M.8.5a). Public: asset tests load the same paths.
+        public const string DayStatusChannelPath = ChannelsDir + "/OnDayStatus.asset";
+        public const string MowerCutChannelPath = ChannelsDir + "/OnMowerCutChanged.asset";
+
         /// <summary>
         /// Runtime shaders created only via Shader.Find (no material or field
         /// references them), so a player build strips them unless they are in
@@ -163,6 +167,8 @@ namespace Greenkeeper.EditorTools
             EnsureEconomyAssets();
             EnsureUiAssets();
             EnsureRepairPolishAssets();
+            CreateIfMissing<DayStatusEventChannelSO>(DayStatusChannelPath);
+            CreateIfMissing<MowerCutEventChannelSO>(MowerCutChannelPath);
             EnsureSaveAssets();
             EnsureMenuAssets();
             EnsureAlwaysIncludedShaders();
@@ -305,8 +311,8 @@ namespace Greenkeeper.EditorTools
                 tier2.grassHeightMinMm = 20f;
                 tier2.grassHeightMaxMm = 35f;
                 tier2.grassHeightToleranceMm = 5f;
-                tier2.heightUniformityFullStdDevMm = 1f;
-                tier2.heightUniformityZeroStdDevMm = 2f;
+                tier2.idealHeightMinMm = 22f;
+                tier2.idealHeightMaxMm = 28f;
                 tier2.lineDeviationMaxCm = 3f;
                 tier2.lineCoverageFullCredit = 0.95f;
                 tier2.lineFreshPaintFullCredit = 80f;
@@ -555,7 +561,7 @@ namespace Greenkeeper.EditorTools
                 pro.toolName = "Push Mower Pro";
                 pro.mowWidthM = MowerProCutWidthM;
                 pro.basketCapacityL = 80f;
-                pro.moveSpeedMultiplier = 1.25f;
+                pro.moveSpeedMultiplier = 1.9f; // M.8.5: base 1.5 → Pro 1.9 → Elite ~2.3
                 pro.modelPrefab = LoadRequired<GameObject>(MowerProPrefabPath);
                 pro.unlockTier = 1;
                 pro.price = 2500f;
@@ -934,6 +940,7 @@ namespace Greenkeeper.EditorTools
 
                 PlayerInputProvider inputProvider = root.AddComponent<PlayerInputProvider>();
                 root.AddComponent<FirstPersonController>();
+                root.AddComponent<PlayerSafetyNet>(); // M.8.5a: fall below y −5 → spawn (spawn set on the instance)
                 MouseLook mouseLook = root.AddComponent<MouseLook>();
                 ToolController toolController = root.AddComponent<ToolController>();
 
@@ -954,6 +961,9 @@ namespace Greenkeeper.EditorTools
                 // Shop upgrades (M.5b): an asset channel, so it lives in the prefab.
                 SetReference(toolController, "_toolUpgradedChannel",
                     AssetDatabase.LoadAssetAtPath<ToolUpgradeEventChannelSO>(ToolUpgradedChannelPath));
+                // Cut line (M.8.5a): an asset channel, so it lives in the prefab.
+                SetReference(toolController, "_mowerCutChannel",
+                    AssetDatabase.LoadAssetAtPath<MowerCutEventChannelSO>(MowerCutChannelPath));
 
                 // Feel layer (F0.7). CameraFeel._noise is a scene object,
                 // wired on the instance.
@@ -1023,7 +1033,12 @@ namespace Greenkeeper.EditorTools
             ground.isStatic = true;
 
             var player = (GameObject)PrefabUtility.InstantiatePrefab(playerPrefab, scene);
-            player.transform.position = new Vector3(0f, 0.05f, 0f);
+            player.transform.position = PlayerSpawnPosition;
+            // M.8.5a safety net / debug [R]: the spawn point is this placement.
+            var safetyNet = new SerializedObject(player.GetComponent<PlayerSafetyNet>());
+            safetyNet.FindProperty("_spawnPosition").vector3Value = PlayerSpawnPosition;
+            safetyNet.FindProperty("_spawnYawDeg").floatValue = 0f;
+            safetyNet.ApplyModifiedPropertiesWithoutUndo();
             Transform cameraTarget = player.transform.Find("CameraTarget");
 
             GameObject mainCamera = GameObject.Find("Main Camera");
@@ -1073,6 +1088,11 @@ namespace Greenkeeper.EditorTools
             SetReference(perfHud, "_pitch", pitchController);
             SetReference(perfHud, "_renderBridge", renderBridge);
             SetReference(perfHud, "_grass", grassRenderer);
+
+            // Invisible play-area boundary (M.8.5a): walls at the pitch lines +
+            // StadiumDefinitionSO.boundaryMarginM, floor under the margin.
+            PitchBoundary boundary = new GameObject("PitchBoundary").AddComponent<PitchBoundary>();
+            SetReference(boundary, "_stadium", stadiumDefinition);
 
             PitchGridOverlay overlay = new GameObject("Debug_PitchOverlay").AddComponent<PitchGridOverlay>();
             SetReference(overlay, "_pitch", pitchController);
@@ -1209,6 +1229,8 @@ namespace Greenkeeper.EditorTools
             SetReference(match, "_contractAcceptedChannel", contractAccepted);
             SetReference(match, "_matchFinishedChannel", matchFinished);
             SetReference(dayEndController, "_match", match);
+            SetReference(dayEndController, "_dayStatusChannel",
+                AssetDatabase.LoadAssetAtPath<DayStatusEventChannelSO>(DayStatusChannelPath));
             SetReference(inspection, "_contractAcceptedChannel", contractAccepted);
             SetReference(summaryPanel, "_matchFinishedChannel", matchFinished);
 
@@ -1280,6 +1302,11 @@ namespace Greenkeeper.EditorTools
             var repairProgressChannel =
                 AssetDatabase.LoadAssetAtPath<RepairProgressEventChannelSO>(RepairProgressChannelPath);
             SetReference(hud, "_repairProgressChannel", repairProgressChannel);
+            // Day indicator + cut line (M.8.5a).
+            SetReference(hud, "_dayStatusChannel",
+                AssetDatabase.LoadAssetAtPath<DayStatusEventChannelSO>(DayStatusChannelPath));
+            SetReference(hud, "_mowerCutChannel",
+                AssetDatabase.LoadAssetAtPath<MowerCutEventChannelSO>(MowerCutChannelPath));
             RepairProgressTracker repairTracker =
                 new GameObject("RepairProgressTracker").AddComponent<RepairProgressTracker>();
             SetReference(repairTracker, "_pitch", pitchController);
@@ -1317,6 +1344,7 @@ namespace Greenkeeper.EditorTools
             SaveHud saveHud = new GameObject("Debug_SaveHud").AddComponent<SaveHud>();
             SetReference(saveHud, "_save", save);
             SetReference(saveHud, "_bridge", renderBridge);
+            SetReference(saveHud, "_safetyNet", player.GetComponent<PlayerSafetyNet>());
 
             // Settings + pause menu (M.8b). Assets loaded after NewScene.
             var settingsDefinition = AssetDatabase.LoadAssetAtPath<SettingsDefinitionSO>(SettingsDefinitionPath);
@@ -1356,6 +1384,9 @@ namespace Greenkeeper.EditorTools
             }
             return document;
         }
+
+        /// <summary>Player placement in a new Stadium scene; also the safety-net spawn point (M.8.5a).</summary>
+        public static readonly Vector3 PlayerSpawnPosition = new Vector3(0f, 0.05f, 0f);
 
         private static void SetReference(Object target, string fieldName, Object value)
         {

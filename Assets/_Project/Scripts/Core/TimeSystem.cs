@@ -13,8 +13,8 @@ namespace Greenkeeper.Core
     {
         private static readonly float[] TimeScaleSteps = { 1f, 4f, 12f };
 
-        [Tooltip("Real seconds from morning to the evening hold at 1x speed.")]
-        [SerializeField] private float _dayLengthRealSeconds = 180f;
+        [Tooltip("Real seconds from morning to the end of the evening at 1x speed (M.8.5a: 480 = 8 min). Per-day rates (evaporation) are divided by this, so changing it keeps daily totals.")]
+        [SerializeField] private float _dayLengthRealSeconds = 480f;
 
         private DayClock _clock = DayClock.StartOfGame;
         private int _scaleIndex;
@@ -23,6 +23,12 @@ namespace Greenkeeper.Core
         public bool Paused { get; set; }
 
         public float TimeScale => TimeScaleSteps[_scaleIndex];
+        /// <summary>Game seconds in one day (= real seconds at 1x).</summary>
+        public float DayLengthSeconds => _dayLengthRealSeconds;
+        /// <summary>Game seconds until the day ends on its own (M.8.5a).</summary>
+        public float RemainingGameSeconds => _clock.RemainingGameSeconds(_dayLengthRealSeconds);
+        /// <summary>True once the evening has run out; the day-end pipeline host ends the day.</summary>
+        public bool DayOver => _clock.IsOver;
         public int CurrentDay => _clock.Day;
         public float DayTime01 => _clock.Time01;
         public DayPhase Phase => _clock.Phase;

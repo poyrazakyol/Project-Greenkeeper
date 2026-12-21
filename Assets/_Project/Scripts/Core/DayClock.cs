@@ -9,9 +9,10 @@ namespace Greenkeeper.Core
 
     /// <summary>
     /// Pure day clock (TDD §8): normalized day time in [0,1], phase mapping
-    /// and the manual day rollover. The clock HOLDS at the end of the evening
-    /// — a day only ends through the explicit "End Day" action (GDD §2.4:
-    /// pressure-free completion). No UnityEngine dependency; EditMode tested.
+    /// and the day rollover. The clock stops at the end of the evening; from
+    /// M.8.5a the day-end pipeline then runs on its own (📌 GDD §2.4 had a
+    /// manual-only "End Day"; Poyraz decision) — "End Day" [K] still ends it
+    /// early. No UnityEngine dependency; EditMode tested.
     /// </summary>
     public struct DayClock
     {
@@ -50,6 +51,23 @@ namespace Greenkeeper.Core
                 Time01 = 1f;
             }
         }
+
+        /// <summary>
+        /// M.8.5a: game seconds left until the end of the evening (0 once the
+        /// day has run out). The day now ends on its own at that point.
+        /// </summary>
+        public float RemainingGameSeconds(float dayLengthSeconds)
+        {
+            if (dayLengthSeconds <= 0f)
+            {
+                return 0f;
+            }
+            float remaining = (1f - Time01) * dayLengthSeconds;
+            return remaining > 0f ? remaining : 0f;
+        }
+
+        /// <summary>True once the day has run out (the day-end pipeline then runs, M.8.5a).</summary>
+        public bool IsOver => Time01 >= 1f;
 
         public void StartNextDay()
         {

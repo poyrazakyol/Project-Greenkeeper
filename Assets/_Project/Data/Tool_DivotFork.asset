@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Greenkeeper.Tools::Greenkeeper.Tools.RepairToolDefinitionSO
   toolName: Divot Fork
   maxRangeM: 3.5
-  repairRadiusM: 0.7
-  repairRatePerSec: 90
+  repairRadiusM: 0.9
+  repairRatePerSec: 180
   reseedAboveDamage: 50
   regrowHeightMm: 15
   regrowthNights: 4

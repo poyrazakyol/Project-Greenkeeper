@@ -16,8 +16,8 @@ namespace Greenkeeper.Pitch
         [SerializeField] private TimeSystem _timeSystem;
         [SerializeField] private float _tickIntervalSeconds = 0.25f;
 
-        [Tooltip("Moisture units (0-100 scale) evaporated per game-time second. Placeholder rate; becomes weather-driven data in Phase 2. Runs on ScaledDeltaTime, so it stops at the evening hold (one day's worth max).")]
-        [SerializeField] private float _moistureEvaporationPerSecond = 0.1f;
+        [Tooltip("Moisture units (0-100 scale) evaporated over one whole day. Placeholder rate; becomes weather-driven data in Phase 2. Spread over the day as perDay / TimeSystem.DayLengthSeconds per game second (M.8.5a), so the daily total does not depend on the day length; runs on ScaledDeltaTime and stops when the day ends.")]
+        [SerializeField] private float _moistureEvaporationPerDay = 18f;
 
         [Tooltip("In-day moisture diffusion strength per tick (TDD §3.4 irrigation spread). 0 disables it.")]
         [Range(0f, 1f)]
@@ -44,6 +44,20 @@ namespace Greenkeeper.Pitch
             _moistureAfter = new byte[Grid.CellCount];
         }
 
+        /// <summary>
+        /// Game-second evaporation rate: the per-day total spread over the day
+        /// length (M.8.5a; 18 / 180 s = 0.1/s before, 18 / 480 s = 0.0375/s now).
+        /// Without a time service the legacy 180 s day is assumed.
+        /// </summary>
+        public float EvaporationPerGameSecond =>
+            PerSecondFromPerDay(_moistureEvaporationPerDay, _timeSystem != null ? _timeSystem.DayLengthSeconds : 180f);
+
+        /// <summary>Pure conversion of a per-day amount into a per-game-second rate.</summary>
+        public static float PerSecondFromPerDay(float perDay, float dayLengthSeconds)
+        {
+            return dayLengthSeconds > 0f ? Mathf.Max(0f, perDay) / dayLengthSeconds : 0f;
+        }
+
         private void Update()
         {
             _tickTimer += _timeSystem != null ? _timeSystem.ScaledDeltaTime : Time.deltaTime;
@@ -58,7 +72,7 @@ namespace Greenkeeper.Pitch
         {
             // Moisture is byte-quantized; accumulate fractional evaporation and
             // apply only whole units so slow rates do not round up to 1/tick.
-            _evaporationDebt += _moistureEvaporationPerSecond * _tickIntervalSeconds;
+            _evaporationDebt += EvaporationPerGameSecond * _tickIntervalSeconds;
             int moistureLoss = (int)_evaporationDebt;
             _evaporationDebt -= moistureLoss;
 
