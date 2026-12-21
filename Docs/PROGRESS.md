@@ -5,7 +5,7 @@
 
 ## Aktif
 
-- **MVP** — **M.8** (kayıt/yükleme + ana menü) ✅ 2026-12-16 kapandı (M.8a + M.8b, Poyraz editör turları geçti). Sıradaki blok M.9 (MVP cilası) Poyraz onayıyla. M.7 M.5b'ye birleştirildi. Son kapanan: M.8 ✅ 2026-12-16.
+- **MVP** — **M.8** (kayıt/yükleme + ana menü) ✅ 2026-12-16 kapandı (M.8a + M.8b, Poyraz editör turları geçti). Sıradaki: M.8.5 Denge ve sezon hedefi (oyun temposu, sezon bitişi), ardından M.9 cila — Poyraz onayıyla. M.7 M.5b'ye birleştirildi. Son kapanan: M.8 ✅ 2026-12-16.
 
 ## Faz 0 Kapanışı — 2026-06-12 ✅
 
@@ -108,6 +108,7 @@ Faz 0 sorusu "Biçmek keyifli mi?" → **evet.** MVP'ye geçiş Poyraz onayıyla
 - [x] M.8 — SaveSystem (json + pitch.bin + migration) + ana menü ✅ 2026-12-16
   - [x] M.8a — kayıt/yükleme çekirdeği, GPU durumu, testler, debug görünümü (2026-12-16, Poyraz editör turu geçti)
   - [x] M.8b — ana menü, duraklatma menüsü, ayarlar, Boot → MainMenu akışı (2026-12-16, Poyraz editör turu geçti)
+- [ ] M.8.5 — Denge ve sezon hedefi (oyun temposu, sezon bitişi)
 - [ ] M.9 — MVP cilası (görev listesi, tutorial, denge)
 
 ## Faz 0 Kontrol Listesi
