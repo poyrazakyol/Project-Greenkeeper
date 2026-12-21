@@ -1,7 +1,7 @@
 /* Season report card (M.8.5b → M.9-UI): the inspection form's season
    version — same board and paper, wider, a larger stamp with the season
-   grade, the match list in ink. Shared look: GreenkeeperTheme.uss;
-   table classes: ReportCard.uss. */
+   grade, the match list in ink. Shared look (fields, table head):
+   GreenkeeperTheme.uss. */
 
 .season-sheet {
     width: 1000px;
@@ -22,6 +22,16 @@
     margin-right: 24px;
 }
 
+/* "Club · League · Tier" can be long: let it wrap onto a second line. */
+.season-fields .form-field {
+    height: auto;
+    min-height: 50px;
+}
+
+.season-fields .field-value {
+    white-space: normal;
+}
+
 .season-stats {
     font-size: 30px;
 }
@@ -39,12 +49,21 @@
 /* Long seasons scroll inside the paper; the paper never leaves the screen. */
 .season-scroll {
     max-height: 300px;
+    /* never squeezed below its rows (a stray scroller showed for one row) */
+    flex-shrink: 0;
+}
+
+/* Inside the ScrollView nothing may stick out of a row: the scroll size
+   is the content's bounding box, overflow included (a stray scroller). */
+.season-row .ink-cover {
+    top: 0;
+    bottom: 0;
 }
 
 .season-row {
     flex-direction: row;
     align-items: flex-end;
-    height: 46px;
+    min-height: 46px;
     border-bottom-width: 1px;
     border-color: var(--gk-paper-line);
 }
@@ -69,6 +88,19 @@
 .season-grade-cell {
     width: 120px;
     -unity-text-align: lower-right;
+}
+
+/* Grade in a fixed column; the label shrinks to its text so an F loop fits it. */
+.season-grade-box {
+    width: 120px;
+    flex-direction: row;
+    justify-content: flex-end;
+    align-items: flex-end;
+}
+
+.season-grade-box .season-grade-cell {
+    width: auto;
+    padding: 0 6px;
 }
 
 .season-col-income,

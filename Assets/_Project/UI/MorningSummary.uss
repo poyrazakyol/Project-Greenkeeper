@@ -73,6 +73,7 @@
     font-size: 32px;
 }
 
-.note--red .note-kicker {
+.note--red .note-kicker,
+.note--red .note-text {
     color: var(--gk-ink-red);
 }

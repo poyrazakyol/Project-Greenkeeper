@@ -6,7 +6,17 @@
 }
 
 .report-paper {
-    padding: 34px 44px 26px 44px;
+    padding: 26px 44px 18px 44px;
+}
+
+/* Two field rows, a little tighter than the shared form, so the whole
+   board fits a 1080 (and a wide editor game view) with the clip showing. */
+.report-paper .form-field {
+    height: 44px;
+}
+
+.report-paper .form-fields {
+    margin-bottom: 10px;
 }
 
 .form-header-side {
@@ -15,19 +25,6 @@
 
 .report-badge {
     margin-bottom: 8px;
-}
-
-.field-value {
-    flex-grow: 1;
-    margin-bottom: -2px;
-}
-
-.table-head {
-    flex-direction: row;
-    align-items: flex-end;
-    padding-bottom: 4px;
-    border-bottom-width: 3px;
-    border-color: var(--gk-ink-black);
 }
 
 .col-name {
@@ -47,7 +44,7 @@
 .item-row {
     flex-direction: row;
     align-items: flex-end;
-    height: 48px;
+    height: 42px;
     border-bottom-width: 1px;
     border-color: var(--gk-paper-line);
 }
@@ -57,7 +54,13 @@
     flex-grow: 1;
     font-size: 24px;
     color: var(--gk-ink-black);
-    margin-bottom: 8px;
+    margin-bottom: 6px;
+}
+
+/* Caveat sits high in its line box; pull the ink down onto the rule. */
+.item-row > .row,
+.item-total {
+    margin-bottom: -10px;
 }
 
 .item-score {
@@ -79,14 +82,14 @@
     justify-content: flex-end;
 }
 
-.item-grade-cell > .item-grade {
+.item-grade-cell .item-grade {
     width: auto;
     padding: 0 6px;
 }
 
 .total-row {
     border-bottom-width: 0;
-    height: 50px;
+    height: 44px;
 }
 
 .total-name {
@@ -102,7 +105,7 @@
 }
 
 .note-caption {
-    margin-top: 10px;
+    margin-top: 4px;
 }
 
 .feedback {
@@ -113,8 +116,8 @@
 .report-bottom {
     flex-direction: row;
     align-items: flex-end;
-    margin-top: 4px;
-    height: 172px;
+    margin-top: 0;
+    min-height: 140px;
 }
 
 .economy {
@@ -124,7 +127,7 @@
 
 .money {
     -unity-font-definition: url("Fonts/FA_BarlowCondensed-ExtraBold.asset");
-    font-size: 54px;
+    font-size: 48px;
     color: var(--gk-ink-black);
     margin: -2px 0 0 0;
 }
@@ -147,8 +150,8 @@
 }
 
 .report-stamp {
-    width: 210px;
-    height: 210px;
+    width: 196px;
+    height: 196px;
     margin: 0 -20px -24px 0;
 }
 

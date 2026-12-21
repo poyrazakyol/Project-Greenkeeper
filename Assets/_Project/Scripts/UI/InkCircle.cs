@@ -13,6 +13,21 @@ namespace Greenkeeper.UI
     public partial class InkCircle : VisualElement
     {
         public const string ClassName = "ink-circle";
+        public const string BoxClassName = "ink-circle-box";
+
+        /// <summary>
+        /// Wraps <paramref name="label"/> in a tight box with the loop as its
+        /// sibling: a Label must stay a layout leaf (with a child its text is
+        /// no longer measured and it collapses).
+        /// </summary>
+        public static VisualElement Around(Label label)
+        {
+            var box = new VisualElement { pickingMode = PickingMode.Ignore };
+            box.AddToClassList(BoxClassName);
+            box.Add(label);
+            box.Add(new InkCircle());
+            return box;
+        }
 
         public InkCircle()
         {

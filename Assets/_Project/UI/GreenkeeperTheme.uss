@@ -40,7 +40,9 @@
     --gk-warn: #D6AA2E;
     --gk-bad: #E2623C;
     --gk-track: rgba(242, 238, 227, 0.16);
-    --gk-dim: rgba(8, 18, 12, 0.78);
+    /* Linear colour space: UI alpha blends in linear light, so 0.78 only
+       looked ~half dark on mid tones; 0.9 reads as a clearly darkened scene. */
+    --gk-dim: rgba(8, 18, 12, 0.9);
 
     -unity-font-definition: url("Fonts/FA_Barlow-Regular.asset");
     color: var(--gk-offwhite);
@@ -337,7 +339,7 @@ Label {
 }
 
 .clipboard {
-    padding: 58px 34px 34px 34px;
+    padding: 50px 34px 28px 34px;
     background-color: var(--gk-board);
     border-radius: 20px;
     border-bottom-width: 6px;
@@ -417,6 +419,22 @@ Label {
     overflow: hidden;
 }
 
+/* A value fills the rest of its field line. */
+.field-value {
+    flex-grow: 1;
+    flex-shrink: 1;
+    margin-bottom: -2px;
+}
+
+/* Printed table heading row (report card, season card). */
+.table-head {
+    flex-direction: row;
+    align-items: flex-end;
+    padding-bottom: 4px;
+    border-bottom-width: 3px;
+    border-color: var(--gk-ink-black);
+}
+
 .form-field--wide {
     width: 100%;
 }
@@ -474,7 +492,10 @@ Label {
 .paper .grade--bad { color: var(--gk-ink-red); }
 
 /* Write-in cover: paper-coloured, pulled right → left so the ink appears
-   to be written left → right (DocumentReveal adds it, then --written). */
+   to be written left → right. Open by default (values stay readable if no
+   entrance runs); DocumentReveal closes it only while the entrance plays.
+   For a Label it is an absolute sibling that tracks the label box (a Label
+   with children stops measuring its text). */
 .ink-cover {
     position: absolute;
     left: -4px;
@@ -483,14 +504,20 @@ Label {
     bottom: -2px;
     background-color: var(--gk-paper);
     transform-origin: 100% 50%;
-    scale: 1 1;
+    scale: 0 1;
     transition-property: scale;
     transition-duration: 0.18s;
     transition-timing-function: ease-in-sine;
 }
 
-.ink-line--written > .ink-cover {
-    scale: 0 1;
+.ink-cover--closed {
+    scale: 1 1;
+}
+
+/* Label + loop as siblings (InkCircle.Around). */
+.ink-circle-box {
+    flex-direction: row;
+    align-items: flex-end;
 }
 
 .ink-circle {
@@ -642,4 +669,9 @@ Label {
 .doc-buttons > Button {
     width: 330px;
     margin-top: 18px;
+}
+
+/* Over the dimmed HUD a see-through outline would show the HUD through it. */
+.doc-buttons > .btn-ghost {
+    background-color: var(--gk-green-900);
 }

@@ -51,6 +51,7 @@ namespace Greenkeeper.UI
         private Label _basketText;
         private VisualElement _dayBarFill;
         private Label _duskBanner;
+        private VisualElement _duskNote;
         private float _duskBannerHideTime = -1f;
         private int _duskBannerDay = -1;
         private VisualElement _cutBox;
@@ -170,6 +171,7 @@ namespace Greenkeeper.UI
             _basketText = root.Q<Label>("basket-text");
             _dayBarFill = root.Q<VisualElement>("day-bar-fill");
             _duskBanner = root.Q<Label>("dusk-banner");
+            _duskNote = root.Q<VisualElement>("dusk-note");
             _cutBox = root.Q<VisualElement>("cut-box");
             _cutLine = root.Q<Label>("cut-line");
             _change.text = "";
@@ -239,13 +241,13 @@ namespace Greenkeeper.UI
             if (status.DuskWarning && _duskBannerDay != status.Day)
             {
                 _duskBannerDay = status.Day;
-                _duskBanner.EnableInClassList("hud-dusk-banner--shown", true);
+                SetDuskShown(true);
                 _duskBannerHideTime = Time.unscaledTime + _duskBannerSeconds;
             }
             else if (!status.DuskWarning && _duskBannerHideTime >= 0f)
             {
                 _duskBannerHideTime = -1f;
-                _duskBanner.EnableInClassList("hud-dusk-banner--shown", false);
+                SetDuskShown(false);
             }
         }
 
@@ -272,6 +274,12 @@ namespace Greenkeeper.UI
             _cutBox.EnableInClassList("hud-cut-box--full", _cut.BasketFull);
         }
 
+        private void SetDuskShown(bool shown)
+        {
+            _duskBanner?.EnableInClassList("hud-dusk-banner--shown", shown);
+            _duskNote?.EnableInClassList("hud-dusk-note--shown", shown);
+        }
+
         private float IdealMin => _hasContract ? _contractInfo.IdealCutMinMm : 0f;
         private float IdealMax => _hasContract ? _contractInfo.IdealCutMaxMm : 0f;
 
@@ -284,7 +292,7 @@ namespace Greenkeeper.UI
             if (_duskBannerHideTime >= 0f && Time.unscaledTime >= _duskBannerHideTime)
             {
                 _duskBannerHideTime = -1f;
-                _duskBanner?.EnableInClassList("hud-dusk-banner--shown", false);
+                SetDuskShown(false);
             }
             if (_repairDoneHideTime >= 0f && Time.unscaledTime >= _repairDoneHideTime)
             {

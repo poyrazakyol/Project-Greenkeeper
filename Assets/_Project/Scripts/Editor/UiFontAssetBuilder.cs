@@ -51,15 +51,26 @@ namespace Greenkeeper.EditorTools
         private const int AtlasPadding = 8;
         private const int AtlasSize = 1024;
 
-        public static string PrefillCharacters()
+        /// <summary>
+        /// Characters of <see cref="TurkishSet"/> + <see cref="SymbolSet"/> the
+        /// source font has no glyph for (checked on the TTF itself, so the
+        /// dynamic asset is not touched).
+        /// </summary>
+        public static string MissingInSource(Font font)
         {
-            var chars = new System.Text.StringBuilder();
-            for (char c = ' '; c <= '~'; c++)
+            if (font == null || FontEngine.LoadFontFace(font, SamplingPointSize) != FontEngineError.Success)
             {
-                chars.Append(c);
+                return TurkishSet + SymbolSet;
             }
-            chars.Append(TurkishSet).Append(SymbolSet);
-            return chars.ToString();
+            var missing = new System.Text.StringBuilder();
+            foreach (char c in TurkishSet + SymbolSet)
+            {
+                if (!FontEngine.TryGetGlyphIndex(c, out uint glyph) || glyph == 0)
+                {
+                    missing.Append(c);
+                }
+            }
+            return missing.ToString();
         }
 
         [MenuItem("Greenkeeper/UI/Build Font Assets")]
@@ -121,7 +132,10 @@ namespace Greenkeeper.EditorTools
             string name = System.IO.Path.GetFileNameWithoutExtension(e.Asset);
             asset.name = name;
             AssetDatabase.CreateAsset(asset, e.Asset);
-            asset.TryAddCharacters(PrefillCharacters(), out string missing);
+            // Dynamic: glyphs are rasterised from the TTF on demand (an editor
+            // prefill is not persisted, and Clear Dynamic Data On Build drops
+            // play-time glyphs from builds). Coverage is checked on the source.
+            string missing = MissingInSource(font);
             Texture2D[] atlases = asset.atlasTextures;
             for (int i = 0; i < atlases.Length; i++)
             {
@@ -147,7 +161,7 @@ namespace Greenkeeper.EditorTools
             EditorUtility.SetDirty(asset);
             if (!string.IsNullOrEmpty(missing))
             {
-                UnityEngine.Debug.Log($"[Greenkeeper] {name}: no own glyph for \"{missing}\" (Barlow Regular fallback).");
+                UnityEngine.Debug.Log($"[Greenkeeper] {name}: source font lacks \"{missing}\" (Barlow Regular fallback).");
             }
         }
     }

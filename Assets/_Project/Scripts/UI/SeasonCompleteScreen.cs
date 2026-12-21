@@ -311,11 +311,11 @@ namespace Greenkeeper.UI
             Label grade = Cell(InspectionGradeText.ToLabel(m.Grade), "season-grade-cell");
             grade.AddToClassList("ink");
             GradeStyle.Apply(grade, m.Grade);
-            if (GradeStyle.ClassFor(m.Grade) == GradeStyle.Bad)
-            {
-                grade.Add(new InkCircle());
-            }
-            ink.Add(grade);
+            var gradeBox = new VisualElement();
+            gradeBox.AddToClassList("season-grade-box");
+            bool loop = GradeStyle.ClassFor(m.Grade) == GradeStyle.Bad;
+            gradeBox.Add(loop ? InkCircle.Around(grade) : grade);
+            ink.Add(gradeBox);
             Label income = Cell(SeasonCardText.MatchIncome(m), "season-income-cell");
             income.AddToClassList("ink");
             ink.Add(income);

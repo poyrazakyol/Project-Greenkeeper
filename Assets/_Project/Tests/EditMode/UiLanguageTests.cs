@@ -37,17 +37,23 @@ namespace Greenkeeper.Tests
         [Test]
         public void FontAssets_CoverTurkishAndSymbols()
         {
-            string required = UiFontAssetBuilder.TurkishSet + "₺×·";
+            // Dynamic assets rasterise from their TTF on demand, so coverage is
+            // the source font's: every asset points at its kept TTF, and that
+            // TTF (or the Barlow Regular fallback's) has each glyph.
+            var fallbackFont = AssetDatabase.LoadAssetAtPath<Font>(UiFontAssetBuilder.BarlowRegular.Ttf);
+            string fallbackMissing = UiFontAssetBuilder.MissingInSource(fallbackFont);
+            Assert.That(fallbackMissing, Is.Empty, "Barlow Regular (the fallback) lacks glyphs");
             foreach (UiFontAssetBuilder.Entry e in UiFontAssetBuilder.All)
             {
                 var asset = AssetDatabase.LoadAssetAtPath<FontAsset>(e.Asset);
                 Assert.IsNotNull(asset, e.Asset);
-                foreach (char c in required)
+                Assert.That(AssetDatabase.GetAssetPath(asset.sourceFontFile), Is.EqualTo(e.Ttf), e.Asset);
+                string missing = UiFontAssetBuilder.MissingInSource(asset.sourceFontFile);
+                if (missing.Length > 0)
                 {
-                    bool own = asset.characterLookupTable.ContainsKey(c);
-                    bool fallback = asset.fallbackFontAssetTable != null &&
-                                    asset.fallbackFontAssetTable.Any(f => f != null && f.characterLookupTable.ContainsKey(c));
-                    Assert.That(own || fallback, Is.True, $"{e.Asset}: '{c}' has no glyph and no fallback");
+                    Assert.That(asset.fallbackFontAssetTable != null &&
+                                asset.fallbackFontAssetTable.Any(fb => fb != null && fb.sourceFontFile == fallbackFont),
+                        Is.True, $"{e.Asset}: lacks '{missing}' and has no Barlow Regular fallback");
                 }
             }
         }
@@ -295,6 +301,45 @@ namespace Greenkeeper.Tests
                 Is.EqualTo("Poyraz Akyol · Hacettepe Üniversitesi · Dönem Projesi 2026–2027 Güz"));
             Assert.That(root.Q<Button>("continue").Contains(root.Q<Label>("continue-detail")), Is.True,
                 "save summary sits inside the DEVAM ET bar");
+        }
+
+        [Test]
+        public void InkCover_KeepsLabelsLeafAndStartsOpen()
+        {
+            // M.9-UI bug: a cover added as a Label child made the label a
+            // non-leaf node, its text stopped being measured and it collapsed.
+            var field = new VisualElement();
+            var value = new Label("Yeşilvadi Amatör SK");
+            field.Add(value);
+            DocumentReveal.AddCover(value);
+            Assert.That(value.hierarchy.childCount, Is.EqualTo(0), "label stays a layout leaf");
+            VisualElement cover = DocumentReveal.CoverOf(value);
+            Assert.IsNotNull(cover);
+            Assert.That(cover.hierarchy.parent, Is.SameAs(field), "cover is the label's sibling");
+            Assert.That(cover.ClassListContains(DocumentReveal.CoverClosedClass), Is.False,
+                "open by default: readable without the entrance");
+            DocumentReveal.AddCover(value);
+            Assert.That(field.childCount, Is.EqualTo(2), "added once");
+
+            var container = new VisualElement();
+            DocumentReveal.AddCover(container);
+            Assert.That(DocumentReveal.CoverOf(container)?.hierarchy.parent, Is.SameAs(container), "containers keep a child cover");
+
+            var f = new Label("F");
+            VisualElement box = InkCircle.Around(f);
+            Assert.That(f.hierarchy.childCount, Is.EqualTo(0), "F loop is the label's sibling");
+            Assert.That(box.Q<InkCircle>(), Is.Not.Null);
+        }
+
+        [Test]
+        public void Uxml_NoLabelHasChildren()
+        {
+            foreach (string path in Directory.GetFiles("Assets/_Project/UI", "*.uxml"))
+            {
+                VisualElement root = Clone(path.Replace('\\', '/'));
+                root.Query<Label>().ForEach(l =>
+                    Assert.That(l.hierarchy.childCount, Is.EqualTo(0), $"{path}: Label '{l.name}' has children (text is no longer measured)"));
+            }
         }
 
         [Test]

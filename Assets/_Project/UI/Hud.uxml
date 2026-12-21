@@ -15,9 +15,10 @@
             </ui:VisualElement>
             <ui:Label name="day-phase" text="SABAH" class="hud-day-phase" picking-mode="Ignore" />
         </ui:VisualElement>
-        <ui:Label name="dusk-banner" text="Hava kararıyor — gün yakında bitecek" class="hud-dusk-banner" picking-mode="Ignore">
+        <ui:VisualElement name="dusk-note" class="hud-dusk-note" picking-mode="Ignore">
+            <ui:Label name="dusk-banner" text="Hava kararıyor — gün yakında bitecek" class="hud-dusk-banner" picking-mode="Ignore" />
             <ui:VisualElement class="note-tape" picking-mode="Ignore" />
-        </ui:Label>
+        </ui:VisualElement>
         <ui:VisualElement name="tool-stack" class="hud-tool-stack" picking-mode="Ignore">
             <ui:VisualElement name="repair-box" class="hud-tool-box hud-repair-box" picking-mode="Ignore">
                 <ui:Label text="DİVOT ÇATALI · 4" class="hud-tab" picking-mode="Ignore" />

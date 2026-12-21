@@ -106,26 +106,31 @@
     color: var(--gk-orange-soft);
 }
 
-/* ---------- dusk warning: taped note, top centre ---------- */
+/* ---------- dusk warning: taped note, top centre ----------
+   The note box holds the label and the tape as siblings (a Label with a
+   child stops measuring its text). HudScreen toggles --shown on both. */
 
-.hud-dusk-banner {
-    -unity-font-definition: url("Fonts/FA_Caveat-SemiBold.asset");
+.hud-dusk-note {
     position: absolute;
     top: 170px;
     left: 50%;
     translate: -50% 0;
+    rotate: -2deg;
+    display: none;
+}
+
+.hud-dusk-note--shown {
+    display: flex;
+}
+
+.hud-dusk-banner {
+    -unity-font-definition: url("Fonts/FA_Caveat-SemiBold.asset");
     padding: 26px 40px 18px 40px;
     font-size: 40px;
     color: var(--gk-ink-red);
     background-color: var(--gk-paper);
     border-bottom-width: 2px;
     border-color: var(--gk-paper-line);
-    rotate: -2deg;
-    display: none;
-}
-
-.hud-dusk-banner--shown {
-    display: flex;
 }
 
 /* ---------- bottom left: selected tool ---------- */

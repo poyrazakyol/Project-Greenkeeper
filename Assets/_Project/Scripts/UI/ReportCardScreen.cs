@@ -347,11 +347,8 @@ namespace Greenkeeper.UI
             grade.AddToClassList("ink");
             grade.AddToClassList("item-grade");
             SetGradeClass(grade, item.Grade);
-            if (GradeStyle.ClassFor(item.Grade) == GradeStyle.Bad)
-            {
-                grade.Add(new InkCircle());
-            }
-            cell.Add(grade);
+            bool loop = GradeStyle.ClassFor(item.Grade) == GradeStyle.Bad;
+            cell.Add(loop ? InkCircle.Around(grade) : grade);
             ink.Add(cell);
             DocumentReveal.AddCover(ink);
             row.Add(ink);

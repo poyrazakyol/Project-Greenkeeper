@@ -117,10 +117,74 @@ Mümkünse **image-to-3D** text-to-3D'den daha tutarlı sonuç verir: önce bir 
 
 ## 7. Arayüz (UI) dili
 
-Ayrıntılı tasarım Figma'da yapılacak; bu bölüm ortak zemin.
+*(M.9-UI ile §7.1'e geçti.)* ~~Ayrıntılı tasarım Figma'da yapılacak; bu bölüm ortak zemin.~~
 
-- **Panel:** yarı saydam koyu orman yeşili, yuvarlatılmış köşe (8 px).
+- **Panel:** *(M.9-UI ile §7.1'e geçti.)* ~~yarı saydam koyu orman yeşili, yuvarlatılmış köşe (8 px).~~
 - **Metin:** kırık beyaz; vurgu turuncu (ekipman vurgusuyla aynı).
-- **Durum renkleri:** iyi = yeşil, uyarı = hardal, kötü = kırmızımsı turuncu. Karne notları (A+…F) bu skaladan renk alır.
-- **Yazı tipi:** tek, okunaklı bir sans-serif (karar Figma aşamasında).
+- **Durum renkleri:** iyi = yeşil, uyarı = hardal, kötü = kırmızımsı turuncu. Karne notları (A+…F) bu skaladan renk alır. *(Kâğıt belgelerde mürekkebe uyarlanır: §7.1.)*
+- **Yazı tipi:** *(M.9-UI ile §7.1'e geçti.)* ~~tek, okunaklı bir sans-serif (karar Figma aşamasında).~~
 - **Ton:** spor yayını grafiği + iş tableti. Ciddi ama sıcak; parodi değil.
+
+### 7.1 UI dili (M.9-UI)
+
+Referanslar `Docs/ui-ref/`: görsel dil için `karne-pano.png` ve `ana-menu.png`; `hud.png` ve `karne-yayin.png` yalnız yerleşim ve bilgi sırası için. Uygulama: `Assets/_Project/UI/GreenkeeperTheme.uss` (tüm UIDocument'lara `UI_DefaultTheme.tss` üzerinden gelir).
+
+**İki katman kuralı**
+
+| Katman | Ne | Görünüm |
+|---|---|---|
+| 1 — Dünya / HUD | HUD, ana menü, duraklatma, ayarlar, onay | Koyu yeşil **düz** bloklar, köşe yok; eğik kenar Painter2D (`SlantBlock`). Barlow Condensed. Kırık beyaz metin, turuncu vurgu. |
+| 2 — Belgeler | Karne, sezon karnesi, sözleşme / terfi, dükkân | Karartılmış sahne üstünde **panoya kıstırılmış krem kâğıt**, −1,2° eğik. Alan adları matbu (Barlow), değerler **mavi tükenmez el yazısı** (Caveat). Sonuç kırmızı daire mühürle. |
+| Bildirim | Sabah özeti, maç uyarısı, "hava kararıyor" | **Bantlı not kâğıdı**: krem kâğıt, üstte yarı saydam bant, hafif dönük. |
+
+Bir ekran iki katmanı karıştırmaz. Belge butonları kâğıdın dışında, sağ altta durur.
+
+**Renkler** (USS değişkeni → değer)
+
+| Grup | Değişken | Değer |
+|---|---|---|
+| Dünya | `--gk-green-900` / `-800` / `-700` | `#14281C` / `#1C3426` / `#2A4A35` |
+| Vurgu | `--gk-orange` (hover `--gk-orange-hover`) | `#E8782A` (`#F08C44`) |
+| Metin | `--gk-offwhite` | `#F2EEE3` |
+| Kâğıt | `--gk-paper`, `--gk-paper-line` | `#F4EEDC`, `#CFC6AE` |
+| Matbu | `--gk-ink-black`, `--gk-ink-faint` | `#2A2A26`, `#6B655A` |
+| Mürekkep | `--gk-ink-blue`, `--gk-ink-red` | `#2B4C8C`, `#B5462A` |
+| Mühür | `--gk-stamp` | `#C8442A` |
+| Pano | `--gk-board`, `--gk-clip` | `#8A5E3B`, `#B7BDC1` |
+| Durum (katman 1) | `--gk-good` / `--gk-warn` / `--gk-bad` | `#76C44E` / `#D6AA2E` / `#E2623C` |
+| Karartma | `--gk-dim` | `rgba(8,18,12,0.9)` |
+
+Renk kodda yazılmaz; Painter2D bileşenleri de rengi USS özel özelliğinden okur. Proje **lineer renk uzayında**: UI alfası lineer ışıkta karışır, bu yüzden karartmalar sRGB'de beklenenden açık görünür (belge 0,9, duraklatma 0,72).
+
+**Kâğıtta notlar:** iyi (A+/A/B) mavi mürekkep; uyarı (C/D) kırmızı mürekkep; kötü (F) kırmızı mürekkep ve etrafında elle çizilmiş kırmızı halka (`InkCircle`). Mühür yazısı notun sınıfından: ONAYLANDI / ŞARTLI / YETERSİZ. HUD katmanı §7'deki yeşil / hardal / kırmızımsı turuncu skalayı kullanır.
+
+**Yazı tipleri** (`UI/Fonts/`, dinamik FontAsset `FA_*.asset`, OFL)
+
+| Font | Ağırlık | Kullanım |
+|---|---|---|
+| Barlow Condensed | SemiBold | aralıklı küçük başlık, form no, çipler |
+| Barlow Condensed | Bold | başlık, buton, HUD metni |
+| Barlow Condensed | ExtraBold | dev başlık, para, mühür harfi |
+| Barlow | Regular | gövde, alan adları (varsayılan, yedek font) |
+| Barlow | SemiBold | dükkân ürün adı |
+| Caveat | SemiBold | el yazısı değerler, notlar |
+
+Diğer ağırlıklar projede yok. USS'te `text-transform` yok: dinamik metin `TrText.Upper` ile büyütülür (i→İ, ı→I); statik metin UXML'e büyük harfle yazılır.
+
+**Butonlar:** birincil = turuncu dolgu, koyu yeşil yazı, sağda ⏎ (`EnterGlyph`). İkincil = kırık beyaz çerçeve, şeffaf; belgelerin üstünde koyu yeşil dolgu. Menü öğesi = solda ince eğik çubuk; hover/focus'ta çubuk ve yazı turuncu.
+
+**Gölge ve eğik kenar:** USS'te `box-shadow` ve `clip-path` kullanılmaz. Gölge, arkaya kaydırılmış iki yarı saydam koyu katmandır (`.drop`, 6 px ve 14 px, α 0,18). Eğik kenar, mühür, imza, F halkası, ⏎ ve ana menü sahası Painter2D ile çizilir (`SlantBlock`, `StampElement`, `SignatureElement`, `InkCircle`, `EnterGlyph`, `PitchArt`).
+
+**Animasyon** (yalnız USS transition; zamanlama UI zamanlayıcısıyla, `Time.timeScale`'den bağımsız)
+
+| Adım | Süre |
+|---|---|
+| Kâğıt aşağıdan kayar | 0,45 sn, ease-out-cubic |
+| Satırlar "yazılır" (kâğıt renkli örtü sağdan sola çekilir) | satır başı 0,18 sn, 0,15 sn arayla |
+| Mühür iner (büyük → küçük, -28° → -12°) | 0,22 sn, ease-out-back; inişte pano 4 px sarsılır, mühür sesi (`SFX_Stamp.wav`, varsa) |
+| Sözleşme imzası | ~0,4 sn |
+| Not kâğıdı belirir | 0,25 sn |
+
+Animasyon sürerken ilk Enter son hâle atlar, ikinci Enter kapatır; buton tıklaması hemen çalışır. Örtü varsayılan olarak **açıktır**; yalnız giriş sırasında kapanır. Bu sayede animasyon hiç çalışmasa da değerler okunur.
+
+**Teknik not:** Label'a çocuk eleman eklenmez. Çocuğu olan Label metnini ölçmez ve küçülür; örtü ve F halkası bu yüzden Label'ın kardeşidir (`UiLanguageTests.Uxml_NoLabelHasChildren`).
