@@ -81,7 +81,8 @@ namespace Greenkeeper.Gameplay
             {
                 return SaveLoadError.InvalidData;
             }
-            if (meta == null || state == null || state.day < 1 || state.selectedTool < 0 || state.selectedTool > 3)
+            if (meta == null || state == null || state.day < 1 || state.selectedTool < 0 || state.selectedTool > 3 ||
+                !SeasonValid(state.season))
             {
                 return SaveLoadError.InvalidData;
             }
@@ -189,6 +190,27 @@ namespace Greenkeeper.Gameplay
 
         private static bool Known(SaveCompatibility compat, string id) =>
             !string.IsNullOrEmpty(id) && compat.KnownAssetIds != null && compat.KnownAssetIds.Contains(id);
+
+        /// <summary>M.8.5b season block: a known version and grades inside the enum (absent block = version 0, valid).</summary>
+        private static bool SeasonValid(in SaveSeasonDto season)
+        {
+            if (season.version < 0 || season.version > SaveSeasonDto.CurrentVersion)
+            {
+                return false;
+            }
+            if (season.matches == null)
+            {
+                return true;
+            }
+            foreach (SaveSeasonMatchDto m in season.matches)
+            {
+                if (m.grade < (int)InspectionGrade.APlus || m.grade > (int)InspectionGrade.F)
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
 
         private static byte[] Json(object dto) => Encoding.UTF8.GetBytes(JsonUtility.ToJson(dto));
     }

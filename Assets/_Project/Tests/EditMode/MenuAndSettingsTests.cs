@@ -158,6 +158,27 @@ namespace Greenkeeper.Tests
         }
 
         [Test]
+        public void SeasonCard_HasItsElements()
+        {
+            // M.8.5b: title + club/league, large season grade with its score, match list, two exits.
+            VisualElement root = Clone(StadiumSceneBuilder.SeasonCompleteUxmlPath);
+            AssertHas<Label>(root, "title", "subtitle", "season-grade", "season-score", "season-stats",
+                "season-income", "partial-note", "hint", "message");
+            AssertHas<VisualElement>(root, "season-root", "matches", "hero");
+            AssertHas<Button>(root, "continue", "main-menu");
+            Assert.That(root.Q<Label>("title").text, Is.EqualTo(SeasonCardText.Title));
+        }
+
+        [Test]
+        public void M85b_ChannelsExist()
+        {
+            Assert.IsNotNull(AssetDatabase.LoadAssetAtPath<Greenkeeper.Core.Events.SeasonCompletedEventChannelSO>(StadiumSceneBuilder.SeasonCompletedChannelPath),
+                "OnSeasonCompleted channel missing — run the scene builder.");
+            Assert.IsNotNull(AssetDatabase.LoadAssetAtPath<Greenkeeper.Core.Events.BoolEventChannelSO>(StadiumSceneBuilder.SeasonScreenClosedChannelPath),
+                "OnSeasonScreenClosed channel missing — run the scene builder.");
+        }
+
+        [Test]
         public void MainMenu_HasItsButtons_SettingsDialog_AndAbout()
         {
             VisualElement root = Clone(StadiumSceneBuilder.MainMenuUxmlPath);

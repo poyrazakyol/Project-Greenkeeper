@@ -29,6 +29,11 @@ namespace Greenkeeper.Gameplay
         [Tooltip("Offer earned by promotion. Empty = top of the MVP career (no promotion).")]
         public ContractSO nextContract;
 
+        [Header("Season end (M.8.5b)")]
+        [Tooltip("Final contract only (no next tier): the first season ends once this many of its matches are played " +
+                 "and the season report card opens. 0 = no season end on this contract.")]
+        [Min(0)] public int seasonEndMatches;
+
         public int Tier => league != null ? league.tier : 1;
 
         /// <summary>Offer payload; StartDay is stamped by the contract controller.</summary>

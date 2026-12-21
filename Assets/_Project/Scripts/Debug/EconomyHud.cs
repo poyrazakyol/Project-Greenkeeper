@@ -10,12 +10,14 @@ namespace Greenkeeper.Debugging
     /// Economy debug view (M.5b): balance, active contract and fee, promotion
     /// streak, owned upgrades and the last income breakdown. [P] adds
     /// 1.000 ₺; [J] queues the promotion offer now (Tier 2 flow without
-    /// playing three matches). Hidden with the other debug views by [F6].
+    /// playing three matches). M.8.5b: season line (matches, average, done,
+    /// card pending); [N] ends the season now. Hidden with the other debug views by [F6].
     /// </summary>
     public sealed class EconomyHud : MonoBehaviour
     {
         [SerializeField] private EconomyController _economy;
         [SerializeField] private ContractController _contracts;
+        [SerializeField] private SeasonController _season;
         [SerializeField] private int _debugMoneyAmount = 1000;
 
         private string _note = "";
@@ -31,6 +33,12 @@ namespace Greenkeeper.Debugging
             {
                 _economy.DebugAddMoney(_debugMoneyAmount);
                 _note = $"[P] {Money.FormatSigned(_debugMoneyAmount)}";
+            }
+            if (keyboard.nKey.wasPressedThisFrame && _season != null)
+            {
+                _note = _season.DebugCompleteNow()
+                    ? "[N] sezon bitti (karne zaman akınca açılır)"
+                    : "[N] sezon zaten bitti";
             }
             if (keyboard.jKey.wasPressedThisFrame)
             {
@@ -65,14 +73,32 @@ namespace Greenkeeper.Debugging
                   $"{Money.FormatSigned(_economy.LastIncome.Change)}"
                 : "Son gelir: henüz maç yok";
 
-            var box = new Rect(Screen.width - 568f, 224f, 560f, 112f);
+            string season = _season != null ? SeasonLine(_season.Ledger) : "Sezon: —";
+
+            var box = new Rect(Screen.width - 568f, 224f, 560f, 132f);
             GUI.Box(box, GUIContent.none);
             GUI.Label(new Rect(box.x + 8f, box.y + 4f, box.width - 16f, 20f),
                 $"Ekonomi  bakiye {Money.Format(d.Balance)}  ·  sahip: {Owned(d.OwnedMask)}   [P] +para  [J] terfi");
             GUI.Label(new Rect(box.x + 8f, box.y + 26f, box.width - 16f, 20f), contractLine);
             GUI.Label(new Rect(box.x + 8f, box.y + 48f, box.width - 16f, 20f), streak);
             GUI.Label(new Rect(box.x + 8f, box.y + 70f, box.width - 16f, 20f), income);
-            GUI.Label(new Rect(box.x + 8f, box.y + 90f, box.width - 16f, 20f), _note);
+            GUI.Label(new Rect(box.x + 8f, box.y + 90f, box.width - 16f, 20f), season);
+            GUI.Label(new Rect(box.x + 8f, box.y + 110f, box.width - 16f, 20f), _note);
+        }
+
+        private static string SeasonLine(SeasonLedger s)
+        {
+            string line = $"Sezon: {s.Matches.Count} maç · ort. {s.AverageScore:F1} · gelir {Money.Format(s.TotalIncome)}";
+            if (s.PromotionDay > 0)
+            {
+                line += $" · terfi Gün {s.PromotionDay}";
+            }
+            line += s.Completed ? $" · BİTTİ Gün {s.CompletedDay}{(s.ScreenPending ? " (karne bekliyor)" : "")}" : "";
+            if (s.PartialLog)
+            {
+                line += " · eski kayıt";
+            }
+            return line + "   [N] bitir";
         }
 
         private string Owned(int mask)

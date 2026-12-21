@@ -35,6 +35,21 @@ namespace Greenkeeper.Gameplay
             return since == 0 ? 0 : contract.MatchIntervalDays - since;
         }
 
+        /// <summary>
+        /// Matches of this contract played on or before <paramref name="day"/>
+        /// (M.8.5b season end). Follows from the calendar alone, so a save
+        /// that predates the season log still ends the season on time.
+        /// </summary>
+        public static int MatchesPlayedThrough(int day, in ContractInfo contract)
+        {
+            int first = FirstMatchDay(contract);
+            if (first < 0 || day < first || contract.MatchIntervalDays <= 0)
+            {
+                return 0;
+            }
+            return (day - first) / contract.MatchIntervalDays + 1;
+        }
+
         public static bool IsMatchDay(int day, in ContractInfo contract) =>
             DaysUntilNextMatch(day, contract) == 0;
 

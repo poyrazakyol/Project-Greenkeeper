@@ -24,6 +24,8 @@ namespace Greenkeeper.Gameplay
         [SerializeField] private EconomyEventChannelSO _economyChannel;
         [SerializeField] private IntEventChannelSO _purchaseRequestedChannel;
         [SerializeField] private ToolUpgradeEventChannelSO _toolUpgradedChannel;
+        [Tooltip("M.8.5b: the season log records each settled match (same Economy subsystem). Optional.")]
+        [SerializeField] private SeasonController _season;
 
         private readonly EconomyLedger _ledger = new EconomyLedger();
         private InspectionReport _lastReport;
@@ -120,6 +122,10 @@ namespace Greenkeeper.Gameplay
             if (s.PromotionEarned)
             {
                 QueuePromotion(contract);
+            }
+            if (_season != null)
+            {
+                _season.RecordMatch(endedDay, _lastReport, s.Income, s.PromotionEarned);
             }
 
             EconomyDelta delta = Snapshot(EconomyChangeReason.MatchIncome, s.Income, endedDay);

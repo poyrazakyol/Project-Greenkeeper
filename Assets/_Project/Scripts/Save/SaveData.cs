@@ -107,6 +107,57 @@ namespace Greenkeeper.Gameplay
         /// <summary>Repair HUD baseline; −1 = take a fresh one (day-end saves).</summary>
         public int repairReferenceBaldCells;
         public bool mowCelebrationFired;
+
+        // Season (M.8.5b). Absent in older saves → version 0 = legacy.
+        public SaveSeasonDto season;
+    }
+
+    /// <summary>One season-log match (M.8.5b), mirrored from the Core struct.</summary>
+    [Serializable]
+    public struct SaveSeasonMatchDto
+    {
+        public int day;
+        public int tier;
+        public float score;
+        public int grade;
+        public int income;
+
+        public static SaveSeasonMatchDto From(SeasonMatchEntry m) => new SaveSeasonMatchDto
+        {
+            day = m.Day,
+            tier = m.Tier,
+            score = m.Score,
+            grade = (int)m.Grade,
+            income = m.Income
+        };
+
+        public SeasonMatchEntry ToEntry() => new SeasonMatchEntry
+        {
+            Day = day,
+            Tier = tier,
+            Score = score,
+            Grade = (InspectionGrade)grade,
+            Income = income
+        };
+    }
+
+    /// <summary>
+    /// Season log (M.8.5b) inside STAT. Format version unchanged: a save
+    /// without this block reads <see cref="version"/> 0 and loads as a
+    /// legacy season (empty, partial log; closed silently if already over).
+    /// </summary>
+    [Serializable]
+    public struct SaveSeasonDto
+    {
+        public const int CurrentVersion = 1;
+
+        public int version;
+        public List<SaveSeasonMatchDto> matches;
+        public int promotionDay;
+        public bool completed;
+        public int completedDay;
+        public bool screenPending;
+        public bool partialLog;
     }
 
     /// <summary>A decoded save, ready to apply (M.8). Built off the main thread; holds no Unity objects.</summary>

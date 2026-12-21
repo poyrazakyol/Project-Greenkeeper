@@ -85,6 +85,10 @@ namespace Greenkeeper.EditorTools
         // Balance + day indicator (M.8.5a). Public: asset tests load the same paths.
         public const string DayStatusChannelPath = ChannelsDir + "/OnDayStatus.asset";
         public const string MowerCutChannelPath = ChannelsDir + "/OnMowerCutChanged.asset";
+        // Season end (M.8.5b). Public: asset tests load the same paths.
+        public const string SeasonCompletedChannelPath = ChannelsDir + "/OnSeasonCompleted.asset";
+        public const string SeasonScreenClosedChannelPath = ChannelsDir + "/OnSeasonScreenClosed.asset";
+        public const string SeasonCompleteUxmlPath = UiDir + "/SeasonComplete.uxml";
 
         /// <summary>
         /// Runtime shaders created only via Shader.Find (no material or field
@@ -169,6 +173,8 @@ namespace Greenkeeper.EditorTools
             EnsureRepairPolishAssets();
             CreateIfMissing<DayStatusEventChannelSO>(DayStatusChannelPath);
             CreateIfMissing<MowerCutEventChannelSO>(MowerCutChannelPath);
+            CreateIfMissing<SeasonCompletedEventChannelSO>(SeasonCompletedChannelPath);
+            CreateIfMissing<BoolEventChannelSO>(SeasonScreenClosedChannelPath);
             EnsureSaveAssets();
             EnsureMenuAssets();
             EnsureAlwaysIncludedShaders();
@@ -601,6 +607,7 @@ namespace Greenkeeper.EditorTools
                 tier2.calendar = LoadRequired<SeasonCalendarSO>(SeasonCalendarPath);
                 tier2.baseMatchFee = 2500;
                 tier2.nextContract = null; // top of the MVP career
+                tier2.seasonEndMatches = 3; // M.8.5b: the first season ends on its 3rd match
                 AssetDatabase.CreateAsset(tier2, ContractTier2Path);
                 UnityEngine.Debug.Log("[Greenkeeper] Contract created at " + ContractTier2Path);
             }
@@ -1277,6 +1284,16 @@ namespace Greenkeeper.EditorTools
             SetReference(economy, "_toolUpgradedChannel", toolUpgraded);
             SetReference(dayEndController, "_economy", economy);
 
+            // Season end (M.8.5b): log + card announcement; the economy records matches.
+            var seasonCompleted = AssetDatabase.LoadAssetAtPath<SeasonCompletedEventChannelSO>(SeasonCompletedChannelPath);
+            var seasonClosed = AssetDatabase.LoadAssetAtPath<BoolEventChannelSO>(SeasonScreenClosedChannelPath);
+            SeasonController season = new GameObject("SeasonController").AddComponent<SeasonController>();
+            SetReference(season, "_timeSystem", timeSystem);
+            SetReference(season, "_contracts", contract);
+            SetReference(season, "_completedChannel", seasonCompleted);
+            SetReference(season, "_screenClosedChannel", seasonClosed);
+            SetReference(economy, "_season", season);
+
             var shopGo = new GameObject("UI_Shop");
             UIDocument shopDocument = CreateDocument(shopGo, ShopUxmlPath, 10);
             ShopScreen shop = shopGo.AddComponent<ShopScreen>();
@@ -1318,6 +1335,7 @@ namespace Greenkeeper.EditorTools
             EconomyHud economyHud = new GameObject("Debug_EconomyHud").AddComponent<EconomyHud>();
             SetReference(economyHud, "_economy", economy);
             SetReference(economyHud, "_contracts", contract);
+            SetReference(economyHud, "_season", season);
             new GameObject("Debug_HudToggle").AddComponent<DebugHudToggle>();
 
             // Save/load (M.8a): orchestrator like the day-end pipeline (step 3
@@ -1330,6 +1348,7 @@ namespace Greenkeeper.EditorTools
             SetReference(save, "_tools", toolController);
             SetReference(save, "_economy", economy);
             SetReference(save, "_contracts", contract);
+            SetReference(save, "_season", season);
             SetReference(save, "_match", match);
             SetReference(save, "_player", player.GetComponent<FirstPersonController>());
             SetReference(save, "_look", player.GetComponent<MouseLook>());
@@ -1367,6 +1386,20 @@ namespace Greenkeeper.EditorTools
                 AssetDatabase.LoadAssetAtPath<SaveCompletedEventChannelSO>(SaveCompletedChannelPath));
             SetReference(pauseMenu, "_settingsDefinition", settingsDefinition);
             SetReference(pauseMenu, "_settingsChannel", settingsChannel);
+
+            // Season report card (M.8.5b): above the shop, under the pause menu.
+            var seasonGo = new GameObject("UI_SeasonComplete");
+            UIDocument seasonDocument = CreateDocument(seasonGo, SeasonCompleteUxmlPath, 15);
+            SeasonCompleteScreen seasonScreen = seasonGo.AddComponent<SeasonCompleteScreen>();
+            SetReference(seasonScreen, "_document", seasonDocument);
+            SetReference(seasonScreen, "_timeSystem", timeSystem);
+            SetReference(seasonScreen, "_completedChannel", seasonCompleted);
+            SetReference(seasonScreen, "_screenClosedChannel", seasonClosed);
+            SetReference(seasonScreen, "_uiModalChannel", uiModalChannel);
+            SetReference(seasonScreen, "_saveRequestedChannel",
+                AssetDatabase.LoadAssetAtPath<SaveRequestEventChannelSO>(SaveRequestedChannelPath));
+            SetReference(seasonScreen, "_saveCompletedChannel",
+                AssetDatabase.LoadAssetAtPath<SaveCompletedEventChannelSO>(SaveCompletedChannelPath));
 
             EditorSceneManager.SaveScene(scene, ScenesDir + "/Stadium.unity");
         }

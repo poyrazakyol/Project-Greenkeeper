@@ -1,0 +1,113 @@
+/* Season report card (M.8.5b): ReportCard.uss base + a large season grade.
+   Colours from the shared ReportCard variables (ART_DIRECTION §7). */
+
+.panel--season {
+    width: 620px;
+    border-width: 2px;
+    border-color: var(--gk-accent);
+}
+
+.season-hero {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    border-top-width: 1px;
+    border-color: var(--gk-panel-line);
+    padding: 12px 0 14px 0;
+}
+
+.season-hero-text {
+    flex-grow: 1;
+}
+
+.season-caption {
+    width: auto;
+    margin-bottom: 6px;
+}
+
+.season-score {
+    font-size: 26px;
+    -unity-font-style: bold;
+    color: var(--gk-text);
+    margin: 0;
+    padding: 0;
+}
+
+.season-stats {
+    font-size: 15px;
+    color: var(--gk-text-dim);
+    margin: 6px 0 0 0;
+    padding: 0;
+}
+
+.season-grade {
+    font-size: 96px;
+    color: var(--gk-text-dim); /* no match: "—" without a status colour */
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    min-width: 150px;
+    margin: 0;
+    padding: 0;
+}
+
+.season-matches {
+    margin-bottom: 10px;
+}
+
+.season-row {
+    flex-direction: row;
+    align-items: center;
+    height: 32px;
+}
+
+.season-day {
+    width: 70px;
+    font-size: 16px;
+    color: var(--gk-text);
+    margin: 0;
+    padding: 0;
+}
+
+.season-tier {
+    width: 36px;
+    font-size: 15px;
+    color: var(--gk-text-dim);
+    margin: 0;
+    padding: 0;
+}
+
+.season-income-cell {
+    width: 96px;
+    font-size: 16px;
+    color: var(--gk-text);
+    -unity-text-align: middle-right;
+    margin: 0;
+    padding: 0;
+}
+
+.season-income {
+    font-size: 18px;
+    -unity-font-style: bold;
+    color: var(--gk-text);
+    margin: 0 0 6px 0;
+    padding: 0;
+}
+
+.season-note {
+    font-size: 15px;
+    color: var(--gk-text-dim);
+    white-space: normal;
+    margin: 0 0 4px 0;
+    padding: 0;
+}
+
+.season-message {
+    font-size: 15px;
+    color: var(--gk-accent);
+    margin: 0 0 8px 0;
+    padding: 0;
+}
+
+.season-continue {
+    min-width: 230px;
+}

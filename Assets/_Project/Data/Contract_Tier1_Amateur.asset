@@ -26,3 +26,4 @@ MonoBehaviour:
   promotionMinGrade: 2
   promotionMatchesRequired: 2
   nextContract: {fileID: 11400000, guid: 9abbeebbdcc2f8749aa717d9d1b79653, type: 2}
+  seasonEndMatches: 0

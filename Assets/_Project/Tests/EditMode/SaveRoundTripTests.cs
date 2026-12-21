@@ -142,7 +142,22 @@ namespace Greenkeeper.Tests
                     tickTimer = HardFloats[2],
                     evaporationDebt = HardFloats[4],
                     repairReferenceBaldCells = 57,
-                    mowCelebrationFired = true
+                    mowCelebrationFired = true,
+                    season = new SaveSeasonDto
+                    {
+                        version = SaveSeasonDto.CurrentVersion,
+                        matches = new List<SaveSeasonMatchDto>
+                        {
+                            new SaveSeasonMatchDto { day = 2, tier = 1, score = HardFloats[1], grade = 2, income = 1000 },
+                            new SaveSeasonMatchDto { day = 5, tier = 1, score = HardFloats[11], grade = 1, income = 1250 },
+                            new SaveSeasonMatchDto { day = 7, tier = 2, score = HardFloats[8], grade = 3, income = 1250 }
+                        },
+                        promotionDay = 5,
+                        completed = true,
+                        completedDay = 13,
+                        screenPending = true,
+                        partialLog = false
+                    }
                 },
                 GridWidth = W,
                 GridHeight = H,
@@ -223,6 +238,21 @@ namespace Greenkeeper.Tests
                 else if (a is SaveMatchReportDto)
                 {
                     AssertFieldsBitEqual(a, b, name);
+                }
+                else if (a is SaveSeasonDto sa)
+                {
+                    var sb = (SaveSeasonDto)b;
+                    Assert.That(sb.version, Is.EqualTo(sa.version), name + ".version");
+                    Assert.That(sb.promotionDay, Is.EqualTo(sa.promotionDay), name + ".promotionDay");
+                    Assert.That(sb.completed, Is.EqualTo(sa.completed), name + ".completed");
+                    Assert.That(sb.completedDay, Is.EqualTo(sa.completedDay), name + ".completedDay");
+                    Assert.That(sb.screenPending, Is.EqualTo(sa.screenPending), name + ".screenPending");
+                    Assert.That(sb.partialLog, Is.EqualTo(sa.partialLog), name + ".partialLog");
+                    Assert.That(sb.matches.Count, Is.EqualTo(sa.matches.Count), name + ".matches");
+                    for (int i = 0; i < sa.matches.Count; i++)
+                    {
+                        AssertFieldsBitEqual(sa.matches[i], sb.matches[i], $"{name}.matches[{i}]");
+                    }
                 }
                 else
                 {
@@ -354,6 +384,37 @@ namespace Greenkeeper.Tests
             Assert.That(Decode(WithSection(SampleGame(8), id, null), Compat(), out SaveGame g),
                 Is.EqualTo(SaveLoadError.MissingSection));
             Assert.IsNull(g);
+        }
+
+        [Test]
+        public void SeasonBlock_AbsentInAnOlderSave_ReadsAsLegacyVersion0()
+        {
+            // A pre-M.8.5b STAT has no "season" key: it must decode, with version 0
+            // (SaveController then restores a legacy, partial season log).
+            SaveGame older = SampleGame(10);
+            older.State.season = default;
+            string json = JsonUtility.ToJson(older.State);
+            int at = json.IndexOf(",\"season\":", StringComparison.Ordinal);
+            Assert.That(at, Is.GreaterThan(0));
+            string legacyJson = json.Substring(0, at) + "}";
+            StringAssert.DoesNotContain("season", legacyJson);
+            Assert.That(Decode(WithSection(SampleGame(10), SaveCodec.StateId, Encoding.UTF8.GetBytes(legacyJson)), Compat(),
+                out SaveGame loaded), Is.EqualTo(SaveLoadError.None));
+            Assert.That(loaded.State.season.version, Is.EqualTo(0));
+            Assert.That(loaded.State.season.matches == null || loaded.State.season.matches.Count == 0, Is.True);
+            Assert.That(loaded.State.day, Is.EqualTo(older.State.day));
+        }
+
+        [Test]
+        public void SeasonBlock_BadGradeOrVersion_IsInvalidData()
+        {
+            SaveGame badGrade = SampleGame(11);
+            badGrade.State.season.matches[0] = new SaveSeasonMatchDto { day = 2, tier = 1, score = 80f, grade = 9, income = 0 };
+            Assert.That(Decode(Encode(badGrade), Compat(), out _), Is.EqualTo(SaveLoadError.InvalidData));
+
+            SaveGame future = SampleGame(11);
+            future.State.season.version = SaveSeasonDto.CurrentVersion + 1;
+            Assert.That(Decode(Encode(future), Compat(), out _), Is.EqualTo(SaveLoadError.InvalidData));
         }
 
         [Test]

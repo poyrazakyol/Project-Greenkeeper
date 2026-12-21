@@ -111,7 +111,7 @@ namespace Greenkeeper.Debugging
             var box = new Rect(Screen.width - 568f, Screen.height - 132f, 560f, 124f);
             GUI.Box(box, GUIContent.none);
             GUI.Label(new Rect(box.x + 8f, box.y + 4f, box.width - 16f, 20f),
-                "Kayıt  [F8] kaydet  [F9] kaydet + yeniden yükle  [F10] RT CRC  ·  [R] spawn noktasına dön");
+                "Kayıt  [F8] kaydet  [F9] kaydet + yeniden yükle  [F10] RT CRC  [R] spawn");
             GUI.Label(new Rect(box.x + 8f, box.y + 24f, box.width - 16f, 20f), saveLine + timeLine);
             GUI.Label(new Rect(box.x + 8f, box.y + 44f, box.width - 16f, 20f), loadLine);
             GUI.Label(new Rect(box.x + 8f, box.y + 64f, box.width - 16f, 20f), _crcLine);

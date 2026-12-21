@@ -20,7 +20,7 @@ Model, materyal, prefab ve arayüz işlerinde `ART_DIRECTION.md` ve `ASSET_LIST.
 ## Mevcut Durum
 
 - **Aktif faz:** MVP — "Döngü kapanışı" (Faz 0 ✅ 2026-06-12: dış test "bırakamadım" kriteri geçti)
-- **Aktif blok:** M.8.5 — Denge ve sezon hedefi, başlangıç 2026-12-21; iki parça: **M.8.5a** (gün süresi + otomatik bitiş, sepet, büyüme, takvim, pay eğrisi + ideal pencere, koşu kuralı, HUD gün göstergesi + kesim satırı, kalibrasyon düzeneği → `Docs/BALANCE.md`, oyun alanı sınırı) ✅ 2026-12-21 → **M.8.5b** (yalnız sezon sonu ekranı + kayıt; Elite iptal → IDEAS; plan Poyraz onayıyla). M.8 ✅ 2026-12-16. Sıradaki: M.9 cila. Teslim 4 Ocak, özellik dondurma 24 Aralık.
+- **Aktif blok:** M.8.5 — Denge ve sezon hedefi, başlangıç 2026-12-21; iki parça: **M.8.5a** (gün süresi + otomatik bitiş, sepet, büyüme, takvim, pay eğrisi + ideal pencere, koşu kuralı, HUD gün göstergesi + kesim satırı, kalibrasyon düzeneği → `Docs/BALANCE.md`, oyun alanı sınırı) ✅ 2026-12-21 → **M.8.5b** (yalnız sezon karnesi ekranı + kayıt; Elite iptal → IDEAS) uygulandı 2026-12-21, Poyraz editör turu bekleniyor. M.8 ✅ 2026-12-16. Sıradaki: M.9 cila. Teslim 4 Ocak, özellik dondurma 24 Aralık.
 - Blok tanımları: TDD §12. Blok ilerleyişi `Docs/PROGRESS.md` dosyasında takip edilir; bir blok kapanınca orayı güncelle.
 
 ## Kapsam Disiplini (EN ÖNEMLİ KURAL)

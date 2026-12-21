@@ -35,6 +35,8 @@ namespace Greenkeeper.Gameplay
         [SerializeField] private ToolController _tools;
         [SerializeField] private EconomyController _economy;
         [SerializeField] private ContractController _contracts;
+        [Tooltip("M.8.5b season log. Optional (older test rigs).")]
+        [SerializeField] private SeasonController _season;
         [SerializeField] private MatchController _match;
         [SerializeField] private FirstPersonController _player;
         [SerializeField] private MouseLook _look;
@@ -271,7 +273,9 @@ namespace Greenkeeper.Gameplay
                 // A day-end save is the next morning: the HUD takes a fresh
                 // repair baseline and the completion sting re-arms then.
                 repairReferenceBaldCells = dayEnd || _repairTracker == null ? -1 : _repairTracker.ReferenceBaldCells,
-                mowCelebrationFired = !dayEnd && _celebration != null && _celebration.Fired
+                mowCelebrationFired = !dayEnd && _celebration != null && _celebration.Fired,
+
+                season = CaptureSeason()
             };
 
             var meta = new SaveMetaDto
@@ -300,6 +304,55 @@ namespace Greenkeeper.Gameplay
                 Strokes = CopyStrokes(_tools.Liner.Strokes),
                 Gpu = _bridge.CaptureSnapshot()
             };
+        }
+
+        private SaveSeasonDto CaptureSeason()
+        {
+            if (_season == null)
+            {
+                return default;
+            }
+            SeasonLedger ledger = _season.Ledger;
+            var matches = new List<SaveSeasonMatchDto>(ledger.Matches.Count);
+            foreach (SeasonMatchEntry m in ledger.Matches)
+            {
+                matches.Add(SaveSeasonMatchDto.From(m));
+            }
+            return new SaveSeasonDto
+            {
+                version = SaveSeasonDto.CurrentVersion,
+                matches = matches,
+                promotionDay = ledger.PromotionDay,
+                completed = ledger.Completed,
+                completedDay = ledger.CompletedDay,
+                screenPending = ledger.ScreenPending,
+                partialLog = ledger.PartialLog
+            };
+        }
+
+        private void ApplySeason(SaveStateDto s)
+        {
+            if (_season == null)
+            {
+                return;
+            }
+            SaveSeasonDto season = s.season;
+            if (season.version <= 0)
+            {
+                // Pre-M.8.5b save: the last ended day is the one before the saved morning.
+                _season.RestoreLegacy(s.day - 1);
+                return;
+            }
+            var entries = new List<SeasonMatchEntry>(season.matches != null ? season.matches.Count : 0);
+            if (season.matches != null)
+            {
+                foreach (SaveSeasonMatchDto m in season.matches)
+                {
+                    entries.Add(m.ToEntry());
+                }
+            }
+            _season.Restore(entries, season.promotionDay, season.completed, season.completedDay,
+                season.screenPending, season.partialLog);
         }
 
         private static List<LineStroke> CopyStrokes(IReadOnlyList<LineStroke> strokes)
@@ -339,6 +392,7 @@ namespace Greenkeeper.Gameplay
                     _registry.FindContract(s.queuedContractId), s.queuedIsPromotion);
             }
             _economy.Restore(s.balance, s.streak, s.ownedMask, s.promotionQueued);
+            ApplySeason(s); // after the contract: a legacy season reads the calendar
             _match.Restore(s.hasPlayedMatch, s.lastMatch.ToReport());
 
             _tools.RestoreState(_registry.FindMower(s.mowerId), _registry.FindLiner(s.linerId),

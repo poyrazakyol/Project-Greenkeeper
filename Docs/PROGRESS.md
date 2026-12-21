@@ -5,7 +5,7 @@
 
 ## Aktif
 
-- **MVP** — **M.8** (kayıt/yükleme + ana menü) ✅ 2026-12-16 kapandı (M.8a + M.8b, Poyraz editör turları geçti). **M.8.5a** (gün süresi + otomatik bitiş, koşu kuralı, pay eğrisi + ideal pencere, HUD gün göstergesi + kesim satırı, kalibrasyon düzeneği → `Docs/BALANCE.md`) ✅ 2026-12-21 (Poyraz editör turu geçti; oyun alanı sınırı + düşme güvenlik ağı aynı commit'te). Sıradaki: **M.8.5b** — yalnız sezon sonu ekranı + kayıt (Elite iptal → IDEAS, sezon sonrası içerik); plan Poyraz onayı bekliyor. Ardından M.9 cila — Poyraz onayıyla. M.7 M.5b'ye birleştirildi. Son kapanan: M.8.5a ✅ 2026-12-21.
+- **MVP** — **M.8** (kayıt/yükleme + ana menü) ✅ 2026-12-16 kapandı (M.8a + M.8b, Poyraz editör turları geçti). **M.8.5a** (gün süresi + otomatik bitiş, koşu kuralı, pay eğrisi + ideal pencere, HUD gün göstergesi + kesim satırı, kalibrasyon düzeneği → `Docs/BALANCE.md`) ✅ 2026-12-21 (Poyraz editör turu geçti; oyun alanı sınırı + düşme güvenlik ağı aynı commit'te). **M.8.5b** — sezon karnesi ekranı + kayıt (Elite iptal → IDEAS) uygulandı 2026-12-21 (462/462 test, CLI play turu geçti); Poyraz editör turu bekleniyor. Ardından M.9 cila — Poyraz onayıyla. M.7 M.5b'ye birleştirildi. Son kapanan: M.8.5a ✅ 2026-12-21.
 - **Tasarım notu:** Taban aletlerle sahanın tamamına yetişmek kasıtlı olarak imkânsız; ilerleme hissi yükseltmelerden gelir (Poyraz, editör turu 2026-12-21).
 
 ## Faz 0 Kapanışı — 2026-06-12 ✅
@@ -78,6 +78,10 @@ Faz 0 sorusu "Biçmek keyifli mi?" → **evet.** MVP'ye geçiş Poyraz onayıyla
 - §3.4: Buharlaşma oyun gününe bağlandı — `_moistureEvaporationPerDay` 18 / gün süresi (günlük toplam M.1 ile aynı); difüzyon tick başına kaldı (M.8.5a)
 - Veri kalibrasyonu (`Docs/BALANCE.md` eski → yeni tablosu): büyüme 1,4 → 4,4 mm/gün (yeniden büyüme çarpanı 4 → 1,3), kırpıntı 0,35 → 0,0074, çatal 90 → 180/s r 0,7 → 0,9, maç aşınması 22 → 14, hortum diski 1,2 → 2,0 m, ilk maç ofseti 2 → 1, K1 terfi 3 → 2 maç (M.8.5a)
 - Oyun alanı: saha çizgileri + `StadiumDefinitionSO.boundaryMarginM` (3 m) görünmez sınır — `PitchBoundary` (Pitch) Awake'te 4 duvar + pay şeridi zemini kuruyor (zemin mesh'i yalnız sahayı kaplıyor); alet modellerinde collider yok, biçme/çizgi arabası takılmıyor. `PlayerSafetyNet` (Gameplay, oyunda da kalır): y < −5 → spawn noktası, önce aktif alet kullanımı bırakılır (spawn'a sahte biçme/çizgi izi yok). Debug [R] = spawn'a dön (SaveHud tuş listesinde) (M.8.5a)
+- GDD §4.4 / TDD §8: **Sezon sonu** — son kademe sözleşmesinin (`nextContract` yok) `ContractSO.seasonEndMatches`'inci maçı (K2 = 3; kalibrasyon akışında 13. gün) ilk sezonu bitirir. `SeasonLedger` (Economy, saf) maç günlüğünü tutar (gün, kademe, puan, not, gelir; terfi günü); `EconomyController.SettleDay` → `SeasonController.RecordMatch` (aynı alt sistem, doğrudan çağrı). Bitiş takvimden sayılır (`MatchCalendar.MatchesPlayedThrough`). Sezon karnesi bir kez açılır; oyun aynı K2 sözleşmesiyle sürer, günlük donar. Bütünlük bonusu yok (IDEAS) (M.8.5b)
+- §5.2: Yeni kanallar `OnSeasonCompleted` (Core `SeasonSummary`; SeasonController, zaman akınca — terfi teklifi deseni) ve `OnSeasonScreenClosed` (Bool: ana menüye mi; ekran → SeasonController, kayıttan **önce**) (M.8.5b)
+- UI: `SeasonCompleteScreen` — "SEZON TAMAMLANDI", kulüp · lig, büyük "Sezon karnesi" harf notu (ortalama puan, ligin karne eşikleriyle) + puan, maç listesi ART §7 renk skalasıyla (`GradeStyle`, karneyle ortak); "Oynamaya devam et" / Enter, "Ana menü" = duraklatma menüsünün Kaydet + MainMenu yolu (M.8.5b)
+- §9: STAT'a `season` bloğu (sürüm 1: maç listesi, terfi günü, tamamlandı/gün, karne bekliyor, kısmi). Format sürümü değişmedi; bloğu olmayan eski kayıt = sürüm 0 → boş, "kısmi" günlük; sezon takvime göre zaten bitmişse sessizce kapanır (karnesiz). Geçersiz not/sürüm → InvalidData. Gün sonu autosave'i karne beklerken alınırsa yüklemede karne yeniden açılır (M.8.5b)
 - Kalibrasyon düzeneği `SeasonBalanceSimulation` (EditMode, gerçek asset + saf çekirdekler, deterministik); uzun tarama/probe `[Explicit]`, varsayılan sette yalnız hızlı hedef assert'leri (~26 sn) (M.8.5a)
 
 ## Tamamlanan Bloklar
@@ -120,8 +124,9 @@ Faz 0 sorusu "Biçmek keyifli mi?" → **evet.** MVP'ye geçiş Poyraz onayıyla
   - [x] M.8b — ana menü, duraklatma menüsü, ayarlar, Boot → MainMenu akışı (2026-12-16, Poyraz editör turu geçti)
 - [ ] M.8.5 — Denge ve sezon hedefi (oyun temposu, sezon bitişi)
   - [x] M.8.5a ✅ 2026-12-21 — gün süresi + otomatik bitiş, sepet, büyüme, takvim, pay eğrisi + ideal pencere, koşu kuralı, HUD gün göstergesi + kesim satırı, kalibrasyon düzeneği → `Docs/BALANCE.md` (2026-12-21; 432/432 test, CLI play turu geçti; Poyraz editör turu geçti; + oyun alanı sınırı, düşme güvenlik ağı, debug [R])
-  - [ ] M.8.5b — sezon sonu ekranı + kayıt (Elite iptal → IDEAS, sezon sonrası içerik) (Poyraz onayıyla)
+  - [ ] M.8.5b — sezon karnesi ekranı + kayıt (Elite iptal → IDEAS, sezon sonrası içerik) — uygulandı 2026-12-21 (462/462, CLI play turu: gerçek gün sonlarıyla sezon bitişi, F9 ile bekleyen karne, Ana menü → Devam Et, sezon sonrası donma, eski kayıt); Poyraz editör turu bekleniyor
 - [ ] M.9 — MVP cilası (görev listesi, tutorial, denge)
+  - [ ] Pay şeridine görünür zemin (düz mesh, koyu çim / pist rengi; IDEAS 2026-12-21)
 
 ## Faz 0 Kontrol Listesi
 

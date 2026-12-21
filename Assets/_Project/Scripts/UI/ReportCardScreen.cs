@@ -326,17 +326,8 @@ namespace Greenkeeper.UI
             return row;
         }
 
-        /// <summary>ART_DIRECTION §7 status scale: A+/A/B good, C/D warning, F bad.</summary>
-        private static void SetGradeClass(VisualElement element, InspectionGrade grade)
-        {
-            element.RemoveFromClassList("grade--good");
-            element.RemoveFromClassList("grade--warn");
-            element.RemoveFromClassList("grade--bad");
-            string cls = grade <= InspectionGrade.B ? "grade--good"
-                : grade <= InspectionGrade.D ? "grade--warn"
-                : "grade--bad";
-            element.AddToClassList(cls);
-        }
+        /// <summary>ART_DIRECTION §7 status scale (shared with the season card).</summary>
+        private static void SetGradeClass(VisualElement element, InspectionGrade grade) => GradeStyle.Apply(element, grade);
 
         private void SetVisible(bool visible)
         {

@@ -1,0 +1,27 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="ReportCard.uss" />
+    <Style src="SeasonComplete.uss" />
+    <ui:VisualElement name="season-root" class="screen-dim" picking-mode="Position">
+        <ui:VisualElement name="panel" class="panel panel--season">
+            <ui:Label name="title" text="SEZON TAMAMLANDI" class="title" />
+            <ui:Label name="subtitle" text="Kulüp · Lig · Kademe" class="subtitle" />
+            <ui:VisualElement name="hero" class="season-hero">
+                <ui:VisualElement class="season-hero-text">
+                    <ui:Label text="SEZON KARNESİ" class="total-caption season-caption" />
+                    <ui:Label name="season-score" text="0 / 100" class="season-score" />
+                    <ui:Label name="season-stats" text="" class="season-stats" />
+                </ui:VisualElement>
+                <ui:Label name="season-grade" text="A" class="season-grade grade--good" />
+            </ui:VisualElement>
+            <ui:VisualElement name="matches" class="items season-matches" />
+            <ui:Label name="season-income" text="" class="season-income" />
+            <ui:Label name="partial-note" text="Kayıt bu sürümden eski: önceki maçlar bu karneye girmedi." class="season-note" />
+            <ui:Label name="hint" text="Aynı sözleşmeyle oynamaya devam edebilirsin." class="season-note" />
+            <ui:Label name="message" text="" class="season-message" />
+            <ui:VisualElement name="buttons" class="buttons">
+                <ui:Button name="main-menu" text="Ana menü" class="secondary" />
+                <ui:Button name="continue" text="Oynamaya devam et  [Enter]" class="continue season-continue" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>
