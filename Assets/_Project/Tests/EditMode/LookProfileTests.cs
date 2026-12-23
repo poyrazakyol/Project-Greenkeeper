@@ -39,13 +39,16 @@ namespace Greenkeeper.Tests
         }
 
         [Test]
-        public void StadiumDay_DuskIsDarkerAndLightsAreOnlyOnThen()
+        public void StadiumDay_DuskDarkensTheSkyButKeepsThePitchReadable()
         {
             LookProfileSO profile = Load();
             LookKey noon = profile.Evaluate(0.5f);
             LookKey end = profile.Evaluate(1f);
             Assert.Less(end.sunIntensity, noon.sunIntensity * 0.35f);
-            Assert.Less(end.skyBrightness, noon.skyBrightness * 0.5f);
+            Assert.Less(end.skyTop.linear.grayscale * end.skyBrightness, noon.skyTop.linear.grayscale * noon.skyBrightness * 0.5f);
+            // Lines, stripes and tools live off the fill light after sunset.
+            float Fill(LookKey key) => key.ambientSky.linear.grayscale * Mathf.Pow(2f, key.exposureEv);
+            Assert.Greater(Fill(end), Fill(noon) * 0.8f);
             Assert.AreEqual(0f, noon.floodlights);
             Assert.AreEqual(1f, end.floodlights);
         }

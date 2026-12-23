@@ -7,8 +7,7 @@ Shader "Greenkeeper/PitchGround"
 {
     Properties
     {
-        _SoilDarken ("Soil Darken", Range(0.4, 1)) = 0.82
-        _DamageColor ("Damaged Soil Color", Color) = (0.35, 0.26, 0.16, 1)
+        _DamageColor ("Damaged Soil Color", Color) = (0.30, 0.225, 0.15, 1)
     }
     SubShader
     {
@@ -84,7 +83,6 @@ Shader "Greenkeeper/PitchGround"
             half _PuddleCoverageAtFull;
             half _PuddleCoverageExponent;
 
-            half _SoilDarken;
             half4 _DamageColor;
 
             struct Attributes
@@ -124,16 +122,36 @@ Shader "Greenkeeper/PitchGround"
                 half wet = smoothstep(_WetStart, _WetFull, moisture);
 
                 half3 albedo = lerp(_GrassDryColor.rgb, _GrassHealthyColor.rgb, state.g);
+                // Re-laid turf: tinted before the shared tints, like the blades, so a
+                // repaired patch differs from its surroundings by age only.
+                half fresh = 1.0 - smoothstep(_FreshTintParams.x, _FreshTintParams.y, state.r);
+                albedo = lerp(albedo, _FreshTintColor.rgb, fresh * _FreshTintParams.z);
                 albedo *= lerp(1.0, _GrassMoistureDarken, moisture);
                 albedo *= lerp(1.0, _WetDarken, wet); // watered ground reads clearly darker
                 albedo = GkToneVariation(albedo, input.positionWS.xz);
                 albedo *= _GrassRootTint.rgb; // same as the blade roots (GrassBlade)
                 // Mown turf seen from above: single blades close up, neutral far away.
                 float3 detail = GkGrassDetail(input.positionWS.xz);
-                albedo *= detail.z;
-                albedo = lerp(albedo, _DamageColor.rgb, state.a); // mud where damaged
-                half fresh = (1.0 - smoothstep(_FreshTintParams.x, _FreshTintParams.y, state.r)) * (1.0 - state.a);
-                albedo = lerp(albedo, _FreshTintColor.rgb * _SoilDarken, fresh * _FreshTintParams.z);
+                half mown = GkMown(state.r);
+                // Mown turf is even, so its texture is finer than that of tall grass.
+                albedo *= lerp(1.0, _GrassMownTint.rgb, mown) * lerp(detail.z, 1.0, mown * 0.55);
+
+                // Damage (A): torn turf. Noise breaks up the grid cell outline,
+                // the bare core is crumbly soil, light damage only thins the
+                // grass. Undamaged ground (A = 0) can never show soil.
+                float2 xz = input.positionWS.xz;
+                half crumbs = GkNoise(xz * 8.0) * 0.55 + GkNoise(xz * 21.0 + 4.0) * 0.45;
+                half bare = smoothstep(0.30, 0.52, state.a + (crumbs - 0.5) * 0.55);
+                float2 clodPos = xz * 60.0;
+                half clodFade = saturate(1.5 - length(fwidth(clodPos)));
+                half clods = (GkNoise(clodPos) - 0.5) * clodFade;
+                half3 soil = _DamageColor.rgb * (0.62 + 0.7 * crumbs + 0.7 * clods);
+                albedo = lerp(albedo, lerp(albedo, soil, 0.5), state.a);
+                // Soil dressing shows between the young blades of a fresh patch.
+                albedo = lerp(albedo, soil, fresh * 0.4 * smoothstep(0.5, 0.75, crumbs + clods * 0.5));
+                albedo = lerp(albedo, soil, bare);
+                // The hole lies below the turf: its edge is in shade.
+                albedo *= 1.0 - 1.6 * bare * (1.0 - bare);
 
                 // Wet soil/grass base: deeper, more saturated (never lighter).
                 half luma = dot(albedo, half3(0.299, 0.587, 0.114));
@@ -169,7 +187,13 @@ Shader "Greenkeeper/PitchGround"
                 float2 patternDir = SAMPLE_TEXTURE2D(_PatternRt, sampler_PatternRt, pitchUv).rg;
                 float2 bendDir = patternDir * _GroundStripeContrast;
 
-                float3 normalWS = normalize(input.normalWS + float3(detail.x, 0.0, detail.y) * (1.0 - state.a));
+                float3 normalWS = normalize(input.normalWS + float3(detail.x, 0.0, detail.y) * (1.0 - bare));
+                // Relief of the torn soil from its height, in screen space.
+                float relief = (bare * (crumbs * 0.05 - 0.04) + bare * clods * 0.012) * clodFade;
+                float3 dpdx = ddx(input.positionWS), dpdy = ddy(input.positionWS);
+                float3 r1 = cross(dpdy, input.normalWS), r2 = cross(input.normalWS, dpdx);
+                float det = dot(dpdx, r1);
+                normalWS = normalize(normalWS - (ddx(relief) * r1 + ddy(relief) * r2) / (abs(det) + 1e-7) * sign(det));
                 float3 bendTilt = float3(-bendDir.x, 0.0, -bendDir.y) * _GroundBendNormalWeight;
                 float3 diffuseNormalWS = normalize(normalWS + bendTilt * GK_DIFFUSE_BEND);
                 normalWS = normalize(normalWS + bendTilt);
@@ -185,12 +209,12 @@ Shader "Greenkeeper/PitchGround"
                 half nDotH = saturate(dot(normalWS, halfDir));
                 half specular = pow(nDotH, _GroundSpecPower) * _GroundSpecStrength * length(bendDir)
                     + pow(nDotH, _WetSheenPower) * wet * _WetGloss;
-                half through = GkTranslucency(viewDirWS, mainLight.direction) * 0.5 * (1.0 - state.a);
+                half through = GkTranslucency(viewDirWS, mainLight.direction) * 0.5 * (1.0 - bare);
                 half3 lighting = mainLight.color * shadow * (diffuse + specular + through) + ambient;
 
                 // Direct albedo stripe term, same model as GrassBlade (F0.7).
                 float2 viewXz = viewDirWS.xz / max(length(viewDirWS.xz), 1e-4);
-                albedo *= 1.0 + _GroundStripeAlbedoGain * dot(patternDir, viewXz);
+                albedo *= 1.0 + _GroundStripeAlbedoGain * dot(patternDir, viewXz) * (1.0 - bare);
 
                 half3 lit = albedo * lighting;
 

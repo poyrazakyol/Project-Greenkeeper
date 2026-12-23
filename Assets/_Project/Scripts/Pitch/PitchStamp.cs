@@ -95,7 +95,9 @@ namespace Greenkeeper.Pitch
             propertyBlock.SetVector(CenterUvId, centerUv);
             propertyBlock.SetVector(RadiusUvId, radiusUv);
             propertyBlock.SetFloat(RotationId, stamp.RotationRad);
-            propertyBlock.SetColor(ValueId, stamp.Value);
+            // Data, not a colour: SetColor would convert it from gamma to linear,
+            // i.e. write a 25 mm cut as 9 mm and a -1 direction as -0.08.
+            propertyBlock.SetVector(ValueId, stamp.Value);
             propertyBlock.SetFloat(HardnessId, Mathf.Clamp01(stamp.Hardness));
             // NDC y points up while D3D-style render targets store row 0 at the
             // top; without this flip, written and sampled v coordinates diverge.

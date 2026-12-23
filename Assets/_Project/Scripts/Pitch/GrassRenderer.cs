@@ -103,6 +103,11 @@ namespace Greenkeeper.Pitch
             // Light response (M.10a): plain multipliers, so vectors, not colours.
             Shader.SetGlobalVector("_GrassTipTint", _settings.tipTint);
             Shader.SetGlobalVector("_GrassRootTint", _settings.rootTint);
+            Shader.SetGlobalVector("_GrassMownTint", _settings.mownTint);
+            Shader.SetGlobalVector("_GrassMownParams", new Vector4(
+                _settings.mownTintFullMm / GrassStateEncoding.MaxGrassHeightMm,
+                Mathf.Max(_settings.mownTintZeroMm, _settings.mownTintFullMm + 1f) / GrassStateEncoding.MaxGrassHeightMm,
+                _settings.bladeHeightCurve, 0f));
             Shader.SetGlobalVector("_GrassLightParams", new Vector4(
                 _settings.toneVariation, _settings.translucency, _settings.diffuseWrap, _settings.groundDetail));
             Shader.SetGlobalTexture("_GrassDetailTex",

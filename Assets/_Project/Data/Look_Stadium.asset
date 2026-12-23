@@ -19,18 +19,19 @@ MonoBehaviour:
     sunColor: {r: 1, g: 0.8666667, b: 0.7137255, a: 1}
     sunIntensity: 2.65
     shadowStrength: 0.9
-    ambientSky: {r: 0.6627451, g: 0.7529412, b: 0.85490197, a: 1}
+    ambientSky: {r: 0.6901961, g: 0.74509805, b: 0.8, a: 1}
     ambientEquator: {r: 0.7137255, g: 0.7137255, b: 0.65882355, a: 1}
     ambientGround: {r: 0.38431373, g: 0.4392157, b: 0.29803923, a: 1}
     skyBrightness: 1.45
     skyTop: {r: 0.29803923, g: 0.57254905, b: 0.84705883, a: 1}
     skyHorizon: {r: 1, g: 0.8901961, b: 0.7058824, a: 1}
+    horizonFalloff: 4
     sunGlow: {r: 1, g: 0.74509805, b: 0.4392157, a: 1}
     cloudColor: {r: 1, g: 0.9647059, b: 0.9098039, a: 1}
     cloudCover: 0.42
     hillColor: {r: 0.49803922, g: 0.6392157, b: 0.6039216, a: 1}
-    fogColor: {r: 0.9019608, g: 0.84705883, b: 0.7058824, a: 1}
-    fogDensity: 0.0032
+    fogColor: {r: 0.8509804, g: 0.8235294, b: 0.7058824, a: 1}
+    fogDensity: 0.0022
     exposureEv: 0.05
     contrast: 14
     saturation: 8
@@ -44,20 +45,21 @@ MonoBehaviour:
     sunColor: {r: 1, g: 0.9411765, b: 0.8392157, a: 1}
     sunIntensity: 1.95
     shadowStrength: 0.95
-    ambientSky: {r: 0.5764706, g: 0.7058824, b: 0.8627451, a: 1}
-    ambientEquator: {r: 0.63529414, g: 0.68235296, b: 0.6745098, a: 1}
+    ambientSky: {r: 0.65882355, g: 0.7137255, b: 0.76862746, a: 1}
+    ambientEquator: {r: 0.6666667, g: 0.69803923, b: 0.68235296, a: 1}
     ambientGround: {r: 0.29803923, g: 0.37254903, b: 0.2509804, a: 1}
     skyBrightness: 1.3
     skyTop: {r: 0.17254902, g: 0.45490196, b: 0.8, a: 1}
     skyHorizon: {r: 0.7490196, g: 0.8627451, b: 0.9411765, a: 1}
+    horizonFalloff: 4
     sunGlow: {r: 1, g: 0.9411765, b: 0.8156863, a: 1}
     cloudColor: {r: 1, g: 1, b: 1, a: 1}
     cloudCover: 0.36
     hillColor: {r: 0.30980393, g: 0.47843137, b: 0.44705883, a: 1}
     fogColor: {r: 0.7607843, g: 0.85490197, b: 0.9098039, a: 1}
     fogDensity: 0.0022
-    exposureEv: -0.05
-    contrast: 20
+    exposureEv: -0.2
+    contrast: 12
     saturation: 8
     temperature: 0
     bloomIntensity: 0.2
@@ -69,20 +71,21 @@ MonoBehaviour:
     sunColor: {r: 1, g: 0.9411765, b: 0.8392157, a: 1}
     sunIntensity: 1.95
     shadowStrength: 0.95
-    ambientSky: {r: 0.5764706, g: 0.7058824, b: 0.8627451, a: 1}
-    ambientEquator: {r: 0.63529414, g: 0.68235296, b: 0.6745098, a: 1}
+    ambientSky: {r: 0.65882355, g: 0.7137255, b: 0.76862746, a: 1}
+    ambientEquator: {r: 0.6666667, g: 0.69803923, b: 0.68235296, a: 1}
     ambientGround: {r: 0.29803923, g: 0.37254903, b: 0.2509804, a: 1}
     skyBrightness: 1.3
     skyTop: {r: 0.17254902, g: 0.45490196, b: 0.8, a: 1}
     skyHorizon: {r: 0.7490196, g: 0.8627451, b: 0.9411765, a: 1}
+    horizonFalloff: 4
     sunGlow: {r: 1, g: 0.9411765, b: 0.8156863, a: 1}
     cloudColor: {r: 1, g: 1, b: 1, a: 1}
     cloudCover: 0.36
     hillColor: {r: 0.30980393, g: 0.47843137, b: 0.44705883, a: 1}
     fogColor: {r: 0.7607843, g: 0.85490197, b: 0.9098039, a: 1}
     fogDensity: 0.0022
-    exposureEv: -0.05
-    contrast: 20
+    exposureEv: -0.2
+    contrast: 12
     saturation: 8
     temperature: 0
     bloomIntensity: 0.2
@@ -94,18 +97,19 @@ MonoBehaviour:
     sunColor: {r: 1, g: 0.8666667, b: 0.7137255, a: 1}
     sunIntensity: 2.65
     shadowStrength: 0.9
-    ambientSky: {r: 0.6627451, g: 0.7529412, b: 0.85490197, a: 1}
+    ambientSky: {r: 0.7294118, g: 0.7254902, b: 0.7058824, a: 1}
     ambientEquator: {r: 0.7137255, g: 0.7137255, b: 0.65882355, a: 1}
     ambientGround: {r: 0.38431373, g: 0.4392157, b: 0.29803923, a: 1}
     skyBrightness: 1.45
     skyTop: {r: 0.29803923, g: 0.57254905, b: 0.84705883, a: 1}
     skyHorizon: {r: 1, g: 0.8901961, b: 0.7058824, a: 1}
+    horizonFalloff: 4
     sunGlow: {r: 1, g: 0.74509805, b: 0.4392157, a: 1}
     cloudColor: {r: 1, g: 0.9647059, b: 0.9098039, a: 1}
     cloudCover: 0.42
     hillColor: {r: 0.49803922, g: 0.6392157, b: 0.6039216, a: 1}
-    fogColor: {r: 0.9019608, g: 0.84705883, b: 0.7058824, a: 1}
-    fogDensity: 0.0032
+    fogColor: {r: 0.8509804, g: 0.8235294, b: 0.7058824, a: 1}
+    fogDensity: 0.0022
     exposureEv: 0.05
     contrast: 14
     saturation: 8
@@ -114,23 +118,24 @@ MonoBehaviour:
     vignette: 0.2
     floodlights: 0
   - time01: 0.86
-    sunElevationDeg: 14
+    sunElevationDeg: 16
     sunAzimuthDeg: 258
     sunColor: {r: 1, g: 0.78431374, b: 0.57254905, a: 1}
-    sunIntensity: 2.8
-    shadowStrength: 0.9
-    ambientSky: {r: 0.6627451, g: 0.7529412, b: 0.85490197, a: 1}
-    ambientEquator: {r: 0.7137255, g: 0.7137255, b: 0.65882355, a: 1}
+    sunIntensity: 2.2
+    shadowStrength: 0.8
+    ambientSky: {r: 0.7372549, g: 0.7137255, b: 0.68235296, a: 1}
+    ambientEquator: {r: 0.7372549, g: 0.6901961, b: 0.627451, a: 1}
     ambientGround: {r: 0.38431373, g: 0.4392157, b: 0.29803923, a: 1}
     skyBrightness: 1.45
     skyTop: {r: 0.29803923, g: 0.57254905, b: 0.84705883, a: 1}
     skyHorizon: {r: 1, g: 0.8156863, b: 0.57254905, a: 1}
+    horizonFalloff: 4
     sunGlow: {r: 1, g: 0.63529414, b: 0.3137255, a: 1}
     cloudColor: {r: 1, g: 0.9647059, b: 0.9098039, a: 1}
     cloudCover: 0.42
     hillColor: {r: 0.49803922, g: 0.6392157, b: 0.6039216, a: 1}
     fogColor: {r: 0.9098039, g: 0.7607843, b: 0.57254905, a: 1}
-    fogDensity: 0.0032
+    fogDensity: 0.0024
     exposureEv: 0.05
     contrast: 14
     saturation: 8
@@ -139,54 +144,56 @@ MonoBehaviour:
     vignette: 0.2
     floodlights: 0
   - time01: 0.93
-    sunElevationDeg: 8
+    sunElevationDeg: 12
     sunAzimuthDeg: 266
-    sunColor: {r: 1, g: 0.6039216, b: 0.39215687, a: 1}
-    sunIntensity: 1.1
-    shadowStrength: 0.75
-    ambientSky: {r: 0.4862745, g: 0.5647059, b: 0.72156864, a: 1}
-    ambientEquator: {r: 0.54901963, g: 0.53333336, b: 0.5647059, a: 1}
-    ambientGround: {r: 0.2901961, g: 0.32156864, b: 0.2509804, a: 1}
-    skyBrightness: 0.85
-    skyTop: {r: 0.18039216, g: 0.32156864, b: 0.5647059, a: 1}
-    skyHorizon: {r: 0.9411765, g: 0.6039216, b: 0.41568628, a: 1}
-    sunGlow: {r: 1, g: 0.47843137, b: 0.23529412, a: 1}
-    cloudColor: {r: 0.8784314, g: 0.627451, b: 0.5647059, a: 1}
+    sunColor: {r: 1, g: 0.76862746, b: 0.6039216, a: 1}
+    sunIntensity: 0.65
+    shadowStrength: 0.45
+    ambientSky: {r: 0.7137255, g: 0.68235296, b: 0.6509804, a: 1}
+    ambientEquator: {r: 0.65882355, g: 0.61960787, b: 0.59607846, a: 1}
+    ambientGround: {r: 0.36078432, g: 0.36862746, b: 0.2901961, a: 1}
+    skyBrightness: 1.05
+    skyTop: {r: 0.24313726, g: 0.44705883, b: 0.6745098, a: 1}
+    skyHorizon: {r: 1, g: 0.6901961, b: 0.4862745, a: 1}
+    horizonFalloff: 6.5
+    sunGlow: {r: 1, g: 0.5803922, b: 0.3137255, a: 1}
+    cloudColor: {r: 0.9647059, g: 0.72156864, b: 0.627451, a: 1}
     cloudCover: 0.45
-    hillColor: {r: 0.2901961, g: 0.3529412, b: 0.42352942, a: 1}
-    fogColor: {r: 0.7529412, g: 0.5568628, b: 0.4862745, a: 1}
-    fogDensity: 0.004
-    exposureEv: 0.05
-    contrast: 12
+    hillColor: {r: 0.43137255, g: 0.4862745, b: 0.5254902, a: 1}
+    fogColor: {r: 0.84705883, g: 0.65882355, b: 0.54901963, a: 1}
+    fogDensity: 0.0026
+    exposureEv: 0.25
+    contrast: 10
     saturation: 6
     temperature: 2
-    bloomIntensity: 0.45
-    vignette: 0.24
+    bloomIntensity: 0.4
+    vignette: 0.18
     floodlights: 0.85
   - time01: 1
-    sunElevationDeg: 5
+    sunElevationDeg: 11
     sunAzimuthDeg: 270
-    sunColor: {r: 0.78431374, g: 0.47058824, b: 0.3764706, a: 1}
-    sunIntensity: 0.35
-    shadowStrength: 0.6
-    ambientSky: {r: 0.41568628, g: 0.5019608, b: 0.6745098, a: 1}
-    ambientEquator: {r: 0.42352942, g: 0.45490196, b: 0.53333336, a: 1}
-    ambientGround: {r: 0.23529412, g: 0.27450982, b: 0.23529412, a: 1}
-    skyBrightness: 0.42
-    skyTop: {r: 0.10980392, g: 0.20392157, b: 0.40784314, a: 1}
-    skyHorizon: {r: 0.65882355, g: 0.40784314, b: 0.4862745, a: 1}
-    sunGlow: {r: 0.8156863, g: 0.3529412, b: 0.2509804, a: 1}
-    cloudColor: {r: 0.54901963, g: 0.47843137, b: 0.5803922, a: 1}
+    sunColor: {r: 1, g: 0.72156864, b: 0.5647059, a: 1}
+    sunIntensity: 0.15
+    shadowStrength: 0.35
+    ambientSky: {r: 0.6431373, g: 0.65882355, b: 0.6745098, a: 1}
+    ambientEquator: {r: 0.5803922, g: 0.5568628, b: 0.54901963, a: 1}
+    ambientGround: {r: 0.3372549, g: 0.3529412, b: 0.2901961, a: 1}
+    skyBrightness: 0.95
+    skyTop: {r: 0.20784314, g: 0.3882353, b: 0.6039216, a: 1}
+    skyHorizon: {r: 1, g: 0.69803923, b: 0.5254902, a: 1}
+    horizonFalloff: 9
+    sunGlow: {r: 1, g: 0.5568628, b: 0.3137255, a: 1}
+    cloudColor: {r: 0.8784314, g: 0.6745098, b: 0.6117647, a: 1}
     cloudCover: 0.45
-    hillColor: {r: 0.2, g: 0.25882354, b: 0.36078432, a: 1}
-    fogColor: {r: 0.42352942, g: 0.39215687, b: 0.5019608, a: 1}
-    fogDensity: 0.0045
-    exposureEv: 0.1
-    contrast: 10
+    hillColor: {r: 0.3529412, g: 0.43137255, b: 0.47058824, a: 1}
+    fogColor: {r: 0.7058824, g: 0.5803922, b: 0.5411765, a: 1}
+    fogDensity: 0.0026
+    exposureEv: 0.4
+    contrast: 6
     saturation: 4
-    temperature: -3
-    bloomIntensity: 0.55
-    vignette: 0.28
+    temperature: 2
+    bloomIntensity: 0.4
+    vignette: 0.18
     floodlights: 1
   bloomThreshold: 1.05
   bloomScatter: 0.62

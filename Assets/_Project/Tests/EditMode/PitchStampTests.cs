@@ -25,9 +25,10 @@ namespace Greenkeeper.Tests
         [SetUp]
         public void SetUp()
         {
-            _rt = new RenderTexture(RtSize, RtSize, 0, RenderTextureFormat.ARGB32);
+            _rt = new RenderTexture(RtSize, RtSize, 0, RenderTextureFormat.ARGBHalf,
+                RenderTextureReadWrite.Linear); // like the real pitch RTs: an sRGB target hides value conversions
             _rt.Create();
-            _readback = new Texture2D(RtSize, RtSize, TextureFormat.RGBA32, false);
+            _readback = new Texture2D(RtSize, RtSize, TextureFormat.RGBAHalf, false, true);
             Shader shader = Shader.Find("Greenkeeper/PitchBrush");
             Assert.That(shader, Is.Not.Null, "Greenkeeper/PitchBrush shader not found.");
             _material = new Material(shader);
@@ -210,6 +211,25 @@ namespace Greenkeeper.Tests
             {
                 Object.DestroyImmediate(minMaterial);
             }
+        }
+
+        [Test]
+        public void StampValue_IsWrittenRaw_WithoutColourConversion()
+        {
+            // Regression (M.10a): 25 mm of 60 mm and a -X mow direction must
+            // arrive as they are; a gamma conversion wrote 0.145 and -0.077.
+            ExecuteStamp(new StampRequest
+            {
+                Target = PitchRenderTarget.Pattern,
+                WorldPosition = Vector3.zero,
+                WorldRadius = 8f,
+                Value = new Color(25f / 60f, -1f, 0f, 1f),
+                Hardness = 1f
+            });
+
+            Color value = _readback.GetPixel(32, 32);
+            Assert.That(value.r, Is.EqualTo(25f / 60f).Within(0.002f));
+            Assert.That(value.g, Is.EqualTo(-1f).Within(0.002f));
         }
 
         [Test]

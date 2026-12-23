@@ -84,58 +84,83 @@ namespace Greenkeeper.EditorTools
         }
 
         /// <summary>
-        /// Warm golden morning and late afternoon, clear saturated noon, dusk
-        /// that turns dark while the floodlights and a cool fill keep the
-        /// pitch readable. The dusk warning starts at 0.875 (60 of 480 s).
+        /// Warm golden morning and late afternoon, clear saturated noon, a
+        /// sunset that turns dark while a neutral fill (the floodlights) keeps
+        /// lines, stripes and tools readable to the last second. The late
+        /// ambient is warm-neutral on purpose: a blue one turns every shadow on
+        /// grass teal. The dusk warning starts at 0.875 (60 of 480 s).
         /// </summary>
         private static void StadiumDay(LookProfileSO p)
         {
             LookKey morning = new LookKey
             {
-                time01 = 0f, sunElevationDeg = 21f, sunAzimuthDeg = 112f, sunColor = C("#FFDDB6"), sunIntensity = 2.65f, shadowStrength = 0.9f,
-                ambientSky = C("#A9C0DA"), ambientEquator = C("#B6B6A8"), ambientGround = C("#62704C"),
-                skyBrightness = 1.45f, skyTop = C("#4C92D8"), skyHorizon = C("#FFE3B4"), sunGlow = C("#FFBE70"), cloudColor = C("#FFF6E8"), cloudCover = 0.42f,
-                hillColor = C("#7FA39A"), fogColor = C("#E6D8B4"), fogDensity = 0.0032f,
-                exposureEv = 0.05f, contrast = 14f, saturation = 8f, temperature = 3f, bloomIntensity = 0.38f, vignette = 0.2f
+                time01 = 0f, sunElevationDeg = 21f, sunAzimuthDeg = 112f, sunColor = C("#FFDDB6"),
+                sunIntensity = 2.65f, shadowStrength = 0.9f, ambientSky = C("#B0BECC"), ambientEquator = C("#B6B6A8"),
+                ambientGround = C("#62704C"), skyBrightness = 1.45f, skyTop = C("#4C92D8"), skyHorizon = C("#FFE3B4"),
+                horizonFalloff = 4f, sunGlow = C("#FFBE70"), cloudColor = C("#FFF6E8"), cloudCover = 0.42f,
+                hillColor = C("#7FA39A"), fogColor = C("#D9D2B4"), fogDensity = 0.0022f, exposureEv = 0.05f,
+                contrast = 14f, saturation = 8f, temperature = 3f, bloomIntensity = 0.38f,
+                vignette = 0.2f, floodlights = 0f,
             };
             LookKey noon = new LookKey
             {
-                time01 = 0.44f, sunElevationDeg = 50f, sunAzimuthDeg = 165f, sunColor = C("#FFF0D6"), sunIntensity = 1.95f, shadowStrength = 0.95f,
-                ambientSky = C("#93B4DC"), ambientEquator = C("#A2AEAC"), ambientGround = C("#4C5F40"),
-                skyBrightness = 1.3f, skyTop = C("#2C74CC"), skyHorizon = C("#BFDCF0"), sunGlow = C("#FFF0D0"), cloudColor = C("#FFFFFF"), cloudCover = 0.36f,
-                hillColor = C("#4F7A72"), fogColor = C("#C2DAE8"), fogDensity = 0.0022f,
-                exposureEv = -0.05f, contrast = 20f, saturation = 8f, temperature = 0f, bloomIntensity = 0.2f, vignette = 0.16f
+                time01 = 0.44f, sunElevationDeg = 50f, sunAzimuthDeg = 165f, sunColor = C("#FFF0D6"),
+                sunIntensity = 1.95f, shadowStrength = 0.95f, ambientSky = C("#A8B6C4"), ambientEquator = C("#AAB2AE"),
+                ambientGround = C("#4C5F40"), skyBrightness = 1.3f, skyTop = C("#2C74CC"), skyHorizon = C("#BFDCF0"),
+                horizonFalloff = 4f, sunGlow = C("#FFF0D0"), cloudColor = C("#FFFFFF"), cloudCover = 0.36f,
+                hillColor = C("#4F7A72"), fogColor = C("#C2DAE8"), fogDensity = 0.0022f, exposureEv = -0.2f,
+                contrast = 12f, saturation = 8f, temperature = 0f, bloomIntensity = 0.2f,
+                vignette = 0.16f, floodlights = 0f,
             };
-            LookKey noonEnd = noon;
-            noonEnd.time01 = 0.56f;
-            noonEnd.sunAzimuthDeg = 195f;
-            LookKey afternoon = morning;
-            afternoon.time01 = 0.76f;
-            afternoon.sunElevationDeg = 25f;
-            afternoon.sunAzimuthDeg = 244f;
-            LookKey golden = afternoon;
-            golden.time01 = 0.86f;
-            golden.sunElevationDeg = 14f;
-            golden.sunAzimuthDeg = 258f;
-            golden.sunColor = C("#FFC892");
-            golden.skyHorizon = C("#FFD092");
-            golden.fogColor = C("#E8C292");
-            golden.sunGlow = C("#FFA250");
+            LookKey noonEnd = new LookKey
+            {
+                time01 = 0.56f, sunElevationDeg = 50f, sunAzimuthDeg = 195f, sunColor = C("#FFF0D6"),
+                sunIntensity = 1.95f, shadowStrength = 0.95f, ambientSky = C("#A8B6C4"), ambientEquator = C("#AAB2AE"),
+                ambientGround = C("#4C5F40"), skyBrightness = 1.3f, skyTop = C("#2C74CC"), skyHorizon = C("#BFDCF0"),
+                horizonFalloff = 4f, sunGlow = C("#FFF0D0"), cloudColor = C("#FFFFFF"), cloudCover = 0.36f,
+                hillColor = C("#4F7A72"), fogColor = C("#C2DAE8"), fogDensity = 0.0022f, exposureEv = -0.2f,
+                contrast = 12f, saturation = 8f, temperature = 0f, bloomIntensity = 0.2f,
+                vignette = 0.16f, floodlights = 0f,
+            };
+            LookKey afternoon = new LookKey
+            {
+                time01 = 0.76f, sunElevationDeg = 25f, sunAzimuthDeg = 244f, sunColor = C("#FFDDB6"),
+                sunIntensity = 2.65f, shadowStrength = 0.9f, ambientSky = C("#BAB9B4"), ambientEquator = C("#B6B6A8"),
+                ambientGround = C("#62704C"), skyBrightness = 1.45f, skyTop = C("#4C92D8"), skyHorizon = C("#FFE3B4"),
+                horizonFalloff = 4f, sunGlow = C("#FFBE70"), cloudColor = C("#FFF6E8"), cloudCover = 0.42f,
+                hillColor = C("#7FA39A"), fogColor = C("#D9D2B4"), fogDensity = 0.0022f, exposureEv = 0.05f,
+                contrast = 14f, saturation = 8f, temperature = 3f, bloomIntensity = 0.38f,
+                vignette = 0.2f, floodlights = 0f,
+            };
+            LookKey golden = new LookKey
+            {
+                time01 = 0.86f, sunElevationDeg = 16f, sunAzimuthDeg = 258f, sunColor = C("#FFC892"),
+                sunIntensity = 2.2f, shadowStrength = 0.8f, ambientSky = C("#BCB6AE"), ambientEquator = C("#BCB0A0"),
+                ambientGround = C("#62704C"), skyBrightness = 1.45f, skyTop = C("#4C92D8"), skyHorizon = C("#FFD092"),
+                horizonFalloff = 4f, sunGlow = C("#FFA250"), cloudColor = C("#FFF6E8"), cloudCover = 0.42f,
+                hillColor = C("#7FA39A"), fogColor = C("#E8C292"), fogDensity = 0.0024f, exposureEv = 0.05f,
+                contrast = 14f, saturation = 8f, temperature = 3f, bloomIntensity = 0.38f,
+                vignette = 0.2f, floodlights = 0f,
+            };
             LookKey dusk = new LookKey
             {
-                time01 = 0.93f, sunElevationDeg = 8f, sunAzimuthDeg = 266f, sunColor = C("#FF9A64"), sunIntensity = 1.1f, shadowStrength = 0.75f,
-                ambientSky = C("#7C90B8"), ambientEquator = C("#8C8890"), ambientGround = C("#4A5240"),
-                skyBrightness = 0.85f, skyTop = C("#2E5290"), skyHorizon = C("#F09A6A"), sunGlow = C("#FF7A3C"), cloudColor = C("#E0A090"), cloudCover = 0.45f,
-                hillColor = C("#4A5A6C"), fogColor = C("#C08E7C"), fogDensity = 0.004f,
-                exposureEv = 0.05f, contrast = 12f, saturation = 6f, temperature = 2f, bloomIntensity = 0.45f, vignette = 0.24f, floodlights = 0.85f
+                time01 = 0.93f, sunElevationDeg = 12f, sunAzimuthDeg = 266f, sunColor = C("#FFC49A"),
+                sunIntensity = 0.65f, shadowStrength = 0.45f, ambientSky = C("#B6AEA6"), ambientEquator = C("#A89E98"),
+                ambientGround = C("#5C5E4A"), skyBrightness = 1.05f, skyTop = C("#3E72AC"), skyHorizon = C("#FFB07C"),
+                horizonFalloff = 6.5f, sunGlow = C("#FF9450"), cloudColor = C("#F6B8A0"), cloudCover = 0.45f,
+                hillColor = C("#6E7C86"), fogColor = C("#D8A88C"), fogDensity = 0.0026f, exposureEv = 0.25f,
+                contrast = 10f, saturation = 6f, temperature = 2f, bloomIntensity = 0.4f,
+                vignette = 0.18f, floodlights = 0.85f,
             };
             LookKey night = new LookKey
             {
-                time01 = 1f, sunElevationDeg = 5f, sunAzimuthDeg = 270f, sunColor = C("#C87860"), sunIntensity = 0.35f, shadowStrength = 0.6f,
-                ambientSky = C("#6A80AC"), ambientEquator = C("#6C7488"), ambientGround = C("#3C463C"),
-                skyBrightness = 0.42f, skyTop = C("#1C3468"), skyHorizon = C("#A8687C"), sunGlow = C("#D05A40"), cloudColor = C("#8C7A94"), cloudCover = 0.45f,
-                hillColor = C("#33425C"), fogColor = C("#6C6480"), fogDensity = 0.0045f,
-                exposureEv = 0.1f, contrast = 10f, saturation = 4f, temperature = -3f, bloomIntensity = 0.55f, vignette = 0.28f, floodlights = 1f
+                time01 = 1f, sunElevationDeg = 11f, sunAzimuthDeg = 270f, sunColor = C("#FFB890"),
+                sunIntensity = 0.15f, shadowStrength = 0.35f, ambientSky = C("#A4A8AC"), ambientEquator = C("#948E8C"),
+                ambientGround = C("#565A4A"), skyBrightness = 0.95f, skyTop = C("#35639A"), skyHorizon = C("#FFB286"),
+                horizonFalloff = 9f, sunGlow = C("#FF8E50"), cloudColor = C("#E0AC9C"), cloudCover = 0.45f,
+                hillColor = C("#5A6E78"), fogColor = C("#B4948A"), fogDensity = 0.0026f, exposureEv = 0.4f,
+                contrast = 6f, saturation = 4f, temperature = 2f, bloomIntensity = 0.4f,
+                vignette = 0.18f, floodlights = 1f,
             };
             p.keys = new[] { morning, noon, noonEnd, afternoon, golden, dusk, night };
         }

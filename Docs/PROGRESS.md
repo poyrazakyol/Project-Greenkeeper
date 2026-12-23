@@ -129,8 +129,14 @@ Faz 0 sorusu "Biçmek keyifli mi?" → **evet.** MVP'ye geçiş Poyraz onayıyla
 - [x] M.9-UI — arayüz dili (tema, fontlar, kâğıt belgeler, menüler, not bildirimleri, HUD) ✅ 2026-12-24 — uygulandı 2026-12-22 (480/480, CLI play turu geçti: Editor + 1280×720, Boot → Devam Et); Poyraz editör turu geçti, main'e birleşti
 - [ ] M.10 — MVP cilası (TDD §12 M.9'un yerine, TDD metni değişmedi; 24 Aralık – 4 Ocak)
   - [ ] M.10a — görünüm: ışık + gün döngüsü, çim, materyaller, post-processing, saha zemini, kompozisyon (24–26 Aralık)
-    - [x] A adımı: üç görünüm denemesi (`Look_WarmMorning`, `Look_Broadcast`, `Look_Soft`), yeni çim ışığı, gökyüzü, post ve K1/K2 çevre setleri (yerleşim `StadiumDefinitionSO`'dan). Debug: F7 paneli, Home = K1/K2, PgUp/PgDn = görünüm. Görünüm seçimi Poyraz'da.
-    - [ ] Pay şeridine görünür zemin (IDEAS 2026-12-21)
+    - [x] A adımı: üç görünüm denemesi (`Look_WarmMorning`, `Look_Broadcast`, `Look_Soft`), yeni çim ışığı, gökyüzü, post ve K1/K2 çevre setleri (yerleşim `StadiumDefinitionSO`'dan). Poyraz seçimi: 1 ve 2'nin karışımı.
+    - [x] B gün döngüsü (2026-12-24): seçilen karışım tek profilde, `Look_Stadium` (sabah/ikindi "Sıcak sabah", öğle "Yayın", gün batımı); `LookController` `OnDayStatus`'u izler. Deneme profilleri silindi.
+    - [x] C çim (2026-12-24, Poyraz onayladı): zemine çim dokusu (`T_GrassDetail_Data`), kök rengi zeminle bir, alet altına güneşten bağımsız temas gölgesi. `VisualOptions` (gölge, çim yoğunluğu, SSAO, bloom, vignette) M.10c için tek noktadan.
+    - [x] D saha: mat pay şeridi ve basılmış toprak (IDEAS 2026-12-21), kırık kenarlı divot, çevresiyle aynı tondan taze yama.
+    - [x] E–F: öğle kontrastı/pozu düşürüldü (makine siyahları açıldı), ince kale ağı ve tel çit, pano dokusunda mip/anizotropi, ağaçlarda boy–en–ton farkı.
+    - [x] **Hata (F0.3'ten beri):** fırça damgası değeri `SetColor` ile gidiyordu, Unity gamma→lineer çeviriyordu: 25 mm kesim GPU'ya 8,7 mm, −1 yön −0,08 yazılıyordu; ertesi sabah CPU'dan yeniden yüklenince çim görünüşü sıçrıyordu. `SetVector` ile düzeldi (yalnız görsel; puan CPU'dan). Test hedefi sRGB olduğu için gizlenmişti; hedef oyundaki formata çevrildi. Kayıt formatı aynı; düzeltmeden önceki gün içi kayıtta biçilmiş alan bir sonraki sabaha / yeniden biçmeye kadar farklı görünür.
+    - [ ] Poyraz editör turu
+    - Debug F7: PgUp/PgDn ışık saati, End = oyun saatine dön, Home = K1/K2, Num1–5 = gölge, çim, SSAO, bloom, vignette.
   - [ ] M.10b — kontroller, geri bildirim ve iş efektleri (27–28 Aralık)
   - [ ] M.10c — ayarlar (29 Aralık)
   - [ ] M.10d — ilerleme (30 Aralık – 1 Ocak)

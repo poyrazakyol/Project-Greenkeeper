@@ -24,6 +24,12 @@ namespace Greenkeeper.Gameplay
         [Tooltip("Lamp material on the pole; the runtime swaps in one glowing instance.")]
         public Material floodlightGlass;
 
+        [Tooltip("Multiplies the tree materials; the placement variant picks one.")]
+        public Color[] treeTints =
+        {
+            Color.white, new Color(0.80f, 0.88f, 0.80f), new Color(1.02f, 0.96f, 0.82f), new Color(0.70f, 0.80f, 0.90f), new Color(0.94f, 1.00f, 0.88f)
+        };
+
         [Header("Ad boards (one mesh per ad; the placement variant picks one)")]
         public Mesh[] adBoardMeshes;
 

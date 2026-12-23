@@ -19,10 +19,12 @@ namespace Greenkeeper.Gameplay
         [SerializeField] private StadiumDefinitionSO _stadium;
         [SerializeField] private StadiumEnvironmentSO _environment;
 
+        private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         private static readonly int EmissionColorId = Shader.PropertyToID("_EmissionColor");
         private static readonly Color LampColor = new Color(1f, 0.95f, 0.84f);
 
         private Material _lamp;
+        private readonly Dictionary<(Material, int), Material> _treeMaterials = new Dictionary<(Material, int), Material>();
         private readonly Dictionary<int, GameObject> _tierRoots = new Dictionary<int, GameObject>();
 
         public int CurrentTier { get; private set; }
@@ -94,11 +96,45 @@ namespace Greenkeeper.Gameplay
             renderer.sharedMaterials = materials;
         }
 
+        /// <summary>Shared tinted copies (not property blocks), so trees stay SRP-batched.</summary>
+        private void TintTree(GameObject tree, int variant)
+        {
+            if (_environment.treeTints == null || _environment.treeTints.Length == 0)
+            {
+                return;
+            }
+            // Neighbours differ: 2 is coprime to the five default tints.
+            int tint = variant * 2 % _environment.treeTints.Length;
+            foreach (MeshRenderer renderer in tree.GetComponentsInChildren<MeshRenderer>())
+            {
+                Material[] materials = renderer.sharedMaterials;
+                for (int i = 0; i < materials.Length; i++)
+                {
+                    if (materials[i] == null || !materials[i].HasProperty(BaseColorId))
+                    {
+                        continue;
+                    }
+                    if (!_treeMaterials.TryGetValue((materials[i], tint), out Material tinted))
+                    {
+                        tinted = new Material(materials[i]);
+                        tinted.SetColor(BaseColorId, materials[i].GetColor(BaseColorId) * _environment.treeTints[tint]);
+                        _treeMaterials.Add((materials[i], tint), tinted);
+                    }
+                    materials[i] = tinted;
+                }
+                renderer.sharedMaterials = materials;
+            }
+        }
+
         private void OnDestroy()
         {
             if (_lamp != null)
             {
                 Destroy(_lamp);
+            }
+            foreach (Material material in _treeMaterials.Values)
+            {
+                Destroy(material);
             }
         }
 
@@ -118,6 +154,10 @@ namespace Greenkeeper.Gameplay
                 if (prop.Kind == StadiumPropKind.FloodlightPole)
                 {
                     UseLampMaterial(instance);
+                }
+                if (prop.Kind == StadiumPropKind.Tree)
+                {
+                    TintTree(instance, prop.Variant);
                 }
                 if (prop.Kind == StadiumPropKind.AdBoard && _environment.adBoardMeshes != null
                     && _environment.adBoardMeshes.Length > 0)

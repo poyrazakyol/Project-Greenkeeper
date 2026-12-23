@@ -22,6 +22,8 @@ namespace Greenkeeper.Tools
         [Header("Mowing")]
         [Tooltip("Cut swath width in meters (capsule sweep diameter).")]
         public float mowWidthM = 0.5f;
+        [Tooltip("Extra radius of the GPU stamps only (m). Neighbouring passes overlap in the picture, so no faint seam stays between them; the cut itself (CPU grid) is not affected.")]
+        [Min(0f)] public float visualStampRimM = 0.06f;
         [Tooltip("Cut center distance in front of the player (push mower deck offset).")]
         public float mowForwardOffsetM = 0.7f;
         [Tooltip("Cut height steps in mm. Includes the scalping zone (<15 mm) on purpose — wrong settings must be reachable (GDD §3.1.1).")]

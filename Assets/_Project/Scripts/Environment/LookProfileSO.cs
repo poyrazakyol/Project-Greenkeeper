@@ -28,6 +28,8 @@ namespace Greenkeeper.Gameplay
         [Range(0f, 3f)] public float skyBrightness;
         public Color skyTop;
         public Color skyHorizon;
+        [Tooltip("How fast the horizon colour gives way to the top colour. Higher = a lower, tighter band; at sunset this keeps orange from mixing into the blue as purple.")]
+        [Range(1f, 16f)] public float horizonFalloff;
         [Tooltip("Halo around the sun.")]
         public Color sunGlow;
         public Color cloudColor;
@@ -68,6 +70,7 @@ namespace Greenkeeper.Gameplay
                 skyBrightness = Mathf.Lerp(a.skyBrightness, b.skyBrightness, t),
                 skyTop = Color.Lerp(a.skyTop, b.skyTop, t),
                 skyHorizon = Color.Lerp(a.skyHorizon, b.skyHorizon, t),
+                horizonFalloff = Mathf.Lerp(a.horizonFalloff, b.horizonFalloff, t),
                 sunGlow = Color.Lerp(a.sunGlow, b.sunGlow, t),
                 cloudColor = Color.Lerp(a.cloudColor, b.cloudColor, t),
                 cloudCover = Mathf.Lerp(a.cloudCover, b.cloudCover, t),

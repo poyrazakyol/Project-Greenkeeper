@@ -217,11 +217,11 @@ namespace Greenkeeper.Tools
                 _basketFillL + totalCutMm * cellAreaM2 * Definition.clippingsLPerM2PerMm);
 
             // GPU layer, same stroke (TDD §3.1 dual write, no readback).
-            EmitStamps(ctx, from, to, radius, moveDir);
+            EmitStamps(ctx, from, to, radius, radius + Definition.visualStampRimM, moveDir);
             return totalCutMm;
         }
 
-        private void EmitStamps(in ToolContext ctx, Vector3 from, Vector3 to, float radius, Vector2 moveDir)
+        private void EmitStamps(in ToolContext ctx, Vector3 from, Vector3 to, float radius, float stampRadius, Vector2 moveDir)
         {
             float heightNorm = CurrentCutHeightMm / GrassStateEncoding.MaxGrassHeightMm;
             float segmentLength = Vector3.Distance(from, to);
@@ -240,7 +240,7 @@ namespace Greenkeeper.Tools
                 {
                     Target = PitchRenderTarget.GrassState,
                     WorldPosition = position,
-                    WorldRadius = radius,
+                    WorldRadius = stampRadius,
                     Value = new Color(heightNorm, 1f, 1f, 1f),
                     Hardness = 0.9f,
                     Mask = ColorWriteMask.Red,
@@ -253,7 +253,7 @@ namespace Greenkeeper.Tools
                 {
                     Target = PitchRenderTarget.Pattern,
                     WorldPosition = position,
-                    WorldRadius = radius,
+                    WorldRadius = stampRadius,
                     Value = new Color(moveDir.x, moveDir.y, 0f, 1f),
                     Hardness = 0.8f,
                     Mask = ColorWriteMask.Red | ColorWriteMask.Green,

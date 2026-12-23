@@ -9,6 +9,15 @@ half4 _GrassTipTint;
 half4 _GrassRootTint;
 // x: tone variation, y: translucency, z: diffuse wrap, w: ground detail
 half4 _GrassLightParams;
+half4 _GrassMownTint;
+float4 _GrassMownParams; // x: full height01, y: zero height01, z: blade height curve
+
+// 1 on mown turf, 0 on tall grass.
+half GkMown(half height01)
+{
+    return 1.0 - smoothstep(_GrassMownParams.x, _GrassMownParams.y, height01);
+}
+
 // Top-down blade texture (GrassTextureBuilder). RG: normal XZ, B: brightness
 // around 0.5, so the mips fade to neutral and the far field keeps its colour.
 TEXTURE2D(_GrassDetailTex);

@@ -22,6 +22,12 @@ MonoBehaviour:
   stand: {fileID: 3152993410959520848, guid: c762af825c559984c82cdcfb111c187b, type: 3}
   tree: {fileID: 7973546311714903287, guid: 439e7c47d0604f74da7195b6dfeff99f, type: 3}
   floodlightGlass: {fileID: 2100000, guid: a19b696b3b728fe46a568b32a90d16b7, type: 2}
+  treeTints:
+  - {r: 1, g: 1, b: 1, a: 1}
+  - {r: 0.8, g: 0.88, b: 0.8, a: 1}
+  - {r: 1.02, g: 0.96, b: 0.82, a: 1}
+  - {r: 0.7, g: 0.8, b: 0.9, a: 1}
+  - {r: 0.94, g: 1, b: 0.88, a: 1}
   adBoardMeshes:
   - {fileID: 4300000, guid: cecdfbdd267554c468cc5e8d10aeefaa, type: 2}
   - {fileID: 4300000, guid: 5415ce1db2c428045a59eefb6569abdc, type: 2}

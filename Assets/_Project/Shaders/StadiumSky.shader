@@ -8,6 +8,7 @@ Shader "Greenkeeper/StadiumSky"
         _SkyBrightness ("Brightness", Float) = 1
         _SkyTop ("Sky Top", Color) = (0.22, 0.45, 0.80, 1)
         _SkyHorizon ("Sky Horizon", Color) = (0.80, 0.85, 0.88, 1)
+        _HorizonFalloff ("Horizon Falloff", Range(1, 16)) = 4
         _SunGlow ("Sun Glow", Color) = (1, 0.8, 0.55, 1)
         _CloudColor ("Cloud", Color) = (1, 0.97, 0.93, 1)
         _CloudCover ("Cloud Cover", Range(0, 1)) = 0.4
@@ -34,6 +35,7 @@ Shader "Greenkeeper/StadiumSky"
             half4 _SkyTop;
             half4 _SkyHorizon;
             half4 _SunGlow;
+            half _HorizonFalloff;
             half4 _CloudColor;
             half _CloudCover;
             half4 _HillColor;
@@ -67,7 +69,7 @@ Shader "Greenkeeper/StadiumSky"
                 float3 sunDir = _MainLightPosition.xyz;
                 float up = saturate(dir.y);
 
-                half3 color = lerp(_SkyHorizon.rgb, _SkyTop.rgb, 1.0 - pow(1.0 - up, 4.0));
+                half3 color = lerp(_SkyHorizon.rgb, _SkyTop.rgb, 1.0 - pow(1.0 - up, _HorizonFalloff));
                 half toSun = saturate(dot(dir, sunDir));
                 color += _SunGlow.rgb * (pow(toSun, 10.0) * 0.12 + pow(toSun, 80.0) * 0.5);
 

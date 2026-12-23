@@ -25,10 +25,11 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _VergeDryness: 0.3
-    - _Wear: 0.6
+    - _VergeBrightness: 0.72
+    - _VergeDryness: 0.38
+    - _Wear: 0.8
     m_Colors:
-    - _MeadowColor: {r: 0.23999995, g: 0.39999998, b: 0.12999997, a: 1}
-    - _SoilColor: {r: 0.41999996, g: 0.31999996, b: 0.20999995, a: 1}
+    - _MeadowColor: {r: 0.38, g: 0.47, b: 0.24, a: 1}
+    - _SoilColor: {r: 0.34, g: 0.265, b: 0.18, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

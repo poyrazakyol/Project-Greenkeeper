@@ -250,11 +250,28 @@ namespace Greenkeeper.EditorTools
             _flag = Lit("M_FlagOrange", new Color(0.91f, 0.47f, 0.16f), 0.15f, 0f);
             _lamp = Lit("M_FloodlightGlass", new Color(0.85f, 0.88f, 0.88f), 0.75f, 0f);
             _dark = Lit("M_DarkPlastic", new Color(0.16f, 0.17f, 0.17f), 0.35f, 0f);
-            _ads = Lit("M_AdBoards", Color.white, 0.3f, 0f);
+            _ads = Lit("M_AdBoards", new Color(0.76f, 0.76f, 0.76f), 0.12f, 0f);
+            EnsureAdAtlasImport();
             _ads.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(AdAtlasPath));
             // Repeat = 1 m on the UVs.
-            _net = Wire("M_GoalNet", new Color(0.90f, 0.90f, 0.87f, 0.55f), WireTexture("T_GoalNet_Albedo", 8, 0.10f, false));
-            _chain = Wire("M_ChainLink", new Color(0.62f, 0.65f, 0.64f), WireTexture("T_ChainLink_Albedo", 8, 0.13f, true));
+            _net = Wire("M_GoalNet", new Color(0.74f, 0.75f, 0.74f, 0.55f), WireTexture("T_GoalNet_Albedo", 8, 0.055f, false));
+            _chain = Wire("M_ChainLink", new Color(0.40f, 0.43f, 0.42f, 0.9f), WireTexture("T_ChainLink_Albedo", 8, 0.075f, true));
+        }
+
+        /// <summary>Boards are small on screen and seen at an angle: sharp mips, no block noise in the lettering.</summary>
+        private static void EnsureAdAtlasImport()
+        {
+            var importer = (TextureImporter)AssetImporter.GetAtPath(AdAtlasPath);
+            if (importer.anisoLevel == 16 && importer.mipmapFilter == TextureImporterMipFilter.KaiserFilter)
+            {
+                return;
+            }
+            importer.anisoLevel = 16;
+            importer.filterMode = FilterMode.Trilinear;
+            importer.mipmapFilter = TextureImporterMipFilter.KaiserFilter;
+            importer.mipMapBias = -0.5f;
+            importer.textureCompression = TextureImporterCompression.CompressedHQ;
+            importer.SaveAndReimport();
         }
 
         private static Material Lit(string name, Color color, float smoothness, float metallic)
@@ -276,6 +293,7 @@ namespace Greenkeeper.EditorTools
         {
             Material material = Lit(name, color, 0.2f, 0f);
             material.SetTexture("_BaseMap", texture);
+            material.SetColor("_BaseColor", color);
             // Blended, not clipped: the mips average the wire coverage, so the
             // mesh thins out with distance instead of closing into a wall.
             material.SetFloat("_Surface", 1f);

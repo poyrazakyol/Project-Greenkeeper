@@ -18,6 +18,7 @@ namespace Greenkeeper.Gameplay
     {
         private static readonly int SkyTopId = Shader.PropertyToID("_SkyTop");
         private static readonly int SkyHorizonId = Shader.PropertyToID("_SkyHorizon");
+        private static readonly int HorizonFalloffId = Shader.PropertyToID("_HorizonFalloff");
         private static readonly int SunGlowId = Shader.PropertyToID("_SunGlow");
         private static readonly int CloudColorId = Shader.PropertyToID("_CloudColor");
         private static readonly int CloudCoverId = Shader.PropertyToID("_CloudCover");
@@ -131,6 +132,7 @@ namespace Greenkeeper.Gameplay
             _sky.SetFloat(SkyBrightnessId, key.skyBrightness);
             _sky.SetColor(SkyTopId, key.skyTop);
             _sky.SetColor(SkyHorizonId, key.skyHorizon);
+            _sky.SetFloat(HorizonFalloffId, key.horizonFalloff);
             _sky.SetColor(SunGlowId, key.sunGlow);
             _sky.SetColor(CloudColorId, key.cloudColor);
             _sky.SetFloat(CloudCoverId, key.cloudCover);

@@ -77,6 +77,32 @@ namespace Greenkeeper.Tests
         }
 
         [Test]
+        public void VisualStampRim_WidensOnlyThePicture_NotTheCut()
+        {
+            float[] CutHeights(float rim)
+            {
+                FillGrass(45f);
+                _definition.visualStampRimM = rim;
+                _mower.OnUseReleased(ContextAt(Vector3.zero));
+                _mower.OnUseHeld(ContextAt(Vector3.zero), 0.1f);
+                _mower.OnUseHeld(ContextAt(new Vector3(0f, 0f, 1f)), 0.1f);
+                var heights = new float[_grid.CellCount];
+                for (int i = 0; i < heights.Length; i++)
+                {
+                    heights[i] = (float)_grid.Cells[i].GrassHeightMm;
+                }
+                return heights;
+            }
+
+            float[] plain = CutHeights(0f);
+            Assert.That(_stamps[0].WorldRadius, Is.EqualTo(0.25f).Within(1e-4f));
+            _stamps.Clear();
+            float[] wide = CutHeights(0.06f);
+            Assert.That(_stamps[0].WorldRadius, Is.EqualTo(0.31f).Within(1e-4f));
+            Assert.That(wide, Is.EqualTo(plain));
+        }
+
+        [Test]
         public void UseHeld_CutsCpuCellsAtDeckPosition()
         {
             _mower.OnUseHeld(ContextAt(Vector3.zero), 0.016f);

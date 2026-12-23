@@ -188,3 +188,32 @@ Diğer ağırlıklar projede yok. USS'te `text-transform` yok: dinamik metin `Tr
 Animasyon sürerken ilk Enter son hâle atlar, ikinci Enter kapatır; buton tıklaması hemen çalışır. Örtü varsayılan olarak **açıktır**; yalnız giriş sırasında kapanır. Bu sayede animasyon hiç çalışmasa da değerler okunur.
 
 **Teknik not:** Label'a çocuk eleman eklenmez. Çocuğu olan Label metnini ölçmez ve küçülür; örtü ve F halkası bu yüzden Label'ın kardeşidir (`UiLanguageTests.Uxml_NoLabelHasChildren`).
+
+---
+
+## 8. Işık ve renk (M.10a)
+
+Değerlerin kaynağı `Look_Stadium.asset` (ışık, gökyüzü, sis, renk ayarı) ve `GrassRender_Default.asset` (çim). Bu bölüm niyeti anlatır; sayı değişecekse asset'te değişir.
+
+**Gün**
+
+| Vakit | `Time01` | His | Işık |
+|---|---|---|---|
+| Sabah | 0 | Sıcak, taze | Alçak doğu güneşi, krem ufuk, uzun gölge |
+| Öğle | 0,44–0,56 | Net, yayın görüntüsü | Yüksek ve nötr güneş, mavi gök, kısa gölge |
+| İkindi | 0,76 | Sabahın eşi, karşı yönden | Sıcak batı güneşi |
+| Gün batımı | 0,86 → 0,93 | Uyarı: gün bitiyor | Güneş söner, ufuk turuncu-pembe, projektörler yanar |
+| Son an | 1 | Akşam, ama iş görülür | Yukarısı yumuşak lacivert, düz ve nötr dolgu ışığı |
+
+**Kurallar**
+1. **Önce okunurluk.** Beyaz çizgi, biçme şeridi ve alet günün her anında rahat seçilir. Sürüş açısında komşu şeritlerin parlaklık farkı %20'nin altına inmez.
+2. **Çim yeşildir.** Açık şerit limon sarısına, pay şeridi neona kaçmaz. Referans açık şerit: sabah `#A8C660`, öğle `#97C268`.
+3. **Biçilmiş çim uzun çimden açıktır.** Pay şeridi sahadan mat ve koyudur; göz sahada kalır.
+4. **Gölge renk değiştirmez.** İkindi ve akşam ortam ışığı mavi değil sıcak-nötrdür; mavi ortam çimdeki gölgeyi camgöbeği yapar.
+5. **Alet yere basar.** Her itilen aletin altında güneşten bağımsız temas gölgesi vardır (`ToolContactShadow`).
+6. **Yalnız projektör camı kendi ışığını verir.** Pano, ağ ve direkler sahneyle birlikte kararır.
+7. **Siyah ezilmez.** Koyu antrasit parçaların hacmi öğlen de görünür; kontrast bunu bozacak kadar açılmaz.
+8. **Post ölçülüdür.** Neutral tonemapping, hafif bloom ve vignette, SSAO. Arayüz etkilenmez. Her efekt `VisualOptions` üzerinden kapatılabilir.
+9. **Hasar topraktır.** Divotun kenarı kırık, içi kabarık toprak; yeni yama çevresiyle aynı yeşilin daha açığıdır, aralarından biraz toprak görünür.
+
+**Malzeme:** boyalı metal ve plastik smoothness 0,35–0,45; galvaniz 0,42 ve metallic 0,6; ahşap, beton, yaprak 0,08–0,18; lastik 0,1; pano 0,12.

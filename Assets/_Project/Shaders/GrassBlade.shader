@@ -158,7 +158,7 @@ Shader "Greenkeeper/GrassBlade"
                 // Mow direction (F0.6): zero where never mowed -> upright blade.
                 float2 bendDir = SAMPLE_TEXTURE2D_LOD(_PatternRt, sampler_PatternRt, pitchUv, 0).rg;
 
-                float bladeHeight = state.r * _BladeHeightAtMax * (1.0 + (hHeight * 2.0 - 1.0) * _HeightJitter);
+                float bladeHeight = pow(max(state.r, 0.0), _GrassMownParams.z) * _BladeHeightAtMax * (1.0 + (hHeight * 2.0 - 1.0) * _HeightJitter);
                 float bladeWidth = _BladeWidth * _WidthScale * (1.0 + (hWidth * 2.0 - 1.0) * _WidthJitter);
                 if (state.a > _DamageThreshold)
                 {
@@ -236,6 +236,7 @@ Shader "Greenkeeper/GrassBlade"
                 // Tall grass shades its own roots; short grass does not.
                 half rootShade = lerp(lerp(1.0, _RootDarken, smoothstep(0.5, 0.85, state.r)), 1.0, heightFrac);
                 albedo *= rootShade;
+                albedo *= lerp(1.0, _GrassMownTint.rgb, GkMown(state.r));
 
                 // Wet grass reads deeper and more saturated (luma-preserving
                 // push away from grey, on top of the darkening above).

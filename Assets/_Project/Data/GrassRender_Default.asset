@@ -20,7 +20,7 @@ MonoBehaviour:
   nearDensityPerM2: 500
   midDensityPerM2: 130
   midWidthScale: 2.2
-  bladeHeightAtMaxM: 0.09
+  bladeHeightAtMaxM: 0.107
   bladeWidthM: 0.008
   bladeHeightJitter: 0.2
   bladeWidthJitter: 0.25
@@ -33,6 +33,10 @@ MonoBehaviour:
   toneVariation: 0.12
   translucency: 0.45
   diffuseWrap: 0.25
+  mownTint: {x: 1.27, y: 1.05, z: 1.45}
+  mownTintFullMm: 32
+  mownTintZeroMm: 45
+  bladeHeightCurve: 2.2
   groundDetailTexture: {fileID: 2800000, guid: 60ce7a83d041b8449b7c35ea5f97f16b, type: 3}
   groundDetailTileM: 1.5
   groundDetail: 1.25
@@ -66,7 +70,7 @@ MonoBehaviour:
   bendNormalWeight: 0.6
   bladeSpecStrength: 0.5
   bladeSpecPower: 24
-  stripeAlbedoGain: 0.5
+  stripeAlbedoGain: 0.33
   groundStripeContrast: 0.8
   groundSpecStrength: 0.2
   groundSpecPower: 16

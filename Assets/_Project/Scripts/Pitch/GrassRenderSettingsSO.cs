@@ -21,15 +21,15 @@ namespace Greenkeeper.Pitch
         public float farEndM = 70f;
 
         [Header("Density (blades per m²)")]
-        public float nearDensityPerM2 = 250f;
-        public float midDensityPerM2 = 60f;
+        public float nearDensityPerM2 = 500f;
+        public float midDensityPerM2 = 130f;
         [Tooltip("Blade width multiplier reached at the mid band end; fewer blades stay visually dense.")]
         public float midWidthScale = 2.2f;
 
         [Header("Blade shape (meters)")]
         [Tooltip("World height of a blade when the RT height channel is at maximum (60 mm logical). Slight visual exaggeration over the logical value is intended.")]
-        public float bladeHeightAtMaxM = 0.09f;
-        public float bladeWidthM = 0.014f;
+        public float bladeHeightAtMaxM = 0.107f;
+        public float bladeWidthM = 0.008f;
         [Range(0f, 0.5f)] public float bladeHeightJitter = 0.2f;
         [Range(0f, 0.5f)] public float bladeWidthJitter = 0.25f;
 
@@ -43,21 +43,29 @@ namespace Greenkeeper.Pitch
 
         [Header("Light response (M.10a, shared by blades, pitch ground and surroundings)")]
         [Tooltip("Multiplies the grass colour at the blade tip (warm, bright).")]
-        public Vector3 tipTint = new Vector3(1.30f, 1.12f, 0.75f);
+        public Vector3 tipTint = new Vector3(0.56f, 0.80f, 0.54f);
         [Tooltip("Multiplies the grass colour at the blade root and on the ground under it.")]
-        public Vector3 rootTint = new Vector3(0.65f, 0.80f, 0.75f);
+        public Vector3 rootTint = new Vector3(0.44f, 0.64f, 0.46f);
         [Tooltip("Brightness/hue difference between patches and between single blades.")]
         [Range(0f, 0.5f)] public float toneVariation = 0.12f;
         [Tooltip("Glow of the tips when looking toward the sun.")]
         [Range(0f, 2f)] public float translucency = 0.9f;
         [Tooltip("How far the sunlight wraps around a blade. Higher = flatter light.")]
         [Range(0f, 1f)] public float diffuseWrap = 0.25f;
+        [Tooltip("Multiplies the colour of mown grass: short turf reads lighter than tall grass.")]
+        public Vector3 mownTint = new Vector3(1.27f, 1.05f, 1.45f);
+        [Tooltip("Full mown colour at or below this height (mm).")]
+        public float mownTintFullMm = 32f;
+        [Tooltip("No mown colour at or above this height (mm).")]
+        public float mownTintZeroMm = 45f;
+        [Tooltip("Exponent from grass height to blade length: above 1 a mown lawn looks shorter and tidier next to tall grass.")]
+        [Range(1f, 3f)] public float bladeHeightCurve = 2.2f;
         [Tooltip("Top-down blade texture under short grass (built by GrassTextureBuilder; linear).")]
         public Texture2D groundDetailTexture;
         [Tooltip("Size of one tile of that texture (m).")]
         [Min(0.1f)] public float groundDetailTileM = 1.2f;
         [Tooltip("Brightness contrast of that texture.")]
-        [Range(0f, 2f)] public float groundDetail = 0.8f;
+        [Range(0f, 2f)] public float groundDetail = 1.25f;
         [Tooltip("How strongly it tilts the light.")]
         [Range(0f, 1f)] public float groundDetailNormal = 0.35f;
 
@@ -127,7 +135,7 @@ namespace Greenkeeper.Pitch
         [Range(0f, 1f)] public float bladeSpecStrength = 0.35f;
         public float bladeSpecPower = 24f;
         [Tooltip("Direct view-dependent brightness term on stripes (F0.7 contrast polish), applied to blades and ground alike.")]
-        [Range(0f, 0.5f)] public float stripeAlbedoGain = 0.18f;
+        [Range(0f, 0.5f)] public float stripeAlbedoGain = 0.33f;
         [Tooltip("Stripe lighting contribution on the far-LOD ground (stripes must read at distance, TDD §3.3).")]
         [Range(0f, 1f)] public float groundStripeContrast = 0.5f;
         [Range(0f, 1f)] public float groundSpecStrength = 0.2f;

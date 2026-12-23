@@ -23,7 +23,7 @@ namespace Greenkeeper.Gameplay
         public readonly StadiumPropKind Kind;
         public readonly Vector3 Position;
         public readonly float YawDeg;
-        /// <summary>Uniform for trees, Y only for poles, X only for fence panels.</summary>
+        /// <summary>Free for trees, Y only for poles, X only for fence panels.</summary>
         public readonly Vector3 Scale;
         /// <summary>Picks the ad on a board; free for other kinds.</summary>
         public readonly int Variant;
@@ -224,9 +224,12 @@ namespace Greenkeeper.Gameplay
                 uint h = seed + (uint)i * 5u;
                 float along = (i + 0.9f * (Hash01(h) - 0.5f)) / tier.treeCount * perimeter;
                 float depth = 3.5f + Hash01(h + 1u) * Hash01(h + 2u) * tier.treeBeltM;
-                float size = Mathf.Lerp(0.75f, 1.3f, Hash01(h + 3u));
+                float size = Mathf.Lerp(0.62f, 1.45f, Hash01(h + 3u));
+                // Slim and wide crowns, so one model does not read as copies.
+                float width = size * Mathf.Lerp(0.8f, 1.2f, Hash01(h * 31u + 17u));
+                float depthScale = width * Mathf.Lerp(0.85f, 1.15f, Hash01(h * 57u + 5u));
                 props.Add(new StadiumProp(StadiumPropKind.Tree, OnPerimeter(along, fence, depth),
-                    Hash01(h + 4u) * 360f, new Vector3(size, size, size), i));
+                    Hash01(h + 4u) * 360f, new Vector3(width, size, depthScale), i));
             }
         }
 
