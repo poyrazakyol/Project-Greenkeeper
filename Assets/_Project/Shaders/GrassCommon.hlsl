@@ -9,6 +9,37 @@ half4 _GrassTipTint;
 half4 _GrassRootTint;
 // x: tone variation, y: translucency, z: diffuse wrap, w: ground detail
 half4 _GrassLightParams;
+// Top-down blade texture (GrassTextureBuilder). RG: normal XZ, B: brightness
+// around 0.5, so the mips fade to neutral and the far field keeps its colour.
+TEXTURE2D(_GrassDetailTex);
+SAMPLER(sampler_GrassDetailTex);
+float4 _GrassDetailParams; // x: 1 / tile size (m), y: normal strength
+
+// Contact shadow of the equipped tool (ToolContactShadow). It does not depend
+// on the sun, so a tool stands on the grass at any time of day.
+float4 _GkContactBox;   // xy: centre XZ, zw: forward XZ
+float4 _GkContactShape; // xy: half size, z: softness (m), w: strength (0 = none)
+
+half GkContact(float2 xz)
+{
+    float2 d = xz - _GkContactBox.xy;
+    float2 forward = _GkContactBox.zw;
+    float2 q = abs(float2(dot(d, float2(forward.y, -forward.x)), dot(d, forward))) - _GkContactShape.xy;
+    float outside = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0);
+    return 1.0 - _GkContactShape.w * (1.0 - smoothstep(-0.35 * _GkContactShape.z, _GkContactShape.z, outside));
+}
+
+// xy: normal offset XZ, z: brightness factor. A second, larger and rotated
+// read breaks up the tiling.
+float3 GkGrassDetail(float2 xz)
+{
+    float2 uv = xz * _GrassDetailParams.x;
+    half4 a = SAMPLE_TEXTURE2D(_GrassDetailTex, sampler_GrassDetailTex, uv);
+    float2 uv2 = float2(uv.x * 0.31 - uv.y * 0.22, uv.x * 0.22 + uv.y * 0.31);
+    half b = SAMPLE_TEXTURE2D(_GrassDetailTex, sampler_GrassDetailTex, uv2).b;
+    half shade = (a.b - 0.5) * 2.0 + (b - 0.5) * 0.7;
+    return float3((a.rg * 2.0 - 1.0) * _GrassDetailParams.y, max(1.0 + shade * _GrassLightParams.w, 0.0));
+}
 
 float GkHash21(float2 p)
 {
@@ -36,7 +67,7 @@ half3 GkToneVariation(half3 albedo, float2 xz)
     half tone = (GkNoise(xz * 0.13 + 7.0) * 0.6 + GkNoise(xz * 0.55 + 31.0) * 0.4 - 0.5) * 2.0;
     half amount = tone * _GrassLightParams.x;
     // Lighter patches lean yellow, darker ones blue-green.
-    return max(albedo * (1.0 + amount * half3(1.25, 1.0, 0.5)), 0.0);
+    return max(albedo * (1.0 + amount * half3(1.1, 1.0, 0.6)), 0.0);
 }
 
 // Main light shadow with URP's distance fade; also usable per vertex.
@@ -49,6 +80,11 @@ half GkMainShadow(float3 positionWS)
     return 1.0h;
 #endif
 }
+
+// Share of the stripe bend that tilts the diffuse light. Kept low: with the sun
+// behind the viewer the tilt works against the view-dependent stripe term and
+// the stripes would vanish in the afternoon. The specular uses the full bend.
+#define GK_DIFFUSE_BEND 0.2
 
 half GkWrapDiffuse(float3 normalWS, float3 lightDir)
 {

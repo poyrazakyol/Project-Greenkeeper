@@ -127,13 +127,10 @@ Shader "Greenkeeper/PitchGround"
                 albedo *= lerp(1.0, _GrassMoistureDarken, moisture);
                 albedo *= lerp(1.0, _WetDarken, wet); // watered ground reads clearly darker
                 albedo = GkToneVariation(albedo, input.positionWS.xz);
-                albedo *= lerp(_GrassRootTint.rgb, _GrassTipTint.rgb, 0.6); // blade gradient, averaged
-                albedo *= _SoilDarken; // ground reads darker than blade tips
-                // Fine tufts under short grass; gone once they shrink below a pixel.
-                float2 tuftPos = input.positionWS.xz * 28.0;
-                half tufts = GkNoise(tuftPos) * 0.6 + GkNoise(tuftPos * 0.37 + 5.0) * 0.4 - 0.5;
-                half tuftFade = saturate(1.5 - length(fwidth(tuftPos)));
-                albedo *= 1.0 + tufts * tuftFade * _GrassLightParams.w;
+                albedo *= _GrassRootTint.rgb; // same as the blade roots (GrassBlade)
+                // Mown turf seen from above: single blades close up, neutral far away.
+                float3 detail = GkGrassDetail(input.positionWS.xz);
+                albedo *= detail.z;
                 albedo = lerp(albedo, _DamageColor.rgb, state.a); // mud where damaged
                 half fresh = (1.0 - smoothstep(_FreshTintParams.x, _FreshTintParams.y, state.r)) * (1.0 - state.a);
                 albedo = lerp(albedo, _FreshTintColor.rgb * _SoilDarken, fresh * _FreshTintParams.z);
@@ -172,13 +169,15 @@ Shader "Greenkeeper/PitchGround"
                 float2 patternDir = SAMPLE_TEXTURE2D(_PatternRt, sampler_PatternRt, pitchUv).rg;
                 float2 bendDir = patternDir * _GroundStripeContrast;
 
-                float3 normalWS = normalize(input.normalWS);
-                normalWS = normalize(normalWS + float3(-bendDir.x, 0.0, -bendDir.y) * _GroundBendNormalWeight);
+                float3 normalWS = normalize(input.normalWS + float3(detail.x, 0.0, detail.y) * (1.0 - state.a));
+                float3 bendTilt = float3(-bendDir.x, 0.0, -bendDir.y) * _GroundBendNormalWeight;
+                float3 diffuseNormalWS = normalize(normalWS + bendTilt * GK_DIFFUSE_BEND);
+                normalWS = normalize(normalWS + bendTilt);
 
                 Light mainLight = GetMainLight();
                 half shadow = GkMainShadow(input.positionWS);
-                half diffuse = GkWrapDiffuse(normalWS, mainLight.direction);
-                half3 ambient = SampleSH(normalWS);
+                half diffuse = GkWrapDiffuse(diffuseNormalWS, mainLight.direction);
+                half3 ambient = SampleSH(diffuseNormalWS);
                 float3 viewDirWS = normalize(GetWorldSpaceViewDir(input.positionWS));
                 float3 halfDir = normalize(mainLight.direction + viewDirWS);
                 // Stripe specular + a broad wet sheen; both multiply albedo,
@@ -242,6 +241,7 @@ Shader "Greenkeeper/PitchGround"
             #if defined(_SCREEN_SPACE_OCCLUSION)
                 lit *= SampleAmbientOcclusion(GetNormalizedScreenSpaceUV(input.positionCS));
             #endif
+                lit *= GkContact(input.positionWS.xz);
                 lit = MixFog(lit, input.fog);
 
                 return half4(lit, 1.0);

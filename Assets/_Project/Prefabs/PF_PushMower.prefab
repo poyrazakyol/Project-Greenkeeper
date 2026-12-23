@@ -99,6 +99,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7347103308051369682}
+  - component: {fileID: 7392559591793108167}
   m_Layer: 0
   m_Name: PF_PushMower
   m_TagString: Untagged
@@ -122,6 +123,22 @@ Transform:
   - {fileID: 1259378022663787528}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7392559591793108167
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8199228868887117400}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e3f3304cc0b735249ab0aec0b978c64e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Greenkeeper.Gameplay::Greenkeeper.Gameplay.ToolContactShadow
+  _forwardOffsetM: 0.54
+  _halfSizeM: {x: 0.42, y: 0.64}
+  _softnessM: 0.16
+  _strength: 0.7
 --- !u!1001 &1652975952121197539
 PrefabInstance:
   m_ObjectHideFlags: 0

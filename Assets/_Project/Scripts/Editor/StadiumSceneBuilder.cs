@@ -185,6 +185,8 @@ namespace Greenkeeper.EditorTools
             EnsureMenuAssets();
             StadiumPropBuilder.Ensure(); // M.10a surroundings
             LookAssetBuilder.Ensure();   // M.10a light, sky, post
+            EnsureGrassTexture();
+            EnsureToolContactShadows();
             EnsureAlwaysIncludedShaders();
             GameObject playerPrefab = CreatePlayerPrefab();
             CreateBootScene();
@@ -896,6 +898,59 @@ namespace Greenkeeper.EditorTools
             UnityEngine.Debug.Log("[Greenkeeper] Panel settings created at " + PanelSettingsPath);
         }
 
+        /// <summary>M.10a: turf texture under short grass, wired into the grass settings.</summary>
+        private static void EnsureGrassTexture()
+        {
+            var settings = LoadRequired<GrassRenderSettingsSO>(GrassSettingsPath);
+            settings.groundDetailTexture = GrassTextureBuilder.Ensure();
+            EditorUtility.SetDirty(settings);
+        }
+
+        /// <summary>M.10a: footprints from the models (geometry below 22 cm) plus a ~12 cm rim the driver can see.</summary>
+        private static void EnsureToolContactShadows()
+        {
+            EnsureContactShadow(MowerPrefabPath, 0.54f, new Vector2(0.42f, 0.64f));
+            EnsureContactShadow(MowerProPrefabPath, 0.54f, new Vector2(0.48f, 0.64f)); // variant: overrides the width
+            EnsureContactShadow(PrefabsDir + "/PF_LineMarker.prefab", 0.21f, new Vector2(0.44f, 0.62f));
+        }
+
+        private static void EnsureContactShadow(string prefabPath, float forwardOffset, Vector2 halfSize)
+        {
+            GameObject root = PrefabUtility.LoadPrefabContents(prefabPath);
+            try
+            {
+                if (!root.TryGetComponent(out ToolContactShadow contact))
+                {
+                    contact = root.AddComponent<ToolContactShadow>();
+                }
+                var serialized = new SerializedObject(contact);
+                serialized.FindProperty("_forwardOffsetM").floatValue = forwardOffset;
+                serialized.FindProperty("_halfSizeM").vector2Value = halfSize;
+                if (serialized.ApplyModifiedPropertiesWithoutUndo() || PrefabUtility.IsAddedComponentOverride(contact)
+                    || LoadRequired<GameObject>(prefabPath).GetComponent<ToolContactShadow>() == null)
+                {
+                    PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
+                }
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(root);
+            }
+        }
+
+        /// <summary>The renderer's SSAO feature, by type name: the class itself is internal to URP.</summary>
+        private static ScriptableRendererFeature LoadAmbientOcclusionFeature()
+        {
+            foreach (Object asset in AssetDatabase.LoadAllAssetsAtPath("Assets/_Project/Settings/PC_Renderer.asset"))
+            {
+                if (asset is ScriptableRendererFeature feature && feature.GetType().Name == "ScreenSpaceAmbientOcclusion")
+                {
+                    return feature;
+                }
+            }
+            throw new System.InvalidOperationException("SSAO feature missing on PC_Renderer.");
+        }
+
         private static void EnsureCameraNoiseAsset()
         {
             // Built in code instead of loading a Cinemachine package preset:
@@ -1112,7 +1167,7 @@ namespace Greenkeeper.EditorTools
             PitchBoundary boundary = new GameObject("PitchBoundary").AddComponent<PitchBoundary>();
             SetReference(boundary, "_stadium", stadiumDefinition);
 
-            CreateEnvironmentAndLook(stadiumDefinition, light);
+            CreateEnvironmentAndLook(stadiumDefinition, light, grassRenderer);
 
             PitchGridOverlay overlay = new GameObject("Debug_PitchOverlay").AddComponent<PitchGridOverlay>();
             SetReference(overlay, "_pitch", pitchController);
@@ -1425,7 +1480,7 @@ namespace Greenkeeper.EditorTools
         /// Surroundings, light, sky and post-processing (M.10a). Assets are
         /// loaded here, after NewScene. Nothing in it carries a collider.
         /// </summary>
-        private static void CreateEnvironmentAndLook(StadiumDefinitionSO stadium, Light sun)
+        private static void CreateEnvironmentAndLook(StadiumDefinitionSO stadium, Light sun, GrassRenderer grass)
         {
             GameObject surroundings = GameObject.CreatePrimitive(PrimitiveType.Plane);
             surroundings.name = "Surroundings";
@@ -1446,12 +1501,11 @@ namespace Greenkeeper.EditorTools
             SetReference(look, "_sun", sun);
             SetReference(look, "_skyMaterial", LoadRequired<Material>(LookAssetBuilder.SkyMaterialPath));
             SetReference(look, "_volume", volume);
-            var profiles = new Object[LookAssetBuilder.ProfilePaths.Length];
-            for (int i = 0; i < profiles.Length; i++)
-            {
-                profiles[i] = LoadRequired<LookProfileSO>(LookAssetBuilder.ProfilePaths[i]);
-            }
-            SetReferenceArray(look, "_profiles", profiles);
+            SetReference(look, "_profile", LoadRequired<LookProfileSO>(LookAssetBuilder.ProfilePath));
+            SetReference(look, "_dayStatusChannel", LoadRequired<DayStatusEventChannelSO>(DayStatusChannelPath));
+            SetReference(look, "_environment", environment);
+            SetReference(look, "_grass", grass);
+            SetReference(look, "_ambientOcclusion", LoadAmbientOcclusionFeature());
 
             LookDebugPanel panel = new GameObject("Debug_LookPanel").AddComponent<LookDebugPanel>();
             SetReference(panel, "_look", look);

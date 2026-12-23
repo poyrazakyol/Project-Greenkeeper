@@ -5,11 +5,15 @@ using UnityEngine.InputSystem;
 namespace Greenkeeper.Debugging
 {
     /// <summary>
-    /// M.10a debug view [F7]: current look and stadium tier set. While open,
-    /// Home switches the tier set and PageUp/PageDown the look profile.
+    /// M.10a debug view [F7]: time of day, stadium tier set and the visual
+    /// options. While open: PageUp/PageDown moves the light through the day
+    /// (the game clock is untouched), End returns to the clock, Home switches
+    /// the tier set, numpad 1-5 the options.
     /// </summary>
     public sealed class LookDebugPanel : MonoBehaviour
     {
+        private static readonly float[] DensitySteps = { 1f, 0.5f, 0f };
+
         [SerializeField] private LookController _look;
         [SerializeField] private StadiumEnvironment _environment;
 
@@ -34,10 +38,50 @@ namespace Greenkeeper.Debugging
             {
                 _environment.SetTier(_environment.CurrentTier == 1 ? 2 : 1);
             }
-            int step = (keyboard.pageDownKey.wasPressedThisFrame ? 1 : 0) - (keyboard.pageUpKey.wasPressedThisFrame ? 1 : 0);
-            if (step != 0 && _look.ProfileCount > 0)
+            int step = (keyboard.pageUpKey.isPressed ? 1 : 0) - (keyboard.pageDownKey.isPressed ? 1 : 0);
+            if (step != 0)
             {
-                _look.Apply((_look.ProfileIndex + step + _look.ProfileCount) % _look.ProfileCount, _look.Time01);
+                _look.TimeOverride01 = Mathf.Clamp01((_look.TimeOverride01 ?? _look.Time01) + step * 0.15f * Time.unscaledDeltaTime);
+            }
+            if (keyboard.endKey.wasPressedThisFrame)
+            {
+                _look.TimeOverride01 = null;
+            }
+            UpdateOptions(keyboard);
+        }
+
+        private void UpdateOptions(Keyboard keyboard)
+        {
+            VisualOptions options = _look.Options;
+            bool changed = true;
+            if (keyboard.numpad1Key.wasPressedThisFrame)
+            {
+                options.Shadows = (ShadowQualityLevel)(((int)options.Shadows + 1) % 4);
+            }
+            else if (keyboard.numpad2Key.wasPressedThisFrame)
+            {
+                int i = System.Array.IndexOf(DensitySteps, options.GrassDensity);
+                options.GrassDensity = DensitySteps[(i + 1) % DensitySteps.Length];
+            }
+            else if (keyboard.numpad3Key.wasPressedThisFrame)
+            {
+                options.AmbientOcclusion = !options.AmbientOcclusion;
+            }
+            else if (keyboard.numpad4Key.wasPressedThisFrame)
+            {
+                options.Bloom = !options.Bloom;
+            }
+            else if (keyboard.numpad5Key.wasPressedThisFrame)
+            {
+                options.Vignette = !options.Vignette;
+            }
+            else
+            {
+                changed = false;
+            }
+            if (changed)
+            {
+                _look.ApplyOptions(options);
             }
         }
 
@@ -47,10 +91,16 @@ namespace Greenkeeper.Debugging
             {
                 return;
             }
-            string profile = _look.Profile != null ? _look.Profile.displayName : "-";
-            GUI.Box(new Rect(8f, 40f, 420f, 62f), GUIContent.none);
-            GUI.Label(new Rect(14f, 44f, 410f, 20f), $"Görünüm [F7]: {profile}  [PgUp/PgDn]");
-            GUI.Label(new Rect(14f, 64f, 410f, 20f), $"Çevre seti: K{_environment.CurrentTier}  [Home]");
+            VisualOptions o = _look.Options;
+            string held = _look.TimeOverride01.HasValue ? "  (sabit, End = saate dön)" : "";
+            GUI.Box(new Rect(8f, 40f, 470f, 84f), GUIContent.none);
+            GUI.Label(new Rect(14f, 44f, 460f, 20f), $"Işık saati [F7]: {_look.Time01:0.00}{held}  [PgUp/PgDn]");
+            GUI.Label(new Rect(14f, 64f, 460f, 20f), $"Çevre seti: K{_environment.CurrentTier}  [Home]");
+            GUI.Label(new Rect(14f, 84f, 460f, 36f),
+                $"Num1 gölge {o.Shadows} · Num2 çim x{o.GrassDensity:0.0} · Num3 SSAO {OnOff(o.AmbientOcclusion)} · " +
+                $"Num4 bloom {OnOff(o.Bloom)} · Num5 vignette {OnOff(o.Vignette)}");
         }
+
+        private static string OnOff(bool on) => on ? "açık" : "kapalı";
     }
 }

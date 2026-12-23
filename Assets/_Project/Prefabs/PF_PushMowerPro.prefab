@@ -56,6 +56,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7392559591793108167, guid: 285c488bf628a0b4f8fc75d21a4fe631, type: 3}
+      propertyPath: _halfSizeM.x
+      value: 0.48
+      objectReference: {fileID: 0}
     - target: {fileID: 8199228868887117400, guid: 285c488bf628a0b4f8fc75d21a4fe631, type: 3}
       propertyPath: m_Name
       value: PF_PushMowerPro

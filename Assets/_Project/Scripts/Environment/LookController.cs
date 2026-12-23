@@ -1,3 +1,6 @@
+using Greenkeeper.Core;
+using Greenkeeper.Core.Events;
+using Greenkeeper.Pitch;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
@@ -5,10 +8,11 @@ using UnityEngine.Rendering.Universal;
 namespace Greenkeeper.Gameplay
 {
     /// <summary>
-    /// Applies a <see cref="LookProfileSO"/> to the scene (M.10a): sun,
-    /// trilight ambient, sky material, fog and the post-processing volume.
-    /// Works on instances of the sky material and the volume profile, so
-    /// playing never modifies the assets. Visual only.
+    /// Applies the <see cref="LookProfileSO"/> to the scene over the day
+    /// (M.10a): sun, trilight ambient, sky, fog, colour grade and floodlight
+    /// glow follow the OnDayStatus channel. Also the single place that applies
+    /// <see cref="VisualOptions"/>. Works on instances of the sky material and
+    /// the volume profile, so playing never modifies the assets. Visual only.
     /// </summary>
     public sealed class LookController : MonoBehaviour
     {
@@ -21,23 +25,39 @@ namespace Greenkeeper.Gameplay
         private static readonly int SkyBrightnessId = Shader.PropertyToID("_SkyBrightness");
         private static readonly int GroundColorId = Shader.PropertyToID("_GroundColor");
 
+        /// <summary>A larger jump (new day, loaded save, debug) is shown at once instead of eased.</summary>
+        private const float SnapDelta01 = 0.02f;
+        /// <summary>The sky reflection on the props is refreshed once per this much day.</summary>
+        private const float ReflectionStep01 = 0.02f;
+
         [SerializeField] private Light _sun;
         [SerializeField] private Material _skyMaterial;
         [SerializeField] private Volume _volume;
-        [Tooltip("Index 0 is the game's look; the others are only reachable from the debug panel.")]
-        [SerializeField] private LookProfileSO[] _profiles;
+        [SerializeField] private LookProfileSO _profile;
+        [SerializeField] private DayStatusEventChannelSO _dayStatusChannel;
+        [SerializeField] private StadiumEnvironment _environment;
+        [SerializeField] private GrassRenderer _grass;
+        [Tooltip("SSAO feature of the renderer asset; its active state is restored on destroy.")]
+        [SerializeField] private ScriptableRendererFeature _ambientOcclusion;
+        [Tooltip("Seconds to ease between two day-status ticks.")]
+        [SerializeField, Min(0.01f)] private float _smoothSeconds = 0.6f;
 
         private Material _sky;
         private VolumeProfile _post;
+        private UniversalAdditionalLightData _sunData;
+        private bool _ambientOcclusionWasActive;
+        private float _targetTime01;
+        private float _velocity;
+        private float _reflectionTime01 = -1f;
 
-        public int ProfileCount => _profiles != null ? _profiles.Length : 0;
-        public int ProfileIndex { get; private set; }
-        public LookProfileSO Profile => ProfileCount > 0 ? _profiles[ProfileIndex] : null;
         public float Time01 { get; private set; }
+        public VisualOptions Options { get; private set; } = VisualOptions.Default;
+        /// <summary>Debug: holds the light at this time of day; the clock itself is untouched. Null follows the day.</summary>
+        public float? TimeOverride01 { get; set; }
 
         private void Awake()
         {
-            if (_sun == null || _skyMaterial == null || _volume == null || ProfileCount == 0)
+            if (_sun == null || _skyMaterial == null || _volume == null || _profile == null)
             {
                 Debug.LogWarning("[LookController] Not wired; default lighting stays.");
                 enabled = false;
@@ -45,23 +65,56 @@ namespace Greenkeeper.Gameplay
             }
             _sky = new Material(_skyMaterial);
             _post = _volume.profile; // instantiates the shared profile
+            _sunData = _sun.GetUniversalAdditionalLightData();
+            _ambientOcclusionWasActive = _ambientOcclusion != null && _ambientOcclusion.isActive;
             RenderSettings.skybox = _sky;
             RenderSettings.sun = _sun;
             RenderSettings.ambientMode = AmbientMode.Trilight;
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.ExponentialSquared;
-            Apply(0, 0f);
+            ApplyOptions(Options);
+            Apply(0f);
         }
 
-        public void Apply(int profileIndex, float time01)
+        private void OnEnable()
         {
-            if (_sky == null)
+            if (_dayStatusChannel != null)
+            {
+                _dayStatusChannel.Subscribe(HandleDayStatus);
+            }
+        }
+
+        private void OnDisable()
+        {
+            if (_dayStatusChannel != null)
+            {
+                _dayStatusChannel.Unsubscribe(HandleDayStatus);
+            }
+        }
+
+        private void HandleDayStatus(DayStatus status) => _targetTime01 = status.Time01;
+
+        private void Update()
+        {
+            float target = TimeOverride01 ?? _targetTime01;
+            if (Mathf.Approximately(target, Time01))
             {
                 return;
             }
-            ProfileIndex = Mathf.Clamp(profileIndex, 0, ProfileCount - 1);
+            if (Mathf.Abs(target - Time01) > SnapDelta01)
+            {
+                _velocity = 0f;
+                Apply(target);
+                return;
+            }
+            // Unscaled: the light keeps easing in while a menu pauses the clock.
+            Apply(Mathf.SmoothDamp(Time01, target, ref _velocity, _smoothSeconds, Mathf.Infinity, Time.unscaledDeltaTime));
+        }
+
+        private void Apply(float time01)
+        {
             Time01 = Mathf.Clamp01(time01);
-            LookKey key = Profile.Evaluate(Time01);
+            LookKey key = _profile.Evaluate(Time01);
 
             _sun.transform.rotation = Quaternion.Euler(key.sunElevationDeg, key.sunAzimuthDeg + 180f, 0f);
             _sun.color = key.sunColor;
@@ -84,41 +137,66 @@ namespace Greenkeeper.Gameplay
             _sky.SetColor(HillColorId, key.hillColor);
             _sky.SetColor(GroundColorId, key.fogColor);
 
-            ApplyGrade(Profile);
-            DynamicGI.UpdateEnvironment(); // sky reflection for the Lit props
+            ApplyGrade(key);
+            if (_environment != null)
+            {
+                _environment.SetFloodlights(key.floodlights * _profile.floodlightEmission);
+            }
+            if (Mathf.Abs(Time01 - _reflectionTime01) >= ReflectionStep01)
+            {
+                _reflectionTime01 = Time01;
+                DynamicGI.UpdateEnvironment();
+            }
         }
 
-        private void ApplyGrade(LookProfileSO p)
+        private void ApplyGrade(in LookKey key)
         {
-            if (_post.TryGet(out Tonemapping tonemapping))
-            {
-                tonemapping.mode.Override(p.tonemap == LookTonemap.Aces ? TonemappingMode.ACES : TonemappingMode.Neutral);
-            }
             if (_post.TryGet(out ColorAdjustments color))
             {
-                color.postExposure.Override(p.exposureEv);
-                color.contrast.Override(p.contrast);
-                color.saturation.Override(p.saturation);
+                color.postExposure.Override(key.exposureEv);
+                color.contrast.Override(key.contrast);
+                color.saturation.Override(key.saturation);
             }
             if (_post.TryGet(out WhiteBalance balance))
             {
-                balance.temperature.Override(p.temperature);
-                balance.tint.Override(p.tint);
-            }
-            if (_post.TryGet(out SplitToning split))
-            {
-                split.shadows.Override(p.splitShadows);
-                split.highlights.Override(p.splitHighlights);
+                balance.temperature.Override(key.temperature);
             }
             if (_post.TryGet(out Bloom bloom))
             {
-                bloom.intensity.Override(p.bloomIntensity);
-                bloom.threshold.Override(p.bloomThreshold);
-                bloom.scatter.Override(p.bloomScatter);
+                bloom.intensity.Override(key.bloomIntensity);
+                bloom.threshold.Override(_profile.bloomThreshold);
+                bloom.scatter.Override(_profile.bloomScatter);
             }
             if (_post.TryGet(out Vignette vignette))
             {
-                vignette.intensity.Override(p.vignette);
+                vignette.intensity.Override(key.vignette);
+            }
+        }
+
+        /// <summary>Switches effects on/off; the settings menu (M.10c) and the debug panel call this.</summary>
+        public void ApplyOptions(VisualOptions options)
+        {
+            Options = options;
+            // Per light, not on the pipeline asset: playing must not edit assets.
+            _sun.shadows = options.Shadows == ShadowQualityLevel.Off ? LightShadows.None
+                : options.Shadows == ShadowQualityLevel.Hard ? LightShadows.Hard : LightShadows.Soft;
+            _sunData.softShadowQuality = options.Shadows == ShadowQualityLevel.SoftHigh
+                ? SoftShadowQuality.High : SoftShadowQuality.Low;
+            if (_grass != null)
+            {
+                _grass.DensityScale = options.GrassDensity;
+            }
+            if (_ambientOcclusion != null)
+            {
+                _ambientOcclusion.SetActive(options.AmbientOcclusion);
+            }
+            if (_post.TryGet(out Bloom bloom))
+            {
+                bloom.active = options.Bloom;
+            }
+            if (_post.TryGet(out Vignette vignette))
+            {
+                vignette.active = options.Vignette;
             }
         }
 
@@ -127,6 +205,10 @@ namespace Greenkeeper.Gameplay
             if (_sky != null)
             {
                 Destroy(_sky);
+                if (_ambientOcclusion != null)
+                {
+                    _ambientOcclusion.SetActive(_ambientOcclusionWasActive);
+                }
             }
         }
     }

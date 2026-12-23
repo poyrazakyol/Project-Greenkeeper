@@ -24,6 +24,9 @@ namespace Greenkeeper.Pitch
         /// <summary>Debug LOD band tint (F5 via GrassDebugControls).</summary>
         public bool LodTintEnabled { get; set; }
 
+        /// <summary>Quality multiplier on the SO densities (M.10a, settings menu in M.10c).</summary>
+        public float DensityScale { get; set; } = 1f;
+
         public int VisibleTileCount { get; private set; }
         public int TotalInstanceCount { get; private set; }
         public double LastCullMs { get; private set; }
@@ -102,6 +105,11 @@ namespace Greenkeeper.Pitch
             Shader.SetGlobalVector("_GrassRootTint", _settings.rootTint);
             Shader.SetGlobalVector("_GrassLightParams", new Vector4(
                 _settings.toneVariation, _settings.translucency, _settings.diffuseWrap, _settings.groundDetail));
+            Shader.SetGlobalTexture("_GrassDetailTex",
+                _settings.groundDetailTexture != null ? _settings.groundDetailTexture : Texture2D.grayTexture);
+            Shader.SetGlobalVector("_GrassDetailParams", new Vector4(
+                1f / Mathf.Max(_settings.groundDetailTileM, 0.1f),
+                _settings.groundDetailTexture != null ? _settings.groundDetailNormal : 0f, 0f, 0f));
             Shader.SetGlobalFloat("_GroundStripeContrast", _settings.groundStripeContrast);
             Shader.SetGlobalFloat("_GroundSpecStrength", _settings.groundSpecStrength);
             Shader.SetGlobalFloat("_GroundSpecPower", _settings.groundSpecPower);
@@ -175,7 +183,7 @@ namespace Greenkeeper.Pitch
                 float density = GrassLod.DensityAt(
                     distance, _settings.nearEndM, _settings.midEndM, _settings.farEndM,
                     _settings.nearDensityPerM2, _settings.midDensityPerM2);
-                int instanceCount = GrassLod.InstanceCount(density, tile.AreaM2, _settings.maxInstancesPerTile);
+                int instanceCount = GrassLod.InstanceCount(density * DensityScale, tile.AreaM2, _settings.maxInstancesPerTile);
                 if (instanceCount == 0)
                 {
                     continue;

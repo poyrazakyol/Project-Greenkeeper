@@ -17,23 +17,26 @@ MonoBehaviour:
   nearEndM: 18
   midEndM: 42
   farEndM: 70
-  nearDensityPerM2: 750
+  nearDensityPerM2: 500
   midDensityPerM2: 130
   midWidthScale: 2.2
   bladeHeightAtMaxM: 0.09
-  bladeWidthM: 0.014
+  bladeWidthM: 0.008
   bladeHeightJitter: 0.2
   bladeWidthJitter: 0.25
   healthyColor: {r: 0.2, g: 0.5, b: 0.14, a: 1}
   dryColor: {r: 0.55, g: 0.52, b: 0.18, a: 1}
   moistureDarken: 0.85
-  rootDarken: 0.62
-  tipTint: {x: 0.76, y: 0.88, z: 0.6}
-  rootTint: {x: 0.52, y: 0.68, z: 0.62}
+  rootDarken: 0.6
+  tipTint: {x: 0.56, y: 0.8, z: 0.54}
+  rootTint: {x: 0.44, y: 0.64, z: 0.46}
   toneVariation: 0.12
-  translucency: 0.6
+  translucency: 0.45
   diffuseWrap: 0.25
-  groundDetail: 0.9
+  groundDetailTexture: {fileID: 2800000, guid: 60ce7a83d041b8449b7c35ea5f97f16b, type: 3}
+  groundDetailTileM: 1.5
+  groundDetail: 1.25
+  groundDetailNormal: 0.45
   damageDiscardThreshold: 0.5
   freshTintColor: {r: 0.52, g: 0.8, b: 0.3, a: 1}
   freshTintStrength: 0.3
@@ -63,7 +66,7 @@ MonoBehaviour:
   bendNormalWeight: 0.6
   bladeSpecStrength: 0.5
   bladeSpecPower: 24
-  stripeAlbedoGain: 0.25
+  stripeAlbedoGain: 0.5
   groundStripeContrast: 0.8
   groundSpecStrength: 0.2
   groundSpecPower: 16

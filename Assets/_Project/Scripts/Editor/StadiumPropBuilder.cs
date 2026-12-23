@@ -56,6 +56,7 @@ namespace Greenkeeper.EditorTools
             environment.adBoard = SavePrefab("PF_AdBoard", board, true);
             environment.floodlightPole = SavePrefab("PF_FloodlightPole",
                 SaveMesh("SM_FloodlightPole", FloodlightPole(sizes.poleModelHeightM)), true);
+            environment.floodlightGlass = _lamp;
             environment.toolShed = SavePlaceholder("SM_ToolShed", ToolShed(sizes.shedWidthM));
             environment.dugout = SavePlaceholder("SM_Dugout", Dugout(sizes.dugoutWidthM));
             environment.stand = SavePlaceholder("SM_Stand_Small", Stand(sizes.standWidthM));

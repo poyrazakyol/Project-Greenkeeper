@@ -21,6 +21,7 @@ MonoBehaviour:
   dugout: {fileID: 6242814304032603737, guid: 27e5d8f48276a8148b11bf738abbf904, type: 3}
   stand: {fileID: 3152993410959520848, guid: c762af825c559984c82cdcfb111c187b, type: 3}
   tree: {fileID: 7973546311714903287, guid: 439e7c47d0604f74da7195b6dfeff99f, type: 3}
+  floodlightGlass: {fileID: 2100000, guid: a19b696b3b728fe46a568b32a90d16b7, type: 2}
   adBoardMeshes:
   - {fileID: 4300000, guid: cecdfbdd267554c468cc5e8d10aeefaa, type: 2}
   - {fileID: 4300000, guid: 5415ce1db2c428045a59eefb6569abdc, type: 2}

@@ -96,6 +96,7 @@ Shader "Greenkeeper/StadiumGround"
             #if defined(_SCREEN_SPACE_OCCLUSION)
                 lit *= SampleAmbientOcclusion(GetNormalizedScreenSpaceUV(input.positionCS));
             #endif
+                lit *= GkContact(xz);
                 return half4(MixFog(lit, input.fog), 1.0);
             }
             ENDHLSL

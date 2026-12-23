@@ -44,7 +44,7 @@ namespace Greenkeeper.Pitch
         [Header("Light response (M.10a, shared by blades, pitch ground and surroundings)")]
         [Tooltip("Multiplies the grass colour at the blade tip (warm, bright).")]
         public Vector3 tipTint = new Vector3(1.30f, 1.12f, 0.75f);
-        [Tooltip("Multiplies the grass colour at the blade root (cool, dark).")]
+        [Tooltip("Multiplies the grass colour at the blade root and on the ground under it.")]
         public Vector3 rootTint = new Vector3(0.65f, 0.80f, 0.75f);
         [Tooltip("Brightness/hue difference between patches and between single blades.")]
         [Range(0f, 0.5f)] public float toneVariation = 0.12f;
@@ -52,8 +52,14 @@ namespace Greenkeeper.Pitch
         [Range(0f, 2f)] public float translucency = 0.9f;
         [Tooltip("How far the sunlight wraps around a blade. Higher = flatter light.")]
         [Range(0f, 1f)] public float diffuseWrap = 0.25f;
-        [Tooltip("Fine tuft texture on the ground under short grass.")]
-        [Range(0f, 1f)] public float groundDetail = 0.45f;
+        [Tooltip("Top-down blade texture under short grass (built by GrassTextureBuilder; linear).")]
+        public Texture2D groundDetailTexture;
+        [Tooltip("Size of one tile of that texture (m).")]
+        [Min(0.1f)] public float groundDetailTileM = 1.2f;
+        [Tooltip("Brightness contrast of that texture.")]
+        [Range(0f, 2f)] public float groundDetail = 0.8f;
+        [Tooltip("How strongly it tilts the light.")]
+        [Range(0f, 1f)] public float groundDetailNormal = 0.35f;
 
         [Header("Damage")]
         [Tooltip("RT damage channel value above which a blade is culled (bald spot).")]

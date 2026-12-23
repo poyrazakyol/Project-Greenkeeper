@@ -191,15 +191,19 @@ Shader "Greenkeeper/GrassBlade"
                 // normal tilts AGAINST the bend (real lawn optics): the
                 // specular/diffuse angle difference is what draws the stripes
                 // (TDD §3.3 — the signature visual).
-                float3 normalWS = lerp(float3(widthDirXz.y, 0.0, -widthDirXz.x), float3(0.0, 1.0, 0.0), 0.7);
-                normalWS = normalize(normalWS + float3(-bendDir.x, 0.0, -bendDir.y) * _BendNormalWeight);
+                // Mostly up: a blade takes the light of the turf it stands in, so
+                // short grass has no dark specks from blades facing away.
+                float3 normalWS = lerp(float3(widthDirXz.y, 0.0, -widthDirXz.x), float3(0.0, 1.0, 0.0), 0.88);
+                float3 bendTilt = float3(-bendDir.x, 0.0, -bendDir.y) * _BendNormalWeight;
+                float3 diffuseNormalWS = normalize(normalWS + bendTilt * GK_DIFFUSE_BEND);
+                normalWS = normalize(normalWS + bendTilt);
 
                 Light mainLight = GetMainLight();
                 // Shadow per vertex: a blade is a few pixels wide, so the blade
                 // field itself resolves the shadow edge.
                 half shadow = GkMainShadow(positionWS + float3(0.0, 0.02, 0.0));
-                half diffuse = GkWrapDiffuse(normalWS, mainLight.direction);
-                half3 ambient = SampleSH(normalWS);
+                half diffuse = GkWrapDiffuse(diffuseNormalWS, mainLight.direction);
+                half3 ambient = SampleSH(diffuseNormalWS);
                 float3 viewDirWS = normalize(GetWorldSpaceViewDir(positionWS));
                 float3 halfDir = normalize(mainLight.direction + viewDirWS);
                 // Wetness (GDD §3.1.4): 0 at the flat baseline (_WetStart),
@@ -225,10 +229,13 @@ Shader "Greenkeeper/GrassBlade"
                 albedo *= lerp(1.0, _GrassMoistureDarken, moisture);
                 albedo *= lerp(1.0, _WetDarken, wet); // watered grass reads clearly darker
                 albedo = GkToneVariation(albedo, rootXz);
-                albedo *= 1.0 + (hTone - 0.5) * 2.0 * _GrassLightParams.x;
-                // Cool dark root to warm bright tip, on top of the root occlusion.
+                albedo *= 1.0 + (hTone - 0.5) * _GrassLightParams.x;
+                // The root has the ground's colour, so blades grow out of it
+                // instead of lying on top; only the tip is lighter.
                 albedo *= lerp(_GrassRootTint.rgb, _GrassTipTint.rgb, heightFrac);
-                albedo *= lerp(_RootDarken, 1.0, heightFrac);
+                // Tall grass shades its own roots; short grass does not.
+                half rootShade = lerp(lerp(1.0, _RootDarken, smoothstep(0.5, 0.85, state.r)), 1.0, heightFrac);
+                albedo *= rootShade;
 
                 // Wet grass reads deeper and more saturated (luma-preserving
                 // push away from grey, on top of the darkening above).
@@ -289,10 +296,10 @@ Shader "Greenkeeper/GrassBlade"
 
                 // Same white + light model as the PitchGround paint overlay
                 // so the blade/ground band transition stays coherent.
-                half3 paintLit = GkPaintLit(mainLight.color, diffuse, shadow, ambient) * lerp(_RootDarken, 1.0, heightFrac);
+                half3 paintLit = GkPaintLit(mainLight.color, diffuse, shadow, ambient) * rootShade;
                 color = lerp(color, paintLit, paint * _PaintBladeStrength);
 
-                output.color = color;
+                output.color = color * GkContact(positionWS.xz);
                 output.fog = ComputeFogFactor(output.positionCS.z);
                 return output;
             }

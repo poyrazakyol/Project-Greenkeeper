@@ -19,6 +19,10 @@ namespace Greenkeeper.Gameplay
         [SerializeField] private StadiumDefinitionSO _stadium;
         [SerializeField] private StadiumEnvironmentSO _environment;
 
+        private static readonly int EmissionColorId = Shader.PropertyToID("_EmissionColor");
+        private static readonly Color LampColor = new Color(1f, 0.95f, 0.84f);
+
+        private Material _lamp;
         private readonly Dictionary<int, GameObject> _tierRoots = new Dictionary<int, GameObject>();
 
         public int CurrentTier { get; private set; }
@@ -56,6 +60,48 @@ namespace Greenkeeper.Gameplay
             Shader.SetGlobalVector(PlayHalfId, new Vector4(play.x, play.y, _stadium.boundaryMarginM, layout.fenceGapM));
         }
 
+        /// <summary>Lamp glow (HDR multiplier; 0 = off). Shared by every pole.</summary>
+        public void SetFloodlights(float emission)
+        {
+            if (LampMaterial() != null)
+            {
+                _lamp.SetColor(EmissionColorId, LampColor * emission);
+            }
+        }
+
+        private Material LampMaterial()
+        {
+            if (_lamp == null && _environment != null && _environment.floodlightGlass != null)
+            {
+                _lamp = new Material(_environment.floodlightGlass);
+                _lamp.EnableKeyword("_EMISSION");
+                _lamp.SetColor(EmissionColorId, Color.black);
+            }
+            return _lamp;
+        }
+
+        private void UseLampMaterial(GameObject pole)
+        {
+            var renderer = pole.GetComponentInChildren<MeshRenderer>();
+            Material[] materials = renderer.sharedMaterials;
+            for (int i = 0; i < materials.Length; i++)
+            {
+                if (materials[i] == _environment.floodlightGlass)
+                {
+                    materials[i] = LampMaterial();
+                }
+            }
+            renderer.sharedMaterials = materials;
+        }
+
+        private void OnDestroy()
+        {
+            if (_lamp != null)
+            {
+                Destroy(_lamp);
+            }
+        }
+
         private GameObject Build(string rootName, List<StadiumProp> props)
         {
             var root = new GameObject("Environment_" + rootName);
@@ -69,6 +115,10 @@ namespace Greenkeeper.Gameplay
                 }
                 GameObject instance = Instantiate(prefab, prop.Position, Quaternion.Euler(0f, prop.YawDeg, 0f), root.transform);
                 instance.transform.localScale = prop.Scale;
+                if (prop.Kind == StadiumPropKind.FloodlightPole)
+                {
+                    UseLampMaterial(instance);
+                }
                 if (prop.Kind == StadiumPropKind.AdBoard && _environment.adBoardMeshes != null
                     && _environment.adBoardMeshes.Length > 0)
                 {
