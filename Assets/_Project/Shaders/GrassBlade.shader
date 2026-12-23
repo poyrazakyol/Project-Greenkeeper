@@ -81,8 +81,6 @@ Shader "Greenkeeper/GrassBlade"
             half4 _MoistureDryColor;
             // Fresh turf (M.6, globals from GrassRenderer): x = full height01,
             // y = zero height01, z = strength.
-            half4 _FreshTintColor;
-            float4 _FreshTintParams;
             half _WetStart;
             half _WetFull;
             half _WetDarken;
@@ -167,6 +165,28 @@ Shader "Greenkeeper/GrassBlade"
                     bladeWidth = 0.0;
                 }
 
+                // Re-laid turf: a few short sprouts, and the tall grass around it
+                // leans in over the edge.
+                half fresh = 0.0;
+                float2 lean = 0.0;
+                float2 freshTex = SAMPLE_TEXTURE2D_LOD(_FreshTurfTex, sampler_FreshTurfTex, pitchUv, 0).rg;
+                if (freshTex.r > 0.01)
+                {
+                    half2 relaid = GkFreshTurf(freshTex, rootXz);
+                    fresh = relaid.x * relaid.y;
+                    float2 du = 0.2 * _PitchUvTransform.zw;
+                    float2 inward = float2(
+                        SAMPLE_TEXTURE2D_LOD(_FreshTurfTex, sampler_FreshTurfTex, pitchUv + float2(du.x, 0.0), 0).r,
+                        SAMPLE_TEXTURE2D_LOD(_FreshTurfTex, sampler_FreshTurfTex, pitchUv + float2(0.0, du.y), 0).r) - freshTex.r;
+                    lean = inward / (length(inward) + 0.05) * (1.0 - relaid.x) * smoothstep(0.03, 0.3, freshTex.r) * relaid.y;
+                    bladeHeight *= lerp(1.0, _FreshTintParams.y * (0.6 + 0.8 * hHeight), fresh);
+                    if (Hash01(seed + 7u) > lerp(1.0, _FreshTintParams.w, fresh))
+                    {
+                        bladeHeight = 0.0;
+                        bladeWidth = 0.0;
+                    }
+                }
+
                 float sinR, cosR;
                 sincos(hRot * 6.2831853, sinR, cosR);
                 float2 widthDirXz = float2(cosR, sinR);
@@ -177,7 +197,7 @@ Shader "Greenkeeper/GrassBlade"
 
                 // Geometric bend (F0.6): the tip leans along the mow direction;
                 // sway rides on top of the static lean.
-                float2 bendOffset = bendDir * (_BendAmount * bladeHeight * heightFrac * heightFrac);
+                float2 bendOffset = (bendDir * _BendAmount + lean) * (bladeHeight * heightFrac * heightFrac);
 
                 float3 positionWS;
                 positionWS.xz = rootXz
@@ -222,9 +242,7 @@ Shader "Greenkeeper/GrassBlade"
                 half3 lighting = mainLight.color * shadow * (diffuse + specular + through) + ambient;
 
                 half3 albedo = lerp(_GrassDryColor.rgb, _GrassHealthyColor.rgb, state.g);
-                // Re-laid turf (M.6) reads light green while it is short; the
-                // tint fades as boosted regrowth lifts it past the zero height.
-                half fresh = 1.0 - smoothstep(_FreshTintParams.x, _FreshTintParams.y, state.r);
+                // Re-laid turf (M.6) is a touch lighter until it has grown in.
                 albedo = lerp(albedo, _FreshTintColor.rgb, fresh * _FreshTintParams.z);
                 albedo *= lerp(1.0, _GrassMoistureDarken, moisture);
                 albedo *= lerp(1.0, _WetDarken, wet); // watered grass reads clearly darker

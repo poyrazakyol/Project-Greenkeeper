@@ -92,6 +92,9 @@ namespace Greenkeeper.Pitch
         private Texture2D _damageTexture;
         private byte[] _damageBytes;
         private float _damageSyncTimer;
+        private Texture2D _freshTurfTexture;
+        private byte[] _freshTurfBytes;
+        private static readonly int FreshTurfTexId = Shader.PropertyToID("_FreshTurfTex");
         private bool _paintMipsDirty;
         private Material _channelRestoreMaterial;
         private PitchGpuSnapshot _pendingSnapshot;
@@ -127,6 +130,7 @@ namespace Greenkeeper.Pitch
             Shader.SetGlobalTexture("_GrassStateRt", GrassStateRt);
             Shader.SetGlobalTexture("_PatternRt", PatternRt);
             Shader.SetGlobalTexture("_PaintRt", PaintRt);
+            Shader.SetGlobalTexture(FreshTurfTexId, Texture2D.blackTexture); // until the first seed
             Shader.SetGlobalVector("_PitchUvTransform", Bounds.UvTransform);
             // World size of one RT_Paint texel: lets the blade vertex stage
             // pick a mip level from its on-screen footprint.
@@ -205,11 +209,13 @@ namespace Greenkeeper.Pitch
                 wrapMode = TextureWrapMode.Clamp
             };
             var pixels = new Color32[grid.Width * grid.Height];
-            var cells = grid.Cells;
-            for (int i = 0; i < cells.Length; i++)
+            CopyCells(grid);
+            for (int i = 0; i < pixels.Length; i++)
             {
-                pixels[i] = GrassStateEncoding.Encode(cells[i]);
+                pixels[i] = GrassStateEncoding.Encode(_cellCopy[i], FreshTurfMap.SurroundingHeightMm(
+                    _cellCopy, grid.Width, grid.Height, i % grid.Width, i / grid.Width));
             }
+            UploadFreshTurf(grid);
             seedTexture.SetPixels32(pixels);
             seedTexture.Apply(false);
 
@@ -251,12 +257,7 @@ namespace Greenkeeper.Pitch
                 };
                 _damageBytes = new byte[count * 2];
             }
-            if (_cellCopy == null || _cellCopy.Length != count)
-            {
-                _cellCopy = new CellState[count];
-            }
-
-            grid.Cells.CopyTo(_cellCopy);
+            CopyCells(grid);
             for (int i = 0; i < count; i++)
             {
                 _damageBytes[i * 2] = _cellCopy[i].Health;
@@ -265,10 +266,40 @@ namespace Greenkeeper.Pitch
             _damageTexture.SetPixelData(_damageBytes, 0);
             _damageTexture.Apply(false);
             Graphics.Blit(_damageTexture, GrassStateRt, _damageSyncMaterial);
+            UploadFreshTurf(grid); // a repair re-lays turf in the same step
 
             grid.ClearDamageDirty();
             _syncStopwatch.Stop();
             LastDamageSyncMs = _syncStopwatch.Elapsed.TotalMilliseconds;
+        }
+
+        /// <summary>Uploads the re-laid turf mask from _cellCopy (CopyCells first).</summary>
+        private void UploadFreshTurf(PitchGrid grid)
+        {
+            if (_freshTurfTexture == null)
+            {
+                _freshTurfTexture = new Texture2D(grid.Width, grid.Height, TextureFormat.RG16, false, true)
+                {
+                    name = "FreshTurf",
+                    filterMode = FilterMode.Bilinear,
+                    wrapMode = TextureWrapMode.Clamp
+                };
+                _freshTurfBytes = new byte[grid.CellCount * 2];
+            }
+            FreshTurfMap.WriteMask(_cellCopy, _freshTurfBytes);
+            _freshTurfTexture.SetPixelData(_freshTurfBytes, 0);
+            _freshTurfTexture.Apply(false);
+            Shader.SetGlobalTexture(FreshTurfTexId, _freshTurfTexture);
+        }
+
+        /// <summary>Bulk copy avoids per-element NativeArray safety checks.</summary>
+        private void CopyCells(PitchGrid grid)
+        {
+            if (_cellCopy == null || _cellCopy.Length != grid.CellCount)
+            {
+                _cellCopy = new CellState[grid.CellCount];
+            }
+            grid.Cells.CopyTo(_cellCopy);
         }
 
         private void TrySyncMoisture()
@@ -303,11 +334,10 @@ namespace Greenkeeper.Pitch
                     filterMode = FilterMode.Bilinear,
                     wrapMode = TextureWrapMode.Clamp
                 };
-                _cellCopy = new CellState[count];
                 _moistureBytes = new byte[count];
             }
 
-            grid.Cells.CopyTo(_cellCopy);
+            CopyCells(grid);
             for (int i = 0; i < count; i++)
             {
                 _moistureBytes[i] = _cellCopy[i].Moisture;

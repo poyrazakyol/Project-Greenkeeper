@@ -5,7 +5,7 @@
 
 ## Aktif
 
-- **MVP** — **M.10 cila** (dal `feature/m10-polish`), beş alt blok: **M.10a görünüm** 24–26 Aralık (aktif) · M.10b kontroller, geri bildirim ve iş efektleri 27–28 Aralık · M.10c ayarlar 29 Aralık · M.10d ilerleme 30 Aralık – 1 Ocak · M.10e model/ses/müzik 2–4 Ocak. Özellik dondurma **4 Ocak 2027**, teslim **11 Ocak 2027** (resmi son gün 20 Ocak). TDD §12 M.9 cilasının yerine; TDD metni değişmedi. Son kapanan: **M.9-UI** ✅ 2026-12-24 (Poyraz editör turu geçti, main'e birleşti). M.7 M.5b'ye birleştirildi.
+- **MVP** — **M.10 cila** (dal `feature/m10-polish`), beş alt blok: **M.10a görünüm** ✅ 2026-12-24 · M.10b kontroller, geri bildirim ve iş efektleri 27–28 Aralık (sıradaki, Poyraz onayıyla başlar) · M.10c ayarlar 29 Aralık · M.10d ilerleme 30 Aralık – 1 Ocak · M.10e model/ses/müzik 2–4 Ocak. Özellik dondurma **4 Ocak 2027**, teslim **11 Ocak 2027** (resmi son gün 20 Ocak). TDD §12 M.9 cilasının yerine; TDD metni değişmedi. Son kapanan: **M.10a** ✅ 2026-12-24 (Poyraz editör turu geçti). M.7 M.5b'ye birleştirildi.
 - **Tasarım notu:** Taban aletlerle sahanın tamamına yetişmek kasıtlı olarak imkânsız; ilerleme hissi yükseltmelerden gelir (Poyraz, editör turu 2026-12-21).
 
 ## Faz 0 Kapanışı — 2026-06-12 ✅
@@ -54,7 +54,7 @@ Faz 0 sorusu "Biçmek keyifli mi?" → **evet.** MVP'ye geçiş Poyraz onayıyla
 - §4.5: Onarım hasarı 0'a indirdiğinde sağlık SO tabanına (70) çıkar (Poyraz kararı) (M.6)
 - §3.2: Gün içi hasar/sağlık senkronu — `PitchGrid.DamageDirty` + `PitchDamageSync.shader` (ColorMask GA, ≤10 Hz), nem senkronunun (M.3) eşi; R ve B'ye dokunmaz (M.6)
 - §3.4/§8: İhmal erozyonu gün-sonu adım 1'in başında **ayrı saf pass** (`PitchNeglectErosion`, büyümeden önce): hasar ≥ 30 olan hücre +2/gece, sağlık −6×hasar/100, 4-komşuya %8 ±50 yayılma (seed'li); parametreler `GrassGrowthProfileSO`'da; `DayReport`'a erozyon sayıları (M.6)
-- §3.3: GrassBlade + PitchGround'a boy anahtarlı "taze çim" tonu (≤10 mm tam, 20 mm'de sıfır, güç 0.3; `GrassRenderSettingsSO`) — ayrı kanal yok (M.6)
+- §3.2/§3.3: Taze yama maskesi — `RegrowthNights`'tan ızgara boyutunda RG8 doku (`FreshTurfMap`, `_FreshTurfTex`), hasar senkronuyla birlikte yüklenir; RT_GrassState.R yamanın altında çevredeki çimin boyunu tutar. M.6'nın boy anahtarlı tonunun ve onarım R damgasının yerine (M.6 → M.10a)
 - §4.1/Input: `ToolSlot1..4` (1 Mower · 2 Liner · 3 Hose · 4 Repair) doğrudan seçim; Q döngüsü korunuyor (Poyraz isteği) (M.6)
 - §5.2: Yeni kanal `OnRepairProgress` (`RepairProgress`: aktif, kel hücre, kel nokta, ilerleme, tamamlandı) — Gameplay tracker → oyuncu HUD'u ve çatal sesi (M.6 cilası)
 - Build: yalnız `Shader.Find` ile bulunan çalışma zamanı shader'ları GraphicsSettings Always Included Shaders'ta (sahne kurucusu + `ShaderBuildInclusionTests`) (M.6 cilası)
@@ -128,7 +128,7 @@ Faz 0 sorusu "Biçmek keyifli mi?" → **evet.** MVP'ye geçiş Poyraz onayıyla
   - [x] M.8.5b ✅ 2026-12-21 — sezon karnesi ekranı + kayıt (Elite iptal → IDEAS, sezon sonrası içerik) — uygulandı 2026-12-21 (462/462, CLI play turu: gerçek gün sonlarıyla sezon bitişi, F9 ile bekleyen karne, Ana menü → Devam Et, sezon sonrası donma, eski kayıt); Poyraz editör turu geçti, main'e birleşti
 - [x] M.9-UI — arayüz dili (tema, fontlar, kâğıt belgeler, menüler, not bildirimleri, HUD) ✅ 2026-12-24 — uygulandı 2026-12-22 (480/480, CLI play turu geçti: Editor + 1280×720, Boot → Devam Et); Poyraz editör turu geçti, main'e birleşti
 - [ ] M.10 — MVP cilası (TDD §12 M.9'un yerine, TDD metni değişmedi; 24 Aralık – 4 Ocak)
-  - [ ] M.10a — görünüm: ışık + gün döngüsü, çim, materyaller, post-processing, saha zemini, kompozisyon (24–26 Aralık)
+  - [x] M.10a — görünüm: ışık + gün döngüsü, çim, materyaller, post-processing, saha zemini, kompozisyon ✅ 2026-12-24 (504/504; GPU ortanca 1080p: genel 2,6 · sürüş 3,2 · saha ortası 3,4 ms)
     - [x] A adımı: üç görünüm denemesi (`Look_WarmMorning`, `Look_Broadcast`, `Look_Soft`), yeni çim ışığı, gökyüzü, post ve K1/K2 çevre setleri (yerleşim `StadiumDefinitionSO`'dan). Poyraz seçimi: 1 ve 2'nin karışımı.
     - [x] B gün döngüsü (2026-12-24): seçilen karışım tek profilde, `Look_Stadium` (sabah/ikindi "Sıcak sabah", öğle "Yayın", gün batımı); `LookController` `OnDayStatus`'u izler. Deneme profilleri silindi.
     - [x] C çim (2026-12-24, Poyraz onayladı): zemine çim dokusu (`T_GrassDetail_Data`), kök rengi zeminle bir, alet altına güneşten bağımsız temas gölgesi. `VisualOptions` (gölge, çim yoğunluğu, SSAO, bloom, vignette) M.10c için tek noktadan.
@@ -136,7 +136,7 @@ Faz 0 sorusu "Biçmek keyifli mi?" → **evet.** MVP'ye geçiş Poyraz onayıyla
     - [x] E–F: öğle kontrastı/pozu düşürüldü (makine siyahları açıldı), ince kale ağı ve tel çit, pano dokusunda mip/anizotropi, ağaçlarda boy–en–ton farkı.
     - [x] **Hata (F0.3'ten beri):** fırça damgası değeri `SetColor` ile gidiyordu, Unity gamma→lineer çeviriyordu: 25 mm kesim GPU'ya 8,7 mm, −1 yön −0,08 yazılıyordu; ertesi sabah CPU'dan yeniden yüklenince çim görünüşü sıçrıyordu. `SetVector` ile düzeldi (yalnız görsel; puan CPU'dan). Test hedefi sRGB olduğu için gizlenmişti; hedef oyundaki formata çevrildi. Kayıt formatı aynı; düzeltmeden önceki gün içi kayıtta biçilmiş alan bir sonraki sabaha / yeniden biçmeye kadar farklı görünür.
     - [x] Tur öncesi düzeltme (2026-12-24): çit ve kale ağında "Preserve Specular" telin deliklerine de gökyüzü yansıması ekliyordu (arkası göl/levha gibi okunuyordu), kapatıldı; uzak arazide yatay bantlar yok; sabah gölgesi nötr.
-    - [ ] Poyraz editör turu
+    - [x] Poyraz editör turu ✅ 2026-12-24 — konsol temiz; tek bulgu: onarılmış yama uzun çimde soluk ve daire daire. Düzeltildi: çatal artık R damgası basmıyor, yama `RegrowthNights`'tan üretilen maskeyle çiziliyor (`FreshTurfMap`): kırık kenar, içe yatan uzun çim, seyrek filiz, az toprak; geceler geçtikçe çevreye karışır. Kural, puan ve kayıt formatı aynı.
     - Debug F7: PgUp/PgDn ışık saati, End = oyun saatine dön, Home = K1/K2, Num1–5 = gölge, çim, SSAO, bloom, vignette.
   - [ ] M.10b — kontroller, geri bildirim ve iş efektleri (27–28 Aralık)
   - [ ] M.10c — ayarlar (29 Aralık)

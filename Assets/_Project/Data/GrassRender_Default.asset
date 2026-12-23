@@ -43,9 +43,10 @@ MonoBehaviour:
   groundDetailNormal: 0.45
   damageDiscardThreshold: 0.5
   freshTintColor: {r: 0.52, g: 0.8, b: 0.3, a: 1}
-  freshTintStrength: 0.3
-  freshTintFullMm: 10
-  freshTintZeroMm: 20
+  freshTintStrength: 0.2
+  freshFullNights: 4
+  freshSproutLength: 0.4
+  freshSproutShare: 0.35
   puddleThreshold: 0.85
   dryThreshold: 0.3
   moistureDryColor: {r: 0.62, g: 0.55, b: 0.28, a: 1}

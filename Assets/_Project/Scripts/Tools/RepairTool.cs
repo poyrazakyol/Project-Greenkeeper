@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using Greenkeeper.Pitch;
 using Unity.Mathematics;
 using UnityEngine;
-using UnityEngine.Rendering;
 
 namespace Greenkeeper.Tools
 {
@@ -23,7 +22,7 @@ namespace Greenkeeper.Tools
         public int Repaired;
         /// <summary>The cell was bald and its turf was re-laid (height pulled down and/or regrowth counter set).</summary>
         public bool Reseeded;
-        /// <summary>The logical height went down this call — the GPU height mirror needs a stamp.</summary>
+        /// <summary>The logical height went down this call.</summary>
         public bool HeightLowered;
         /// <summary>Damage reached 0 in this call.</summary>
         public bool Completed;
@@ -82,9 +81,9 @@ namespace Greenkeeper.Tools
     /// accumulate, like the hose). 📌 TDD §4.5 describes a single-click
     /// repair; here it is press-and-hold, so a full divot takes about a second.
     /// CPU first (the authority); visuals follow: Damage/Health reach
-    /// RT_GrassState.G/A through the bridge's dirty-flag sync, and the short
-    /// re-laid turf height is mirrored with a Min-blend R stamp (the mower's
-    /// height path) only for cells whose height actually dropped.
+    /// RT_GrassState.G/A through the bridge's dirty-flag sync, and re-laid
+    /// turf is drawn from the cells' regrowth counters in the same sync
+    /// (FreshTurfMap). The fork writes no stamps of its own.
     /// </summary>
     public sealed class RepairTool : ITool
     {
@@ -246,10 +245,6 @@ namespace Greenkeeper.Tools
                         AimCellCompletedThisFrame = true;
                     }
                 }
-                if (result.HeightLowered)
-                {
-                    EmitHeightStamp(ctx, grid.CellToWorldCenter(c.x, c.y), grid.CellSize, p.RegrowHeightMm);
-                }
             }
 
             if (total > 0)
@@ -257,25 +252,6 @@ namespace Greenkeeper.Tools
                 grid.MarkDamageDirty();
             }
             return total;
-        }
-
-        /// <summary>
-        /// GPU mirror of the re-laid turf height: Min blend can only shorten,
-        /// like the mower's cut stamp. Slightly larger than the cell so the
-        /// bilinear-sampled patch has no tall corners.
-        /// </summary>
-        private static void EmitHeightStamp(in ToolContext ctx, Vector3 cellCenter, float cellSize, float heightMm)
-        {
-            ctx.EnqueueStamp?.Invoke(new StampRequest
-            {
-                Target = PitchRenderTarget.GrassState,
-                WorldPosition = cellCenter,
-                WorldRadius = cellSize * 0.75f,
-                Value = new Color(heightMm / GrassStateEncoding.MaxGrassHeightMm, 1f, 1f, 1f),
-                Hardness = 0.85f,
-                Mask = ColorWriteMask.Red,
-                BlendOp = BlendOp.Min
-            });
         }
     }
 }

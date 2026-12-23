@@ -34,8 +34,8 @@ namespace Greenkeeper.Tests
             Assert.That(fork.regrowHeightMm, Is.LessThan(mower.cutHeightStepsMm[mower.defaultStepIndex]),
                 "Re-laid turf must read shorter than the default cut.");
             var grass = AssetDatabase.LoadAssetAtPath<GrassRenderSettingsSO>("Assets/_Project/Data/GrassRender_Default.asset");
-            Assert.That(fork.regrowHeightMm, Is.LessThan(grass.freshTintZeroMm),
-                "Re-laid turf must start inside the fresh-tint band so it reads as new turf.");
+            Assert.That(grass.freshFullNights, Is.EqualTo(fork.regrowthNights),
+                "A patch looks brand new on the day it is laid and ages with its counter.");
 
             var stadium = AssetDatabase.LoadAssetAtPath<StadiumDefinitionSO>("Assets/_Project/Data/Stadium_Default.asset");
             Assert.That(fork.healthFloorOnRepair, Is.EqualTo((int)stadium.initialHealth),

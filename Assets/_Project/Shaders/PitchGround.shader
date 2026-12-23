@@ -63,8 +63,6 @@ Shader "Greenkeeper/PitchGround"
             // Fresh turf (M.6, globals from GrassRenderer): x = full height01,
             // y = zero height01, z = strength. Reseeded cells read light green
             // on the ground too, since 8 mm blades barely show.
-            half4 _FreshTintColor;
-            float4 _FreshTintParams;
             half _WetStart;
             half _WetFull;
             half _WetDarken;
@@ -124,7 +122,13 @@ Shader "Greenkeeper/PitchGround"
                 half3 albedo = lerp(_GrassDryColor.rgb, _GrassHealthyColor.rgb, state.g);
                 // Re-laid turf: tinted before the shared tints, like the blades, so a
                 // repaired patch differs from its surroundings by age only.
-                half fresh = 1.0 - smoothstep(_FreshTintParams.x, _FreshTintParams.y, state.r);
+                half2 relaid = 0.0;
+                float2 freshTex = SAMPLE_TEXTURE2D(_FreshTurfTex, sampler_FreshTurfTex, pitchUv).rg;
+                if (freshTex.r > 0.01)
+                {
+                    relaid = GkFreshTurf(freshTex, input.positionWS.xz);
+                }
+                half fresh = relaid.x * relaid.y;
                 albedo = lerp(albedo, _FreshTintColor.rgb, fresh * _FreshTintParams.z);
                 albedo *= lerp(1.0, _GrassMoistureDarken, moisture);
                 albedo *= lerp(1.0, _WetDarken, wet); // watered ground reads clearly darker
@@ -147,8 +151,11 @@ Shader "Greenkeeper/PitchGround"
                 half clods = (GkNoise(clodPos) - 0.5) * clodFade;
                 half3 soil = _DamageColor.rgb * (0.62 + 0.7 * crumbs + 0.7 * clods);
                 albedo = lerp(albedo, lerp(albedo, soil, 0.5), state.a);
-                // Soil dressing shows between the young blades of a fresh patch.
-                albedo = lerp(albedo, soil, fresh * 0.4 * smoothstep(0.5, 0.75, crumbs + clods * 0.5));
+                // Soil dressing shows between the young blades of a fresh patch,
+                // less so in a mown lawn, where the patch is as short as the rest.
+                albedo = lerp(albedo, soil, fresh * lerp(0.45, 0.2, mown) * smoothstep(0.58, 0.8, crumbs + clods * 0.5));
+                // Tall grass around the patch shades its edge.
+                albedo *= 1.0 - 1.2 * relaid.x * (1.0 - relaid.x) * relaid.y * (1.0 - mown);
                 albedo = lerp(albedo, soil, bare);
                 // The hole lies below the turf: its edge is in shade.
                 albedo *= 1.0 - 1.6 * bare * (1.0 - bare);

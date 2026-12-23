@@ -70,6 +70,25 @@ float GkNoise(float2 p)
     return lerp(lerp(a, b, u.x), lerp(c, d, u.x), u.y);
 }
 
+// Re-laid turf (FreshTurfMap, uploaded by PitchRenderBridge).
+// R: re-laid, G: regrowth nights left / 16.
+TEXTURE2D(_FreshTurfTex);
+SAMPLER(sampler_FreshTurfTex);
+half4 _FreshTintColor;
+float4 _FreshTintParams; // x: nights that look new, y: sprout length, z: tint, w: sprout share
+
+// x: inside the patch, with an edge torn like a divot's so no grid cell or
+// single fork step shows; y: 1 = new, 0 = grown in. s is the texture's RG.
+half2 GkFreshTurf(float2 s, float2 xz)
+{
+    // The slow part bends the outline by up to half a cell and leaves a few old
+    // tufts standing inside a wide patch.
+    float noise = GkNoise(xz * 1.7 + 5.0) * 0.5 + GkNoise(xz * 6.0) * 0.3 + GkNoise(xz * 21.0 + 4.0) * 0.2;
+    half inside = smoothstep(0.42, 0.58, s.r + (noise - 0.5) * 1.5) * smoothstep(0.02, 0.2, s.r);
+    half age = saturate(s.g / max(s.r, 0.01) * 16.0 / _FreshTintParams.x);
+    return half2(inside, age);
+}
+
 // Large soft patches, so a field is never one flat green.
 half3 GkToneVariation(half3 albedo, float2 xz)
 {

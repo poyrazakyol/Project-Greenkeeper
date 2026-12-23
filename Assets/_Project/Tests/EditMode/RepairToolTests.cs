@@ -5,7 +5,6 @@ using NUnit.Framework;
 using Unity.Collections;
 using Unity.Mathematics;
 using UnityEngine;
-using UnityEngine.Rendering;
 
 namespace Greenkeeper.Tests
 {
@@ -179,18 +178,16 @@ namespace Greenkeeper.Tests
         }
 
         [Test]
-        public void HeightStamp_OnlyWhereHeightDropped_Once()
+        public void Repair_RelaysTurfOnTheGrid_WithoutStamps()
         {
             SetDamage(0.1f, 0.1f, 80); // bald → re-laid
             SetDamage(0.6f, 0.1f, 30); // worn → no height change
             Hold(ContextAimingAt(0.1f, 0.1f), 0.5f);
 
-            Assert.That(_stamps.Count, Is.EqualTo(1), "One R stamp for the one re-laid cell, not one per frame.");
-            StampRequest s = _stamps[0];
-            Assert.That(s.Target, Is.EqualTo(PitchRenderTarget.GrassState));
-            Assert.That(s.Mask, Is.EqualTo(ColorWriteMask.Red));
-            Assert.That(s.BlendOp, Is.EqualTo(BlendOp.Min));
-            Assert.That(s.Value.r, Is.EqualTo(8f / GrassStateEncoding.MaxGrassHeightMm).Within(1e-4f));
+            Assert.That((float)At(0.1f, 0.1f).GrassHeightMm, Is.EqualTo(8f).Within(0.01f));
+            Assert.That(At(0.1f, 0.1f).RegrowthNights, Is.GreaterThan(0), "The patch picture is drawn from this counter.");
+            Assert.That(At(0.6f, 0.1f).RegrowthNights, Is.Zero);
+            Assert.That(_stamps, Is.Empty, "Round stamps would show as circles in tall grass.");
         }
 
         [Test]

@@ -14,10 +14,13 @@ namespace Greenkeeper.Pitch
         /// <summary>Logical grass height ceiling in mm (CellState range, TDD §3.1).</summary>
         public const float MaxGrassHeightMm = 60f;
 
-        public static Color32 Encode(in CellState cell)
+        public static Color32 Encode(in CellState cell) => Encode(cell, cell.GrassHeightMm);
+
+        /// <summary>Same, with the height to show instead of the cell's own (FreshTurfMap).</summary>
+        public static Color32 Encode(in CellState cell, float shownHeightMm)
         {
             return new Color32(
-                ToByte01((float)cell.GrassHeightMm / MaxGrassHeightMm),
+                ToByte01(shownHeightMm / MaxGrassHeightMm),
                 ToByte01(cell.Health / 100f),
                 ToByte01(cell.Moisture / 100f),
                 ToByte01(cell.Damage / 100f));
