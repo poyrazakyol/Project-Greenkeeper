@@ -20,8 +20,8 @@ Model, materyal, prefab ve arayüz işlerinde `ART_DIRECTION.md` ve `ASSET_LIST.
 ## Mevcut Durum
 
 - **Aktif faz:** MVP — "Döngü kapanışı" (Faz 0 ✅ 2026-06-12: dış test "bırakamadım" kriteri geçti)
-- **Aktif blok:** **M.9-UI** — oyunun tüm arayüzünü yeni tasarım diline geçirme (dünya/HUD koyu yeşil bloklar + panoya kıstırılmış kâğıt belgeler; referans `Docs/ui-ref/`), 22–28 Aralık 2026. Sıradaki: **M.10 cila**, 29 Aralık 2026 – 3 Ocak 2027 (TDD §12'deki M.9 cilasının yerine). Son kapanan: M.8.5 ✅ 2026-12-21 (M.8.5a + M.8.5b, Poyraz editör turları geçti; `feature/m8.5-balance` main'e birleşti). M.8 ✅ 2026-12-16.
-- **Takvim:** özellik dondurma **3 Ocak 2027**, teslim **11 Ocak 2027** (resmi son gün 20 Ocak 2027; aradaki süre tampon).
+- **Aktif blok:** **M.10 cila** (TDD §12'deki M.9 cilasının yerine; dal `feature/m10-polish`). Alt bloklar: **M.10a görünüm** 24–26 Aralık (aktif) · **M.10b** kontroller, geri bildirim ve iş efektleri 27–28 Aralık · **M.10c** ayarlar 29 Aralık · **M.10d** ilerleme 30 Aralık – 1 Ocak · **M.10e** model/ses/müzik 2–4 Ocak. Son kapanan: M.9-UI ✅ 2026-12-24 (yeni arayüz dili, ART_DIRECTION §7.1; Poyraz editör turu geçti, main'e birleşti).
+- **Takvim:** özellik dondurma **4 Ocak 2027**, teslim **11 Ocak 2027** (resmi son gün 20 Ocak 2027; aradaki süre tampon).
 - Blok tanımları: TDD §12. Blok ilerleyişi `Docs/PROGRESS.md` dosyasında takip edilir; bir blok kapanınca orayı güncelle.
 
 ## Kapsam Disiplini (EN ÖNEMLİ KURAL)
