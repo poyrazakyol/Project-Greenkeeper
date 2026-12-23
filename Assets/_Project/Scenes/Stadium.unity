@@ -119,7 +119,7 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1 &129255832
+--- !u!1 &14030813
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -127,57 +127,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 129255834}
-  - component: {fileID: 129255833}
-  m_Layer: 0
-  m_Name: MowCompletion
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &129255833
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 129255832}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9b6177aa44299f14082628e444bc42ff, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Greenkeeper.Gameplay::Greenkeeper.Gameplay.MowCompletionCelebration
-  _progressChannel: {fileID: 11400000, guid: 650ef1ee322bd4e488eea55695e41487, type: 2}
-  _dayEndedChannel: {fileID: 11400000, guid: b33b984e492d74b4cacc032d66db9c18, type: 2}
-  _cameraFeel: {fileID: 2134199950}
-  _threshold: 0.99
-  _pulseAmplitude: 1.4
---- !u!4 &129255834
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 129255832}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &167081784
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 167081786}
-  - component: {fileID: 167081785}
+  - component: {fileID: 14030815}
+  - component: {fileID: 14030814}
   m_Layer: 0
   m_Name: Debug_PitchOverlay
   m_TagString: Untagged
@@ -185,29 +136,29 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &167081785
+--- !u!114 &14030814
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 167081784}
+  m_GameObject: {fileID: 14030813}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0e4d590d3d8374e448bbdd4b4ee48f41, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Greenkeeper.Debug::Greenkeeper.Debugging.PitchGridOverlay
-  _pitch: {fileID: 984770624}
+  _pitch: {fileID: 1511046007}
   _refreshIntervalSeconds: 0.25
   _overlayHeightM: 0.05
   _opacity: 0.6
---- !u!4 &167081786
+--- !u!4 &14030815
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 167081784}
+  m_GameObject: {fileID: 14030813}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -216,7 +167,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &363605528
+--- !u!1 &30249597
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -224,49 +175,38 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 363605530}
-  - component: {fileID: 363605529}
+  - component: {fileID: 30249599}
+  - component: {fileID: 30249598}
   m_Layer: 0
-  m_Name: SaveController
+  m_Name: PitchBoundary
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &363605529
+--- !u!114 &30249598
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 363605528}
+  m_GameObject: {fileID: 30249597}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7eab4660f515aa84a881ba54c560210e, type: 3}
+  m_Script: {fileID: 11500000, guid: 518b64aff0870804c8fa4539973e43ff, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Greenkeeper.Gameplay::Greenkeeper.Gameplay.SaveController
-  _registry: {fileID: 11400000, guid: 34384d686d029614b8574308fdd2d530, type: 2}
-  _timeSystem: {fileID: 408720616}
-  _pitch: {fileID: 984770624}
-  _bridge: {fileID: 984770623}
-  _tools: {fileID: 2134199952}
-  _economy: {fileID: 598864662}
-  _contracts: {fileID: 1312467789}
-  _season: {fileID: 1583468589}
-  _match: {fileID: 1648349382}
-  _player: {fileID: 2134199951}
-  _look: {fileID: 2134199947}
-  _repairTracker: {fileID: 1761773041}
-  _celebration: {fileID: 129255833}
-  _saveRequestedChannel: {fileID: 11400000, guid: c64db006a6347c24c86c2c9d1d5f3e99, type: 2}
-  _saveCompletedChannel: {fileID: 11400000, guid: 1a50f18f2bd44ee45917a960f5a61af0, type: 2}
---- !u!4 &363605530
+  m_EditorClassIdentifier: Greenkeeper.Pitch::Greenkeeper.Pitch.PitchBoundary
+  _stadium: {fileID: 11400000, guid: fbec7f18e7de35047ae8f4949f33d00e, type: 2}
+  _wallHeightM: 4
+  _wallThicknessM: 1
+  _floorThicknessM: 1
+--- !u!4 &30249599
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 363605528}
+  m_GameObject: {fileID: 30249597}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -275,7 +215,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &408720615
+--- !u!1 &46181269
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -283,35 +223,37 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 408720617}
-  - component: {fileID: 408720616}
+  - component: {fileID: 46181271}
+  - component: {fileID: 46181270}
   m_Layer: 0
-  m_Name: TimeSystem
+  m_Name: Debug_RtViewer
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &408720616
+--- !u!114 &46181270
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 408720615}
+  m_GameObject: {fileID: 46181269}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b9df5b0a5a1d3b64d872dbe960a1175a, type: 3}
+  m_Script: {fileID: 11500000, guid: 865619f3dae84a64a9a0fdc0dce3aa81, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Greenkeeper.Core::Greenkeeper.Core.TimeSystem
-  _dayLengthRealSeconds: 480
---- !u!4 &408720617
+  m_EditorClassIdentifier: Greenkeeper.Debug::Greenkeeper.Debugging.RtDebugViewer
+  _bridge: {fileID: 1511046006}
+  _lineGuide: {fileID: 1511046008}
+  _viewSizePx: 360
+--- !u!4 &46181271
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 408720615}
+  m_GameObject: {fileID: 46181269}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -320,7 +262,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &497723942
+--- !u!1 &116434918
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -328,498 +270,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 497723945}
-  - component: {fileID: 497723944}
-  - component: {fileID: 497723943}
-  m_Layer: 0
-  m_Name: UI_Hud
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &497723943
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 497723942}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 36fc84f58302ddc45bf0aa346acef81d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Greenkeeper.UI::Greenkeeper.UI.HudScreen
-  _document: {fileID: 497723944}
-  _economyChannel: {fileID: 11400000, guid: 70c72f1cb1d21d54da5a86c0eb4b2a7c, type: 2}
-  _contractAcceptedChannel: {fileID: 11400000, guid: 7d11a9233d1c3e2459da5156972dc695, type: 2}
-  _repairProgressChannel: {fileID: 11400000, guid: dcb0647b00f154c48b645a44501c0bcd, type: 2}
-  _dayStatusChannel: {fileID: 11400000, guid: 69fa4ccc05f4f744c84e94f769eab42a, type: 2}
-  _mowerCutChannel: {fileID: 11400000, guid: 787fa658b800e86428f09ff9522de7f8, type: 2}
-  _duskBannerSeconds: 6
-  _changeFlashSeconds: 4
-  _repairDoneSeconds: 4
---- !u!114 &497723944
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 497723942}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
-  m_PanelSettings: {fileID: 11400000, guid: 6a6951d78859f1c4281dd31ed2d97df7, type: 2}
-  m_ParentUI: {fileID: 0}
-  sourceAsset: {fileID: 9197481963319205126, guid: f387126ee9d21e146badf0a5a4a13962, type: 3}
-  m_SortingOrder: -10
-  m_Position: 0
-  m_WorldSpaceSizeMode: 1
-  m_WorldSpaceWidth: 1920
-  m_WorldSpaceHeight: 1080
-  m_PivotReferenceSize: 0
-  m_Pivot: 0
-  m_WorldSpaceCollider: {fileID: 0}
---- !u!4 &497723945
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 497723942}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &502535715
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 502535718}
-  - component: {fileID: 502535717}
-  - component: {fileID: 502535716}
-  m_Layer: 0
-  m_Name: UI_MorningSummary
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &502535716
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 502535715}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
-  m_PanelSettings: {fileID: 11400000, guid: 6a6951d78859f1c4281dd31ed2d97df7, type: 2}
-  m_ParentUI: {fileID: 0}
-  sourceAsset: {fileID: 9197481963319205126, guid: 86bea45e8cb7ee441a6863ea87886b2a, type: 3}
-  m_SortingOrder: 5
-  m_Position: 0
-  m_WorldSpaceSizeMode: 1
-  m_WorldSpaceWidth: 1920
-  m_WorldSpaceHeight: 1080
-  m_PivotReferenceSize: 0
-  m_Pivot: 0
-  m_WorldSpaceCollider: {fileID: 0}
---- !u!114 &502535717
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 502535715}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 512c18e8b1eb86c4baf58707434c3af6, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Greenkeeper.UI::Greenkeeper.UI.MorningSummaryPanel
-  _document: {fileID: 502535716}
-  _dayEndedChannel: {fileID: 11400000, guid: b33b984e492d74b4cacc032d66db9c18, type: 2}
-  _timeSystem: {fileID: 408720616}
-  _uiModalChannel: {fileID: 11400000, guid: d70c16c350e1b2a45953ac438e261f6e, type: 2}
-  _matchFinishedChannel: {fileID: 11400000, guid: 06b42326299a8714bbd816fe4f74acf9, type: 2}
-  _economyChannel: {fileID: 11400000, guid: 70c72f1cb1d21d54da5a86c0eb4b2a7c, type: 2}
---- !u!4 &502535718
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 502535715}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &510053774
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 510053776}
-  - component: {fileID: 510053775}
-  m_Layer: 0
-  m_Name: Debug_HudToggle
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &510053775
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 510053774}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4176ebbf3b318f14aa932223b1e8ce71, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Greenkeeper.Debug::Greenkeeper.Debugging.DebugHudToggle
-  _startHidden: 0
---- !u!4 &510053776
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 510053774}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &512423937
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 512423940}
-  - component: {fileID: 512423939}
-  - component: {fileID: 512423938}
-  m_Layer: 0
-  m_Name: UI_ContractPanel
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &512423938
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 512423937}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b0a14b71be2eec042bf48708ca563e2f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Greenkeeper.UI::Greenkeeper.UI.ContractPanelScreen
-  _document: {fileID: 512423939}
-  _offeredChannel: {fileID: 11400000, guid: 75e739ad086b5164b9fcf73081b074b2, type: 2}
-  _acceptedChannel: {fileID: 11400000, guid: 7d11a9233d1c3e2459da5156972dc695, type: 2}
-  _uiModalChannel: {fileID: 11400000, guid: d70c16c350e1b2a45953ac438e261f6e, type: 2}
-  _signSeconds: 0.4
---- !u!114 &512423939
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 512423937}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
-  m_PanelSettings: {fileID: 11400000, guid: 6a6951d78859f1c4281dd31ed2d97df7, type: 2}
-  m_ParentUI: {fileID: 0}
-  sourceAsset: {fileID: 9197481963319205126, guid: 78f4e0602c8f09c4e9c372a877e88f83, type: 3}
-  m_SortingOrder: 0
-  m_Position: 0
-  m_WorldSpaceSizeMode: 1
-  m_WorldSpaceWidth: 1920
-  m_WorldSpaceHeight: 1080
-  m_PivotReferenceSize: 0
-  m_Pivot: 0
-  m_WorldSpaceCollider: {fileID: 0}
---- !u!4 &512423940
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 512423937}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &598864661
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 598864663}
-  - component: {fileID: 598864662}
-  m_Layer: 0
-  m_Name: EconomyController
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &598864662
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 598864661}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6ec0b2daedba6f6488702a16b5ee08f9, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Greenkeeper.Gameplay::Greenkeeper.Gameplay.EconomyController
-  _contracts: {fileID: 1312467789}
-  _catalog: {fileID: 11400000, guid: 8f8438ed5ad18ce4597f179566a87f3e, type: 2}
-  _inspectionChannel: {fileID: 11400000, guid: f56556c56bcec8e41bd2ee260e153bb8, type: 2}
-  _contractAcceptedChannel: {fileID: 11400000, guid: 7d11a9233d1c3e2459da5156972dc695, type: 2}
-  _economyChannel: {fileID: 11400000, guid: 70c72f1cb1d21d54da5a86c0eb4b2a7c, type: 2}
-  _purchaseRequestedChannel: {fileID: 11400000, guid: 0f0e9f8a0b543ca40a6f46260ea03060, type: 2}
-  _toolUpgradedChannel: {fileID: 11400000, guid: d4616c981b723da42a34da24ea1987a9, type: 2}
-  _season: {fileID: 1583468589}
---- !u!4 &598864663
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 598864661}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &646297731
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 646297734}
-  - component: {fileID: 646297733}
-  - component: {fileID: 646297732}
-  m_Layer: 0
-  m_Name: UI_PauseMenu
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &646297732
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 646297731}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c3876ce1a5c08bb4d9cac5a4bf2b529e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Greenkeeper.UI::Greenkeeper.UI.PauseMenuScreen
-  _document: {fileID: 646297733}
-  _timeSystem: {fileID: 408720616}
-  _uiModalChannel: {fileID: 11400000, guid: d70c16c350e1b2a45953ac438e261f6e, type: 2}
-  _saveRequestedChannel: {fileID: 11400000, guid: c64db006a6347c24c86c2c9d1d5f3e99, type: 2}
-  _saveCompletedChannel: {fileID: 11400000, guid: 1a50f18f2bd44ee45917a960f5a61af0, type: 2}
-  _settingsDefinition: {fileID: 11400000, guid: a82fbe35a3766514b8c8974af443da75, type: 2}
-  _settingsChannel: {fileID: 11400000, guid: 0b5ee1665f4b5ff46b6297b492c71f6f, type: 2}
---- !u!114 &646297733
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 646297731}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
-  m_PanelSettings: {fileID: 11400000, guid: 6a6951d78859f1c4281dd31ed2d97df7, type: 2}
-  m_ParentUI: {fileID: 0}
-  sourceAsset: {fileID: 9197481963319205126, guid: d7e5096d62fff9340803dedf86bb9760, type: 3}
-  m_SortingOrder: 20
-  m_Position: 0
-  m_WorldSpaceSizeMode: 1
-  m_WorldSpaceWidth: 1920
-  m_WorldSpaceHeight: 1080
-  m_PivotReferenceSize: 0
-  m_Pivot: 0
-  m_WorldSpaceCollider: {fileID: 0}
---- !u!4 &646297734
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 646297731}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &677679293
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 677679295}
-  - component: {fileID: 677679294}
-  m_Layer: 0
-  m_Name: Debug_RepairHud
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &677679294
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 677679293}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 49e9b8ede800d804393e04cfb69120ab, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Greenkeeper.Debug::Greenkeeper.Debugging.RepairHud
-  _toolController: {fileID: 2134199952}
-  _bridge: {fileID: 984770623}
-  _tracker: {fileID: 1761773041}
---- !u!4 &677679295
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 677679293}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &774955460
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 774955462}
-  - component: {fileID: 774955461}
-  m_Layer: 0
-  m_Name: Debug_SaveHud
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &774955461
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 774955460}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c97894d82e0389a49a3ffda8f09d6c1d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Greenkeeper.Debug::Greenkeeper.Debugging.SaveHud
-  _save: {fileID: 363605529}
-  _bridge: {fileID: 984770623}
-  _safetyNet: {fileID: 2134199949}
---- !u!4 &774955462
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 774955460}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &836830982
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 836830984}
-  - component: {fileID: 836830983}
+  - component: {fileID: 116434920}
+  - component: {fileID: 116434919}
   m_Layer: 0
   m_Name: Debug_HoseHud
   m_TagString: Untagged
@@ -827,29 +279,29 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &836830983
+--- !u!114 &116434919
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 836830982}
+  m_GameObject: {fileID: 116434918}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d429cc4a315af10409ff6cf78bf78949, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Greenkeeper.Debug::Greenkeeper.Debugging.HoseHud
-  _toolController: {fileID: 2134199952}
-  _pitch: {fileID: 984770624}
+  _toolController: {fileID: 596556708}
+  _pitch: {fileID: 1511046007}
   _grassSettings: {fileID: 11400000, guid: 9b495043086147c43af3d2ab151f90cf, type: 2}
   _refreshIntervalSeconds: 0.5
---- !u!4 &836830984
+--- !u!4 &116434920
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 836830982}
+  m_GameObject: {fileID: 116434918}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -858,7 +310,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &889720480
+--- !u!1 &121817173
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -866,9 +318,645 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 889720483}
-  - component: {fileID: 889720482}
-  - component: {fileID: 889720481}
+  - component: {fileID: 121817175}
+  - component: {fileID: 121817174}
+  m_Layer: 0
+  m_Name: Debug_TimeHud
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &121817174
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 121817173}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ddc2e644fd4c21b48ab51b41107e59d2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Greenkeeper.Debug::Greenkeeper.Debugging.TimeHud
+  _timeSystem: {fileID: 290679194}
+--- !u!4 &121817175
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 121817173}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &290679193
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 290679195}
+  - component: {fileID: 290679194}
+  m_Layer: 0
+  m_Name: TimeSystem
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &290679194
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 290679193}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9df5b0a5a1d3b64d872dbe960a1175a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Greenkeeper.Core::Greenkeeper.Core.TimeSystem
+  _dayLengthRealSeconds: 480
+--- !u!4 &290679195
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 290679193}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &314840502
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 314840504}
+  - component: {fileID: 314840503}
+  m_Layer: 0
+  m_Name: Debug_SaveHud
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &314840503
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 314840502}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c97894d82e0389a49a3ffda8f09d6c1d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Greenkeeper.Debug::Greenkeeper.Debugging.SaveHud
+  _save: {fileID: 1539121152}
+  _bridge: {fileID: 1511046006}
+  _safetyNet: {fileID: 596556705}
+--- !u!4 &314840504
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 314840502}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &511063719
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 511063723}
+  - component: {fileID: 511063722}
+  - component: {fileID: 511063721}
+  - component: {fileID: 511063720}
+  m_Layer: 0
+  m_Name: Ground
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 2147483647
+  m_IsActive: 1
+--- !u!23 &511063720
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 511063719}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 9562f97a9e121a74eb3ed669339bc271, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 1
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!64 &511063721
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 511063719}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 10209, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!33 &511063722
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 511063719}
+  m_Mesh: {fileID: 10209, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!4 &511063723
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 511063719}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 10.5, y: 1, z: 6.8}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &515025898
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 515025900}
+  - component: {fileID: 515025899}
+  m_Layer: 0
+  m_Name: MowCompletion
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &515025899
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 515025898}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9b6177aa44299f14082628e444bc42ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Greenkeeper.Gameplay::Greenkeeper.Gameplay.MowCompletionCelebration
+  _progressChannel: {fileID: 11400000, guid: 650ef1ee322bd4e488eea55695e41487, type: 2}
+  _dayEndedChannel: {fileID: 11400000, guid: b33b984e492d74b4cacc032d66db9c18, type: 2}
+  _cameraFeel: {fileID: 596556706}
+  _threshold: 0.99
+  _pulseAmplitude: 1.4
+--- !u!4 &515025900
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 515025898}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &561859419
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 561859421}
+  - component: {fileID: 561859420}
+  m_Layer: 0
+  m_Name: Debug_HudToggle
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &561859420
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 561859419}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4176ebbf3b318f14aa932223b1e8ce71, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Greenkeeper.Debug::Greenkeeper.Debugging.DebugHudToggle
+  _startHidden: 0
+--- !u!4 &561859421
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 561859419}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &596556702
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 500227440592573786, guid: 7b0841873bbc23546892304e140bae5a, type: 3}
+      propertyPath: _noise
+      value: 
+      objectReference: {fileID: 2086690741}
+    - target: {fileID: 3416250393115645717, guid: 7b0841873bbc23546892304e140bae5a, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3416250393115645717, guid: 7b0841873bbc23546892304e140bae5a, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.05
+      objectReference: {fileID: 0}
+    - target: {fileID: 3416250393115645717, guid: 7b0841873bbc23546892304e140bae5a, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3416250393115645717, guid: 7b0841873bbc23546892304e140bae5a, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3416250393115645717, guid: 7b0841873bbc23546892304e140bae5a, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3416250393115645717, guid: 7b0841873bbc23546892304e140bae5a, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3416250393115645717, guid: 7b0841873bbc23546892304e140bae5a, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3416250393115645717, guid: 7b0841873bbc23546892304e140bae5a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3416250393115645717, guid: 7b0841873bbc23546892304e140bae5a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3416250393115645717, guid: 7b0841873bbc23546892304e140bae5a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6282163578347633038, guid: 7b0841873bbc23546892304e140bae5a, type: 3}
+      propertyPath: _pitch
+      value: 
+      objectReference: {fileID: 1511046007}
+    - target: {fileID: 6282163578347633038, guid: 7b0841873bbc23546892304e140bae5a, type: 3}
+      propertyPath: _bridge
+      value: 
+      objectReference: {fileID: 1511046006}
+    - target: {fileID: 8991932003401334463, guid: 7b0841873bbc23546892304e140bae5a, type: 3}
+      propertyPath: m_Name
+      value: Player
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 7b0841873bbc23546892304e140bae5a, type: 3}
+--- !u!114 &596556703 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7923292461522653447, guid: 7b0841873bbc23546892304e140bae5a, type: 3}
+  m_PrefabInstance: {fileID: 596556702}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3dc230d3d4a75774696a4358a5182c76, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Greenkeeper.Gameplay::Greenkeeper.Gameplay.MouseLook
+--- !u!4 &596556704 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1717342806715109243, guid: 7b0841873bbc23546892304e140bae5a, type: 3}
+  m_PrefabInstance: {fileID: 596556702}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &596556705 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6579320287956785638, guid: 7b0841873bbc23546892304e140bae5a, type: 3}
+  m_PrefabInstance: {fileID: 596556702}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 24c387b9c9f195847a27e1d503e01500, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Greenkeeper.Gameplay::Greenkeeper.Gameplay.PlayerSafetyNet
+--- !u!114 &596556706 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 500227440592573786, guid: 7b0841873bbc23546892304e140bae5a, type: 3}
+  m_PrefabInstance: {fileID: 596556702}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7f6afd23bd83f124c9160f65f996b659, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Greenkeeper.Gameplay::Greenkeeper.Gameplay.CameraFeel
+--- !u!114 &596556707 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7841909817862893429, guid: 7b0841873bbc23546892304e140bae5a, type: 3}
+  m_PrefabInstance: {fileID: 596556702}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d556c37ac3b79814b94e46dcead67308, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Greenkeeper.Gameplay::Greenkeeper.Gameplay.FirstPersonController
+--- !u!114 &596556708 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6282163578347633038, guid: 7b0841873bbc23546892304e140bae5a, type: 3}
+  m_PrefabInstance: {fileID: 596556702}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 576bebc51ade93a4b93f2424fb7098f1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Greenkeeper.Gameplay::Greenkeeper.Gameplay.ToolController
+--- !u!114 &596556709 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2838005753851391540, guid: 7b0841873bbc23546892304e140bae5a, type: 3}
+  m_PrefabInstance: {fileID: 596556702}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0d8d51aa9fe3f3445b2cf442061f73b3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Greenkeeper.Gameplay::Greenkeeper.Gameplay.PlayerInputProvider
+--- !u!1 &649325311
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 649325313}
+  - component: {fileID: 649325312}
+  m_Layer: 0
+  m_Name: Debug_LineScoreHud
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &649325312
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 649325311}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb11b851d4fe27842be8a29b15bb4e7e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Greenkeeper.Debug::Greenkeeper.Debugging.LineScoreHud
+  _toolController: {fileID: 596556708}
+  _lineLayout: {fileID: 11400000, guid: 0ffe74d990dd1804fa06b13989dee41b, type: 2}
+  _lineGuide: {fileID: 1511046008}
+--- !u!4 &649325313
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 649325311}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &668001897
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 668001899}
+  - component: {fileID: 668001898}
+  m_Layer: 0
+  m_Name: DayEndController
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &668001898
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 668001897}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b0ccc263db5e89040938fe00705c5d27, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Greenkeeper.Gameplay::Greenkeeper.Gameplay.DayEndController
+  _timeSystem: {fileID: 290679194}
+  _pitch: {fileID: 1511046007}
+  _bridge: {fileID: 1511046006}
+  _growthProfile: {fileID: 11400000, guid: 3924b3672c436dc4d9c726317b6df4b1, type: 2}
+  _dayEndedChannel: {fileID: 11400000, guid: b33b984e492d74b4cacc032d66db9c18, type: 2}
+  _input: {fileID: 596556709}
+  _inspection: {fileID: 1382124245}
+  _tools: {fileID: 596556708}
+  _match: {fileID: 1434931415}
+  _economy: {fileID: 1135243185}
+  _save: {fileID: 1539121152}
+  _dayStatusChannel: {fileID: 11400000, guid: 69fa4ccc05f4f744c84e94f769eab42a, type: 2}
+  _duskWarningGameSeconds: 60
+  _statusIntervalSeconds: 0.25
+--- !u!4 &668001899
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 668001897}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &768993336
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 768993338}
+  - component: {fileID: 768993337}
+  m_Layer: 0
+  m_Name: Debug_MowHud
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &768993337
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 768993336}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9b1ccd1892a260c468a0d4c11f89b5de, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Greenkeeper.Debug::Greenkeeper.Debugging.MowHud
+  _toolController: {fileID: 596556708}
+  _progressChannel: {fileID: 11400000, guid: 650ef1ee322bd4e488eea55695e41487, type: 2}
+  _completionThreshold: 0.99
+--- !u!4 &768993338
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 768993336}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &790143813
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 790143816}
+  - component: {fileID: 790143815}
+  - component: {fileID: 790143814}
   m_Layer: 0
   m_Name: UI_Shop
   m_TagString: Untagged
@@ -876,31 +964,31 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &889720481
+--- !u!114 &790143814
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 889720480}
+  m_GameObject: {fileID: 790143813}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1611556ce06fe944d8ae5804e396addd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Greenkeeper.UI::Greenkeeper.UI.ShopScreen
-  _document: {fileID: 889720482}
+  _document: {fileID: 790143815}
   _catalog: {fileID: 11400000, guid: 8f8438ed5ad18ce4597f179566a87f3e, type: 2}
-  _timeSystem: {fileID: 408720616}
+  _timeSystem: {fileID: 290679194}
   _economyChannel: {fileID: 11400000, guid: 70c72f1cb1d21d54da5a86c0eb4b2a7c, type: 2}
   _purchaseRequestedChannel: {fileID: 11400000, guid: 0f0e9f8a0b543ca40a6f46260ea03060, type: 2}
   _uiModalChannel: {fileID: 11400000, guid: d70c16c350e1b2a45953ac438e261f6e, type: 2}
---- !u!114 &889720482
+--- !u!114 &790143815
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 889720480}
+  m_GameObject: {fileID: 790143813}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
@@ -917,13 +1005,13 @@ MonoBehaviour:
   m_PivotReferenceSize: 0
   m_Pivot: 0
   m_WorldSpaceCollider: {fileID: 0}
---- !u!4 &889720483
+--- !u!4 &790143816
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 889720480}
+  m_GameObject: {fileID: 790143813}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -932,7 +1020,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &933510962
+--- !u!1 &807200946
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -940,38 +1028,36 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 933510964}
-  - component: {fileID: 933510963}
+  - component: {fileID: 807200948}
+  - component: {fileID: 807200947}
   m_Layer: 0
-  m_Name: Debug_PerfHud
+  m_Name: Debug_LookPanel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &933510963
+--- !u!114 &807200947
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 933510962}
+  m_GameObject: {fileID: 807200946}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 217f870d0658a4a4c9515f86297b291b, type: 3}
+  m_Script: {fileID: 11500000, guid: 8e6ba99c358e8684799d62e418db12ff, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Greenkeeper.Debug::Greenkeeper.Debugging.PerfHud
-  _visible: 1
-  _pitch: {fileID: 984770624}
-  _renderBridge: {fileID: 984770623}
-  _grass: {fileID: 984770626}
---- !u!4 &933510964
+  m_EditorClassIdentifier: Greenkeeper.Debug::Greenkeeper.Debugging.LookDebugPanel
+  _look: {fileID: 1627435305}
+  _environment: {fileID: 1721442975}
+--- !u!4 &807200948
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 933510962}
+  m_GameObject: {fileID: 807200946}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -980,7 +1066,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &941955566
+--- !u!1 &944837984
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -988,218 +1074,304 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 941955570}
-  - component: {fileID: 941955569}
-  - component: {fileID: 941955568}
-  - component: {fileID: 941955567}
+  - component: {fileID: 944837986}
+  - component: {fileID: 944837985}
   m_Layer: 0
-  m_Name: Main Camera
-  m_TagString: MainCamera
+  m_Name: MowProgressTracker
+  m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &941955567
+--- !u!114 &944837985
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 941955566}
+  m_GameObject: {fileID: 944837984}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 72ece51f2901e7445ab60da3685d6b5f, type: 3}
+  m_Script: {fileID: 11500000, guid: 879edb01a30ecd844a187aebbc78c8a0, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineBrain
-  ShowDebugText: 0
-  ShowCameraFrustum: 1
-  IgnoreTimeScale: 0
-  WorldUpOverride: {fileID: 0}
-  ChannelMask: -1
-  UpdateMethod: 2
-  BlendUpdateMethod: 1
-  LensModeOverride:
-    Enabled: 0
-    DefaultMode: 2
-  DefaultBlend:
-    Style: 1
-    Time: 2
-    CustomCurve:
-      serializedVersion: 2
-      m_Curve: []
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
-  CustomBlends: {fileID: 0}
---- !u!81 &941955568
-AudioListener:
+  m_EditorClassIdentifier: Greenkeeper.Gameplay::Greenkeeper.Gameplay.MowProgressTracker
+  _pitch: {fileID: 1511046007}
+  _toolController: {fileID: 596556708}
+  _progressChannel: {fileID: 11400000, guid: 650ef1ee322bd4e488eea55695e41487, type: 2}
+  _scanIntervalSeconds: 1
+--- !u!4 &944837986
+Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 941955566}
-  m_Enabled: 1
---- !u!20 &941955569
-Camera:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 941955566}
-  m_Enabled: 1
+  m_GameObject: {fileID: 944837984}
   serializedVersion: 2
-  m_ClearFlags: 1
-  m_BackGroundColor: {r: 0.19215687, g: 0.3019608, b: 0.4745098, a: 0}
-  m_projectionMatrixMode: 1
-  m_GateFitMode: 2
-  m_FOVAxisMode: 0
-  m_Iso: 200
-  m_ShutterSpeed: 0.005
-  m_Aperture: 16
-  m_FocusDistance: 10
-  m_FocalLength: 50
-  m_BladeCount: 5
-  m_Curvature: {x: 2, y: 11}
-  m_BarrelClipping: 0.25
-  m_Anamorphism: 0
-  m_SensorSize: {x: 36, y: 24}
-  m_LensShift: {x: 0, y: 0}
-  m_NormalizedViewPortRect:
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &972170777
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 972170779}
+  - component: {fileID: 972170778}
+  m_Layer: 0
+  m_Name: SeasonController
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &972170778
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 972170777}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 13082bf96f25aac4caa6373c82b900cc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Greenkeeper.Gameplay::Greenkeeper.Gameplay.SeasonController
+  _timeSystem: {fileID: 290679194}
+  _contracts: {fileID: 1161846818}
+  _completedChannel: {fileID: 11400000, guid: e7e71365110967d49ac0c21a1e0e90f6, type: 2}
+  _screenClosedChannel: {fileID: 11400000, guid: f3485cbefb264ff4399595f949cea9bc, type: 2}
+--- !u!4 &972170779
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 972170777}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &991779355
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 991779357}
+  - component: {fileID: 991779356}
+  m_Layer: 0
+  m_Name: Debug_GrassControls
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &991779356
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 991779355}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1da767ea37645ed46a981d62c79e262a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Greenkeeper.Debug::Greenkeeper.Debugging.GrassDebugControls
+  _grass: {fileID: 1511046009}
+--- !u!4 &991779357
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 991779355}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1024420931
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1024420935}
+  - component: {fileID: 1024420934}
+  - component: {fileID: 1024420933}
+  - component: {fileID: 1024420932}
+  m_Layer: 0
+  m_Name: UI_ReportCard
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!82 &1024420932
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1024420931}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 0}
+  m_PlayOnAwake: 0
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
     serializedVersion: 2
-    x: 0
-    y: 0
-    width: 1
-    height: 1
-  near clip plane: 0.3
-  far clip plane: 1000
-  field of view: 60
-  orthographic: 0
-  orthographic size: 5
-  m_Depth: -1
-  m_CullingMask:
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
     serializedVersion: 2
-    m_Bits: 4294967295
-  m_RenderingPath: -1
-  m_TargetTexture: {fileID: 0}
-  m_TargetDisplay: 0
-  m_TargetEye: 3
-  m_HDR: 1
-  m_AllowMSAA: 1
-  m_AllowDynamicResolution: 0
-  m_ForceIntoRT: 0
-  m_OcclusionCulling: 1
-  m_StereoConvergence: 10
-  m_StereoSeparation: 0.022
---- !u!4 &941955570
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+--- !u!114 &1024420933
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1024420931}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a3e24d97739f4f84a8b21abddba47f13, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Greenkeeper.UI::Greenkeeper.UI.ReportCardScreen
+  _document: {fileID: 1024420934}
+  _reportChannel: {fileID: 11400000, guid: f56556c56bcec8e41bd2ee260e153bb8, type: 2}
+  _uiModalChannel: {fileID: 11400000, guid: d70c16c350e1b2a45953ac438e261f6e, type: 2}
+  _economyChannel: {fileID: 11400000, guid: 70c72f1cb1d21d54da5a86c0eb4b2a7c, type: 2}
+  _shop: {fileID: 790143814}
+  _stampClip: {fileID: 0}
+  _sfx: {fileID: 1024420932}
+--- !u!114 &1024420934
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1024420931}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
+  m_PanelSettings: {fileID: 11400000, guid: 6a6951d78859f1c4281dd31ed2d97df7, type: 2}
+  m_ParentUI: {fileID: 0}
+  sourceAsset: {fileID: 9197481963319205126, guid: f8c53ca657f30cd43996faba71321ea9, type: 3}
+  m_SortingOrder: 0
+  m_Position: 0
+  m_WorldSpaceSizeMode: 1
+  m_WorldSpaceWidth: 1920
+  m_WorldSpaceHeight: 1080
+  m_PivotReferenceSize: 0
+  m_Pivot: 0
+  m_WorldSpaceCollider: {fileID: 0}
+--- !u!4 &1024420935
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 941955566}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 1, z: -10}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &984770622
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 984770627}
-  - component: {fileID: 984770624}
-  - component: {fileID: 984770623}
-  - component: {fileID: 984770626}
-  - component: {fileID: 984770625}
-  m_Layer: 0
-  m_Name: Pitch
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &984770623
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 984770622}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3e4028dd0083a6c41a22aff82ee6e6c7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Greenkeeper.Pitch::Greenkeeper.Pitch.PitchRenderBridge
-  _stadium: {fileID: 11400000, guid: fbec7f18e7de35047ae8f4949f33d00e, type: 2}
-  _brushShader: {fileID: 4800000, guid: ef0cb8978739ac8479bab40b3d50528e, type: 3}
-  _pitchController: {fileID: 984770624}
-  _grassStateSize: 2048
-  _patternSize: 2048
-  _paintSize: 4096
-  _moistureSyncIntervalSeconds: 0.1
-  _paintMipIntervalSeconds: 0.1
-  _paintAnisoLevel: 8
---- !u!114 &984770624
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 984770622}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 942b0a435866cd4478d5feaa1a76ae0d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Greenkeeper.Pitch::Greenkeeper.Pitch.PitchController
-  _stadium: {fileID: 11400000, guid: fbec7f18e7de35047ae8f4949f33d00e, type: 2}
-  _timeSystem: {fileID: 408720616}
-  _tickIntervalSeconds: 0.25
-  _moistureEvaporationPerDay: 18
-  _moistureDiffusionRate: 0.12
---- !u!114 &984770625
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 984770622}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c9c46a4242902204482c220256b3fef4, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Greenkeeper.Pitch::Greenkeeper.Pitch.PitchLineGuide
-  _lineLayout: {fileID: 11400000, guid: 0ffe74d990dd1804fa06b13989dee41b, type: 2}
-  _bridge: {fileID: 984770623}
-  _guidanceChannel: {fileID: 11400000, guid: 27b716f67b7835645afbd0b4df9ce0ee, type: 2}
---- !u!114 &984770626
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 984770622}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: cd4dba2858f473b41990000b3d460fc3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Greenkeeper.Pitch::Greenkeeper.Pitch.GrassRenderer
-  _bridge: {fileID: 984770623}
-  _settings: {fileID: 11400000, guid: 9b495043086147c43af3d2ab151f90cf, type: 2}
-  _grassShader: {fileID: 4800000, guid: 2fc6ed5fe0b1c1d439f61817290637f0, type: 3}
---- !u!4 &984770627
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 984770622}
+  m_GameObject: {fileID: 1024420931}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -1208,7 +1380,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1006309113
+--- !u!1 &1075266982
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1216,38 +1388,65 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1006309115}
-  - component: {fileID: 1006309114}
+  - component: {fileID: 1075266985}
+  - component: {fileID: 1075266984}
+  - component: {fileID: 1075266983}
   m_Layer: 0
-  m_Name: PitchBoundary
+  m_Name: UI_PauseMenu
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1006309114
+--- !u!114 &1075266983
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1006309113}
+  m_GameObject: {fileID: 1075266982}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 518b64aff0870804c8fa4539973e43ff, type: 3}
+  m_Script: {fileID: 11500000, guid: c3876ce1a5c08bb4d9cac5a4bf2b529e, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Greenkeeper.Pitch::Greenkeeper.Pitch.PitchBoundary
-  _stadium: {fileID: 11400000, guid: fbec7f18e7de35047ae8f4949f33d00e, type: 2}
-  _wallHeightM: 4
-  _wallThicknessM: 1
-  _floorThicknessM: 1
---- !u!4 &1006309115
+  m_EditorClassIdentifier: Greenkeeper.UI::Greenkeeper.UI.PauseMenuScreen
+  _document: {fileID: 1075266984}
+  _timeSystem: {fileID: 290679194}
+  _uiModalChannel: {fileID: 11400000, guid: d70c16c350e1b2a45953ac438e261f6e, type: 2}
+  _saveRequestedChannel: {fileID: 11400000, guid: c64db006a6347c24c86c2c9d1d5f3e99, type: 2}
+  _saveCompletedChannel: {fileID: 11400000, guid: 1a50f18f2bd44ee45917a960f5a61af0, type: 2}
+  _settingsDefinition: {fileID: 11400000, guid: a82fbe35a3766514b8c8974af443da75, type: 2}
+  _settingsChannel: {fileID: 11400000, guid: 0b5ee1665f4b5ff46b6297b492c71f6f, type: 2}
+--- !u!114 &1075266984
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1075266982}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
+  m_PanelSettings: {fileID: 11400000, guid: 6a6951d78859f1c4281dd31ed2d97df7, type: 2}
+  m_ParentUI: {fileID: 0}
+  sourceAsset: {fileID: 9197481963319205126, guid: d7e5096d62fff9340803dedf86bb9760, type: 3}
+  m_SortingOrder: 20
+  m_Position: 0
+  m_WorldSpaceSizeMode: 1
+  m_WorldSpaceWidth: 1920
+  m_WorldSpaceHeight: 1080
+  m_PivotReferenceSize: 0
+  m_Pivot: 0
+  m_WorldSpaceCollider: {fileID: 0}
+--- !u!4 &1075266985
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1006309113}
+  m_GameObject: {fileID: 1075266982}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -1256,7 +1455,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1075143415
+--- !u!1 &1105394959
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1264,57 +1463,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1075143417}
-  - component: {fileID: 1075143416}
-  m_Layer: 0
-  m_Name: Debug_EconomyHud
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1075143416
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1075143415}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0c63508e49d4d7e43a20aa2a95e43cce, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Greenkeeper.Debug::Greenkeeper.Debugging.EconomyHud
-  _economy: {fileID: 598864662}
-  _contracts: {fileID: 1312467789}
-  _season: {fileID: 1583468589}
-  _debugMoneyAmount: 1000
---- !u!4 &1075143417
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1075143415}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1151485489
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1151485492}
-  - component: {fileID: 1151485491}
-  - component: {fileID: 1151485490}
+  - component: {fileID: 1105394962}
+  - component: {fileID: 1105394960}
+  - component: {fileID: 1105394961}
   m_Layer: 0
   m_Name: Directional Light
   m_TagString: Untagged
@@ -1322,42 +1473,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1151485490
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1151485489}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
-  m_UsePipelineSettings: 1
-  m_AdditionalLightsShadowResolutionTier: 2
-  m_CustomShadowLayers: 0
-  m_LightCookieSize: {x: 1, y: 1}
-  m_LightCookieOffset: {x: 0, y: 0}
-  m_SoftShadowQuality: 0
-  m_RenderingLayersMask:
-    serializedVersion: 0
-    m_Bits: 1
-  m_ShadowRenderingLayersMask:
-    serializedVersion: 0
-    m_Bits: 1
-  m_Version: 4
-  m_LightLayerMask: 1
-  m_ShadowLayerMask: 1
-  m_RenderingLayers: 1
-  m_ShadowRenderingLayers: 1
---- !u!108 &1151485491
+--- !u!108 &1105394960
 Light:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1151485489}
+  m_GameObject: {fileID: 1105394959}
   m_Enabled: 1
   serializedVersion: 13
   m_Type: 1
@@ -1416,13 +1538,42 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
---- !u!4 &1151485492
+--- !u!114 &1105394961
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1105394959}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_CustomShadowLayers: 0
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
+  m_RenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_ShadowRenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_Version: 4
+  m_LightLayerMask: 1
+  m_ShadowLayerMask: 1
+  m_RenderingLayers: 1
+  m_ShadowRenderingLayers: 1
+--- !u!4 &1105394962
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1151485489}
+  m_GameObject: {fileID: 1105394959}
   serializedVersion: 2
   m_LocalRotation: {x: 0.40821794, y: -0.23456973, z: 0.10938166, w: 0.8754261}
   m_LocalPosition: {x: 0, y: 3, z: 0}
@@ -1431,7 +1582,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 50, y: -30, z: 0}
---- !u!1 &1203334481
+--- !u!1 &1135243184
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1439,234 +1590,75 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1203334483}
-  - component: {fileID: 1203334482}
+  - component: {fileID: 1135243186}
+  - component: {fileID: 1135243185}
   m_Layer: 0
-  m_Name: Debug_GrassControls
+  m_Name: EconomyController
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1203334482
+--- !u!114 &1135243185
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1203334481}
+  m_GameObject: {fileID: 1135243184}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1da767ea37645ed46a981d62c79e262a, type: 3}
+  m_Script: {fileID: 11500000, guid: 6ec0b2daedba6f6488702a16b5ee08f9, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Greenkeeper.Debug::Greenkeeper.Debugging.GrassDebugControls
-  _grass: {fileID: 984770626}
---- !u!4 &1203334483
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1203334481}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1312467788
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1312467790}
-  - component: {fileID: 1312467789}
-  m_Layer: 0
-  m_Name: ContractController
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1312467789
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1312467788}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 64c810a57cac50d4da092cab0b60c204, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Greenkeeper.Gameplay::Greenkeeper.Gameplay.ContractController
-  _timeSystem: {fileID: 408720616}
-  _initialContract: {fileID: 11400000, guid: ee4ef275f7b77a042b72b5a442a2b5b4, type: 2}
-  _offeredChannel: {fileID: 11400000, guid: 75e739ad086b5164b9fcf73081b074b2, type: 2}
-  _acceptedChannel: {fileID: 11400000, guid: 7d11a9233d1c3e2459da5156972dc695, type: 2}
-  _autoAcceptInEditor: 0
---- !u!4 &1312467790
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1312467788}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1326190197
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1326190201}
-  - component: {fileID: 1326190200}
-  - component: {fileID: 1326190199}
-  - component: {fileID: 1326190198}
-  m_Layer: 0
-  m_Name: UI_ReportCard
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!82 &1326190198
-AudioSource:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1326190197}
-  m_Enabled: 1
-  serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
-  m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 0}
-  m_PlayOnAwake: 0
-  m_Volume: 1
-  m_Pitch: 1
-  Loop: 0
-  Mute: 0
-  Spatialize: 0
-  SpatializePostEffects: 0
-  Priority: 128
-  DopplerLevel: 1
-  MinDistance: 1
-  MaxDistance: 500
-  Pan2D: 0
-  rolloffMode: 0
-  BypassEffects: 0
-  BypassListenerEffects: 0
-  BypassReverbZones: 0
-  rolloffCustomCurve:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 1
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0.33333334
-    - serializedVersion: 3
-      time: 1
-      value: 0
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0.33333334
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
-  panLevelCustomCurve:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 0
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0.33333334
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
-  spreadCustomCurve:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 0
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0.33333334
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
-  reverbZoneMixCustomCurve:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 1
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.33333334
-      outWeight: 0.33333334
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
---- !u!114 &1326190199
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1326190197}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a3e24d97739f4f84a8b21abddba47f13, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Greenkeeper.UI::Greenkeeper.UI.ReportCardScreen
-  _document: {fileID: 1326190200}
-  _reportChannel: {fileID: 11400000, guid: f56556c56bcec8e41bd2ee260e153bb8, type: 2}
-  _uiModalChannel: {fileID: 11400000, guid: d70c16c350e1b2a45953ac438e261f6e, type: 2}
+  m_EditorClassIdentifier: Greenkeeper.Gameplay::Greenkeeper.Gameplay.EconomyController
+  _contracts: {fileID: 1161846818}
+  _catalog: {fileID: 11400000, guid: 8f8438ed5ad18ce4597f179566a87f3e, type: 2}
+  _inspectionChannel: {fileID: 11400000, guid: f56556c56bcec8e41bd2ee260e153bb8, type: 2}
+  _contractAcceptedChannel: {fileID: 11400000, guid: 7d11a9233d1c3e2459da5156972dc695, type: 2}
   _economyChannel: {fileID: 11400000, guid: 70c72f1cb1d21d54da5a86c0eb4b2a7c, type: 2}
-  _shop: {fileID: 889720481}
-  _stampClip: {fileID: 0}
-  _sfx: {fileID: 1326190198}
---- !u!114 &1326190200
+  _purchaseRequestedChannel: {fileID: 11400000, guid: 0f0e9f8a0b543ca40a6f46260ea03060, type: 2}
+  _toolUpgradedChannel: {fileID: 11400000, guid: d4616c981b723da42a34da24ea1987a9, type: 2}
+  _season: {fileID: 972170778}
+--- !u!4 &1135243186
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1135243184}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1142307411
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1142307414}
+  - component: {fileID: 1142307413}
+  - component: {fileID: 1142307412}
+  m_Layer: 0
+  m_Name: UI_MorningSummary
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1142307412
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1326190197}
+  m_GameObject: {fileID: 1142307411}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
@@ -1674,8 +1666,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
   m_PanelSettings: {fileID: 11400000, guid: 6a6951d78859f1c4281dd31ed2d97df7, type: 2}
   m_ParentUI: {fileID: 0}
-  sourceAsset: {fileID: 9197481963319205126, guid: f8c53ca657f30cd43996faba71321ea9, type: 3}
-  m_SortingOrder: 0
+  sourceAsset: {fileID: 9197481963319205126, guid: 86bea45e8cb7ee441a6863ea87886b2a, type: 3}
+  m_SortingOrder: 5
   m_Position: 0
   m_WorldSpaceSizeMode: 1
   m_WorldSpaceWidth: 1920
@@ -1683,13 +1675,31 @@ MonoBehaviour:
   m_PivotReferenceSize: 0
   m_Pivot: 0
   m_WorldSpaceCollider: {fileID: 0}
---- !u!4 &1326190201
+--- !u!114 &1142307413
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1142307411}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 512c18e8b1eb86c4baf58707434c3af6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Greenkeeper.UI::Greenkeeper.UI.MorningSummaryPanel
+  _document: {fileID: 1142307412}
+  _dayEndedChannel: {fileID: 11400000, guid: b33b984e492d74b4cacc032d66db9c18, type: 2}
+  _timeSystem: {fileID: 290679194}
+  _uiModalChannel: {fileID: 11400000, guid: d70c16c350e1b2a45953ac438e261f6e, type: 2}
+  _matchFinishedChannel: {fileID: 11400000, guid: 06b42326299a8714bbd816fe4f74acf9, type: 2}
+  _economyChannel: {fileID: 11400000, guid: 70c72f1cb1d21d54da5a86c0eb4b2a7c, type: 2}
+--- !u!4 &1142307414
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1326190197}
+  m_GameObject: {fileID: 1142307411}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -1698,7 +1708,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1395218089
+--- !u!1 &1153434875
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1706,8 +1716,275 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1395218091}
-  - component: {fileID: 1395218090}
+  - component: {fileID: 1153434877}
+  - component: {fileID: 1153434876}
+  m_Layer: 0
+  m_Name: SettingsApplier
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1153434876
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1153434875}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fc7ab2da9a3c0d643ac58fd1be8d8ddc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Greenkeeper.Gameplay::Greenkeeper.Gameplay.SettingsApplier
+  _definition: {fileID: 11400000, guid: a82fbe35a3766514b8c8974af443da75, type: 2}
+  _settingsChannel: {fileID: 11400000, guid: 0b5ee1665f4b5ff46b6297b492c71f6f, type: 2}
+  _camera: {fileID: 2086690742}
+  _look: {fileID: 596556703}
+--- !u!4 &1153434877
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1153434875}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1161846817
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1161846819}
+  - component: {fileID: 1161846818}
+  m_Layer: 0
+  m_Name: ContractController
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1161846818
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1161846817}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64c810a57cac50d4da092cab0b60c204, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Greenkeeper.Gameplay::Greenkeeper.Gameplay.ContractController
+  _timeSystem: {fileID: 290679194}
+  _initialContract: {fileID: 11400000, guid: ee4ef275f7b77a042b72b5a442a2b5b4, type: 2}
+  _offeredChannel: {fileID: 11400000, guid: 75e739ad086b5164b9fcf73081b074b2, type: 2}
+  _acceptedChannel: {fileID: 11400000, guid: 7d11a9233d1c3e2459da5156972dc695, type: 2}
+  _autoAcceptInEditor: 0
+--- !u!4 &1161846819
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1161846817}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1274501899
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1274501904}
+  - component: {fileID: 1274501903}
+  - component: {fileID: 1274501902}
+  - component: {fileID: 1274501901}
+  - component: {fileID: 1274501900}
+  m_Layer: 0
+  m_Name: Main Camera
+  m_TagString: MainCamera
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1274501900
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1274501899}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a79441f348de89743a2939f4d699eac1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalCameraData
+  m_RenderShadows: 1
+  m_RequiresDepthTextureOption: 2
+  m_RequiresOpaqueTextureOption: 2
+  m_CameraType: 0
+  m_Cameras: []
+  m_RendererIndex: -1
+  m_VolumeLayerMask:
+    serializedVersion: 2
+    m_Bits: 1
+  m_VolumeTrigger: {fileID: 0}
+  m_VolumeFrameworkUpdateModeOption: 2
+  m_RenderPostProcessing: 1
+  m_Antialiasing: 0
+  m_AntialiasingQuality: 2
+  m_StopNaN: 0
+  m_Dithering: 0
+  m_ClearDepth: 1
+  m_AllowXRRendering: 1
+  m_AllowHDROutput: 1
+  m_UseScreenCoordOverride: 0
+  m_ScreenSizeOverride: {x: 0, y: 0, z: 0, w: 0}
+  m_ScreenCoordScaleBias: {x: 0, y: 0, z: 0, w: 0}
+  m_RequiresDepthTexture: 0
+  m_RequiresColorTexture: 0
+  m_TaaSettings:
+    m_Quality: 3
+    m_FrameInfluence: 0.1
+    m_JitterScale: 1
+    m_MipBias: 0
+    m_VarianceClampScale: 0.9
+    m_ContrastAdaptiveSharpening: 0
+  m_Version: 2
+--- !u!114 &1274501901
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1274501899}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 72ece51f2901e7445ab60da3685d6b5f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineBrain
+  ShowDebugText: 0
+  ShowCameraFrustum: 1
+  IgnoreTimeScale: 0
+  WorldUpOverride: {fileID: 0}
+  ChannelMask: -1
+  UpdateMethod: 2
+  BlendUpdateMethod: 1
+  LensModeOverride:
+    Enabled: 0
+    DefaultMode: 2
+  DefaultBlend:
+    Style: 1
+    Time: 2
+    CustomCurve:
+      serializedVersion: 2
+      m_Curve: []
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+  CustomBlends: {fileID: 0}
+--- !u!81 &1274501902
+AudioListener:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1274501899}
+  m_Enabled: 1
+--- !u!20 &1274501903
+Camera:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1274501899}
+  m_Enabled: 1
+  serializedVersion: 2
+  m_ClearFlags: 1
+  m_BackGroundColor: {r: 0.19215687, g: 0.3019608, b: 0.4745098, a: 0}
+  m_projectionMatrixMode: 1
+  m_GateFitMode: 2
+  m_FOVAxisMode: 0
+  m_Iso: 200
+  m_ShutterSpeed: 0.005
+  m_Aperture: 16
+  m_FocusDistance: 10
+  m_FocalLength: 50
+  m_BladeCount: 5
+  m_Curvature: {x: 2, y: 11}
+  m_BarrelClipping: 0.25
+  m_Anamorphism: 0
+  m_SensorSize: {x: 36, y: 24}
+  m_LensShift: {x: 0, y: 0}
+  m_NormalizedViewPortRect:
+    serializedVersion: 2
+    x: 0
+    y: 0
+    width: 1
+    height: 1
+  near clip plane: 0.3
+  far clip plane: 1000
+  field of view: 60
+  orthographic: 0
+  orthographic size: 5
+  m_Depth: -1
+  m_CullingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_RenderingPath: -1
+  m_TargetTexture: {fileID: 0}
+  m_TargetDisplay: 0
+  m_TargetEye: 3
+  m_HDR: 1
+  m_AllowMSAA: 1
+  m_AllowDynamicResolution: 0
+  m_ForceIntoRT: 0
+  m_OcclusionCulling: 1
+  m_StereoConvergence: 10
+  m_StereoSeparation: 0.022
+--- !u!4 &1274501904
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1274501899}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 1, z: -10}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1382124244
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1382124246}
+  - component: {fileID: 1382124245}
   m_Layer: 0
   m_Name: InspectionController
   m_TagString: Untagged
@@ -1715,19 +1992,19 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1395218090
+--- !u!114 &1382124245
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1395218089}
+  m_GameObject: {fileID: 1382124244}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ee08e8465464534428f9922635e732cf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Greenkeeper.Gameplay::Greenkeeper.Gameplay.InspectionController
-  _pitch: {fileID: 984770624}
+  _pitch: {fileID: 1511046007}
   _lineLayout: {fileID: 11400000, guid: 0ffe74d990dd1804fa06b13989dee41b, type: 2}
   _leagues:
   - {fileID: 11400000, guid: 778674c4dce927d418b5f0cb2878488d, type: 2}
@@ -1740,13 +2017,13 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 1c9f01c3a74e00f4e84707ec6ca6cf5a, type: 2}
   _reportChannel: {fileID: 11400000, guid: f56556c56bcec8e41bd2ee260e153bb8, type: 2}
   _contractAcceptedChannel: {fileID: 11400000, guid: 7d11a9233d1c3e2459da5156972dc695, type: 2}
---- !u!4 &1395218091
+--- !u!4 &1382124246
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1395218089}
+  m_GameObject: {fileID: 1382124244}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -1755,7 +2032,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1425518444
+--- !u!1 &1434931414
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1763,202 +2040,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1425518446}
-  - component: {fileID: 1425518445}
-  m_Layer: 0
-  m_Name: Debug_InspectionHud
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1425518445
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1425518444}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 755d9c337fd727947b7e3d70b3e353e7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Greenkeeper.Debug::Greenkeeper.Debugging.InspectionHud
-  _inspection: {fileID: 1395218090}
-  _toolController: {fileID: 2134199952}
-  _pitch: {fileID: 984770624}
-  _testDamageRadiusM: 4
-  _testDamageValue: 60
-  _match: {fileID: 1648349382}
-  _bridge: {fileID: 984770623}
-  _timeSystem: {fileID: 408720616}
---- !u!4 &1425518446
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1425518444}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1474912452
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1474912454}
-  - component: {fileID: 1474912453}
-  m_Layer: 0
-  m_Name: Debug_LineScoreHud
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1474912453
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1474912452}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fb11b851d4fe27842be8a29b15bb4e7e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Greenkeeper.Debug::Greenkeeper.Debugging.LineScoreHud
-  _toolController: {fileID: 2134199952}
-  _lineLayout: {fileID: 11400000, guid: 0ffe74d990dd1804fa06b13989dee41b, type: 2}
-  _lineGuide: {fileID: 984770625}
---- !u!4 &1474912454
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1474912452}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1540016674
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1540016676}
-  - component: {fileID: 1540016675}
-  m_Layer: 0
-  m_Name: Debug_RtViewer
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1540016675
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1540016674}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 865619f3dae84a64a9a0fdc0dce3aa81, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Greenkeeper.Debug::Greenkeeper.Debugging.RtDebugViewer
-  _bridge: {fileID: 984770623}
-  _lineGuide: {fileID: 984770625}
-  _viewSizePx: 360
---- !u!4 &1540016676
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1540016674}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1583468588
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1583468590}
-  - component: {fileID: 1583468589}
-  m_Layer: 0
-  m_Name: SeasonController
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1583468589
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1583468588}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 13082bf96f25aac4caa6373c82b900cc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Greenkeeper.Gameplay::Greenkeeper.Gameplay.SeasonController
-  _timeSystem: {fileID: 408720616}
-  _contracts: {fileID: 1312467789}
-  _completedChannel: {fileID: 11400000, guid: e7e71365110967d49ac0c21a1e0e90f6, type: 2}
-  _screenClosedChannel: {fileID: 11400000, guid: f3485cbefb264ff4399595f949cea9bc, type: 2}
---- !u!4 &1583468590
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1583468588}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1648349381
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1648349383}
-  - component: {fileID: 1648349382}
+  - component: {fileID: 1434931416}
+  - component: {fileID: 1434931415}
   m_Layer: 0
   m_Name: MatchController
   m_TagString: Untagged
@@ -1966,29 +2049,29 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1648349382
+--- !u!114 &1434931415
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1648349381}
+  m_GameObject: {fileID: 1434931414}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 74a6af2a09522de4ab14def299c9732a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Greenkeeper.Gameplay::Greenkeeper.Gameplay.MatchController
-  _pitch: {fileID: 984770624}
+  _pitch: {fileID: 1511046007}
   _profile: {fileID: 11400000, guid: bd5937c5e19df614e9f383d02a362871, type: 2}
   _contractAcceptedChannel: {fileID: 11400000, guid: 7d11a9233d1c3e2459da5156972dc695, type: 2}
   _matchFinishedChannel: {fileID: 11400000, guid: 06b42326299a8714bbd816fe4f74acf9, type: 2}
---- !u!4 &1648349383
+--- !u!4 &1434931416
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1648349381}
+  m_GameObject: {fileID: 1434931414}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -1997,7 +2080,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1761773040
+--- !u!1 &1455667567
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -2005,120 +2088,25 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1761773042}
-  - component: {fileID: 1761773041}
+  - component: {fileID: 1455667570}
+  - component: {fileID: 1455667569}
+  - component: {fileID: 1455667568}
   m_Layer: 0
-  m_Name: RepairProgressTracker
+  m_Name: Surroundings
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1761773041
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1761773040}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f20e502ac4f04e946ad2904a92e1e521, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Greenkeeper.Gameplay::Greenkeeper.Gameplay.RepairProgressTracker
-  _pitch: {fileID: 984770624}
-  _toolController: {fileID: 2134199952}
-  _progressChannel: {fileID: 11400000, guid: dcb0647b00f154c48b645a44501c0bcd, type: 2}
-  _dayEndedChannel: {fileID: 11400000, guid: b33b984e492d74b4cacc032d66db9c18, type: 2}
-  _scanIntervalSeconds: 0.25
---- !u!4 &1761773042
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1761773040}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1803716319
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1803716321}
-  - component: {fileID: 1803716320}
-  m_Layer: 0
-  m_Name: Debug_TimeHud
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1803716320
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1803716319}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ddc2e644fd4c21b48ab51b41107e59d2, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Greenkeeper.Debug::Greenkeeper.Debugging.TimeHud
-  _timeSystem: {fileID: 408720616}
---- !u!4 &1803716321
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1803716319}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1844981800
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1844981804}
-  - component: {fileID: 1844981803}
-  - component: {fileID: 1844981802}
-  - component: {fileID: 1844981801}
-  m_Layer: 0
-  m_Name: Ground
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 2147483647
-  m_IsActive: 1
---- !u!23 &1844981801
+--- !u!23 &1455667568
 MeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1844981800}
+  m_GameObject: {fileID: 1455667567}
   m_Enabled: 1
-  m_CastShadows: 1
+  m_CastShadows: 0
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
   m_StaticShadowCaster: 0
@@ -2135,7 +2123,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 9562f97a9e121a74eb3ed669339bc271, type: 2}
+  - {fileID: 2100000, guid: 43e356ffd1d1eb54095a5b7f3e01a8e0, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -2159,52 +2147,30 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!64 &1844981802
-MeshCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1844981800}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 5
-  m_Convex: 0
-  m_CookingOptions: 30
-  m_Mesh: {fileID: 10209, guid: 0000000000000000e000000000000000, type: 0}
---- !u!33 &1844981803
+--- !u!33 &1455667569
 MeshFilter:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1844981800}
+  m_GameObject: {fileID: 1455667567}
   m_Mesh: {fileID: 10209, guid: 0000000000000000e000000000000000, type: 0}
---- !u!4 &1844981804
+--- !u!4 &1455667570
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1844981800}
+  m_GameObject: {fileID: 1455667567}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 10.5, y: 1, z: 6.8}
+  m_LocalScale: {x: 120, y: 1, z: 120}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1859196897
+--- !u!1 &1468380411
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -2212,48 +2178,394 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1859196899}
-  - component: {fileID: 1859196898}
+  - component: {fileID: 1468380413}
+  - component: {fileID: 1468380412}
   m_Layer: 0
-  m_Name: DayEndController
+  m_Name: RepairProgressTracker
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1859196898
+--- !u!114 &1468380412
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1859196897}
+  m_GameObject: {fileID: 1468380411}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b0ccc263db5e89040938fe00705c5d27, type: 3}
+  m_Script: {fileID: 11500000, guid: f20e502ac4f04e946ad2904a92e1e521, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Greenkeeper.Gameplay::Greenkeeper.Gameplay.DayEndController
-  _timeSystem: {fileID: 408720616}
-  _pitch: {fileID: 984770624}
-  _bridge: {fileID: 984770623}
-  _growthProfile: {fileID: 11400000, guid: 3924b3672c436dc4d9c726317b6df4b1, type: 2}
+  m_EditorClassIdentifier: Greenkeeper.Gameplay::Greenkeeper.Gameplay.RepairProgressTracker
+  _pitch: {fileID: 1511046007}
+  _toolController: {fileID: 596556708}
+  _progressChannel: {fileID: 11400000, guid: dcb0647b00f154c48b645a44501c0bcd, type: 2}
   _dayEndedChannel: {fileID: 11400000, guid: b33b984e492d74b4cacc032d66db9c18, type: 2}
-  _input: {fileID: 2134199953}
-  _inspection: {fileID: 1395218090}
-  _tools: {fileID: 2134199952}
-  _match: {fileID: 1648349382}
-  _economy: {fileID: 598864662}
-  _save: {fileID: 363605529}
+  _scanIntervalSeconds: 0.25
+--- !u!4 &1468380413
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1468380411}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1486467339
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1486467341}
+  - component: {fileID: 1486467340}
+  m_Layer: 0
+  m_Name: Debug_RepairHud
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1486467340
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1486467339}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49e9b8ede800d804393e04cfb69120ab, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Greenkeeper.Debug::Greenkeeper.Debugging.RepairHud
+  _toolController: {fileID: 596556708}
+  _bridge: {fileID: 1511046006}
+  _tracker: {fileID: 1468380412}
+--- !u!4 &1486467341
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1486467339}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1511046005
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1511046010}
+  - component: {fileID: 1511046007}
+  - component: {fileID: 1511046006}
+  - component: {fileID: 1511046009}
+  - component: {fileID: 1511046008}
+  m_Layer: 0
+  m_Name: Pitch
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1511046006
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1511046005}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3e4028dd0083a6c41a22aff82ee6e6c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Greenkeeper.Pitch::Greenkeeper.Pitch.PitchRenderBridge
+  _stadium: {fileID: 11400000, guid: fbec7f18e7de35047ae8f4949f33d00e, type: 2}
+  _brushShader: {fileID: 4800000, guid: ef0cb8978739ac8479bab40b3d50528e, type: 3}
+  _pitchController: {fileID: 1511046007}
+  _grassStateSize: 2048
+  _patternSize: 2048
+  _paintSize: 4096
+  _moistureSyncIntervalSeconds: 0.1
+  _paintMipIntervalSeconds: 0.1
+  _paintAnisoLevel: 8
+--- !u!114 &1511046007
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1511046005}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 942b0a435866cd4478d5feaa1a76ae0d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Greenkeeper.Pitch::Greenkeeper.Pitch.PitchController
+  _stadium: {fileID: 11400000, guid: fbec7f18e7de35047ae8f4949f33d00e, type: 2}
+  _timeSystem: {fileID: 290679194}
+  _tickIntervalSeconds: 0.25
+  _moistureEvaporationPerDay: 18
+  _moistureDiffusionRate: 0.12
+--- !u!114 &1511046008
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1511046005}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c9c46a4242902204482c220256b3fef4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Greenkeeper.Pitch::Greenkeeper.Pitch.PitchLineGuide
+  _lineLayout: {fileID: 11400000, guid: 0ffe74d990dd1804fa06b13989dee41b, type: 2}
+  _bridge: {fileID: 1511046006}
+  _guidanceChannel: {fileID: 11400000, guid: 27b716f67b7835645afbd0b4df9ce0ee, type: 2}
+--- !u!114 &1511046009
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1511046005}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cd4dba2858f473b41990000b3d460fc3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Greenkeeper.Pitch::Greenkeeper.Pitch.GrassRenderer
+  _bridge: {fileID: 1511046006}
+  _settings: {fileID: 11400000, guid: 9b495043086147c43af3d2ab151f90cf, type: 2}
+  _grassShader: {fileID: 4800000, guid: 2fc6ed5fe0b1c1d439f61817290637f0, type: 3}
+--- !u!4 &1511046010
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1511046005}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1539121151
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1539121153}
+  - component: {fileID: 1539121152}
+  m_Layer: 0
+  m_Name: SaveController
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1539121152
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1539121151}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7eab4660f515aa84a881ba54c560210e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Greenkeeper.Gameplay::Greenkeeper.Gameplay.SaveController
+  _registry: {fileID: 11400000, guid: 34384d686d029614b8574308fdd2d530, type: 2}
+  _timeSystem: {fileID: 290679194}
+  _pitch: {fileID: 1511046007}
+  _bridge: {fileID: 1511046006}
+  _tools: {fileID: 596556708}
+  _economy: {fileID: 1135243185}
+  _contracts: {fileID: 1161846818}
+  _season: {fileID: 972170778}
+  _match: {fileID: 1434931415}
+  _player: {fileID: 596556707}
+  _look: {fileID: 596556703}
+  _repairTracker: {fileID: 1468380412}
+  _celebration: {fileID: 515025899}
+  _saveRequestedChannel: {fileID: 11400000, guid: c64db006a6347c24c86c2c9d1d5f3e99, type: 2}
+  _saveCompletedChannel: {fileID: 11400000, guid: 1a50f18f2bd44ee45917a960f5a61af0, type: 2}
+--- !u!4 &1539121153
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1539121151}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1627435304
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1627435307}
+  - component: {fileID: 1627435305}
+  - component: {fileID: 1627435306}
+  m_Layer: 0
+  m_Name: Look
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1627435305
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1627435304}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4fd941c2168a164a9d3398c5c49e4ce, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Greenkeeper.Gameplay::Greenkeeper.Gameplay.LookController
+  _sun: {fileID: 1105394960}
+  _skyMaterial: {fileID: 2100000, guid: 22dac43e6f29f144f9f8188fbf010b6b, type: 2}
+  _volume: {fileID: 1627435306}
+  _profiles:
+  - {fileID: 11400000, guid: ad77f591340b11f4a8921ec845640ad8, type: 2}
+  - {fileID: 11400000, guid: aca025da285b746438342b607b49b425, type: 2}
+  - {fileID: 11400000, guid: d7cd69b3ba9df0b4993ef9e13865c4f2, type: 2}
+--- !u!114 &1627435306
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1627435304}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 172515602e62fb746b5d573b38a5fe58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Core.Runtime::UnityEngine.Rendering.Volume
+  m_IsGlobal: 1
+  priority: 0
+  blendDistance: 0
+  weight: 1
+  sharedProfile: {fileID: 11400000, guid: e86261b4bad332a4c8539070e8486cc7, type: 2}
+--- !u!4 &1627435307
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1627435304}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1693719315
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1693719318}
+  - component: {fileID: 1693719317}
+  - component: {fileID: 1693719316}
+  m_Layer: 0
+  m_Name: UI_Hud
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1693719316
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1693719315}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 36fc84f58302ddc45bf0aa346acef81d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Greenkeeper.UI::Greenkeeper.UI.HudScreen
+  _document: {fileID: 1693719317}
+  _economyChannel: {fileID: 11400000, guid: 70c72f1cb1d21d54da5a86c0eb4b2a7c, type: 2}
+  _contractAcceptedChannel: {fileID: 11400000, guid: 7d11a9233d1c3e2459da5156972dc695, type: 2}
+  _repairProgressChannel: {fileID: 11400000, guid: dcb0647b00f154c48b645a44501c0bcd, type: 2}
   _dayStatusChannel: {fileID: 11400000, guid: 69fa4ccc05f4f744c84e94f769eab42a, type: 2}
-  _duskWarningGameSeconds: 60
-  _statusIntervalSeconds: 0.25
---- !u!4 &1859196899
+  _mowerCutChannel: {fileID: 11400000, guid: 787fa658b800e86428f09ff9522de7f8, type: 2}
+  _duskBannerSeconds: 6
+  _changeFlashSeconds: 4
+  _repairDoneSeconds: 4
+--- !u!114 &1693719317
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1693719315}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
+  m_PanelSettings: {fileID: 11400000, guid: 6a6951d78859f1c4281dd31ed2d97df7, type: 2}
+  m_ParentUI: {fileID: 0}
+  sourceAsset: {fileID: 9197481963319205126, guid: f387126ee9d21e146badf0a5a4a13962, type: 3}
+  m_SortingOrder: -10
+  m_Position: 0
+  m_WorldSpaceSizeMode: 1
+  m_WorldSpaceWidth: 1920
+  m_WorldSpaceHeight: 1080
+  m_PivotReferenceSize: 0
+  m_Pivot: 0
+  m_WorldSpaceCollider: {fileID: 0}
+--- !u!4 &1693719318
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1859196897}
+  m_GameObject: {fileID: 1693719315}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -2262,7 +2574,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1924401960
+--- !u!1 &1696656029
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -2270,37 +2582,38 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1924401962}
-  - component: {fileID: 1924401961}
+  - component: {fileID: 1696656031}
+  - component: {fileID: 1696656030}
   m_Layer: 0
-  m_Name: Debug_MowHud
+  m_Name: Debug_PerfHud
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1924401961
+--- !u!114 &1696656030
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1924401960}
+  m_GameObject: {fileID: 1696656029}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9b1ccd1892a260c468a0d4c11f89b5de, type: 3}
+  m_Script: {fileID: 11500000, guid: 217f870d0658a4a4c9515f86297b291b, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Greenkeeper.Debug::Greenkeeper.Debugging.MowHud
-  _toolController: {fileID: 2134199952}
-  _progressChannel: {fileID: 11400000, guid: 650ef1ee322bd4e488eea55695e41487, type: 2}
-  _completionThreshold: 0.99
---- !u!4 &1924401962
+  m_EditorClassIdentifier: Greenkeeper.Debug::Greenkeeper.Debugging.PerfHud
+  _visible: 1
+  _pitch: {fileID: 1511046007}
+  _renderBridge: {fileID: 1511046006}
+  _grass: {fileID: 1511046009}
+--- !u!4 &1696656031
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1924401960}
+  m_GameObject: {fileID: 1696656029}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -2309,7 +2622,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &2066992595
+--- !u!1 &1709077587
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -2317,111 +2630,38 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 2066992600}
-  - component: {fileID: 2066992597}
-  - component: {fileID: 2066992599}
-  - component: {fileID: 2066992598}
-  - component: {fileID: 2066992596}
+  - component: {fileID: 1709077589}
+  - component: {fileID: 1709077588}
   m_Layer: 0
-  m_Name: CM_FirstPerson
+  m_Name: Debug_EconomyHud
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &2066992596
+--- !u!114 &1709077588
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2066992595}
+  m_GameObject: {fileID: 1709077587}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 68bb026fafb42b14791938953eaace77, type: 3}
+  m_Script: {fileID: 11500000, guid: 0c63508e49d4d7e43a20aa2a95e43cce, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineBasicMultiChannelPerlin
-  NoiseProfile: {fileID: 11400000, guid: 46b7576d37e5ffc46a752bc3bc469038, type: 2}
-  PivotOffset: {x: 0, y: 0, z: 0}
-  AmplitudeGain: 0
-  FrequencyGain: 1
-  m_NoiseOffsets: {x: 0, y: 0, z: 0}
---- !u!114 &2066992597
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2066992595}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f9dfa5b682dcd46bda6128250e975f58, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineCamera
-  Priority:
-    Enabled: 0
-    m_Value: 0
-  OutputChannel: 1
-  StandbyUpdate: 2
-  m_StreamingVersion: 0
-  m_LegacyPriority: 0
-  Target:
-    TrackingTarget: {fileID: 2134199948}
-    LookAtTarget: {fileID: 0}
-    CustomLookAtTarget: 0
-  Lens:
-    FieldOfView: 60
-    OrthographicSize: 10
-    NearClipPlane: 0.1
-    FarClipPlane: 5000
-    Dutch: 0
-    ModeOverride: 0
-    PhysicalProperties:
-      GateFit: 2
-      SensorSize: {x: 21.946, y: 16.002}
-      LensShift: {x: 0, y: 0}
-      FocusDistance: 10
-      Iso: 200
-      ShutterSpeed: 0.005
-      Aperture: 16
-      BladeCount: 5
-      Curvature: {x: 2, y: 11}
-      BarrelClipping: 0.25
-      Anamorphism: 0
-  BlendHint: 0
---- !u!114 &2066992598
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2066992595}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4afa82ae3200b82408d605c3dbdd1e38, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineRotateWithFollowTarget
-  Damping: 0
---- !u!114 &2066992599
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2066992595}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 36d1163fa822e8b418a0a603ec078d5c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineHardLockToTarget
-  Damping: 0
---- !u!4 &2066992600
+  m_EditorClassIdentifier: Greenkeeper.Debug::Greenkeeper.Debugging.EconomyHud
+  _economy: {fileID: 1135243185}
+  _contracts: {fileID: 1161846818}
+  _season: {fileID: 972170778}
+  _debugMoneyAmount: 1000
+--- !u!4 &1709077589
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2066992595}
+  m_GameObject: {fileID: 1709077587}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -2430,7 +2670,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &2074390820
+--- !u!1 &1714811049
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -2438,58 +2678,10 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 2074390822}
-  - component: {fileID: 2074390821}
-  m_Layer: 0
-  m_Name: SettingsApplier
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &2074390821
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2074390820}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fc7ab2da9a3c0d643ac58fd1be8d8ddc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Greenkeeper.Gameplay::Greenkeeper.Gameplay.SettingsApplier
-  _definition: {fileID: 11400000, guid: a82fbe35a3766514b8c8974af443da75, type: 2}
-  _settingsChannel: {fileID: 11400000, guid: 0b5ee1665f4b5ff46b6297b492c71f6f, type: 2}
-  _camera: {fileID: 2066992597}
-  _look: {fileID: 2134199947}
---- !u!4 &2074390822
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2074390820}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &2097726951
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2097726955}
-  - component: {fileID: 2097726954}
-  - component: {fileID: 2097726953}
-  - component: {fileID: 2097726952}
+  - component: {fileID: 1714811053}
+  - component: {fileID: 1714811052}
+  - component: {fileID: 1714811051}
+  - component: {fileID: 1714811050}
   m_Layer: 0
   m_Name: UI_SeasonComplete
   m_TagString: Untagged
@@ -2497,13 +2689,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!82 &2097726952
+--- !u!82 &1714811050
 AudioSource:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2097726951}
+  m_GameObject: {fileID: 1714811049}
   m_Enabled: 1
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
@@ -2594,34 +2786,34 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
---- !u!114 &2097726953
+--- !u!114 &1714811051
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2097726951}
+  m_GameObject: {fileID: 1714811049}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1504a34497b620f488f69db6ac6e834e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Greenkeeper.UI::Greenkeeper.UI.SeasonCompleteScreen
-  _document: {fileID: 2097726954}
-  _timeSystem: {fileID: 408720616}
+  _document: {fileID: 1714811052}
+  _timeSystem: {fileID: 290679194}
   _completedChannel: {fileID: 11400000, guid: e7e71365110967d49ac0c21a1e0e90f6, type: 2}
   _screenClosedChannel: {fileID: 11400000, guid: f3485cbefb264ff4399595f949cea9bc, type: 2}
   _uiModalChannel: {fileID: 11400000, guid: d70c16c350e1b2a45953ac438e261f6e, type: 2}
   _saveRequestedChannel: {fileID: 11400000, guid: c64db006a6347c24c86c2c9d1d5f3e99, type: 2}
   _saveCompletedChannel: {fileID: 11400000, guid: 1a50f18f2bd44ee45917a960f5a61af0, type: 2}
   _stampClip: {fileID: 0}
-  _sfx: {fileID: 2097726952}
---- !u!114 &2097726954
+  _sfx: {fileID: 1714811050}
+--- !u!114 &1714811052
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2097726951}
+  m_GameObject: {fileID: 1714811049}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
@@ -2638,13 +2830,13 @@ MonoBehaviour:
   m_PivotReferenceSize: 0
   m_Pivot: 0
   m_WorldSpaceCollider: {fileID: 0}
---- !u!4 &2097726955
+--- !u!4 &1714811053
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2097726951}
+  m_GameObject: {fileID: 1714811049}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -2653,7 +2845,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &2128190651
+--- !u!1 &1721442974
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -2661,38 +2853,36 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 2128190653}
-  - component: {fileID: 2128190652}
+  - component: {fileID: 1721442976}
+  - component: {fileID: 1721442975}
   m_Layer: 0
-  m_Name: MowProgressTracker
+  m_Name: StadiumEnvironment
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &2128190652
+--- !u!114 &1721442975
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2128190651}
+  m_GameObject: {fileID: 1721442974}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 879edb01a30ecd844a187aebbc78c8a0, type: 3}
+  m_Script: {fileID: 11500000, guid: b0aaf8b2077a5ec40bc1b77860f82f8e, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Greenkeeper.Gameplay::Greenkeeper.Gameplay.MowProgressTracker
-  _pitch: {fileID: 984770624}
-  _toolController: {fileID: 2134199952}
-  _progressChannel: {fileID: 11400000, guid: 650ef1ee322bd4e488eea55695e41487, type: 2}
-  _scanIntervalSeconds: 1
---- !u!4 &2128190653
+  m_EditorClassIdentifier: Greenkeeper.Gameplay::Greenkeeper.Gameplay.StadiumEnvironment
+  _stadium: {fileID: 11400000, guid: fbec7f18e7de35047ae8f4949f33d00e, type: 2}
+  _environment: {fileID: 11400000, guid: ad2fc0a849042d244a9c91e769a27bb7, type: 2}
+--- !u!4 &1721442976
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2128190651}
+  m_GameObject: {fileID: 1721442974}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -2701,186 +2891,296 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1001 &2134199946
-PrefabInstance:
+--- !u!1 &1831489907
+GameObject:
   m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 500227440592573786, guid: 7b0841873bbc23546892304e140bae5a, type: 3}
-      propertyPath: _noise
-      value: 
-      objectReference: {fileID: 2066992596}
-    - target: {fileID: 3416250393115645717, guid: 7b0841873bbc23546892304e140bae5a, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3416250393115645717, guid: 7b0841873bbc23546892304e140bae5a, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0.05
-      objectReference: {fileID: 0}
-    - target: {fileID: 3416250393115645717, guid: 7b0841873bbc23546892304e140bae5a, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3416250393115645717, guid: 7b0841873bbc23546892304e140bae5a, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 3416250393115645717, guid: 7b0841873bbc23546892304e140bae5a, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3416250393115645717, guid: 7b0841873bbc23546892304e140bae5a, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3416250393115645717, guid: 7b0841873bbc23546892304e140bae5a, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3416250393115645717, guid: 7b0841873bbc23546892304e140bae5a, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3416250393115645717, guid: 7b0841873bbc23546892304e140bae5a, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3416250393115645717, guid: 7b0841873bbc23546892304e140bae5a, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6282163578347633038, guid: 7b0841873bbc23546892304e140bae5a, type: 3}
-      propertyPath: _pitch
-      value: 
-      objectReference: {fileID: 984770624}
-    - target: {fileID: 6282163578347633038, guid: 7b0841873bbc23546892304e140bae5a, type: 3}
-      propertyPath: _bridge
-      value: 
-      objectReference: {fileID: 984770623}
-    - target: {fileID: 8991932003401334463, guid: 7b0841873bbc23546892304e140bae5a, type: 3}
-      propertyPath: m_Name
-      value: Player
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 7b0841873bbc23546892304e140bae5a, type: 3}
---- !u!114 &2134199947 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 7923292461522653447, guid: 7b0841873bbc23546892304e140bae5a, type: 3}
-  m_PrefabInstance: {fileID: 2134199946}
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1831489910}
+  - component: {fileID: 1831489909}
+  - component: {fileID: 1831489908}
+  m_Layer: 0
+  m_Name: UI_ContractPanel
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1831489908
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1831489907}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3dc230d3d4a75774696a4358a5182c76, type: 3}
+  m_Script: {fileID: 11500000, guid: b0a14b71be2eec042bf48708ca563e2f, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Greenkeeper.Gameplay::Greenkeeper.Gameplay.MouseLook
---- !u!4 &2134199948 stripped
+  m_EditorClassIdentifier: Greenkeeper.UI::Greenkeeper.UI.ContractPanelScreen
+  _document: {fileID: 1831489909}
+  _offeredChannel: {fileID: 11400000, guid: 75e739ad086b5164b9fcf73081b074b2, type: 2}
+  _acceptedChannel: {fileID: 11400000, guid: 7d11a9233d1c3e2459da5156972dc695, type: 2}
+  _uiModalChannel: {fileID: 11400000, guid: d70c16c350e1b2a45953ac438e261f6e, type: 2}
+  _signSeconds: 0.4
+--- !u!114 &1831489909
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1831489907}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
+  m_PanelSettings: {fileID: 11400000, guid: 6a6951d78859f1c4281dd31ed2d97df7, type: 2}
+  m_ParentUI: {fileID: 0}
+  sourceAsset: {fileID: 9197481963319205126, guid: 78f4e0602c8f09c4e9c372a877e88f83, type: 3}
+  m_SortingOrder: 0
+  m_Position: 0
+  m_WorldSpaceSizeMode: 1
+  m_WorldSpaceWidth: 1920
+  m_WorldSpaceHeight: 1080
+  m_PivotReferenceSize: 0
+  m_Pivot: 0
+  m_WorldSpaceCollider: {fileID: 0}
+--- !u!4 &1831489910
 Transform:
-  m_CorrespondingSourceObject: {fileID: 1717342806715109243, guid: 7b0841873bbc23546892304e140bae5a, type: 3}
-  m_PrefabInstance: {fileID: 2134199946}
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &2134199949 stripped
+  m_GameObject: {fileID: 1831489907}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &2064140907
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2064140909}
+  - component: {fileID: 2064140908}
+  m_Layer: 0
+  m_Name: Debug_InspectionHud
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &2064140908
 MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 6579320287956785638, guid: 7b0841873bbc23546892304e140bae5a, type: 3}
-  m_PrefabInstance: {fileID: 2134199946}
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 2064140907}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 24c387b9c9f195847a27e1d503e01500, type: 3}
+  m_Script: {fileID: 11500000, guid: 755d9c337fd727947b7e3d70b3e353e7, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Greenkeeper.Gameplay::Greenkeeper.Gameplay.PlayerSafetyNet
---- !u!114 &2134199950 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 500227440592573786, guid: 7b0841873bbc23546892304e140bae5a, type: 3}
-  m_PrefabInstance: {fileID: 2134199946}
+  m_EditorClassIdentifier: Greenkeeper.Debug::Greenkeeper.Debugging.InspectionHud
+  _inspection: {fileID: 1382124245}
+  _toolController: {fileID: 596556708}
+  _pitch: {fileID: 1511046007}
+  _testDamageRadiusM: 4
+  _testDamageValue: 60
+  _match: {fileID: 1434931415}
+  _bridge: {fileID: 1511046006}
+  _timeSystem: {fileID: 290679194}
+--- !u!4 &2064140909
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 2064140907}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &2086690740
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2086690745}
+  - component: {fileID: 2086690742}
+  - component: {fileID: 2086690744}
+  - component: {fileID: 2086690743}
+  - component: {fileID: 2086690741}
+  m_Layer: 0
+  m_Name: CM_FirstPerson
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &2086690741
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2086690740}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7f6afd23bd83f124c9160f65f996b659, type: 3}
+  m_Script: {fileID: 11500000, guid: 68bb026fafb42b14791938953eaace77, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Greenkeeper.Gameplay::Greenkeeper.Gameplay.CameraFeel
---- !u!114 &2134199951 stripped
+  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineBasicMultiChannelPerlin
+  NoiseProfile: {fileID: 11400000, guid: 46b7576d37e5ffc46a752bc3bc469038, type: 2}
+  PivotOffset: {x: 0, y: 0, z: 0}
+  AmplitudeGain: 0
+  FrequencyGain: 1
+  m_NoiseOffsets: {x: 0, y: 0, z: 0}
+--- !u!114 &2086690742
 MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 7841909817862893429, guid: 7b0841873bbc23546892304e140bae5a, type: 3}
-  m_PrefabInstance: {fileID: 2134199946}
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 2086690740}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d556c37ac3b79814b94e46dcead67308, type: 3}
+  m_Script: {fileID: 11500000, guid: f9dfa5b682dcd46bda6128250e975f58, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Greenkeeper.Gameplay::Greenkeeper.Gameplay.FirstPersonController
---- !u!114 &2134199952 stripped
+  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineCamera
+  Priority:
+    Enabled: 0
+    m_Value: 0
+  OutputChannel: 1
+  StandbyUpdate: 2
+  m_StreamingVersion: 0
+  m_LegacyPriority: 0
+  Target:
+    TrackingTarget: {fileID: 596556704}
+    LookAtTarget: {fileID: 0}
+    CustomLookAtTarget: 0
+  Lens:
+    FieldOfView: 60
+    OrthographicSize: 10
+    NearClipPlane: 0.1
+    FarClipPlane: 5000
+    Dutch: 0
+    ModeOverride: 0
+    PhysicalProperties:
+      GateFit: 2
+      SensorSize: {x: 21.946, y: 16.002}
+      LensShift: {x: 0, y: 0}
+      FocusDistance: 10
+      Iso: 200
+      ShutterSpeed: 0.005
+      Aperture: 16
+      BladeCount: 5
+      Curvature: {x: 2, y: 11}
+      BarrelClipping: 0.25
+      Anamorphism: 0
+  BlendHint: 0
+--- !u!114 &2086690743
 MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 6282163578347633038, guid: 7b0841873bbc23546892304e140bae5a, type: 3}
-  m_PrefabInstance: {fileID: 2134199946}
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 2086690740}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 576bebc51ade93a4b93f2424fb7098f1, type: 3}
+  m_Script: {fileID: 11500000, guid: 4afa82ae3200b82408d605c3dbdd1e38, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Greenkeeper.Gameplay::Greenkeeper.Gameplay.ToolController
---- !u!114 &2134199953 stripped
+  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineRotateWithFollowTarget
+  Damping: 0
+--- !u!114 &2086690744
 MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 2838005753851391540, guid: 7b0841873bbc23546892304e140bae5a, type: 3}
-  m_PrefabInstance: {fileID: 2134199946}
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 2086690740}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0d8d51aa9fe3f3445b2cf442061f73b3, type: 3}
+  m_Script: {fileID: 11500000, guid: 36d1163fa822e8b418a0a603ec078d5c, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Greenkeeper.Gameplay::Greenkeeper.Gameplay.PlayerInputProvider
+  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineHardLockToTarget
+  Damping: 0
+--- !u!4 &2086690745
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2086690740}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 941955570}
-  - {fileID: 1151485492}
-  - {fileID: 1844981804}
-  - {fileID: 2134199946}
-  - {fileID: 2066992600}
-  - {fileID: 408720617}
-  - {fileID: 984770627}
-  - {fileID: 933510964}
-  - {fileID: 1006309115}
-  - {fileID: 167081786}
-  - {fileID: 1540016676}
-  - {fileID: 1203334483}
-  - {fileID: 2128190653}
-  - {fileID: 1924401962}
-  - {fileID: 1474912454}
-  - {fileID: 836830984}
-  - {fileID: 677679295}
-  - {fileID: 129255834}
-  - {fileID: 1859196899}
-  - {fileID: 1395218091}
-  - {fileID: 1326190201}
-  - {fileID: 1425518446}
-  - {fileID: 502535718}
-  - {fileID: 1648349383}
-  - {fileID: 1312467790}
-  - {fileID: 512423940}
-  - {fileID: 1803716321}
-  - {fileID: 598864663}
-  - {fileID: 1583468590}
-  - {fileID: 889720483}
-  - {fileID: 497723945}
-  - {fileID: 1761773042}
-  - {fileID: 1075143417}
-  - {fileID: 510053776}
-  - {fileID: 363605530}
-  - {fileID: 774955462}
-  - {fileID: 2074390822}
-  - {fileID: 646297734}
-  - {fileID: 2097726955}
+  - {fileID: 1274501904}
+  - {fileID: 1105394962}
+  - {fileID: 511063723}
+  - {fileID: 596556702}
+  - {fileID: 2086690745}
+  - {fileID: 290679195}
+  - {fileID: 1511046010}
+  - {fileID: 1696656031}
+  - {fileID: 30249599}
+  - {fileID: 1455667570}
+  - {fileID: 1721442976}
+  - {fileID: 1627435307}
+  - {fileID: 807200948}
+  - {fileID: 14030815}
+  - {fileID: 46181271}
+  - {fileID: 991779357}
+  - {fileID: 944837986}
+  - {fileID: 768993338}
+  - {fileID: 649325313}
+  - {fileID: 116434920}
+  - {fileID: 1486467341}
+  - {fileID: 515025900}
+  - {fileID: 668001899}
+  - {fileID: 1382124246}
+  - {fileID: 1024420935}
+  - {fileID: 2064140909}
+  - {fileID: 1142307414}
+  - {fileID: 1434931416}
+  - {fileID: 1161846819}
+  - {fileID: 1831489910}
+  - {fileID: 121817175}
+  - {fileID: 1135243186}
+  - {fileID: 972170779}
+  - {fileID: 790143816}
+  - {fileID: 1693719318}
+  - {fileID: 1468380413}
+  - {fileID: 1709077589}
+  - {fileID: 561859421}
+  - {fileID: 1539121153}
+  - {fileID: 314840504}
+  - {fileID: 1153434877}
+  - {fileID: 1075266985}
+  - {fileID: 1714811053}

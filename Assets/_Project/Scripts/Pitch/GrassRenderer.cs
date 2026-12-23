@@ -97,6 +97,11 @@ namespace Greenkeeper.Pitch
             Shader.SetGlobalColor("_GrassHealthyColor", _settings.healthyColor);
             Shader.SetGlobalColor("_GrassDryColor", _settings.dryColor);
             Shader.SetGlobalFloat("_GrassMoistureDarken", _settings.moistureDarken);
+            // Light response (M.10a): plain multipliers, so vectors, not colours.
+            Shader.SetGlobalVector("_GrassTipTint", _settings.tipTint);
+            Shader.SetGlobalVector("_GrassRootTint", _settings.rootTint);
+            Shader.SetGlobalVector("_GrassLightParams", new Vector4(
+                _settings.toneVariation, _settings.translucency, _settings.diffuseWrap, _settings.groundDetail));
             Shader.SetGlobalFloat("_GroundStripeContrast", _settings.groundStripeContrast);
             Shader.SetGlobalFloat("_GroundSpecStrength", _settings.groundSpecStrength);
             Shader.SetGlobalFloat("_GroundSpecPower", _settings.groundSpecPower);
@@ -191,7 +196,7 @@ namespace Greenkeeper.Pitch
                     matProps = props,
                     worldBounds = tile.Aabb,
                     shadowCastingMode = ShadowCastingMode.Off,
-                    receiveShadows = false
+                    receiveShadows = true
                 };
                 Graphics.RenderMeshPrimitives(renderParams, _bladeMesh, 0, instanceCount);
 

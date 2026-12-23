@@ -2,7 +2,8 @@
 // from the instance id with a per-tile hash stream — no per-instance CPU
 // buffers. The vertex stage samples RT_GrassState (R: height -> blade scale,
 // G: health / B: moisture -> color, A: damage -> blade cull) and applies a
-// cheap idle sway. Lighting is per-vertex half-Lambert + ambient SH.
+// cheap idle sway. Lighting is per vertex (M.10a): wrapped diffuse with the
+// main light shadow, root-to-tip tint, translucency and ambient SH.
 // RT_Pattern drives the stripe bend (F0.6). RT_Paint whitens blades over
 // painted lines and the line guide mask tints them with the ghost color
 // (M.3.5) — both looked up at the ground point the vertex visually covers.
@@ -47,9 +48,13 @@ Shader "Greenkeeper/GrassBlade"
             #pragma vertex Vert
             #pragma fragment Frag
             #pragma target 4.5
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
+            #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
+            #pragma multi_compile_fog
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "GrassCommon.hlsl"
 
             // Bound as globals by PitchRenderBridge / GrassRenderer.
             TEXTURE2D(_GrassStateRt);
@@ -122,6 +127,7 @@ Shader "Greenkeeper/GrassBlade"
             {
                 float4 positionCS : SV_POSITION;
                 half3 color : COLOR0;
+                half fog : TEXCOORD0;
             };
 
             float Hash01(uint n)
@@ -144,6 +150,7 @@ Shader "Greenkeeper/GrassBlade"
                 float hHeight = Hash01(seed + 3u);
                 float hWidth = Hash01(seed + 4u);
                 float hPhase = Hash01(seed + 5u);
+                float hTone = Hash01(seed + 6u);
 
                 float2 rootXz = _TileOriginSize.xy + float2(hx, hz) * _TileOriginSize.zw;
                 float2 pitchUv = rootXz * _PitchUvTransform.zw + _PitchUvTransform.xy;
@@ -188,7 +195,11 @@ Shader "Greenkeeper/GrassBlade"
                 normalWS = normalize(normalWS + float3(-bendDir.x, 0.0, -bendDir.y) * _BendNormalWeight);
 
                 Light mainLight = GetMainLight();
-                half halfLambert = saturate(dot(normalWS, mainLight.direction)) * 0.5 + 0.5;
+                // Shadow per vertex: a blade is a few pixels wide, so the blade
+                // field itself resolves the shadow edge.
+                half shadow = GkMainShadow(positionWS + float3(0.0, 0.02, 0.0));
+                half diffuse = GkWrapDiffuse(normalWS, mainLight.direction);
+                half3 ambient = SampleSH(normalWS);
                 float3 viewDirWS = normalize(GetWorldSpaceViewDir(positionWS));
                 float3 halfDir = normalize(mainLight.direction + viewDirWS);
                 // Wetness (GDD §3.1.4): 0 at the flat baseline (_WetStart),
@@ -203,7 +214,8 @@ Shader "Greenkeeper/GrassBlade"
                 half nDotH = saturate(dot(normalWS, halfDir));
                 half specular = pow(nDotH, _SpecPower) * _SpecStrength
                     + pow(nDotH, _WetSheenPower) * wet * _WetGloss;
-                half3 lighting = mainLight.color * (halfLambert + specular) + SampleSH(normalWS);
+                half through = GkTranslucency(viewDirWS, mainLight.direction) * heightFrac;
+                half3 lighting = mainLight.color * shadow * (diffuse + specular + through) + ambient;
 
                 half3 albedo = lerp(_GrassDryColor.rgb, _GrassHealthyColor.rgb, state.g);
                 // Re-laid turf (M.6) reads light green while it is short; the
@@ -212,6 +224,10 @@ Shader "Greenkeeper/GrassBlade"
                 albedo = lerp(albedo, _FreshTintColor.rgb, fresh * _FreshTintParams.z);
                 albedo *= lerp(1.0, _GrassMoistureDarken, moisture);
                 albedo *= lerp(1.0, _WetDarken, wet); // watered grass reads clearly darker
+                albedo = GkToneVariation(albedo, rootXz);
+                albedo *= 1.0 + (hTone - 0.5) * 2.0 * _GrassLightParams.x;
+                // Cool dark root to warm bright tip, on top of the root occlusion.
+                albedo *= lerp(_GrassRootTint.rgb, _GrassTipTint.rgb, heightFrac);
                 albedo *= lerp(_RootDarken, 1.0, heightFrac);
 
                 // Wet grass reads deeper and more saturated (luma-preserving
@@ -273,16 +289,23 @@ Shader "Greenkeeper/GrassBlade"
 
                 // Same white + light model as the PitchGround paint overlay
                 // so the blade/ground band transition stays coherent.
-                half3 paintLit = (halfLambert + 0.15) * lerp(_RootDarken, 1.0, heightFrac);
+                half3 paintLit = GkPaintLit(mainLight.color, diffuse, shadow, ambient) * lerp(_RootDarken, 1.0, heightFrac);
                 color = lerp(color, paintLit, paint * _PaintBladeStrength);
 
                 output.color = color;
+                output.fog = ComputeFogFactor(output.positionCS.z);
                 return output;
             }
 
             half4 Frag(Varyings input) : SV_Target
             {
                 half3 color = input.color;
+            #if defined(_SCREEN_SPACE_OCCLUSION)
+                // Contact darkening from props and tools; the prepass holds the
+                // ground, not the blades.
+                color *= SampleAmbientOcclusion(GetNormalizedScreenSpaceUV(input.positionCS));
+            #endif
+                color = MixFog(color, input.fog);
                 if (_LodTintOn > 0.5)
                 {
                     color = lerp(color, _LodTintColor.rgb, 0.6);

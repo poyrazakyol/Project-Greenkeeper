@@ -26,9 +26,14 @@ Shader "Greenkeeper/PitchGround"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
+            #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
+            #pragma multi_compile_fog
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "GrassCommon.hlsl"
 
             TEXTURE2D(_GrassStateRt);
             SAMPLER(sampler_GrassStateRt);
@@ -93,6 +98,7 @@ Shader "Greenkeeper/PitchGround"
                 float4 positionCS : SV_POSITION;
                 float3 positionWS : TEXCOORD0;
                 float3 normalWS : TEXCOORD1;
+                half fog : TEXCOORD2;
             };
 
             Varyings Vert(Attributes input)
@@ -101,28 +107,8 @@ Shader "Greenkeeper/PitchGround"
                 output.positionWS = TransformObjectToWorld(input.positionOS);
                 output.positionCS = TransformWorldToHClip(output.positionWS);
                 output.normalWS = TransformObjectToWorldNormal(input.normalOS);
+                output.fog = ComputeFogFactor(output.positionCS.z);
                 return output;
-            }
-
-            float Hash21(float2 p)
-            {
-                p = frac(p * float2(123.34, 456.21));
-                p += dot(p, p + 45.32);
-                return frac(p.x * p.y);
-            }
-
-            // Smooth 2D value noise in [0,1]; breaks standing water into
-            // patches instead of a hard disc.
-            float ValueNoise(float2 p)
-            {
-                float2 i = floor(p);
-                float2 f = frac(p);
-                float2 u = f * f * (3.0 - 2.0 * f);
-                float a = Hash21(i);
-                float b = Hash21(i + float2(1.0, 0.0));
-                float c = Hash21(i + float2(0.0, 1.0));
-                float d = Hash21(i + float2(1.0, 1.0));
-                return lerp(lerp(a, b, u.x), lerp(c, d, u.x), u.y);
             }
 
             half4 Frag(Varyings input) : SV_Target
@@ -140,7 +126,14 @@ Shader "Greenkeeper/PitchGround"
                 half3 albedo = lerp(_GrassDryColor.rgb, _GrassHealthyColor.rgb, state.g);
                 albedo *= lerp(1.0, _GrassMoistureDarken, moisture);
                 albedo *= lerp(1.0, _WetDarken, wet); // watered ground reads clearly darker
+                albedo = GkToneVariation(albedo, input.positionWS.xz);
+                albedo *= lerp(_GrassRootTint.rgb, _GrassTipTint.rgb, 0.6); // blade gradient, averaged
                 albedo *= _SoilDarken; // ground reads darker than blade tips
+                // Fine tufts under short grass; gone once they shrink below a pixel.
+                float2 tuftPos = input.positionWS.xz * 28.0;
+                half tufts = GkNoise(tuftPos) * 0.6 + GkNoise(tuftPos * 0.37 + 5.0) * 0.4 - 0.5;
+                half tuftFade = saturate(1.5 - length(fwidth(tuftPos)));
+                albedo *= 1.0 + tufts * tuftFade * _GrassLightParams.w;
                 albedo = lerp(albedo, _DamageColor.rgb, state.a); // mud where damaged
                 half fresh = (1.0 - smoothstep(_FreshTintParams.x, _FreshTintParams.y, state.r)) * (1.0 - state.a);
                 albedo = lerp(albedo, _FreshTintColor.rgb * _SoilDarken, fresh * _FreshTintParams.z);
@@ -165,7 +158,7 @@ Shader "Greenkeeper/PitchGround"
                 half cutoff = lerp(0.85, 0.15, coverage);
                 half presence = smoothstep(_PuddleThreshold, _PuddleThreshold + 0.02, moisture);
                 float2 noisePos = input.positionWS.xz / _PuddleNoiseScale;
-                half noise = ValueNoise(noisePos) * 0.65 + ValueNoise(noisePos * 2.3 + 17.0) * 0.35;
+                half noise = GkNoise(noisePos) * 0.65 + GkNoise(noisePos * 2.3 + 17.0) * 0.35;
                 half puddle = smoothstep(cutoff, cutoff + 0.06, noise) * presence;
 
                 // Soaked rim just outside each patch: darker wet soil, so the
@@ -183,7 +176,9 @@ Shader "Greenkeeper/PitchGround"
                 normalWS = normalize(normalWS + float3(-bendDir.x, 0.0, -bendDir.y) * _GroundBendNormalWeight);
 
                 Light mainLight = GetMainLight();
-                half halfLambert = saturate(dot(normalWS, mainLight.direction)) * 0.5 + 0.5;
+                half shadow = GkMainShadow(input.positionWS);
+                half diffuse = GkWrapDiffuse(normalWS, mainLight.direction);
+                half3 ambient = SampleSH(normalWS);
                 float3 viewDirWS = normalize(GetWorldSpaceViewDir(input.positionWS));
                 float3 halfDir = normalize(mainLight.direction + viewDirWS);
                 // Stripe specular + a broad wet sheen; both multiply albedo,
@@ -191,7 +186,8 @@ Shader "Greenkeeper/PitchGround"
                 half nDotH = saturate(dot(normalWS, halfDir));
                 half specular = pow(nDotH, _GroundSpecPower) * _GroundSpecStrength * length(bendDir)
                     + pow(nDotH, _WetSheenPower) * wet * _WetGloss;
-                half3 lighting = mainLight.color * (halfLambert + specular) + SampleSH(normalWS);
+                half through = GkTranslucency(viewDirWS, mainLight.direction) * 0.5 * (1.0 - state.a);
+                half3 lighting = mainLight.color * shadow * (diffuse + specular + through) + ambient;
 
                 // Direct albedo stripe term, same model as GrassBlade (F0.7).
                 float2 viewXz = viewDirWS.xz / max(length(viewDirWS.xz), 1e-4);
@@ -207,19 +203,19 @@ Shader "Greenkeeper/PitchGround"
                 // crests — dark water with sparkle, never a white sheet.
                 float2 ripplePos = input.positionWS.xz / max(_PuddleNoiseScale * 0.35, 0.05);
                 float t = _Time.y;
-                float rippleA = ValueNoise(ripplePos + float2(t * 0.35, 0.0));
-                float rippleB = ValueNoise(ripplePos * 1.3 + float2(31.0, t * 0.3));
+                float rippleA = GkNoise(ripplePos + float2(t * 0.35, 0.0));
+                float rippleB = GkNoise(ripplePos * 1.3 + float2(31.0, t * 0.3));
                 float3 waterN = normalize(float3((rippleA - 0.5) * _PuddleRipple, 1.0, (rippleB - 0.5) * _PuddleRipple));
                 half crest = smoothstep(0.62, 0.8, (rippleA + rippleB) * 0.5);
 
                 half waterLambert = saturate(dot(waterN, mainLight.direction)) * 0.5 + 0.5;
-                half3 deep = _PuddleWaterColor.rgb * (mainLight.color * waterLambert + SampleSH(waterN));
+                half3 deep = _PuddleWaterColor.rgb * (mainLight.color * waterLambert * shadow + SampleSH(waterN));
                 half3 body = lerp(lit * 0.8, deep, _PuddleOpacity);
                 half fresnel = 0.02 + 0.98 * pow(1.0 - saturate(dot(waterN, viewDirWS)), 5.0);
                 half3 sky = _PuddleSkyColor.rgb * (0.7 + 0.3 * SampleSH(reflect(-viewDirWS, waterN)));
                 half glint = pow(saturate(dot(waterN, halfDir)), _PuddleGlintPower) * _PuddleSpecular * crest;
                 half3 waterLit = lerp(body, sky, saturate(fresnel * _PuddleReflection))
-                    + mainLight.color * glint;
+                    + mainLight.color * glint * shadow;
                 lit = lerp(lit, waterLit, puddle);
 
                 // Paint lines (M.2): RT_Paint.r is coverage; overlay white,
@@ -242,11 +238,38 @@ Shader "Greenkeeper/PitchGround"
                 lit = lerp(lit, _LineGuideColor.rgb,
                     guide * _LineGuideStrength * (1.0 - smoothstep(0.0, 0.5, paint)));
 
-                half3 paintColor = half3(1.0, 1.0, 1.0) * (halfLambert + 0.15);
-                lit = lerp(lit, paintColor, paint);
+                lit = lerp(lit, GkPaintLit(mainLight.color, diffuse, shadow, ambient), paint);
+            #if defined(_SCREEN_SPACE_OCCLUSION)
+                lit *= SampleAmbientOcclusion(GetNormalizedScreenSpaceUV(input.positionCS));
+            #endif
+                lit = MixFog(lit, input.fog);
 
                 return half4(lit, 1.0);
             }
+            ENDHLSL
+        }
+        // SSAO reads depth and normals: the ground takes part, the blades do not.
+        Pass
+        {
+            Name "DepthOnly"
+            Tags { "LightMode" = "DepthOnly" }
+            ColorMask R
+
+            HLSLPROGRAM
+            #pragma vertex DepthVert
+            #pragma fragment DepthFrag
+            #include "GroundDepthPass.hlsl"
+            ENDHLSL
+        }
+        Pass
+        {
+            Name "DepthNormals"
+            Tags { "LightMode" = "DepthNormals" }
+
+            HLSLPROGRAM
+            #pragma vertex DepthVert
+            #pragma fragment DepthNormalsFrag
+            #include "GroundDepthPass.hlsl"
             ENDHLSL
         }
     }

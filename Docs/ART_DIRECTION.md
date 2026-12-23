@@ -158,7 +158,7 @@ Renk kodda yazılmaz; Painter2D bileşenleri de rengi USS özel özelliğinden o
 
 **Kâğıtta notlar:** iyi (A+/A/B) mavi mürekkep; uyarı (C/D) kırmızı mürekkep; kötü (F) kırmızı mürekkep ve etrafında elle çizilmiş kırmızı halka (`InkCircle`). Mühür yazısı notun sınıfından: ONAYLANDI / ŞARTLI / YETERSİZ. HUD katmanı §7'deki yeşil / hardal / kırmızımsı turuncu skalayı kullanır.
 
-**Yazı tipleri** (`UI/Fonts/`, dinamik FontAsset `FA_*.asset`, OFL)
+**Yazı tipleri** (`UI/Fonts/`, statik FontAsset `FA_*.asset`, OFL)
 
 | Font | Ağırlık | Kullanım |
 |---|---|---|

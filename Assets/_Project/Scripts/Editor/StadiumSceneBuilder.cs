@@ -10,6 +10,8 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
 
@@ -181,6 +183,8 @@ namespace Greenkeeper.EditorTools
             CreateIfMissing<BoolEventChannelSO>(SeasonScreenClosedChannelPath);
             EnsureSaveAssets();
             EnsureMenuAssets();
+            StadiumPropBuilder.Ensure(); // M.10a surroundings
+            LookAssetBuilder.Ensure();   // M.10a light, sky, post
             EnsureAlwaysIncludedShaders();
             GameObject playerPrefab = CreatePlayerPrefab();
             CreateBootScene();
@@ -1056,6 +1060,7 @@ namespace Greenkeeper.EditorTools
 
             GameObject mainCamera = GameObject.Find("Main Camera");
             mainCamera.AddComponent<CinemachineBrain>();
+            mainCamera.AddComponent<UniversalAdditionalCameraData>().renderPostProcessing = true; // M.10a
 
             var fpCamera = new GameObject("CM_FirstPerson");
             var cinemachineCamera = fpCamera.AddComponent<CinemachineCamera>();
@@ -1106,6 +1111,8 @@ namespace Greenkeeper.EditorTools
             // StadiumDefinitionSO.boundaryMarginM, floor under the margin.
             PitchBoundary boundary = new GameObject("PitchBoundary").AddComponent<PitchBoundary>();
             SetReference(boundary, "_stadium", stadiumDefinition);
+
+            CreateEnvironmentAndLook(stadiumDefinition, light);
 
             PitchGridOverlay overlay = new GameObject("Debug_PitchOverlay").AddComponent<PitchGridOverlay>();
             SetReference(overlay, "_pitch", pitchController);
@@ -1412,6 +1419,43 @@ namespace Greenkeeper.EditorTools
                 AssetDatabase.LoadAssetAtPath<SaveCompletedEventChannelSO>(SaveCompletedChannelPath));
 
             EditorSceneManager.SaveScene(scene, ScenesDir + "/Stadium.unity");
+        }
+
+        /// <summary>
+        /// Surroundings, light, sky and post-processing (M.10a). Assets are
+        /// loaded here, after NewScene. Nothing in it carries a collider.
+        /// </summary>
+        private static void CreateEnvironmentAndLook(StadiumDefinitionSO stadium, Light sun)
+        {
+            GameObject surroundings = GameObject.CreatePrimitive(PrimitiveType.Plane);
+            surroundings.name = "Surroundings";
+            Object.DestroyImmediate(surroundings.GetComponent<Collider>());
+            surroundings.transform.localScale = new Vector3(120f, 1f, 120f); // to the horizon, fades into the fog
+            var surroundingsRenderer = surroundings.GetComponent<MeshRenderer>();
+            surroundingsRenderer.sharedMaterial = LoadRequired<Material>(LookAssetBuilder.GroundMaterialPath);
+            surroundingsRenderer.shadowCastingMode = ShadowCastingMode.Off;
+
+            StadiumEnvironment environment = new GameObject("StadiumEnvironment").AddComponent<StadiumEnvironment>();
+            SetReference(environment, "_stadium", stadium);
+            SetReference(environment, "_environment", LoadRequired<StadiumEnvironmentSO>(StadiumPropBuilder.EnvironmentPath));
+
+            LookController look = new GameObject("Look").AddComponent<LookController>();
+            Volume volume = look.gameObject.AddComponent<Volume>();
+            volume.isGlobal = true;
+            volume.sharedProfile = LoadRequired<VolumeProfile>(LookAssetBuilder.PostProfilePath);
+            SetReference(look, "_sun", sun);
+            SetReference(look, "_skyMaterial", LoadRequired<Material>(LookAssetBuilder.SkyMaterialPath));
+            SetReference(look, "_volume", volume);
+            var profiles = new Object[LookAssetBuilder.ProfilePaths.Length];
+            for (int i = 0; i < profiles.Length; i++)
+            {
+                profiles[i] = LoadRequired<LookProfileSO>(LookAssetBuilder.ProfilePaths[i]);
+            }
+            SetReferenceArray(look, "_profiles", profiles);
+
+            LookDebugPanel panel = new GameObject("Debug_LookPanel").AddComponent<LookDebugPanel>();
+            SetReference(panel, "_look", look);
+            SetReference(panel, "_environment", environment);
         }
 
         /// <summary>

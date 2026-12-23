@@ -129,6 +129,7 @@ Faz 0 sorusu "Biçmek keyifli mi?" → **evet.** MVP'ye geçiş Poyraz onayıyla
 - [x] M.9-UI — arayüz dili (tema, fontlar, kâğıt belgeler, menüler, not bildirimleri, HUD) ✅ 2026-12-24 — uygulandı 2026-12-22 (480/480, CLI play turu geçti: Editor + 1280×720, Boot → Devam Et); Poyraz editör turu geçti, main'e birleşti
 - [ ] M.10 — MVP cilası (TDD §12 M.9'un yerine, TDD metni değişmedi; 24 Aralık – 4 Ocak)
   - [ ] M.10a — görünüm: ışık + gün döngüsü, çim, materyaller, post-processing, saha zemini, kompozisyon (24–26 Aralık)
+    - [x] A adımı: üç görünüm denemesi (`Look_WarmMorning`, `Look_Broadcast`, `Look_Soft`), yeni çim ışığı, gökyüzü, post ve K1/K2 çevre setleri (yerleşim `StadiumDefinitionSO`'dan). Debug: F7 paneli, Home = K1/K2, PgUp/PgDn = görünüm. Görünüm seçimi Poyraz'da.
     - [ ] Pay şeridine görünür zemin (IDEAS 2026-12-21)
   - [ ] M.10b — kontroller, geri bildirim ve iş efektleri (27–28 Aralık)
   - [ ] M.10c — ayarlar (29 Aralık)

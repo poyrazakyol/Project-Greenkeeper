@@ -13,12 +13,12 @@ MonoBehaviour:
   m_Name: GrassRender_Default
   m_EditorClassIdentifier: Greenkeeper.Pitch::Greenkeeper.Pitch.GrassRenderSettingsSO
   tileSizeM: 8
-  maxInstancesPerTile: 24000
+  maxInstancesPerTile: 50000
   nearEndM: 18
   midEndM: 42
   farEndM: 70
-  nearDensityPerM2: 250
-  midDensityPerM2: 60
+  nearDensityPerM2: 750
+  midDensityPerM2: 130
   midWidthScale: 2.2
   bladeHeightAtMaxM: 0.09
   bladeWidthM: 0.014
@@ -27,8 +27,38 @@ MonoBehaviour:
   healthyColor: {r: 0.2, g: 0.5, b: 0.14, a: 1}
   dryColor: {r: 0.55, g: 0.52, b: 0.18, a: 1}
   moistureDarken: 0.85
-  rootDarken: 0.55
+  rootDarken: 0.62
+  tipTint: {x: 0.76, y: 0.88, z: 0.6}
+  rootTint: {x: 0.52, y: 0.68, z: 0.62}
+  toneVariation: 0.12
+  translucency: 0.6
+  diffuseWrap: 0.25
+  groundDetail: 0.9
   damageDiscardThreshold: 0.5
+  freshTintColor: {r: 0.52, g: 0.8, b: 0.3, a: 1}
+  freshTintStrength: 0.3
+  freshTintFullMm: 10
+  freshTintZeroMm: 20
+  puddleThreshold: 0.85
+  dryThreshold: 0.3
+  moistureDryColor: {r: 0.62, g: 0.55, b: 0.28, a: 1}
+  wetStart: 0.52
+  wetFull: 0.75
+  wetDarken: 0.4
+  wetSaturation: 0.35
+  wetGloss: 0.5
+  wetSheenPower: 6
+  puddleWaterColor: {r: 0.04, g: 0.06, b: 0.06, a: 1}
+  puddleOpacity: 0.55
+  puddleSkyColor: {r: 0.45, g: 0.55, b: 0.65, a: 1}
+  puddleReflection: 1
+  puddleSpecular: 1.2
+  puddleGlintPower: 140
+  puddleRipple: 0.2
+  puddleNoiseScaleM: 0.9
+  puddleCoverageAtThreshold: 0.12
+  puddleCoverageAtFull: 0.95
+  puddleCoverageExponent: 1.5
   bendAmount01: 0.6
   bendNormalWeight: 0.6
   bladeSpecStrength: 0.5
@@ -37,5 +67,8 @@ MonoBehaviour:
   groundStripeContrast: 0.8
   groundSpecStrength: 0.2
   groundSpecPower: 16
+  paintBladeStrength: 1
+  paintViewProjection01: 1
+  paintBladeMipBias: 0
   swayAmplitudeM: 0.008
   swayFrequency: 1.6

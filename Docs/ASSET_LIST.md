@@ -33,11 +33,13 @@ Kademe 1–2 stadyumu: küçük, sade, sahayı çerçeveleyen bir çevre. Tekrar
 
 | # | Nesne | Yol | Bütçe | Not | Durum |
 |---|---|---|---|---|---|
-| 8 | Tribün modülü | Kod / Blender Python | ≤ 2k | Birkaç sıra koltuk + beton basamak; uç uca dizilir. | Bekliyor |
+| 8 | Tribün modülü (`SM_Stand_Small`) | Kod / Blender Python | ≤ 2k | Birkaç sıra koltuk + beton basamak; uç uca dizilir. Yer tutucu sahnede (yalnız K2 seti). | Bekliyor |
 | 9 | Reklam panosu | Kod / Blender Python | ≤ 500 | Düz kutu; jenerik, sahte içerikli doku. | Bekliyor |
 | 10 | Çevre çiti / bariyer | Kod / Blender Python | ≤ 500 | Tekrarlanan modül. | Bekliyor |
-| 11 | Saha görevlisi kulübesi | Tripo veya kod | 2–5k | "Günü Bitir" etkileşiminin diegetik yeri (IDEAS: yatak/ofis). | Bekliyor |
+| 11 | Saha görevlisi kulübesi (`SM_ToolShed`) | Tripo veya kod | 2–5k | "Günü Bitir" etkileşiminin diegetik yeri (IDEAS: yatak/ofis). Yer tutucu sahnede. | Bekliyor |
 | 12 | Işık direği | Kod / Blender Python | 1–2k | Siluet ve ufuk çizgisi için; işlevsel ışık şart değil. | Bekliyor |
+| 13 | Yedek kulübesi (`SM_Dugout`) | Tripo veya kod | ≤ 2k | Orta çizginin iki yanında birer tane. Yer tutucu sahnede. | Bekliyor |
+| 14 | Ağaç (`SM_Tree_A`) | Tripo veya kod | ≤ 1,5k | Çitin arkasında, farklı boy ve dönüşle tekrarlanır. Yer tutucu sahnede. | Bekliyor |
 
 ## Ses (Hafta 5)
 

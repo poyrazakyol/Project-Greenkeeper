@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 637e3e3d089ad1844a37dcfb0197ce3d, type: 3}
+  m_Name: StadiumEnvironment_Default
+  m_EditorClassIdentifier: Greenkeeper.Gameplay::Greenkeeper.Gameplay.StadiumEnvironmentSO
+  goal: {fileID: 5160016056568802323, guid: 20255bb73e7f5f64daaf10eb0dc98f72, type: 3}
+  cornerFlag: {fileID: 1775122880996651297, guid: ddb0b005c10e9d14f802198d81ff0ab8, type: 3}
+  fencePanel: {fileID: 5980948884801233063, guid: ff870615f37285a43a942909de45030c, type: 3}
+  adBoard: {fileID: 3208478729776014462, guid: 9bbc1e698d329aa4cbe7af29866a1139, type: 3}
+  floodlightPole: {fileID: 6346086943445253524, guid: 59f4f87c7e1834346ac86ff97c86cc59, type: 3}
+  toolShed: {fileID: 3366296433330085390, guid: 65e8ceb59e49d8d468863e4986d87209, type: 3}
+  dugout: {fileID: 6242814304032603737, guid: 27e5d8f48276a8148b11bf738abbf904, type: 3}
+  stand: {fileID: 3152993410959520848, guid: c762af825c559984c82cdcfb111c187b, type: 3}
+  tree: {fileID: 7973546311714903287, guid: 439e7c47d0604f74da7195b6dfeff99f, type: 3}
+  adBoardMeshes:
+  - {fileID: 4300000, guid: cecdfbdd267554c468cc5e8d10aeefaa, type: 2}
+  - {fileID: 4300000, guid: 5415ce1db2c428045a59eefb6569abdc, type: 2}
+  - {fileID: 4300000, guid: af14b83bbb2fef3429d681c5de9c6e83, type: 2}
+  - {fileID: 4300000, guid: 01fdbc8c68750014caac3043c420f945, type: 2}
+  - {fileID: 4300000, guid: d5f15bc07f0ad2442bc4457df3b9dfe1, type: 2}
+  - {fileID: 4300000, guid: 05d934e2054a0d74fb135e416949c18c, type: 2}
+  sizes:
+    boardWidthM: 4
+    fencePanelM: 3
+    dugoutWidthM: 5
+    shedWidthM: 4
+    standWidthM: 10
+    boardGapM: 0.6
+    dugoutGapM: 1.6
+    shedGapM: 2.6
+    standGapM: 6
+    poleModelHeightM: 10
+  tier1:
+    boardsPerEnd: 4
+    boardsFarSide: 5
+    boardsDugoutSide: 4
+    fenceGapM: 5
+    poleCount: 2
+    poleHeightM: 9
+    standBlocks: 0
+    treeCount: 64
+    treeBeltM: 30
+  tier2:
+    boardsPerEnd: 16
+    boardsFarSide: 24
+    boardsDugoutSide: 24
+    fenceGapM: 13
+    poleCount: 4
+    poleHeightM: 20
+    standBlocks: 6
+    treeCount: 48
+    treeBeltM: 34
+  seed: 77
