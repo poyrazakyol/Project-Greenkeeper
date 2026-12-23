@@ -24,37 +24,83 @@ namespace Greenkeeper.Tests
         // ---------------- fonts ----------------
 
         [Test]
-        public void FontAssets_ExistAndAreDynamic()
+        public void FontAssets_AreStaticSoPlayModeNeverWritesThem()
         {
             foreach (UiFontAssetBuilder.Entry e in UiFontAssetBuilder.All)
             {
                 var asset = AssetDatabase.LoadAssetAtPath<FontAsset>(e.Asset);
                 Assert.IsNotNull(asset, $"{e.Asset} missing — run Greenkeeper/UI/Build Font Assets.");
-                Assert.That(asset.atlasPopulationMode, Is.EqualTo(AtlasPopulationMode.Dynamic), e.Asset);
+                Assert.That(asset.atlasPopulationMode, Is.EqualTo(AtlasPopulationMode.Static), e.Asset);
+                Assert.That(asset.atlasTexture.width, Is.GreaterThan(1), $"{e.Asset}: atlas is not baked");
             }
         }
 
         [Test]
-        public void FontAssets_CoverTurkishAndSymbols()
+        public void FontAssets_CoverTheCharacterSet()
         {
-            // Dynamic assets rasterise from their TTF on demand, so coverage is
-            // the source font's: every asset points at its kept TTF, and that
-            // TTF (or the Barlow Regular fallback's) has each glyph.
-            var fallbackFont = AssetDatabase.LoadAssetAtPath<Font>(UiFontAssetBuilder.BarlowRegular.Ttf);
-            string fallbackMissing = UiFontAssetBuilder.MissingInSource(fallbackFont);
-            Assert.That(fallbackMissing, Is.Empty, "Barlow Regular (the fallback) lacks glyphs");
+            // The baked tables themselves, not the TTF: a static asset draws
+            // only what it holds, or what its Barlow Regular fallback holds.
+            var fallback = AssetDatabase.LoadAssetAtPath<FontAsset>(UiFontAssetBuilder.BarlowRegular.Asset);
             foreach (UiFontAssetBuilder.Entry e in UiFontAssetBuilder.All)
             {
                 var asset = AssetDatabase.LoadAssetAtPath<FontAsset>(e.Asset);
-                Assert.IsNotNull(asset, e.Asset);
-                Assert.That(AssetDatabase.GetAssetPath(asset.sourceFontFile), Is.EqualTo(e.Ttf), e.Asset);
-                string missing = UiFontAssetBuilder.MissingInSource(asset.sourceFontFile);
-                if (missing.Length > 0)
+                foreach (char c in UiFontAssetBuilder.CharacterSet)
                 {
-                    Assert.That(asset.fallbackFontAssetTable != null &&
-                                asset.fallbackFontAssetTable.Any(fb => fb != null && fb.sourceFontFile == fallbackFont),
-                        Is.True, $"{e.Asset}: lacks '{missing}' and has no Barlow Regular fallback");
+                    bool own = asset.characterLookupTable.ContainsKey(c);
+                    bool viaFallback = asset.fallbackFontAssetTable != null &&
+                                       asset.fallbackFontAssetTable.Contains(fallback) &&
+                                       fallback.characterLookupTable.ContainsKey(c);
+                    Assert.That(own || viaFallback, Is.True, $"{e.Asset}: no glyph for '{c}' (U+{(int)c:X4})");
                 }
+            }
+        }
+
+        [Test]
+        public void UiTexts_UseOnlyBakedCharacters()
+        {
+            // "→" (shop descriptions) is in none of the six TTFs; the panel's
+            // system fallback draws it, as it did with the dynamic assets.
+            const string systemFallback = "→";
+            string allowed = UiFontAssetBuilder.CharacterSet + systemFallback;
+            foreach (string path in Directory.GetFiles("Assets/_Project/UI", "*.uxml"))
+            {
+                foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(
+                             File.ReadAllText(path), "(?:text|label)=\"([^\"]*)\""))
+                {
+                    AssertBaked(m.Groups[1].Value, allowed, path);
+                }
+            }
+            foreach (string path in Directory.GetFiles("Assets/_Project/Scripts/UI", "*.cs"))
+            {
+                foreach (string line in File.ReadAllLines(path).Where(l => !l.TrimStart().StartsWith("//")))
+                {
+                    foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(
+                                 line, "\"((?:[^\"\\\\]|\\\\.)*)\""))
+                    {
+                        AssertBaked(System.Text.RegularExpressions.Regex.Unescape(m.Groups[1].Value), allowed, path);
+                    }
+                }
+            }
+            foreach (string guid in AssetDatabase.FindAssets("t:ScriptableObject", new[] { "Assets/_Project/Data" }))
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                var so = new SerializedObject(AssetDatabase.LoadMainAssetAtPath(path));
+                for (SerializedProperty p = so.GetIterator(); p.Next(true);)
+                {
+                    if (p.propertyType == SerializedPropertyType.String)
+                    {
+                        AssertBaked(p.stringValue, allowed, path);
+                    }
+                }
+            }
+        }
+
+        private static void AssertBaked(string text, string allowed, string path)
+        {
+            foreach (char c in text)
+            {
+                Assert.That(c < ' ' || allowed.IndexOf(c) >= 0, Is.True,
+                    $"{path}: '{c}' (U+{(int)c:X4}) in \"{text}\" is not in UiFontAssetBuilder.CharacterSet");
             }
         }
 

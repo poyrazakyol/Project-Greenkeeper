@@ -7,12 +7,14 @@ using UnityEngine.TextCore.Text;
 namespace Greenkeeper.EditorTools
 {
     /// <summary>
-    /// M.9-UI: builds the UI's dynamic TextCore font assets from the TTFs in
-    /// Assets/_Project/UI/Fonts (ART_DIRECTION §7.1). Each asset is SDF,
-    /// dynamic, multi-atlas, pre-filled with ASCII + the Turkish set + the
-    /// symbols the screens use, and falls back to Barlow Regular for any
-    /// glyph its own file lacks (Caveat has no ₺). Create-if-missing from
-    /// the scene builder; the menu item rebuilds them.
+    /// Builds the UI's TextCore font assets from the TTFs in
+    /// Assets/_Project/UI/Fonts (ART_DIRECTION §7.1). Each asset is a static
+    /// SDF atlas holding <see cref="CharacterSet"/>, with Barlow Regular as the
+    /// fallback. Static on purpose (M.10): a dynamic asset rasterises glyphs
+    /// into itself while the editor plays, which left FA_*.asset modified in
+    /// git after every session. A character outside the set is not drawn from
+    /// these fonts: extend <see cref="SymbolSet"/> and run the menu item.
+    /// Create-if-missing from the scene builder; the menu item rebuilds them.
     /// </summary>
     public static class UiFontAssetBuilder
     {
@@ -20,7 +22,21 @@ namespace Greenkeeper.EditorTools
 
         /// <summary>Characters every UI font must render (own glyph or fallback).</summary>
         public const string TurkishSet = "ğĞıİşŞçÇöÖüÜâÂîÎûÛ";
-        public const string SymbolSet = "₺×·—–…“”‘’°%";
+        public const string SymbolSet = "₺×·—–−…“”‘’°±²§•\u00A0";
+
+        /// <summary>Everything baked into each atlas: printable ASCII + Turkish + symbols.</summary>
+        public static string CharacterSet
+        {
+            get
+            {
+                var set = new System.Text.StringBuilder();
+                for (char c = ' '; c <= '~'; c++)
+                {
+                    set.Append(c);
+                }
+                return set.Append(TurkishSet).Append(SymbolSet).ToString();
+            }
+        }
 
         public readonly struct Entry
         {
@@ -51,19 +67,15 @@ namespace Greenkeeper.EditorTools
         private const int AtlasPadding = 8;
         private const int AtlasSize = 1024;
 
-        /// <summary>
-        /// Characters of <see cref="TurkishSet"/> + <see cref="SymbolSet"/> the
-        /// source font has no glyph for (checked on the TTF itself, so the
-        /// dynamic asset is not touched).
-        /// </summary>
+        /// <summary>Characters of <see cref="CharacterSet"/> the source font has no glyph for.</summary>
         public static string MissingInSource(Font font)
         {
             if (font == null || FontEngine.LoadFontFace(font, SamplingPointSize) != FontEngineError.Success)
             {
-                return TurkishSet + SymbolSet;
+                return CharacterSet;
             }
             var missing = new System.Text.StringBuilder();
-            foreach (char c in TurkishSet + SymbolSet)
+            foreach (char c in CharacterSet)
             {
                 if (!FontEngine.TryGetGlyphIndex(c, out uint glyph) || glyph == 0)
                 {
@@ -73,17 +85,27 @@ namespace Greenkeeper.EditorTools
             return missing.ToString();
         }
 
+        /// <summary>
+        /// Rebuilds every asset in place; GUIDs (.meta) stay the same, so the
+        /// theme's references stay valid.
+        /// </summary>
         [MenuItem("Greenkeeper/UI/Build Font Assets")]
         public static void RebuildAll()
         {
+            // CreateAsset over an existing path hands out a new GUID, so build
+            // in a scratch folder and copy only the .asset contents across.
+            AssetDatabase.CreateFolder(FontsDir, "Rebuild");
+            string scratch = FontsDir + "/Rebuild/";
             foreach (Entry e in All)
             {
-                if (AssetDatabase.LoadAssetAtPath<FontAsset>(e.Asset) != null)
-                {
-                    AssetDatabase.DeleteAsset(e.Asset);
-                }
+                string built = scratch + System.IO.Path.GetFileName(e.Asset);
+                Create(e, built);
+                AssetDatabase.SaveAssets();
+                System.IO.File.Copy(built, e.Asset, true);
             }
-            EnsureFontAssets();
+            AssetDatabase.DeleteAsset(FontsDir + "/Rebuild");
+            AssetDatabase.Refresh();
+            LinkFallbacks();
         }
 
         /// <summary>Creates the missing font assets; existing ones are left untouched.</summary>
@@ -94,14 +116,18 @@ namespace Greenkeeper.EditorTools
             {
                 if (AssetDatabase.LoadAssetAtPath<FontAsset>(e.Asset) == null)
                 {
-                    Create(e);
+                    Create(e, e.Asset);
                     created = true;
                 }
             }
-            if (!created)
+            if (created)
             {
-                return;
+                LinkFallbacks();
             }
+        }
+
+        private static void LinkFallbacks()
+        {
             var fallback = AssetDatabase.LoadAssetAtPath<FontAsset>(BarlowRegular.Asset);
             foreach (Entry e in All)
             {
@@ -116,7 +142,7 @@ namespace Greenkeeper.EditorTools
             AssetDatabase.SaveAssets();
         }
 
-        private static void Create(Entry e)
+        private static void Create(Entry e, string path)
         {
             var font = AssetDatabase.LoadAssetAtPath<Font>(e.Ttf);
             if (font == null)
@@ -124,39 +150,32 @@ namespace Greenkeeper.EditorTools
                 throw new System.InvalidOperationException($"UI font file missing: {e.Ttf}");
             }
             FontAsset asset = FontAsset.CreateFontAsset(font, SamplingPointSize, AtlasPadding, GlyphRenderMode.SDFAA,
-                AtlasSize, AtlasSize, AtlasPopulationMode.Dynamic, true);
+                AtlasSize, AtlasSize, AtlasPopulationMode.Dynamic, false);
             if (asset == null)
             {
                 throw new System.InvalidOperationException($"Font asset could not be created from {e.Ttf}.");
             }
             string name = System.IO.Path.GetFileNameWithoutExtension(e.Asset);
             asset.name = name;
-            AssetDatabase.CreateAsset(asset, e.Asset);
-            // Dynamic: glyphs are rasterised from the TTF on demand (an editor
-            // prefill is not persisted, and Clear Dynamic Data On Build drops
-            // play-time glyphs from builds). Coverage is checked on the source.
+            // Bake first, freeze second: only a dynamic asset accepts characters.
             string missing = MissingInSource(font);
-            Texture2D[] atlases = asset.atlasTextures;
-            for (int i = 0; i < atlases.Length; i++)
+            asset.TryAddCharacters(CharacterSet, out string unbaked, true);
+            asset.atlasPopulationMode = AtlasPopulationMode.Static;
+            foreach (char c in unbaked ?? "")
             {
-                if (atlases[i] != null && !AssetDatabase.Contains(atlases[i]))
+                if (missing.IndexOf(c) < 0)
                 {
-                    atlases[i].name = name + " Atlas" + (i == 0 ? "" : " " + i);
-                    AssetDatabase.AddObjectToAsset(atlases[i], asset);
+                    throw new System.InvalidOperationException($"{name}: '{c}' does not fit the {AtlasSize} px atlas.");
                 }
             }
+            AssetDatabase.CreateAsset(asset, path);
+            Texture2D atlas = asset.atlasTexture;
+            atlas.name = name + " Atlas";
+            AssetDatabase.AddObjectToAsset(atlas, asset);
             if (asset.material != null && !AssetDatabase.Contains(asset.material))
             {
                 asset.material.name = name + " Material";
                 AssetDatabase.AddObjectToAsset(asset.material, asset);
-            }
-            // Keep the repo clean: glyphs added while playing in the editor are dropped on build.
-            var so = new SerializedObject(asset);
-            SerializedProperty clear = so.FindProperty("m_ClearDynamicDataOnBuild");
-            if (clear != null)
-            {
-                clear.boolValue = true;
-                so.ApplyModifiedPropertiesWithoutUndo();
             }
             EditorUtility.SetDirty(asset);
             if (!string.IsNullOrEmpty(missing))
