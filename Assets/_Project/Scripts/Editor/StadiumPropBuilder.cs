@@ -254,8 +254,8 @@ namespace Greenkeeper.EditorTools
             EnsureAdAtlasImport();
             _ads.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(AdAtlasPath));
             // Repeat = 1 m on the UVs.
-            _net = Wire("M_GoalNet", new Color(0.74f, 0.75f, 0.74f, 0.55f), WireTexture("T_GoalNet_Albedo", 8, 0.055f, false));
-            _chain = Wire("M_ChainLink", new Color(0.40f, 0.43f, 0.42f, 0.9f), WireTexture("T_ChainLink_Albedo", 8, 0.075f, true));
+            _net = Wire("M_GoalNet", new Color(0.82f, 0.83f, 0.82f, 0.85f), WireTexture("T_GoalNet_Albedo", 8, 0.055f, false));
+            _chain = Wire("M_ChainLink", new Color(0.40f, 0.42f, 0.40f, 0.9f), WireTexture("T_ChainLink_Albedo", 8, 0.075f, true));
         }
 
         /// <summary>Boards are small on screen and seen at an angle: sharp mips, no block noise in the lettering.</summary>
@@ -298,6 +298,15 @@ namespace Greenkeeper.EditorTools
             // mesh thins out with distance instead of closing into a wall.
             material.SetFloat("_Surface", 1f);
             material.SetFloat("_Blend", 0f);
+            // URP adds preserved specular in the holes too: the whole mesh turned
+            // into a pale sheet of sky reflection in front of the scenery.
+            material.SetFloat("_BlendModePreserveSpecular", 0f);
+            material.SetFloat("_SpecularHighlights", 0f);
+            material.SetFloat("_EnvironmentReflections", 0f);
+            material.SetFloat("_Smoothness", 0f);
+            material.DisableKeyword("_ALPHAPREMULTIPLY_ON");
+            material.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");
+            material.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
             material.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
             material.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
             material.SetFloat("_ZWrite", 0f);

@@ -209,7 +209,7 @@ Değerlerin kaynağı `Look_Stadium.asset` (ışık, gökyüzü, sis, renk ayar�
 1. **Önce okunurluk.** Beyaz çizgi, biçme şeridi ve alet günün her anında rahat seçilir. Sürüş açısında komşu şeritlerin parlaklık farkı %20'nin altına inmez.
 2. **Çim yeşildir.** Açık şerit limon sarısına, pay şeridi neona kaçmaz. Referans açık şerit: sabah `#A8C660`, öğle `#97C268`.
 3. **Biçilmiş çim uzun çimden açıktır.** Pay şeridi sahadan mat ve koyudur; göz sahada kalır.
-4. **Gölge renk değiştirmez.** İkindi ve akşam ortam ışığı mavi değil sıcak-nötrdür; mavi ortam çimdeki gölgeyi camgöbeği yapar.
+4. **Gölge renk değiştirmez.** Sabah, ikindi ve akşam ortam ışığı mavi değil sıcak-nötrdür; mavi ortam çimdeki gölgeyi camgöbeği yapar.
 5. **Alet yere basar.** Her itilen aletin altında güneşten bağımsız temas gölgesi vardır (`ToolContactShadow`).
 6. **Yalnız projektör camı kendi ışığını verir.** Pano, ağ ve direkler sahneyle birlikte kararır.
 7. **Siyah ezilmez.** Koyu antrasit parçaların hacmi öğlen de görünür; kontrast bunu bozacak kadar açılmaz.

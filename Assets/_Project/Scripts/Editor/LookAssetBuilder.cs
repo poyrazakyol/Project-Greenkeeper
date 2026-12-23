@@ -95,7 +95,7 @@ namespace Greenkeeper.EditorTools
             LookKey morning = new LookKey
             {
                 time01 = 0f, sunElevationDeg = 21f, sunAzimuthDeg = 112f, sunColor = C("#FFDDB6"),
-                sunIntensity = 2.65f, shadowStrength = 0.9f, ambientSky = C("#B0BECC"), ambientEquator = C("#B6B6A8"),
+                sunIntensity = 2.65f, shadowStrength = 0.9f, ambientSky = C("#C0BAAE"), ambientEquator = C("#B6B6A8"),
                 ambientGround = C("#62704C"), skyBrightness = 1.45f, skyTop = C("#4C92D8"), skyHorizon = C("#FFE3B4"),
                 horizonFalloff = 4f, sunGlow = C("#FFBE70"), cloudColor = C("#FFF6E8"), cloudCover = 0.42f,
                 hillColor = C("#7FA39A"), fogColor = C("#D9D2B4"), fogDensity = 0.0022f, exposureEv = 0.05f,

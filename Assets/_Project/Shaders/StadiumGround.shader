@@ -7,7 +7,7 @@ Shader "Greenkeeper/StadiumGround"
     Properties
     {
         _SoilColor ("Bare Soil", Color) = (0.34, 0.265, 0.18, 1)
-        _MeadowColor ("Meadow", Color) = (0.38, 0.47, 0.24, 1)
+        _MeadowColor ("Meadow", Color) = (0.37, 0.42, 0.15, 1)
         _VergeDryness ("Verge Dryness", Range(0, 1)) = 0.38
         _Wear ("Wear Near Fence", Range(0, 1)) = 0.8
         _VergeBrightness ("Verge Brightness", Range(0.3, 1.2)) = 0.72
@@ -72,6 +72,10 @@ Shader "Greenkeeper/StadiumGround"
                 float fence = _StadiumPlayHalf.z + _StadiumPlayHalf.w;
 
                 float broad = GkNoise(xz * 0.22 + 3.0) * 0.65 + GkNoise(xz * 0.9 + 11.0) * 0.35;
+                // At a grazing angle the broad patches squash into bright
+                // horizontal bands that read as water: flatten them out there.
+                half patchFade = 1.0 - smoothstep(0.04, 0.3, length(fwidth(xz)) * 0.22);
+                broad = lerp(0.5, broad, patchFade);
                 float2 tuftPos = xz * 14.0;
                 half tuftFade = saturate(1.5 - length(fwidth(tuftPos)));
                 half tufts = (GkNoise(tuftPos) * 0.55 + GkNoise(tuftPos * 2.3 + 9.0) * 0.45 - 0.5) * tuftFade;
@@ -81,7 +85,7 @@ Shader "Greenkeeper/StadiumGround"
                 half3 meadow = lerp(_MeadowColor.rgb, _GrassDryColor.rgb, saturate(broad - 0.45) * 0.8);
                 half wild = smoothstep(fence - 0.6, fence + 1.5, d);
                 half3 albedo = lerp(grass, meadow, wild);
-                albedo = GkToneVariation(albedo, xz);
+                albedo = lerp(albedo, GkToneVariation(albedo, xz), patchFade);
                 // Same root tint and turf texture as the pitch, a step darker
                 // and without its gloss: it belongs to the field, not to the play.
                 float3 detail = GkGrassDetail(xz);

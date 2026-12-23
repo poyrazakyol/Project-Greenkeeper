@@ -88,7 +88,9 @@ Shader "Greenkeeper/StadiumSky"
                 float edge = fwidth(slope) + 0.0005;
                 color = lerp(color, lerp(_HillColor.rgb, _SkyHorizon.rgb, 0.55), smoothstep(edge, -edge, slope - farHill));
                 color = lerp(color, lerp(_HillColor.rgb, _SkyHorizon.rgb, 0.2), smoothstep(edge, -edge, slope - nearHill));
-                color = lerp(color, _GroundColor.rgb, smoothstep(0.004, -0.004, slope));
+                // Hills run on a little below eye level, behind the far edge of
+                // the ground plane, so no bright fog line shows between the two.
+                color = lerp(color, _GroundColor.rgb, smoothstep(-0.03, -0.04, slope));
                 return half4(color * _SkyBrightness, 1.0);
             }
             ENDHLSL

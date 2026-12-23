@@ -135,6 +135,7 @@ Faz 0 sorusu "Biçmek keyifli mi?" → **evet.** MVP'ye geçiş Poyraz onayıyla
     - [x] D saha: mat pay şeridi ve basılmış toprak (IDEAS 2026-12-21), kırık kenarlı divot, çevresiyle aynı tondan taze yama.
     - [x] E–F: öğle kontrastı/pozu düşürüldü (makine siyahları açıldı), ince kale ağı ve tel çit, pano dokusunda mip/anizotropi, ağaçlarda boy–en–ton farkı.
     - [x] **Hata (F0.3'ten beri):** fırça damgası değeri `SetColor` ile gidiyordu, Unity gamma→lineer çeviriyordu: 25 mm kesim GPU'ya 8,7 mm, −1 yön −0,08 yazılıyordu; ertesi sabah CPU'dan yeniden yüklenince çim görünüşü sıçrıyordu. `SetVector` ile düzeldi (yalnız görsel; puan CPU'dan). Test hedefi sRGB olduğu için gizlenmişti; hedef oyundaki formata çevrildi. Kayıt formatı aynı; düzeltmeden önceki gün içi kayıtta biçilmiş alan bir sonraki sabaha / yeniden biçmeye kadar farklı görünür.
+    - [x] Tur öncesi düzeltme (2026-12-24): çit ve kale ağında "Preserve Specular" telin deliklerine de gökyüzü yansıması ekliyordu (arkası göl/levha gibi okunuyordu), kapatıldı; uzak arazide yatay bantlar yok; sabah gölgesi nötr.
     - [ ] Poyraz editör turu
     - Debug F7: PgUp/PgDn ışık saati, End = oyun saatine dön, Home = K1/K2, Num1–5 = gölge, çim, SSAO, bloom, vignette.
   - [ ] M.10b — kontroller, geri bildirim ve iş efektleri (27–28 Aralık)
