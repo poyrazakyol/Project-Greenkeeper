@@ -2,7 +2,6 @@ using Greenkeeper.Core;
 using Greenkeeper.Core.Events;
 using Greenkeeper.Gameplay;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
 
@@ -27,7 +26,9 @@ namespace Greenkeeper.UI
         [SerializeField] private SaveCompletedEventChannelSO _saveCompletedChannel;
         [SerializeField] private SettingsDefinitionSO _settingsDefinition;
         [SerializeField] private SettingsEventChannelSO _settingsChannel;
+        [SerializeField] private PanelKeyRouter _keys;
 
+        private PanelEntry _panel;
         private VisualElement _root;
         private VisualElement _main;
         private Label _message;
@@ -100,15 +101,23 @@ namespace Greenkeeper.UI
             Button saveMenu = root.Q<Button>("save-menu");
             Button quit = root.Q<Button>("quit");
             _buttons = new[] { resume, settings, saveMenu, quit };
-            _settings = new SettingsPanelController(root.Q<VisualElement>("settings-panel"), _settingsDefinition, _settingsChannel);
+            _settings = new SettingsPanelController(root.Q<VisualElement>("settings-panel"), _settingsDefinition, _settingsChannel, _keys);
             _settings.Closed += () => _main.style.display = DisplayStyle.Flex;
-            _confirm = new ConfirmDialogController(root.Q<VisualElement>("confirm-dialog"));
+            _confirm = new ConfirmDialogController(root.Q<VisualElement>("confirm-dialog"), _keys);
             _confirm.Hidden += () => _main.style.display = DisplayStyle.Flex;
 
             resume.clicked += Resume;
             settings.clicked += OpenSettings;
             saveMenu.clicked += () => SaveAndLeave(quit: false);
             quit.clicked += AskQuit;
+            _panel = new PanelEntry("pause")
+            {
+                Root = _main,
+                DefaultFocus = () => resume,
+                Primary = Resume,
+                Cancel = Resume,
+                HoverSelects = true,
+            };
             return true;
         }
 
@@ -120,37 +129,13 @@ namespace Greenkeeper.UI
             }
         }
 
-        private void Update()
+        /// <summary>Esc with no panel open (PanelKeyRouter).</summary>
+        public void TryOpen()
         {
-            Keyboard keyboard = Keyboard.current;
-            if (keyboard == null || !keyboard.escapeKey.wasPressedThisFrame)
+            bool paused = _timeSystem != null && _timeSystem.Paused;
+            if (PauseMenuRules.CanOpen(IsOpen, _otherModalOpen, paused, _saving))
             {
-                return;
-            }
-            if (!IsOpen)
-            {
-                bool paused = _timeSystem != null && _timeSystem.Paused;
-                if (PauseMenuRules.CanOpen(IsOpen, _otherModalOpen, paused, _saving))
-                {
-                    Open();
-                }
-                return;
-            }
-            if (_saving)
-            {
-                return;
-            }
-            if (ConfirmOpen)
-            {
-                _confirm.Hide();
-            }
-            else if (SettingsOpen)
-            {
-                _settings.Close();
-            }
-            else
-            {
-                Resume();
+                Open();
             }
         }
 
@@ -171,6 +156,10 @@ namespace Greenkeeper.UI
             }
             AudioListener.pause = true;
             SetVisible(true);
+            if (_keys != null)
+            {
+                _keys.Open(_panel);
+            }
             RaiseModal(true);
         }
 
@@ -183,6 +172,10 @@ namespace Greenkeeper.UI
             _settings.Close();
             _confirm.Hide();
             IsOpen = false;
+            if (_keys != null)
+            {
+                _keys.Close(_panel);
+            }
             SetVisible(false);
             if (_pausedTime && _timeSystem != null)
             {

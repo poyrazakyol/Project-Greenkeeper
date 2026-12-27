@@ -63,6 +63,7 @@
             <ui:Button name="continue" class="btn-primary">
                 <ui:Label text="DEVAM" class="btn-label" />
                 <gk:EnterGlyph />
+                <ui:Label name="close-keys" text="ESC" class="btn-detail" />
             </ui:Button>
             <ui:Button name="shop" class="btn-ghost">
                 <ui:Label text="DÜKKÂN · B" class="btn-label" />

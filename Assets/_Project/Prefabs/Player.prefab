@@ -143,6 +143,7 @@ MonoBehaviour:
   _spawnPosition: {x: 0, y: 0.05, z: 0}
   _spawnYawDeg: 0
   _fallLimitY: -5
+  _holdSeconds: 1
 --- !u!114 &7923292461522653447
 MonoBehaviour:
   m_ObjectHideFlags: 0

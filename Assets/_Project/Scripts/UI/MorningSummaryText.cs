@@ -40,7 +40,7 @@ namespace Greenkeeper.UI
             var s = new Summary
             {
                 Title = TrText.Upper($"Gün {report.Day} bitti"),
-                Footer = $"[Enter/E] Gün {report.Day + 1} — yeni güne başla",
+                Footer = $"[Enter / Esc] Gün {report.Day + 1} — yeni güne başla",
             };
 
             bool matchLines = report.MatchPlayed && hasMatch && match.Day == report.Day;

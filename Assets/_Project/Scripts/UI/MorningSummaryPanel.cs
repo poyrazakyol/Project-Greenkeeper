@@ -1,7 +1,6 @@
 using Greenkeeper.Core;
 using Greenkeeper.Core.Events;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 
 namespace Greenkeeper.UI
@@ -17,6 +16,8 @@ namespace Greenkeeper.UI
     /// "Maç: N gün sonra", or a match-day warning (M.9-UI: its own red note).
     /// M.5b: match income and balance (OnEconomyChanged), and a red-ink
     /// promotion line when the streak earned the next tier's offer.
+    /// M.10b: Enter, E or Esc; the first press while the notes still drop in
+    /// only puts them down, the next one starts the day.
     /// </summary>
     public sealed class MorningSummaryPanel : MonoBehaviour
     {
@@ -30,7 +31,13 @@ namespace Greenkeeper.UI
         [SerializeField] private MatchFinishedEventChannelSO _matchFinishedChannel;
         [Tooltip("M.5b: match income + promotion. Optional.")]
         [SerializeField] private EconomyEventChannelSO _economyChannel;
+        [SerializeField] private PanelKeyRouter _keys;
 
+        // Second note's delay plus the USS transition (.note, 0.25 s).
+        private const float DropInSeconds = 0.45f;
+
+        private PanelEntry _panel;
+        private float _dropInEnd;
         private DayReport _report;
         private MatchDamageReport _match;
         private bool _hasMatch;
@@ -38,7 +45,6 @@ namespace Greenkeeper.UI
         private bool _hasIncome;
         private bool _visible;
         private bool _modalOpen;
-        private int _modalClosedFrame = -1;
         private VisualElement _root;
         private VisualElement _note;
         private VisualElement _matchNote;
@@ -128,30 +134,28 @@ namespace Greenkeeper.UI
         private void OnUiModalChanged(bool open)
         {
             _modalOpen = open;
-            if (!open)
-            {
-                _modalClosedFrame = Time.frameCount;
-            }
             Render();
         }
 
-        private void Update()
+        private void Dismiss()
         {
-            if (!_visible || _modalOpen || Time.frameCount == _modalClosedFrame)
+            _visible = false;
+            Render();
+            if (_timeSystem != null)
             {
-                return;
+                _timeSystem.Paused = false; // resume the new morning
             }
-            Keyboard keyboard = Keyboard.current;
-            if (keyboard != null &&
-                (keyboard.enterKey.wasPressedThisFrame || keyboard.eKey.wasPressedThisFrame))
-            {
-                _visible = false;
-                Render();
-                if (_timeSystem != null)
-                {
-                    _timeSystem.Paused = false; // resume the new morning
-                }
-            }
+        }
+
+        private bool DroppingIn => _shown && Time.unscaledTime < _dropInEnd;
+
+        private void FinishDropIn()
+        {
+            _dropInEnd = 0f;
+            _note.AddToClassList("no-anim");
+            _matchNote.AddToClassList("no-anim");
+            _note.RemoveFromClassList("note--away");
+            _matchNote.RemoveFromClassList("note--away");
         }
 
         private bool Bind()
@@ -176,6 +180,16 @@ namespace Greenkeeper.UI
             _matchText = root.Q<Label>("match-note-text");
             _footer = root.Q<Label>("summary-footer");
             _lines = root.Q<VisualElement>("summary-lines");
+            _panel = new PanelEntry("morning")
+            {
+                Root = root,
+                Primary = Dismiss,
+                Cancel = Dismiss,
+                Interact = Dismiss,
+                IsAnimating = () => DroppingIn,
+                FinishAnimation = FinishDropIn,
+                EscapeFinishesAnimation = true,
+            };
             return true;
         }
 
@@ -212,8 +226,20 @@ namespace Greenkeeper.UI
             }
             _shown = show;
             _root.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
+            if (_keys != null)
+            {
+                if (show)
+                {
+                    _keys.Open(_panel);
+                }
+                else
+                {
+                    _keys.Close(_panel);
+                }
+            }
             if (show)
             {
+                _dropInEnd = Time.unscaledTime + DropInSeconds;
                 // Taped notes drop in: start lifted, then settle (USS transition).
                 _note.AddToClassList("no-anim");
                 _matchNote.AddToClassList("no-anim");
@@ -221,6 +247,10 @@ namespace Greenkeeper.UI
                 _matchNote.AddToClassList("note--away");
                 _root.schedule.Execute(() =>
                 {
+                    if (!DroppingIn)
+                    {
+                        return; // already put down by a key
+                    }
                     _note.RemoveFromClassList("no-anim");
                     _matchNote.RemoveFromClassList("no-anim");
                     _note.RemoveFromClassList("note--away");

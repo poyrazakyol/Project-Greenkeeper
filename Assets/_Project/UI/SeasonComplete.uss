@@ -7,6 +7,11 @@
     width: 1000px;
 }
 
+/* Long main button plus its closing key. */
+.season-buttons > Button {
+    width: 400px;
+}
+
 .season-paper {
     padding: 34px 44px 26px 44px;
 }

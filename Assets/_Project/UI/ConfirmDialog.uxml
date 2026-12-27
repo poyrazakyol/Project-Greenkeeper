@@ -5,7 +5,7 @@
             <ui:Label name="confirm-title" text="EMİN MİSİN?" class="dark-title" />
             <ui:Label name="confirm-message" text="" class="dark-text confirm-message" />
             <ui:VisualElement class="dialog-buttons">
-                <ui:Button name="confirm-cancel" text="VAZGEÇ" class="btn-ghost" />
+                <ui:Button name="confirm-cancel" text="VAZGEÇ · ESC" class="btn-ghost" />
                 <ui:Button name="confirm-secondary" text="" class="btn-ghost" />
                 <ui:Button name="confirm-primary" text="TAMAM" class="btn-primary" />
             </ui:VisualElement>

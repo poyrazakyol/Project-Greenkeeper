@@ -3,7 +3,6 @@ using Greenkeeper.Core;
 using Greenkeeper.Core.Events;
 using Greenkeeper.Gameplay;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
 
@@ -22,7 +21,7 @@ namespace Greenkeeper.UI
     /// so the saved slot no longer has the card pending.
     /// M.9-UI: the report card's form on a wider paper — match list in ink,
     /// the season grade as a large stamp (ART_DIRECTION §7.1); same entrance
-    /// as the report card, the first Enter during it only finishes it.
+    /// as the report card, the first Enter or Esc during it only finishes it.
     /// </summary>
     public sealed class SeasonCompleteScreen : MonoBehaviour
     {
@@ -36,7 +35,9 @@ namespace Greenkeeper.UI
         [Tooltip("M.9-UI: played when the stamp lands. Empty = silent.")]
         [SerializeField] private AudioClip _stampClip;
         [SerializeField] private AudioSource _sfx;
+        [SerializeField] private PanelKeyRouter _keys;
 
+        private PanelEntry _panel;
         private VisualElement _root;
         private Label _subtitle;
         private Label _grade;
@@ -53,7 +54,6 @@ namespace Greenkeeper.UI
         private readonly List<VisualElement> _inkLines = new List<VisualElement>();
         private bool _pausedByScreen;
         private bool _saving;
-        private int _shownFrame = -1;
 
         public bool IsOpen { get; private set; }
         public bool IsAnimating => _reveal != null && _reveal.IsPlaying;
@@ -135,6 +135,16 @@ namespace Greenkeeper.UI
             {
                 _mainMenu.clicked += LeaveToMainMenu;
             }
+            _panel = new PanelEntry("season-card")
+            {
+                Root = root,
+                DefaultFocus = () => _continue,
+                Primary = Continue,
+                Cancel = Continue,
+                IsAnimating = () => _reveal.IsPlaying,
+                FinishAnimation = _reveal.Finish,
+                EscapeFinishesAnimation = true,
+            };
             return true;
         }
 
@@ -189,7 +199,6 @@ namespace Greenkeeper.UI
                 _timeSystem.Paused = true;
                 _pausedByScreen = true;
             }
-            _shownFrame = Time.frameCount;
             IsOpen = true;
             SetButtonsEnabled(true);
             SetVisible(true);
@@ -198,31 +207,13 @@ namespace Greenkeeper.UI
             {
                 _stamp.RemoveFromClassList(DocumentReveal.StampRaisedClass);
             }
+            if (_keys != null)
+            {
+                _keys.Open(_panel);
+            }
             if (_uiModalChannel != null)
             {
                 _uiModalChannel.Raise(true);
-            }
-        }
-
-        private void Update()
-        {
-            if (!IsOpen || _saving || Time.frameCount == _shownFrame)
-            {
-                return;
-            }
-            Keyboard keyboard = Keyboard.current;
-            if (keyboard != null &&
-                (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame))
-            {
-                // M.9-UI: the first Enter during the entrance only finishes it.
-                if (_reveal != null && _reveal.IsPlaying)
-                {
-                    _reveal.Finish();
-                }
-                else
-                {
-                    Continue();
-                }
             }
         }
 
@@ -233,6 +224,10 @@ namespace Greenkeeper.UI
                 return;
             }
             IsOpen = false;
+            if (_keys != null)
+            {
+                _keys.Close(_panel);
+            }
             _reveal?.Finish();
             SetVisible(false);
             if (_screenClosedChannel != null)

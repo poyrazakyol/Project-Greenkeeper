@@ -2,7 +2,6 @@ using Greenkeeper.Core;
 using Greenkeeper.Core.Events;
 using Greenkeeper.Gameplay;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 
 namespace Greenkeeper.UI
@@ -17,6 +16,7 @@ namespace Greenkeeper.UI
     /// is open) or from the report card's "Dükkân [B]" button — then the
     /// card hands its modal over, so the morning summary still waits until
     /// the shop closes. Game time stays paused while the shop is open.
+    /// M.10b: Esc and [B] close it too (PanelKeyRouter reads the keys).
     /// </summary>
     public sealed class ShopScreen : MonoBehaviour
     {
@@ -26,6 +26,9 @@ namespace Greenkeeper.UI
         [SerializeField] private EconomyEventChannelSO _economyChannel;
         [SerializeField] private IntEventChannelSO _purchaseRequestedChannel;
         [SerializeField] private BoolEventChannelSO _uiModalChannel;
+        [SerializeField] private PanelKeyRouter _keys;
+
+        private PanelEntry _panel;
 
         private VisualElement _root;
         private Label _balance;
@@ -38,7 +41,6 @@ namespace Greenkeeper.UI
         private bool _otherModalOpen;
         private bool _pausedByShop;
         private bool _raisingModal;
-        private int _shownFrame = -1;
 
         public bool IsOpen { get; private set; }
 
@@ -106,6 +108,16 @@ namespace Greenkeeper.UI
             {
                 _close.clicked += Close;
             }
+            _panel = new PanelEntry("shop")
+            {
+                Root = root,
+                DefaultFocus = () => _close,
+                Primary = Close,
+                Cancel = Close,
+                Shop = Close,
+                IsAnimating = () => _reveal.IsPlaying,
+                FinishAnimation = _reveal.Finish,
+            };
             return true;
         }
 
@@ -132,33 +144,10 @@ namespace Greenkeeper.UI
             Refresh();
         }
 
-        private void Update()
+        /// <summary>[B] during play: only over running time, never over another modal.</summary>
+        public void TryOpen()
         {
-            Keyboard keyboard = Keyboard.current;
-            if (keyboard == null)
-            {
-                return;
-            }
-            if (IsOpen)
-            {
-                if (Time.frameCount != _shownFrame &&
-                    (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame))
-                {
-                    // First Enter during the slide-in only finishes it (M.9-UI).
-                    if (_reveal != null && _reveal.IsPlaying)
-                    {
-                        _reveal.Finish();
-                    }
-                    else
-                    {
-                        Close();
-                    }
-                }
-                return;
-            }
-            // Gameplay hotkey: only over running time, never over another modal.
-            if (keyboard.bKey.wasPressedThisFrame && !_otherModalOpen &&
-                _timeSystem != null && !_timeSystem.Paused)
+            if (!_otherModalOpen && _timeSystem != null && !_timeSystem.Paused)
             {
                 Open(handedOver: false);
             }
@@ -180,7 +169,6 @@ namespace Greenkeeper.UI
                 return;
             }
             IsOpen = true;
-            _shownFrame = Time.frameCount;
             _message.text = "";
             _message.RemoveFromClassList("ink--red");
             if (_timeSystem != null && !_timeSystem.Paused)
@@ -191,6 +179,10 @@ namespace Greenkeeper.UI
             Refresh();
             SetVisible(true);
             _reveal?.Play(null, null, null);
+            if (_keys != null)
+            {
+                _keys.Open(_panel);
+            }
             if (!handedOver)
             {
                 RaiseModal(true);
@@ -204,6 +196,10 @@ namespace Greenkeeper.UI
                 return;
             }
             IsOpen = false;
+            if (_keys != null)
+            {
+                _keys.Close(_panel);
+            }
             _reveal?.Finish();
             SetVisible(false);
             if (_pausedByShop && _timeSystem != null)
@@ -288,7 +284,7 @@ namespace Greenkeeper.UI
                 ? "grade--good"
                 : state == PurchaseResult.InsufficientFunds ? "grade--warn" : "offer-status--locked");
             row.Add(status);
-            var buy = new Button(() => RequestPurchase(index)) { text = owned ? "SAHİPSİN" : "SATIN AL" };
+            var buy = new Button(() => RequestPurchase(index)) { text = owned ? "SAHİPSİN" : "SATIN AL", name = $"buy-{index}" };
             buy.AddToClassList("offer-buy");
             buy.SetEnabled(state == PurchaseResult.Ok);
             row.Add(buy);

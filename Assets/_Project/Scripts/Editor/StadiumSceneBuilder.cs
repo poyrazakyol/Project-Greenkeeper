@@ -541,6 +541,7 @@ namespace Greenkeeper.EditorTools
             SetReference(menu, "_slot", slot);
             SetReference(menu, "_settingsDefinition", settingsDefinition);
             SetReference(menu, "_settingsChannel", settingsChannel);
+            SetReference(menu, "_keys", menuGo.AddComponent<PanelKeyRouter>());
 
             EditorSceneManager.SaveScene(scene, MainMenuScenePath);
         }
@@ -1471,6 +1472,16 @@ namespace Greenkeeper.EditorTools
                 AssetDatabase.LoadAssetAtPath<SaveRequestEventChannelSO>(SaveRequestedChannelPath));
             SetReference(seasonScreen, "_saveCompletedChannel",
                 AssetDatabase.LoadAssetAtPath<SaveCompletedEventChannelSO>(SaveCompletedChannelPath));
+
+            // Menu keys (M.10b): one reader for every screen.
+            PanelKeyRouter keys = new GameObject("UI_PanelKeys").AddComponent<PanelKeyRouter>();
+            SetReference(keys, "_pauseMenu", pauseMenu);
+            SetReference(keys, "_shop", shop);
+            foreach (MonoBehaviour screen in new MonoBehaviour[]
+                { reportCard, summaryPanel, contractPanel, shop, pauseMenu, seasonScreen })
+            {
+                SetReference(screen, "_keys", keys);
+            }
 
             EditorSceneManager.SaveScene(scene, ScenesDir + "/Stadium.unity");
         }

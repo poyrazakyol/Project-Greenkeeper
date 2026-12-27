@@ -2,7 +2,6 @@ using Greenkeeper.Core;
 using Greenkeeper.Core.Events;
 using Greenkeeper.Gameplay;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 
 namespace Greenkeeper.UI
@@ -21,7 +20,9 @@ namespace Greenkeeper.UI
         [SerializeField] private SaveSlotService _slot;
         [SerializeField] private SettingsDefinitionSO _settingsDefinition;
         [SerializeField] private SettingsEventChannelSO _settingsChannel;
+        [SerializeField] private PanelKeyRouter _keys;
 
+        private PanelEntry _aboutPanel;
         private Button _continue;
         private Button _newGame;
         private Label _continueDetail;
@@ -75,37 +76,53 @@ namespace Greenkeeper.UI
             _lastSaveNote = root.Q<VisualElement>("last-save-note");
             _lastSave = root.Q<Label>("last-save");
             _about = root.Q<VisualElement>("about-root");
-            _settings = new SettingsPanelController(root.Q<VisualElement>("settings-panel"), _settingsDefinition, _settingsChannel);
-            _confirm = new ConfirmDialogController(root.Q<VisualElement>("confirm-dialog"));
+            _settings = new SettingsPanelController(root.Q<VisualElement>("settings-panel"), _settingsDefinition, _settingsChannel, _keys);
+            _confirm = new ConfirmDialogController(root.Q<VisualElement>("confirm-dialog"), _keys);
 
             _continue.clicked += Continue;
             _newGame.clicked += NewGame;
             root.Q<Button>("settings").clicked += _settings.Open;
-            root.Q<Button>("about").clicked += () => _about.style.display = DisplayStyle.Flex;
-            root.Q<Button>("about-back").clicked += CloseAbout;
+            root.Q<Button>("about").clicked += OpenAbout;
+            Button aboutBack = root.Q<Button>("about-back");
+            aboutBack.clicked += CloseAbout;
+            _aboutPanel = new PanelEntry("about")
+            {
+                Root = _about,
+                DefaultFocus = () => aboutBack,
+                Primary = CloseAbout,
+                Cancel = CloseAbout,
+            };
             root.Q<Button>("quit").clicked += MenuQuit.Quit;
             CloseAbout();
+            if (_keys != null)
+            {
+                // Bottom of the stack: never closes, so Esc does nothing here.
+                _keys.Open(new PanelEntry("main-menu")
+                {
+                    Root = root.Q<VisualElement>("menu-panel"),
+                    DefaultFocus = MainButton,
+                    HoverSelects = true,
+                });
+            }
             _bound = true;
         }
 
-        private void Update()
+        /// <summary>"Devam Et" with a readable save, else "Yeni Oyun"; none while the slot is still being read.</summary>
+        private VisualElement MainButton()
         {
-            Keyboard keyboard = Keyboard.current;
-            if (keyboard == null || !keyboard.escapeKey.wasPressedThisFrame)
+            if (_slot == null || _slot.State == SaveSlotService.SlotState.Reading)
             {
-                return;
+                return null;
             }
-            if (ConfirmOpen)
+            return _continue.enabledSelf ? _continue : _newGame;
+        }
+
+        private void OpenAbout()
+        {
+            _about.style.display = DisplayStyle.Flex;
+            if (_keys != null)
             {
-                _confirm.Hide();
-            }
-            else if (SettingsOpen)
-            {
-                _settings.Close();
-            }
-            else if (AboutOpen)
-            {
-                CloseAbout();
+                _keys.Open(_aboutPanel);
             }
         }
 
@@ -114,6 +131,10 @@ namespace Greenkeeper.UI
             if (_about != null)
             {
                 _about.style.display = DisplayStyle.None;
+            }
+            if (_keys != null)
+            {
+                _keys.Close(_aboutPanel);
             }
         }
 

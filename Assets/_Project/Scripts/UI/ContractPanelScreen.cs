@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using Greenkeeper.Core;
 using Greenkeeper.Core.Events;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 
 namespace Greenkeeper.UI
@@ -20,6 +19,8 @@ namespace Greenkeeper.UI
     /// panel closes and the offer is accepted exactly as before — only that
     /// short delay is new, and a second accept during it is ignored. Enter
     /// during the entrance or the signature finishes it first.
+    /// M.10b: Esc does nothing here — an offer cannot be declined, and there is
+    /// no season without a contract; the panel says so.
     /// </summary>
     public sealed class ContractPanelScreen : MonoBehaviour
     {
@@ -29,7 +30,9 @@ namespace Greenkeeper.UI
         [SerializeField] private BoolEventChannelSO _uiModalChannel;
         [Tooltip("M.9-UI: seconds the player's signature takes before the panel closes.")]
         [SerializeField] private float _signSeconds = 0.4f;
+        [SerializeField] private PanelKeyRouter _keys;
 
+        private PanelEntry _panel;
         private VisualElement _root;
         private Label _club;
         private Label _league;
@@ -48,7 +51,6 @@ namespace Greenkeeper.UI
         private float _signStart;
         private bool _signing;
         private ContractInfo _pending;
-        private int _shownFrame = -1;
 
         public bool IsOpen { get; private set; }
         public bool IsAnimating => (_reveal != null && _reveal.IsPlaying) || _signing;
@@ -121,6 +123,14 @@ namespace Greenkeeper.UI
             {
                 _accept.clicked += Accept;
             }
+            _panel = new PanelEntry("contract")
+            {
+                Root = root,
+                DefaultFocus = () => _accept,
+                Primary = Accept,
+                IsAnimating = () => IsAnimating,
+                FinishAnimation = FinishAnimation,
+            };
             return true;
         }
 
@@ -164,41 +174,31 @@ namespace Greenkeeper.UI
             }
             _signing = false;
 
-            _shownFrame = Time.frameCount;
             IsOpen = true;
             SetVisible(true);
             _inkLines.Clear();
             _inkLines.AddRange(new VisualElement[] { _club, _league, _schedule, _firstMatch, _fee, _inspection });
             _reveal.Play(_inkLines, null, null);
+            if (_keys != null)
+            {
+                _keys.Open(_panel);
+            }
             if (_uiModalChannel != null)
             {
                 _uiModalChannel.Raise(true);
             }
         }
 
-        private void Update()
+        /// <summary>M.9-UI: the first Enter during an animation only finishes it.</summary>
+        private void FinishAnimation()
         {
-            if (!IsOpen || Time.frameCount == _shownFrame)
+            if (_signing)
             {
-                return;
+                CompleteAccept();
             }
-            Keyboard keyboard = Keyboard.current;
-            if (keyboard != null &&
-                (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame))
+            else
             {
-                // M.9-UI: the first Enter during an animation only finishes it.
-                if (_signing)
-                {
-                    CompleteAccept();
-                }
-                else if (_reveal != null && _reveal.IsPlaying)
-                {
-                    _reveal.Finish();
-                }
-                else
-                {
-                    Accept();
-                }
+                _reveal.Finish();
             }
         }
 
@@ -216,6 +216,7 @@ namespace Greenkeeper.UI
                 return;
             }
             _signing = true;
+            _accept?.Blur(); // Enter during the signature goes to FinishAnimation
             _signStart = Time.realtimeSinceStartup;
             _playerSignature.Progress01 = 0f;
             _signTick = _playerSignature.schedule.Execute(SignStep).Every(16);
@@ -250,6 +251,10 @@ namespace Greenkeeper.UI
                 _playerSignature.Progress01 = 1f;
             }
             IsOpen = false;
+            if (_keys != null)
+            {
+                _keys.Close(_panel);
+            }
             SetVisible(false);
             if (_uiModalChannel != null)
             {

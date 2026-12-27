@@ -14,6 +14,8 @@ namespace Greenkeeper.UI
         private readonly Label _message;
         private readonly Button _primary;
         private readonly Button _secondary;
+        private readonly PanelKeyRouter _keys;
+        private readonly PanelEntry _panel;
         private Action _onPrimary;
         private Action _onSecondary;
 
@@ -22,9 +24,10 @@ namespace Greenkeeper.UI
         /// <summary>Fired when an open dialog closes (any button or Esc).</summary>
         public event Action Hidden;
 
-        public ConfirmDialogController(VisualElement root)
+        public ConfirmDialogController(VisualElement root, PanelKeyRouter keys = null)
         {
             _root = root;
+            _keys = keys;
             _title = root.Q<Label>("confirm-title");
             _message = root.Q<Label>("confirm-message");
             _primary = root.Q<Button>("confirm-primary");
@@ -32,6 +35,13 @@ namespace Greenkeeper.UI
             _primary.clicked += () => Run(_onPrimary);
             _secondary.clicked += () => Run(_onSecondary);
             root.Q<Button>("confirm-cancel").clicked += Hide;
+            _panel = new PanelEntry("confirm")
+            {
+                Root = root,
+                DefaultFocus = () => _primary,
+                Primary = () => Run(_onPrimary),
+                Cancel = Hide,
+            };
             Hide();
         }
 
@@ -48,6 +58,10 @@ namespace Greenkeeper.UI
             _secondary.style.display = hasSecondary ? DisplayStyle.Flex : DisplayStyle.None;
             IsOpen = true;
             _root.style.display = DisplayStyle.Flex;
+            if (_keys != null)
+            {
+                _keys.Open(_panel);
+            }
         }
 
         public void Hide()
@@ -55,6 +69,10 @@ namespace Greenkeeper.UI
             bool wasOpen = IsOpen;
             IsOpen = false;
             _root.style.display = DisplayStyle.None;
+            if (_keys != null)
+            {
+                _keys.Close(_panel);
+            }
             if (wasOpen)
             {
                 Hidden?.Invoke();

@@ -47,10 +47,11 @@
                 <ui:VisualElement class="clip" picking-mode="Ignore" />
             </ui:VisualElement>
         </ui:VisualElement>
-        <ui:VisualElement name="buttons" class="doc-buttons">
+        <ui:VisualElement name="buttons" class="doc-buttons season-buttons">
             <ui:Button name="continue" class="btn-primary">
                 <ui:Label text="OYNAMAYA DEVAM ET" class="btn-label" />
                 <gk:EnterGlyph />
+                <ui:Label name="close-keys" text="ESC" class="btn-detail" />
             </ui:Button>
             <ui:Button name="main-menu" class="btn-ghost">
                 <ui:Label text="ANA MENÜ" class="btn-label" />

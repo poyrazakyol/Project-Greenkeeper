@@ -32,6 +32,7 @@
             <ui:Button name="close" class="btn-primary">
                 <ui:Label text="KAPAT" class="btn-label" />
                 <gk:EnterGlyph />
+                <ui:Label name="close-keys" text="ESC / B" class="btn-detail" />
             </ui:Button>
         </ui:VisualElement>
     </ui:VisualElement>

@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using Greenkeeper.Core;
 using Greenkeeper.Core.Events;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 
 namespace Greenkeeper.UI
@@ -26,8 +25,8 @@ namespace Greenkeeper.UI
     /// (ART_DIRECTION §7.1): fields, handwritten scores, the inspector's
     /// note and signature, and the total as a red stamp. It slides in, the
     /// scores are written line by line and the stamp lands (DocumentReveal;
-    /// optional stamp SFX). Enter during the animation finishes it; the next
-    /// Enter closes the card. Button clicks act at once.
+    /// optional stamp SFX). Enter or Esc (M.10b) during the animation finishes
+    /// it; the next one closes the card. Button clicks act at once.
     /// </summary>
     public sealed class ReportCardScreen : MonoBehaviour
     {
@@ -41,7 +40,9 @@ namespace Greenkeeper.UI
         [Tooltip("M.9-UI: played when the stamp lands. Empty = silent.")]
         [SerializeField] private AudioClip _stampClip;
         [SerializeField] private AudioSource _sfx;
+        [SerializeField] private PanelKeyRouter _keys;
 
+        private PanelEntry _panel;
         private VisualElement _root;
         private Label _title;
         private Label _matchBadge;
@@ -65,7 +66,6 @@ namespace Greenkeeper.UI
         private InspectionReport _report;
         private EconomyDelta _economy;
         private bool _hasEconomy;
-        private int _shownFrame = -1;
 
         public bool IsOpen { get; private set; }
         /// <summary>True while the entrance animation runs (verification drivers).</summary>
@@ -157,6 +157,17 @@ namespace Greenkeeper.UI
             {
                 _continue.clicked += Close;
             }
+            _panel = new PanelEntry("report-card")
+            {
+                Root = root,
+                DefaultFocus = () => _continue,
+                Primary = Close,
+                Cancel = Close,
+                Shop = OpenShop,
+                IsAnimating = () => _reveal.IsPlaying,
+                FinishAnimation = _reveal.Finish,
+                EscapeFinishesAnimation = true,
+            };
             return true;
         }
 
@@ -209,10 +220,13 @@ namespace Greenkeeper.UI
                 _inkLines.Add(_income);
             }
 
-            _shownFrame = Time.frameCount;
             SetVisible(true);
             _reveal.Play(_inkLines, _stamp, PlayStampSound);
             IsOpen = true;
+            if (_keys != null)
+            {
+                _keys.Open(_panel);
+            }
             if (_uiModalChannel != null)
             {
                 _uiModalChannel.Raise(true);
@@ -227,32 +241,6 @@ namespace Greenkeeper.UI
             }
         }
 
-        private void Update()
-        {
-            if (!IsOpen || Time.frameCount == _shownFrame)
-            {
-                return;
-            }
-            Keyboard keyboard = Keyboard.current;
-            if (keyboard != null &&
-                (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame))
-            {
-                // M.9-UI: the first Enter during the entrance only finishes it.
-                if (_reveal != null && _reveal.IsPlaying)
-                {
-                    _reveal.Finish();
-                }
-                else
-                {
-                    Close();
-                }
-            }
-            else if (keyboard != null && keyboard.bKey.wasPressedThisFrame)
-            {
-                OpenShop();
-            }
-        }
-
         /// <summary>Hands the modal over to the shop: the card hides without releasing it.</summary>
         private void OpenShop()
         {
@@ -260,9 +248,7 @@ namespace Greenkeeper.UI
             {
                 return;
             }
-            IsOpen = false;
-            _reveal?.Finish();
-            SetVisible(false);
+            Hide();
             _shop.OpenFromReportCard();
         }
 
@@ -302,13 +288,22 @@ namespace Greenkeeper.UI
             {
                 return;
             }
-            IsOpen = false;
-            _reveal?.Finish();
-            SetVisible(false);
+            Hide();
             if (_uiModalChannel != null)
             {
                 _uiModalChannel.Raise(false);
             }
+        }
+
+        private void Hide()
+        {
+            IsOpen = false;
+            if (_keys != null)
+            {
+                _keys.Close(_panel);
+            }
+            _reveal?.Finish();
+            SetVisible(false);
         }
 
         private static void SetShown(VisualElement element, bool shown)

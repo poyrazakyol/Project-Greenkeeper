@@ -209,7 +209,7 @@ namespace Greenkeeper.Tests
             };
             MorningSummaryText.Summary s = MorningSummaryText.Build(report, false, default, false, default);
             Assert.That(s.Title, Is.EqualTo("GÜN 4 BİTTİ"));
-            Assert.That(s.Footer, Is.EqualTo("[Enter/E] Gün 5 — yeni güne başla"));
+            Assert.That(s.Footer, Is.EqualTo("[Enter / Esc] Gün 5 — yeni güne başla"));
             Assert.That(s.MatchDayNote, Is.EqualTo(MorningSummaryText.MatchDayWarning));
             string[] texts = s.Lines.Select(l => l.Text).ToArray();
             Assert.That(texts.Length, Is.EqualTo(4));

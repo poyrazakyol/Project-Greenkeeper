@@ -25,14 +25,18 @@ namespace Greenkeeper.UI
         private readonly Label _fovValue;
         private readonly Label _sensitivityValue;
         private readonly Label _volumeValue;
+        private readonly PanelKeyRouter _keys;
+        private readonly PanelEntry _panel;
         private GameSettings _current;
         private bool _syncing;
 
         public bool IsOpen { get; private set; }
         public event Action Closed;
 
-        public SettingsPanelController(VisualElement root, SettingsDefinitionSO definition, SettingsEventChannelSO channel)
+        public SettingsPanelController(VisualElement root, SettingsDefinitionSO definition, SettingsEventChannelSO channel,
+            PanelKeyRouter keys = null)
         {
+            _keys = keys;
             _root = root;
             _definition = definition;
             _channel = channel;
@@ -55,7 +59,15 @@ namespace Greenkeeper.UI
             _sensitivity.RegisterValueChangedCallback(_ => OnSliderChanged());
             _volume.RegisterValueChangedCallback(_ => OnSliderChanged());
             root.Q<Button>("settings-defaults").clicked += ResetToDefaults;
-            root.Q<Button>("settings-back").clicked += Close;
+            Button back = root.Q<Button>("settings-back");
+            back.clicked += Close;
+            _panel = new PanelEntry("settings")
+            {
+                Root = root,
+                DefaultFocus = () => back,
+                Primary = Close,
+                Cancel = Close,
+            };
             Hide();
         }
 
@@ -65,6 +77,10 @@ namespace Greenkeeper.UI
             Show(_current);
             IsOpen = true;
             _root.style.display = DisplayStyle.Flex;
+            if (_keys != null)
+            {
+                _keys.Open(_panel);
+            }
         }
 
         public void Close()
@@ -83,6 +99,10 @@ namespace Greenkeeper.UI
         {
             IsOpen = false;
             _root.style.display = DisplayStyle.None;
+            if (_keys != null)
+            {
+                _keys.Close(_panel);
+            }
         }
 
         private void ResetToDefaults()

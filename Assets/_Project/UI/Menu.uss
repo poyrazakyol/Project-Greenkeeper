@@ -248,6 +248,14 @@
     margin-top: -12px;
 }
 
+.settings-slider:focus .unity-base-slider__dragger {
+    background-color: var(--gk-offwhite);
+}
+
+.settings-slider:focus .unity-base-slider__tracker {
+    background-color: var(--gk-orange);
+}
+
 .settings-slider .unity-base-slider__dragger-border {
     border-width: 0;
 }
