@@ -5,7 +5,7 @@
 
 ## Aktif
 
-- **MVP** — **M.10 cila** (dal `feature/m10-polish`), beş alt blok: **M.10a görünüm** ✅ 2026-12-24 · **M.10b kontroller, geri bildirim ve iş efektleri** ✅ 2026-12-27 · **M.10c ayarlar** 29 Aralık (**aktif**; plan Poyraz onaylı 2026-12-27) · M.10d ilerleme 30 Aralık – 1 Ocak · M.10e model/ses/müzik 2–4 Ocak. Özellik dondurma **4 Ocak 2027**, teslim **11 Ocak 2027** (resmi son gün 20 Ocak). TDD §12 M.9 cilasının yerine; TDD metni değişmedi. Son kapanan: **M.10b** ✅ 2026-12-27 (Poyraz editör turu geçti, sorun yok). M.7 M.5b'ye birleştirildi.
+- **MVP** — **M.10 cila** (dal `feature/m10-polish`), beş alt blok: **M.10a görünüm** ✅ 2026-12-24 · **M.10b kontroller, geri bildirim ve iş efektleri** ✅ 2026-12-27 · **M.10c ayarlar** 29 Aralık (**aktif**; uygulama bitti 2026-12-27, **Poyraz editör turu bekleniyor**) · M.10d ilerleme 30 Aralık – 1 Ocak · M.10e model/ses/müzik 2–4 Ocak. Özellik dondurma **4 Ocak 2027**, teslim **11 Ocak 2027** (resmi son gün 20 Ocak). TDD §12 M.9 cilasının yerine; TDD metni değişmedi. Son kapanan: **M.10b** ✅ 2026-12-27 (Poyraz editör turu geçti, sorun yok). M.7 M.5b'ye birleştirildi.
 - **Tasarım notu:** Taban aletlerle sahanın tamamına yetişmek kasıtlı olarak imkânsız; ilerleme hissi yükseltmelerden gelir (Poyraz, editör turu 2026-12-21).
 
 ## Faz 0 Kapanışı — 2026-06-12 ✅
@@ -87,6 +87,11 @@ Faz 0 sorusu "Biçmek keyifli mi?" → **evet.** MVP'ye geçiş Poyraz onayıyla
 - §5.2: Yeni kanallar `OnToolReadout` (`ToolReadout`: alet, nişan, değer, hedef, durum, kalem puanı ve harfi), `OnPitchView` (Bool), `OnEndDayHold` ve `OnRespawnHold` (Float 0–1) (M.10b)
 - §3.2: Islak boya için ayrı RT (`PaintWetRt`, 2048² RFloat, damga **zamanı** tutar) — `RT_Paint`'e ve kayda dokunmaz; yüklemeden sonra çizgiler kuru başlar (M.10b)
 - §2.2: `Greenkeeper.Debug` artık gerçekten yalnız `UNITY_EDITOR || DEVELOPMENT_BUILD` (öncesinde release build'e de giriyordu) (M.10b)
+- Ayarlar PlayerPrefs yerine `persistentDataPath/settings.json` dosyasında (`SettingsStore`, `AtomicFileWriter`); eski üç değer bir kez taşınır. Varsayılanlar, aralıklar ve hazır ayarlar `SettingsDefinitionSO`'da. M.8b maddesinin yerine (M.10c)
+- Ses: `GK_Mixer` (Ana → Müzik, Efekt, Ortam, Arayüz). Sahne kurucusu editörün iç API'siyle üretir; Müzik ve Ortam grupları M.10e'ye kadar boş (M.10c)
+- URP asset'inin **çalışma zamanı kopyası** kullanılır (MSAA, render ölçeği, gölge haritası); asset oynarken değişmez (M.10c)
+- URP asset'inde ikinci, kullanılmayan renderer: `PC_Renderer_NoSSAO`. Yalnız SSAO'suz shader varyantları build'de kalsın diye var; silinirse Düşük ve Orta'da zemin siyah olur (`BuildVariantTests`) (M.10c)
+- UI ölçekleme modu MatchWidthOrHeight yerine **Expand**; sığmayan belge ve paneller `ScreenFit` ile küçülür (M.10c)
 
 ## Tamamlanan Bloklar
 
@@ -172,7 +177,25 @@ Faz 0 sorusu "Biçmek keyifli mi?" → **evet.** MVP'ye geçiş Poyraz onayıyla
     | F7, Home, End, PgUp/PgDn, Num1–8 | Görünüm paneli | P / J / N | +1.000 ₺ / terfi / sezonu bitir |
     | F8 / F9 / F10 | Kaydet / kaydet + yükle / RT CRC | | |
 
-  - [ ] M.10c — ayarlar (29 Aralık)
+  - [ ] M.10c — ayarlar (uygulama bitti 2026-12-27: 598/598, CLI play turu, release build; **Poyraz editör turu bekleniyor**)
+    - [x] Üç düzeltme: katı kale (saha içindeki her hücre biçilir ve sulanır, kale çizgisi boyanır; testli; arkada sıkışma yok), hortum ve çatalın gölgesi kapalı, seçili butonda Unity mavisi yerine bizim palet.
+    - [x] Beş sekmeli ayarlar ekranı (Görüntü, Grafik, Ses, Oynanış, Kontroller); ana menü ve duraklatmada aynı. Satırlar tek katalogdan (`SettingsCatalog`): açıklama ve performans etkisi dahil. Tam klavye gezinme, sekme başına "Varsayılana dön".
+    - [x] Çözünürlük ve pencere modunda 15 sn'lik "Bu ayarı koru?"; onaylanmayan değer dosyaya yazılmaz. Liste, pencerenin açık olduğu monitörden gelir.
+    - [x] İlk açılış = Yüksek (eski görünüm) + VSync açık. Tuş değiştirme yok, yalnız liste (Poyraz kararı).
+    - [x] Bütün ekranlar 1280×720 – 3840×2160 arası yedi çözünürlükte, %100 ve %125 arayüz boyutunda taşma ve çakışma denetiminden geçti.
+    - [x] **Hata (eskiden beri):** uzun bir kareden sonra sabah notu görünmez kalabiliyordu; düzeldi.
+    - [x] **Hata (yalnız build'de):** SSAO kapanınca (Düşük, Orta) zemin siyah oluyordu; ikinci renderer ile düzeldi, testle korunuyor.
+    - [x] Release build: ayarlar yeniden başlatınca duruyor; pencere 2560×1600, 1920×1440 ve 1920×1080'e, tam ekranda monitör 1920×1080'e geçti (ölçüldü); 15 sn geri dönüş ve R (kısa basış etkisiz, 1 sn basılı = başa dön) çalışıyor; logda hata yok.
+    - GPU ortanca, 1920×1080, development build, VSync kapalı, RTX 3070 Laptop (hedef GTX 1660'ı temsil etmez); 4 tur, parantezde en düşük–en yüksek:
+
+      | Hazır ayar | Orta saha | Köşe | Yakın çim |
+      |---|---|---|---|
+      | Düşük | 1,1 ms (1,1–1,2) | 1,1 ms (1,1–1,2) | 0,9 ms (0,8–1,0) |
+      | Orta | 1,9 ms (1,9–2,2) | 2,0 ms (1,9–2,1; bir tur 11,7) | 1,5 ms (1,3–1,5) |
+      | Yüksek | 3,3 ms (2,7–4,0) | 3,1 ms (2,6–3,9) | 2,5 ms (2,2–2,6) |
+
+      Köşedeki tek 11,7 ms ölçümü sonraki üç turda tekrarlanmadı. Tek tek kapatınca kazanç (köşe, Yüksek ≈ 3,0 ms): çim −1,3 · render ölçeği %50 −1,3 · SSAO −0,5 · MSAA −0,5 · gölge ≤ 0,1; bloom, vignette ve rüzgâr ölçüm gürültüsünde. Menüdeki etiketler buna göre.
+    - Ölçümü tekrarlamak için: development build, yalnız Stadium sahnesi, `Greenkeeper.exe -gkBench <klasör>` (`PerfBenchmark`; tablo + her ayarın resmi, ayarları kaydetmez).
   - [ ] M.10d — ilerleme (30 Aralık – 1 Ocak)
   - [ ] M.10e — model / ses / müzik (2–4 Ocak)
 

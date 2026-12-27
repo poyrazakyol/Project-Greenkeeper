@@ -31,6 +31,9 @@ namespace Greenkeeper.EditorTools
         private const string ArtDir = "Assets/_Project/Art";
         private const string GroundMaterialPath = ArtDir + "/Pitch_Ground.mat";
         private const string PlayerPrefabPath = PrefabsDir + "/Player.prefab";
+        private const string PipelineAssetPath = "Assets/_Project/Settings/PC_RPAsset.asset";
+        private const string MainRendererPath = "Assets/_Project/Settings/PC_Renderer.asset";
+        private const string PlainRendererPath = "Assets/_Project/Settings/PC_Renderer_NoSSAO.asset";
         private const string InputActionsPath = "Assets/_Project/Settings/Greenkeeper.inputactions";
         public const string StadiumDefinitionPath = "Assets/_Project/Data/Stadium_Default.asset";
         private const string BrushShaderPath = "Assets/_Project/Shaders/PitchBrush.shader";
@@ -184,6 +187,7 @@ namespace Greenkeeper.EditorTools
             EnsureMatchAssets();
             EnsureEconomyAssets();
             EnsureUiAssets();
+            EnsureRendererWithoutAmbientOcclusion();
             EnsureRepairPolishAssets();
             CreateIfMissing<DayStatusEventChannelSO>(DayStatusChannelPath);
             CreateIfMissing<MowerCutEventChannelSO>(MowerCutChannelPath);
@@ -995,7 +999,7 @@ namespace Greenkeeper.EditorTools
         /// <summary>The renderer's SSAO feature, by type name: the class itself is internal to URP.</summary>
         private static ScriptableRendererFeature LoadAmbientOcclusionFeature()
         {
-            foreach (Object asset in AssetDatabase.LoadAllAssetsAtPath("Assets/_Project/Settings/PC_Renderer.asset"))
+            foreach (Object asset in AssetDatabase.LoadAllAssetsAtPath(MainRendererPath))
             {
                 if (asset is ScriptableRendererFeature feature && feature.GetType().Name == "ScreenSpaceAmbientOcclusion")
                 {
@@ -1003,6 +1007,42 @@ namespace Greenkeeper.EditorTools
                 }
             }
             throw new System.InvalidOperationException("SSAO feature missing on PC_Renderer.");
+        }
+
+        /// <summary>
+        /// M.10c: when every renderer of the pipeline asset has SSAO, the build
+        /// drops the shader variants without it and the pitch turns black as
+        /// soon as the player switches SSAO off. No camera uses this second
+        /// renderer; listing it keeps those variants in the build.
+        /// </summary>
+        private static void EnsureRendererWithoutAmbientOcclusion()
+        {
+            if (AssetDatabase.LoadAssetAtPath<UniversalRendererData>(PlainRendererPath) == null)
+            {
+                if (!AssetDatabase.CopyAsset(MainRendererPath, PlainRendererPath))
+                {
+                    throw new System.InvalidOperationException($"Could not create {PlainRendererPath}.");
+                }
+                foreach (Object asset in AssetDatabase.LoadAllAssetsAtPath(PlainRendererPath))
+                {
+                    if (asset is ScriptableRendererFeature)
+                    {
+                        Object.DestroyImmediate(asset, true);
+                    }
+                }
+                var data = new SerializedObject(AssetDatabase.LoadAssetAtPath<UniversalRendererData>(PlainRendererPath));
+                data.FindProperty("m_RendererFeatures").ClearArray();
+                data.FindProperty("m_RendererFeatureMap").ClearArray();
+                data.ApplyModifiedPropertiesWithoutUndo();
+                AssetDatabase.SaveAssets();
+            }
+
+            var pipeline = new SerializedObject(AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(PipelineAssetPath));
+            SerializedProperty renderers = pipeline.FindProperty("m_RendererDataList");
+            renderers.arraySize = 2; // index 0 stays the default renderer
+            renderers.GetArrayElementAtIndex(1).objectReferenceValue =
+                AssetDatabase.LoadAssetAtPath<UniversalRendererData>(PlainRendererPath);
+            pipeline.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static void EnsureCameraNoiseAsset()
