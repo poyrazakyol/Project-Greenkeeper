@@ -152,8 +152,9 @@ namespace Greenkeeper.Pitch
         [Tooltip("Bias on the distance-based RT_Paint mip level blades sample: negative = crisper but more speckle far away, positive = smoother but fainter.")]
         [Range(-3f, 3f)] public float paintBladeMipBias = 0f;
 
-        [Header("Idle sway (cheap vertex-only)")]
-        public float swayAmplitudeM = 0.008f;
+        [Header("Wind (vertex-only, GkWind.hlsl)")]
+        [Tooltip("Sway of a full-grown blade (m). It falls with the square of the blade height, so mown grass stands still.")]
+        public float swayAmplitudeM = 0.012f;
         public float swayFrequency = 1.6f;
 
         private void OnValidate()

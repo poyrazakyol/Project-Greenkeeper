@@ -78,5 +78,5 @@ MonoBehaviour:
   paintBladeStrength: 1
   paintViewProjection01: 1
   paintBladeMipBias: 0
-  swayAmplitudeM: 0.008
+  swayAmplitudeM: 0.012
   swayFrequency: 1.6

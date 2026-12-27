@@ -3,6 +3,8 @@
 #ifndef GREENKEEPER_GRASS_COMMON_INCLUDED
 #define GREENKEEPER_GRASS_COMMON_INCLUDED
 
+#include "GkWind.hlsl"
+
 // Globals pushed by GrassRenderer (GrassRenderSettingsSO). The tints multiply
 // the health colour, so health/moisture/fresh-turf reads stay intact.
 half4 _GrassTipTint;

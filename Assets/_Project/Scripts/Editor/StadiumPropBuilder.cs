@@ -24,6 +24,8 @@ namespace Greenkeeper.EditorTools
         private const int AdRows = 8;
 
         /// <summary>Placeholder prefabs, named like the models that will replace them.</summary>
+        public const string WindShaderName = "Greenkeeper/PropWind"; // M.10b
+
         public static readonly string[] PlaceholderNames = { "SM_ToolShed", "SM_Dugout", "SM_Stand_Small", "SM_Tree_A" };
 
         private static Material _white, _steel, _concrete, _wood, _roof, _leaf, _bark, _seat, _flag, _lamp, _dark, _net, _chain, _ads;
@@ -80,19 +82,22 @@ namespace Greenkeeper.EditorTools
                 s.Tube(_white, new Vector3(x, height, -r), new Vector3(x, height, -depthTop), 0.025f, 8);
                 s.Tube(_white, new Vector3(x, height, -depthTop), new Vector3(x, 0.03f, -depthBottom), 0.025f, 8);
                 // Side net: split so the UVs stay in metres on the slanted outline.
-                s.Quad(_net, new Vector3(x, 0f, -r), new Vector3(x, 0f, -depthBottom), new Vector3(x, height, -depthTop), new Vector3(x, height, -r),
+                s.Cloth(_net, 8, 8, Pinned, new Vector3(x, 0f, -r), new Vector3(x, 0f, -depthBottom), new Vector3(x, height, -depthTop), new Vector3(x, height, -r),
                     new Vector2(0f, 0f), new Vector2(depthBottom, 0f), new Vector2(depthTop, height), new Vector2(0f, height));
             }
             s.Tube(_white, new Vector3(-half - 2f * r, height + r, -r), new Vector3(half + 2f * r, height + r, -r), r, 14);
             s.Tube(_white, new Vector3(-half - r, 0.03f, -depthBottom), new Vector3(half + r, 0.03f, -depthBottom), 0.03f, 8);
             float w = 2f * half;
             float slant = Mathf.Sqrt(height * height + (depthBottom - depthTop) * (depthBottom - depthTop));
-            s.Quad(_net, new Vector3(-half, 0f, -depthBottom), new Vector3(half, 0f, -depthBottom), new Vector3(half, height, -depthTop), new Vector3(-half, height, -depthTop),
+            s.Cloth(_net, 20, 8, Pinned, new Vector3(-half, 0f, -depthBottom), new Vector3(half, 0f, -depthBottom), new Vector3(half, height, -depthTop), new Vector3(-half, height, -depthTop),
                 Vector2.zero, new Vector2(w, 0f), new Vector2(w, slant), new Vector2(0f, slant));
-            s.Quad(_net, new Vector3(-half, height, -depthTop), new Vector3(half, height, -depthTop), new Vector3(half, height, 0f), new Vector3(-half, height, 0f),
+            s.Cloth(_net, 20, 4, Pinned, new Vector3(-half, height, -depthTop), new Vector3(half, height, -depthTop), new Vector3(half, height, 0f), new Vector3(-half, height, 0f),
                 Vector2.zero, new Vector2(w, 0f), new Vector2(w, depthTop), new Vector2(0f, depthTop));
             return s;
         }
+
+        /// <summary>A net is tied on all four sides and hangs free in the middle.</summary>
+        private static float Pinned(float u, float v) => Mathf.Sin(u * Mathf.PI) * Mathf.Sin(v * Mathf.PI);
 
         private static Shape CornerFlag()
         {
@@ -101,8 +106,9 @@ namespace Greenkeeper.EditorTools
             var a = new Vector3(0f, 1.53f, 0f);
             var b = new Vector3(0f, 1.18f, 0f);
             var tip = new Vector3(0.42f, 1.36f, 0.06f);
-            s.Quad(_flag, b, tip, tip, a);
-            s.Quad(_flag, a, tip, tip, b);
+            // Free at the tip, tied to the pole; both faces share the motion.
+            s.Cloth(_flag, 8, 1, (u, v) => u, b, tip, tip, a, Vector2.zero, Vector2.right, Vector2.one, Vector2.up);
+            s.Cloth(_flag, 8, 1, (u, v) => u, a, tip, tip, b, Vector2.zero, Vector2.right, Vector2.one, Vector2.up);
             return s;
         }
 
@@ -244,17 +250,17 @@ namespace Greenkeeper.EditorTools
             _concrete = Lit("M_Concrete", new Color(0.62f, 0.60f, 0.55f), 0.12f, 0f);
             _wood = Lit("M_WoodPainted", new Color(0.60f, 0.50f, 0.38f), 0.18f, 0f);
             _roof = Lit("M_SheetGreen", new Color(0.13f, 0.27f, 0.19f), 0.38f, 0f);
-            _leaf = Lit("M_Leaf", new Color(0.34f, 0.48f, 0.18f), 0.08f, 0f);
+            _leaf = Windy(Lit("M_Leaf", new Color(0.34f, 0.48f, 0.18f), 0.08f, 0f), "_GK_WIND_LEAF");
             _bark = Lit("M_Bark", new Color(0.33f, 0.25f, 0.18f), 0.08f, 0f);
             _seat = Lit("M_SeatPlastic", new Color(0.17f, 0.36f, 0.24f), 0.4f, 0f);
-            _flag = Lit("M_FlagOrange", new Color(0.91f, 0.47f, 0.16f), 0.15f, 0f);
+            _flag = Windy(Lit("M_FlagOrange", new Color(0.91f, 0.47f, 0.16f), 0.15f, 0f), "_GK_WIND_FLAG");
             _lamp = Lit("M_FloodlightGlass", new Color(0.85f, 0.88f, 0.88f), 0.75f, 0f);
             _dark = Lit("M_DarkPlastic", new Color(0.16f, 0.17f, 0.17f), 0.35f, 0f);
             _ads = Lit("M_AdBoards", new Color(0.76f, 0.76f, 0.76f), 0.12f, 0f);
             EnsureAdAtlasImport();
             _ads.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(AdAtlasPath));
             // Repeat = 1 m on the UVs.
-            _net = Wire("M_GoalNet", new Color(0.82f, 0.83f, 0.82f, 0.85f), WireTexture("T_GoalNet_Albedo", 8, 0.055f, false));
+            _net = Windy(Wire("M_GoalNet", new Color(0.82f, 0.83f, 0.82f, 0.85f), WireTexture("T_GoalNet_Albedo", 8, 0.055f, false)), "_GK_WIND_NET");
             _chain = Wire("M_ChainLink", new Color(0.40f, 0.42f, 0.40f, 0.9f), WireTexture("T_ChainLink_Albedo", 8, 0.075f, true));
         }
 
@@ -286,6 +292,25 @@ namespace Greenkeeper.EditorTools
                 material.SetFloat("_Metallic", metallic);
                 AssetDatabase.CreateAsset(material, path);
             }
+            return material;
+        }
+
+        /// <summary>
+        /// Same material, moved by the wind (M.10b): PropWind keeps every URP Lit
+        /// property; the keyword picks the kind of motion.
+        /// </summary>
+        private static Material Windy(Material material, string kind)
+        {
+            Shader wind = Shader.Find(WindShaderName);
+            if (wind == null)
+            {
+                throw new System.InvalidOperationException($"Shader '{WindShaderName}' not found.");
+            }
+            int queue = material.renderQueue;
+            material.shader = wind;
+            material.renderQueue = queue;
+            material.EnableKeyword(kind);
+            EditorUtility.SetDirty(material);
             return material;
         }
 
@@ -408,6 +433,7 @@ namespace Greenkeeper.EditorTools
             private readonly List<Vector3> _vertices = new List<Vector3>();
             private readonly List<Vector3> _normals = new List<Vector3>();
             private readonly List<Vector2> _uvs = new List<Vector2>();
+            private readonly List<Color32> _colors = new List<Color32>(); // R: wind weight
             private readonly List<Material> _materials = new List<Material>();
             private readonly List<List<int>> _triangles = new List<List<int>>();
 
@@ -423,8 +449,9 @@ namespace Greenkeeper.EditorTools
                 return _triangles[index];
             }
 
-            private int Add(Vector3 position, Vector3 normal, Vector2 uv)
+            private int Add(Vector3 position, Vector3 normal, Vector2 uv, float wind = 1f)
             {
+                _colors.Add(new Color32((byte)Mathf.RoundToInt(Mathf.Clamp01(wind) * 255f), 255, 255, 255));
                 _vertices.Add(position);
                 _normals.Add(normal);
                 _uvs.Add(uv);
@@ -447,6 +474,34 @@ namespace Greenkeeper.EditorTools
                 Add(c, normal, uc);
                 Add(d, normal, ud);
                 Submesh(material).AddRange(new[] { i, i + 3, i + 1, i + 1, i + 3, i + 2 });
+            }
+
+            /// <summary>Quad cut into cells so the wind can bend it; wind(u, v) is the weight.</summary>
+            public void Cloth(Material material, int columns, int rows, System.Func<float, float, float> wind,
+                Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector2 ua, Vector2 ub, Vector2 uc, Vector2 ud)
+            {
+                Vector3 normal = Vector3.Cross(d - a, b - a).normalized;
+                List<int> triangles = Submesh(material);
+                int first = _vertices.Count;
+                for (int y = 0; y <= rows; y++)
+                {
+                    float v = y / (float)rows;
+                    for (int x = 0; x <= columns; x++)
+                    {
+                        float u = x / (float)columns;
+                        Add(Vector3.Lerp(Vector3.Lerp(a, b, u), Vector3.Lerp(d, c, u), v), normal,
+                            Vector2.Lerp(Vector2.Lerp(ua, ub, u), Vector2.Lerp(ud, uc, u), v), wind(u, v));
+                    }
+                }
+                for (int y = 0; y < rows; y++)
+                {
+                    for (int x = 0; x < columns; x++)
+                    {
+                        int k = first + y * (columns + 1) + x;
+                        int above = k + columns + 1;
+                        triangles.AddRange(new[] { k, above, k + 1, k + 1, above, above + 1 });
+                    }
+                }
             }
 
             public void Box(Material material, Vector3 centre, Vector3 size) => Box(material, centre, size, Quaternion.identity);
@@ -534,6 +589,7 @@ namespace Greenkeeper.EditorTools
                 mesh.SetVertices(_vertices);
                 mesh.SetNormals(_normals);
                 mesh.SetUVs(0, _uvs);
+                mesh.SetColors(_colors);
                 mesh.subMeshCount = _triangles.Count;
                 for (int i = 0; i < _triangles.Count; i++)
                 {

@@ -192,8 +192,7 @@ Shader "Greenkeeper/GrassBlade"
                 float2 widthDirXz = float2(cosR, sinR);
 
                 float heightFrac = input.uv.y;
-                float sway = sin(_Time.y * _SwayFreq + hPhase * 6.2831853 + rootXz.x * 0.7 + rootXz.y * 0.5)
-                    * _SwayAmp * heightFrac * heightFrac;
+                float2 sway = GkBladeWind(rootXz, hPhase, heightFrac, bladeHeight / _BladeHeightAtMax, _SwayAmp, _SwayFreq);
 
                 // Geometric bend (F0.6): the tip leans along the mow direction;
                 // sway rides on top of the static lean.
@@ -203,7 +202,7 @@ Shader "Greenkeeper/GrassBlade"
                 positionWS.xz = rootXz
                     + widthDirXz * (input.positionOS.x * bladeWidth)
                     + bendOffset
-                    + float2(0.8, 0.6) * sway;
+                    + sway;
                 positionWS.y = input.positionOS.y * bladeHeight;
                 output.positionCS = TransformWorldToHClip(positionWS);
 
