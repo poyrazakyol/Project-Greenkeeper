@@ -253,36 +253,6 @@
     letter-spacing: 2px;
 }
 
-.settings-list .unity-scroller--vertical {
-    width: 12px;
-    margin-left: 8px;
-    border-width: 0;
-    background-color: rgba(0, 0, 0, 0);
-}
-
-.settings-list .unity-scroller--vertical > .unity-repeat-button {
-    display: none;
-}
-
-.settings-list .unity-scroller--vertical > .unity-slider {
-    margin: 0;
-}
-
-.settings-list .unity-scroller--vertical .unity-base-slider__tracker {
-    width: 4px;
-    height: auto;
-    left: 4px;
-    margin: 0;
-    background-color: var(--gk-track);
-}
-
-.settings-list .unity-scroller--vertical .unity-base-slider__dragger {
-    width: 8px;
-    left: 2px;
-    margin: 0;
-    background-color: var(--gk-orange);
-}
-
 /* ---------- explanation ---------- */
 
 .settings-info {
@@ -358,4 +328,30 @@
     letter-spacing: 1px;
     color: var(--gk-offwhite-dim);
     white-space: normal;
+}
+
+/* ---------- narrow screen (large interface size) ---------- */
+
+.settings-screen--narrow .settings-side {
+    width: 380px;
+}
+
+.settings-screen--narrow .settings-nav {
+    left: 40px;
+    width: 290px;
+}
+
+.settings-screen--narrow .settings-note {
+    width: 250px;
+}
+
+.settings-screen--narrow .settings-main {
+    left: 396px;
+    right: 36px;
+}
+
+.settings-screen--narrow .settings-info {
+    width: 290px;
+    margin-left: 16px;
+    padding: 20px 20px;
 }

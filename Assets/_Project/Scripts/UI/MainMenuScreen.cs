@@ -87,6 +87,8 @@ namespace Greenkeeper.UI
             _newGame.clicked += NewGame;
             root.Q<Button>("settings").clicked += OpenSettings;
             _settings.Closed += () => ShowMenu(true);
+            // 84 above, footer and its distance below.
+            ScreenFit.Keep(root.Q<VisualElement>("menu-panel"), root.Q<VisualElement>("menu-root"), 84f + 90f);
             _menuParts = new[] { root.Q<VisualElement>("menu-side"), root.Q<VisualElement>("menu-panel"),
                 root.Q<VisualElement>("menu-footer"), _lastSaveNote };
             root.Q<Button>("about").clicked += OpenAbout;

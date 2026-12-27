@@ -57,6 +57,15 @@ namespace Greenkeeper.UI
             _root = root;
             _sheet = sheet;
             _board = board;
+            if (sheet != null)
+            {
+                ScreenFit.Keep(sheet, root, 40f);
+                VisualElement buttons = root.Q<VisualElement>("buttons");
+                if (buttons != null)
+                {
+                    ScreenFit.KeepClear(sheet, root, buttons);
+                }
+            }
         }
 
         /// <summary>

@@ -924,8 +924,15 @@ namespace Greenkeeper.EditorTools
         {
             // M.9-UI: dynamic font assets the theme points at (built once).
             UiFontAssetBuilder.EnsureFontAssets();
-            if (AssetDatabase.LoadAssetAtPath<PanelSettings>(PanelSettingsPath) != null)
+            var existing = AssetDatabase.LoadAssetAtPath<PanelSettings>(PanelSettingsPath);
+            if (existing != null)
             {
+                if (existing.screenMatchMode != PanelScreenMatchMode.Expand)
+                {
+                    existing.screenMatchMode = PanelScreenMatchMode.Expand;
+                    EditorUtility.SetDirty(existing);
+                    AssetDatabase.SaveAssets();
+                }
                 return;
             }
             var theme = AssetDatabase.LoadAssetAtPath<ThemeStyleSheet>(ThemePath);
@@ -937,8 +944,9 @@ namespace Greenkeeper.EditorTools
             panel.themeStyleSheet = theme;
             panel.scaleMode = PanelScaleMode.ScaleWithScreenSize;
             panel.referenceResolution = new Vector2Int(1920, 1080);
-            panel.screenMatchMode = PanelScreenMatchMode.MatchWidthOrHeight;
-            panel.match = 0.5f;
+            // M.10c: at least 1920 x 1080 units on every aspect; an ultra-wide
+            // screen gains width instead of losing height.
+            panel.screenMatchMode = PanelScreenMatchMode.Expand;
             AssetDatabase.CreateAsset(panel, PanelSettingsPath);
             AssetDatabase.SaveAssets();
             UnityEngine.Debug.Log("[Greenkeeper] Panel settings created at " + PanelSettingsPath);

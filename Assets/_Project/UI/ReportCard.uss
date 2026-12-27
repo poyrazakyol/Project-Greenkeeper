@@ -158,3 +158,8 @@
 .report-stamp .stamp-grade {
     font-size: 104px;
 }
+
+/* The longest club name just fits its half line. */
+#club {
+    font-size: 32px;
+}

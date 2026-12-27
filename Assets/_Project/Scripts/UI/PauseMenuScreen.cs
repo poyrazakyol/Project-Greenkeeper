@@ -99,6 +99,7 @@ namespace Greenkeeper.UI
             _root = root;
             _main = root.Q<VisualElement>("pause-main");
             _message = root.Q<Label>("pause-message");
+            ScreenFit.Keep(root.Q<VisualElement>("pause-panel"), _main, 84f + 40f);
             root.Q<Label>("respawn-hint").text = KeyNames.Of(_actions, "Respawn") + " · BAŞA DÖN (OYUNDA 1 SN BASILI TUT)";
             Button resume = root.Q<Button>("resume");
             Button settings = root.Q<Button>("settings");

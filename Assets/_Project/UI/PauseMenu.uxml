@@ -5,7 +5,7 @@
     <ui:VisualElement name="pause-root" class="overlay" picking-mode="Ignore">
         <ui:VisualElement name="pause-main" class="pause-dim" picking-mode="Position">
             <gk:SlantBlock name="pause-side" side="Right" class="menu-side pause-side" picking-mode="Ignore" />
-            <ui:VisualElement class="menu-panel pause-panel">
+            <ui:VisualElement name="pause-panel" class="menu-panel pause-panel">
                 <ui:Label text="OYUN" class="dark-kicker menu-kicker" />
                 <ui:Label text="DURAKLATILDI" class="pause-title" />
                 <ui:Label name="pause-subtitle" text="Saat durdu." class="dark-text pause-subtitle" />

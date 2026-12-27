@@ -37,6 +37,7 @@
     left: 108px;
     top: 84px;
     width: 660px;
+    transform-origin: left top; /* ScreenFit shrinks it on low screens */
 }
 
 .menu-kicker {

@@ -707,3 +707,35 @@ Label {
 .doc-buttons > .btn-ghost {
     background-color: var(--gk-green-900);
 }
+
+/* ---------- scroll bars (settings, season card) ---------- */
+
+.unity-scroll-view .unity-scroller--vertical {
+    width: 12px;
+    margin-left: 8px;
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.unity-scroll-view .unity-scroller--vertical > .unity-repeat-button {
+    display: none;
+}
+
+.unity-scroll-view .unity-scroller--vertical > .unity-slider {
+    margin: 0;
+}
+
+.unity-scroll-view .unity-scroller--vertical .unity-base-slider__tracker {
+    width: 4px;
+    height: auto;
+    left: 4px;
+    margin: 0;
+    background-color: var(--gk-track);
+}
+
+.unity-scroll-view .unity-scroller--vertical .unity-base-slider__dragger {
+    width: 8px;
+    left: 2px;
+    margin: 0;
+    background-color: var(--gk-orange);
+}

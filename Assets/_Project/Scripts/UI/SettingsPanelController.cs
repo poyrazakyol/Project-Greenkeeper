@@ -97,6 +97,9 @@ namespace Greenkeeper.UI
             _back.clicked += Close;
             root.RegisterCallback<NavigationMoveEvent>(OnMove, TrickleDown.TrickleDown);
             root.RegisterCallback<FocusInEvent>(OnFocusIn);
+            VisualElement screen = root.Q<VisualElement>("settings-root");
+            screen.RegisterCallback<GeometryChangedEvent>(evt =>
+                screen.EnableInClassList("settings-screen--narrow", evt.newRect.width < ScreenFit.NarrowBelow));
 
             _save = root.schedule.Execute(Save);
             _save.Pause();

@@ -174,6 +174,8 @@ namespace Greenkeeper.UI
                 return false;
             }
             _root = root;
+            root.RegisterCallback<GeometryChangedEvent>(evt =>
+                root.EnableInClassList("morning-root--narrow", evt.newRect.width < ScreenFit.NarrowBelow));
             _note = root.Q<VisualElement>("summary-note");
             _matchNote = root.Q<VisualElement>("match-note");
             _title = root.Q<Label>("summary-title");
@@ -247,10 +249,8 @@ namespace Greenkeeper.UI
                 _matchNote.AddToClassList("note--away");
                 _root.schedule.Execute(() =>
                 {
-                    if (!DroppingIn)
-                    {
-                        return; // already put down by a key
-                    }
+                    // Always: after a long frame (end of the day) the drop-in time is
+                    // over before this runs, and the note would stay invisible.
                     _note.RemoveFromClassList("no-anim");
                     _matchNote.RemoveFromClassList("no-anim");
                     _note.RemoveFromClassList("note--away");
