@@ -44,6 +44,18 @@ namespace Greenkeeper.Gameplay
         [Tooltip("M.8.5a: announces the mower cut height while the mower is selected (player HUD cut line).")]
         [SerializeField] private MowerCutEventChannelSO _mowerCutChannel;
 
+        [Header("Goal clearance (M.10c, model only)")]
+        [Tooltip("Pitch size the goals stand on.")]
+        [SerializeField] private StadiumDefinitionSO _stadium;
+        [Tooltip("Farthest the tool model slides sideways to clear a goal post (m).")]
+        [SerializeField, Min(0f)] private float _goalMaxSideM = 0.7f;
+        [Tooltip("Farthest the tool model is pulled toward the player at a net (m); beyond it the player is pushed back.")]
+        [SerializeField, Min(0f)] private float _goalMaxBackM = 0.8f;
+        [Tooltip("Speed of that push (m/s).")]
+        [SerializeField, Min(0f)] private float _goalPushSpeed = 8f;
+        [Tooltip("How fast the tool model slides (1/s).")]
+        [SerializeField, Min(1f)] private float _goalSlideRate = 18f;
+
         public MowerTool Mower { get; private set; }
         public LinerTool Liner { get; private set; }
         public HoseTool Hose { get; private set; }
@@ -93,6 +105,12 @@ namespace Greenkeeper.Gameplay
         private Transform _hoseVisual;
         private Transform _repairVisual;
         private Camera _camera;
+        // Goal clearance: rest position and outline of each tool model in player space.
+        private readonly Vector3[] _restPositions = new Vector3[4];
+        private readonly Rect[] _footprints = new Rect[4];
+        private ToolClearance _clearance;
+        private Vector3 _goalOffset;
+        private FirstPersonController _body;
         // Base models (M.5b): an upgrade without its own model keeps these.
         private GameObject _baseMowerPrefab;
         private GameObject _baseLinerPrefab;
@@ -101,6 +119,8 @@ namespace Greenkeeper.Gameplay
         private void Awake()
         {
             _input = GetComponent<PlayerInputProvider>();
+            _body = GetComponent<FirstPersonController>();
+            _clearance = new ToolClearance(_goalMaxSideM, _goalMaxBackM);
             // Constructed in Awake (needs only the SOs) so sibling components
             // (MowerAudio, CameraFeel) can rely on the tools being non-null in
             // their Start — Unity runs all Awakes before any Start, while the
@@ -140,6 +160,12 @@ namespace Greenkeeper.Gameplay
         /// </summary>
         private void OnToolUpgraded(ScriptableObject upgrade)
         {
+            Transform shown = VisualOf(_currentIndex);
+            if (shown != null)
+            {
+                shown.localPosition = _restPositions[_currentIndex]; // measured again below
+                _goalOffset = Vector3.zero;
+            }
             switch (upgrade)
             {
                 case ToolDefinitionSO mower:
@@ -159,6 +185,7 @@ namespace Greenkeeper.Gameplay
                     Debug.LogWarning("[ToolController] Unknown upgrade type: " + (upgrade != null ? upgrade.GetType().Name : "null"));
                     return;
             }
+            MeasureVisuals();
             ApplyVisualForCurrentTool();
         }
 
@@ -174,6 +201,73 @@ namespace Greenkeeper.Gameplay
             return build();
         }
 
+        private Transform VisualOf(int index) =>
+            index == 0 ? _mowerVisual : index == 1 ? _linerVisual : index == 2 ? _hoseVisual : _repairVisual;
+
+        /// <summary>
+        /// Rest position and outline of every tool model, for the goal
+        /// clearance. The models must be at rest (no goal offset applied).
+        /// </summary>
+        private void MeasureVisuals()
+        {
+            for (int i = 0; i < _footprints.Length; i++)
+            {
+                Transform visual = VisualOf(i);
+                if (visual == null)
+                {
+                    continue;
+                }
+                _restPositions[i] = i == 3 ? _forkHandLocalPosition : visual.localPosition;
+                _footprints[i] = MeasureFootprint(transform, visual);
+            }
+        }
+
+        /// <summary>Outline of a tool model on the ground in player space: x sideways, y forward (m).</summary>
+        public static Rect MeasureFootprint(Transform player, Transform visual)
+        {
+            var min = new Vector2(float.MaxValue, float.MaxValue);
+            var max = new Vector2(float.MinValue, float.MinValue);
+            foreach (Renderer part in visual.GetComponentsInChildren<Renderer>(true))
+            {
+                Bounds b = part.localBounds;
+                for (int c = 0; c < 8; c++)
+                {
+                    var corner = new Vector3((c & 1) == 0 ? b.min.x : b.max.x, (c & 2) == 0 ? b.min.y : b.max.y, (c & 4) == 0 ? b.min.z : b.max.z);
+                    Vector3 p = player.InverseTransformPoint(part.transform.TransformPoint(corner));
+                    min = Vector2.Min(min, new Vector2(p.x, p.z));
+                    max = Vector2.Max(max, new Vector2(p.x, p.z));
+                }
+            }
+            return min.x > max.x ? new Rect() : Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+        }
+
+        /// <summary>
+        /// Slides the tool model clear of the goal's posts and nets, after the
+        /// player moved. The tool's own position (what it cuts or paints) is
+        /// untouched. A fork planted on the turf stays at its aim point.
+        /// </summary>
+        private void LateUpdate()
+        {
+            Transform visual = VisualOf(_currentIndex);
+            if (visual == null || _stadium == null || (RepairActive && Repair.IsRepairing))
+            {
+                _goalOffset = Vector3.zero;
+                return;
+            }
+            ToolClearance.Result clear = _clearance.Resolve(transform.position, transform.forward,
+                _footprints[_currentIndex], _stadium.pitchLengthM * 0.5f);
+            if (clear.PlayerPush != Vector3.zero && _body != null)
+            {
+                _body.Push(Vector3.ClampMagnitude(clear.PlayerPush, _goalPushSpeed * Time.deltaTime));
+            }
+            _goalOffset = Vector3.Lerp(_goalOffset, clear.LocalOffset, 1f - Mathf.Exp(-_goalSlideRate * Time.deltaTime));
+            if (_goalOffset.sqrMagnitude < 1e-6f)
+            {
+                _goalOffset = Vector3.zero;
+            }
+            visual.localPosition = _restPositions[_currentIndex] + _goalOffset;
+        }
+
         private void Start()
         {
             // Equip stays in Start: the context touches scene-wired Pitch
@@ -182,6 +276,7 @@ namespace Greenkeeper.Gameplay
             _linerVisual = BuildLinerVisual();
             _hoseVisual = BuildHoseVisual();
             _repairVisual = BuildRepairVisual();
+            MeasureVisuals();
             CurrentTool.OnEquip(BuildContext());
             ApplyVisualForCurrentTool();
             RaiseLineGuidance();
@@ -356,6 +451,7 @@ namespace Greenkeeper.Gameplay
             _currentIndex = index;
             CurrentTool = _tools[_currentIndex];
             CurrentTool.OnEquip(ctx);
+            _goalOffset = Vector3.zero;
             ApplyVisualForCurrentTool();
             RaiseLineGuidance();
         }
@@ -443,9 +539,22 @@ namespace Greenkeeper.Gameplay
         private Transform BuildHoseVisual()
         {
             GameObject prefab = ToolVisualResolver.Resolve(Hose.HoseDefinition.modelPrefab, _baseHosePrefab);
-            return prefab == null
+            return WithoutShadow(prefab == null
                 ? BuildPlaceholderHoseVisual()
-                : InstantiateVisual(prefab, "HoseVisual", new Vector3(0.25f, 1.2f, 0.4f));
+                : InstantiateVisual(prefab, "HoseVisual", new Vector3(0.25f, 1.2f, 0.4f)));
+        }
+
+        /// <summary>
+        /// Hand-held tools cast no shadow (M.10c): the player has no body, so
+        /// the lone handle read as a floating capsule on the grass.
+        /// </summary>
+        private static Transform WithoutShadow(Transform visual)
+        {
+            foreach (Renderer part in visual.GetComponentsInChildren<Renderer>(true))
+            {
+                part.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+            return visual;
         }
 
         /// <summary>
@@ -456,9 +565,11 @@ namespace Greenkeeper.Gameplay
         private Transform BuildRepairVisual()
         {
             GameObject prefab = Repair.RepairDefinition.modelPrefab;
-            return prefab == null
+            Transform visual = WithoutShadow(prefab == null
                 ? BuildPlaceholderRepairVisual()
-                : InstantiateVisual(prefab, "RepairVisual", _forkHandLocalPosition);
+                : InstantiateVisual(prefab, "RepairVisual", _forkHandLocalPosition));
+            visual.localRotation = Quaternion.Euler(_forkHandTiltDeg, 0f, 0f);
+            return visual;
         }
 
         /// <summary>

@@ -37,9 +37,9 @@ namespace Greenkeeper.EditorTools
         private const string GrassSettingsPath = "Assets/_Project/Data/GrassRender_Default.asset";
         private const string GrassShaderPath = "Assets/_Project/Shaders/GrassBlade.shader";
         private const string GroundShaderPath = "Assets/_Project/Shaders/PitchGround.shader";
-        private const string MowerDefinitionPath = "Assets/_Project/Data/Tool_PushMower.asset";
-        private const string LinerDefinitionPath = "Assets/_Project/Data/Tool_PushLiner.asset";
-        private const string HoseDefinitionPath = "Assets/_Project/Data/Tool_PushHose.asset";
+        public const string MowerDefinitionPath = "Assets/_Project/Data/Tool_PushMower.asset";
+        public const string LinerDefinitionPath = "Assets/_Project/Data/Tool_PushLiner.asset";
+        public const string HoseDefinitionPath = "Assets/_Project/Data/Tool_PushHose.asset";
         public const string LineLayoutPath = "Assets/_Project/Data/LineLayout_Default.asset";
         private const string ChannelsDir = "Assets/_Project/Data/Channels";
         private const string MowProgressChannelPath = ChannelsDir + "/OnMowProgress.asset";
@@ -1042,12 +1042,14 @@ namespace Greenkeeper.EditorTools
                 controller.center = new Vector3(0f, 0.9f, 0f);
 
                 PlayerInputProvider inputProvider = root.AddComponent<PlayerInputProvider>();
-                root.AddComponent<FirstPersonController>();
+                var stadium = LoadRequired<StadiumDefinitionSO>(StadiumDefinitionPath);
+                SetReference(root.AddComponent<FirstPersonController>(), "_stadium", stadium);
                 // M.8.5a: fall below y −5 → spawn (spawn set on the instance); M.10b: also [R] held.
                 SetReference(root.AddComponent<PlayerSafetyNet>(), "_holdChannel",
                     AssetDatabase.LoadAssetAtPath<FloatEventChannelSO>(RespawnHoldChannelPath));
                 MouseLook mouseLook = root.AddComponent<MouseLook>();
                 ToolController toolController = root.AddComponent<ToolController>();
+                SetReference(toolController, "_stadium", stadium); // M.10c goal clearance
 
                 // Asset reference lives in the prefab; scene references
                 // (_pitch/_bridge) are wired on the scene instance.
@@ -1204,6 +1206,8 @@ namespace Greenkeeper.EditorTools
             // StadiumDefinitionSO.boundaryMarginM, floor under the margin.
             PitchBoundary boundary = new GameObject("PitchBoundary").AddComponent<PitchBoundary>();
             SetReference(boundary, "_stadium", stadiumDefinition);
+            // Solid goals (M.10c): posts, nets and the strip behind them.
+            SetReference(new GameObject("GoalColliders").AddComponent<GoalColliders>(), "_stadium", stadiumDefinition);
 
             LookController lookController = CreateEnvironmentAndLook(stadiumDefinition, light, grassRenderer);
 

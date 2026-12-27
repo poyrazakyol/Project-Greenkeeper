@@ -142,8 +142,10 @@
     -unity-text-align: middle-center;
 }
 
-.offer-buy:hover,
-.offer-buy:focus {
+.offer-buy:hover:enabled,
+.offer-buy:focus:enabled,
+.offer-buy:active:enabled {
+    border-color: var(--gk-ink-blue);
     color: var(--gk-paper);
     background-color: var(--gk-ink-blue);
 }

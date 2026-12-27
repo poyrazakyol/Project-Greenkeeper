@@ -129,6 +129,7 @@ MonoBehaviour:
   _sprintSpeed: 6
   _gravity: -9.81
   _groundedStickVelocity: -2
+  _stadium: {fileID: 11400000, guid: fbec7f18e7de35047ae8f4949f33d00e, type: 2}
 --- !u!114 &6579320287956785638
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -188,6 +189,11 @@ MonoBehaviour:
   _lineGuidanceChannel: {fileID: 11400000, guid: 27b716f67b7835645afbd0b4df9ce0ee, type: 2}
   _toolUpgradedChannel: {fileID: 11400000, guid: d4616c981b723da42a34da24ea1987a9, type: 2}
   _mowerCutChannel: {fileID: 11400000, guid: 787fa658b800e86428f09ff9522de7f8, type: 2}
+  _stadium: {fileID: 11400000, guid: fbec7f18e7de35047ae8f4949f33d00e, type: 2}
+  _goalMaxSideM: 0.7
+  _goalMaxBackM: 0.8
+  _goalPushSpeed: 8
+  _goalSlideRate: 18
 --- !u!114 &3258836876534785076
 MonoBehaviour:
   m_ObjectHideFlags: 0

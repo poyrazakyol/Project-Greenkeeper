@@ -83,6 +83,14 @@ Label {
 
 /* ---------- buttons ---------- */
 
+/* Unity's default theme styles every button state with
+   ".unity-button:focus:enabled" and friends: a blue border on focus, grey on
+   hover. State rules here therefore carry ":enabled" too, so they weigh the
+   same and win by coming later (M.10c). This one covers any new button. */
+.unity-button:focus:enabled {
+    border-color: var(--gk-offwhite);
+}
+
 .btn-primary,
 .btn-ghost {
     -unity-font-definition: url("Fonts/FA_BarlowCondensed-Bold.asset");
@@ -108,14 +116,15 @@ Label {
     border-width: 0;
 }
 
-.btn-primary:hover,
-.btn-primary:focus {
+.btn-primary:hover:enabled,
+.btn-primary:focus:enabled,
+.btn-primary:active:enabled {
     background-color: var(--gk-orange-hover);
 }
 
 /* Keyboard selection (M.10b): an off-white bar under the orange button, so the
    selected one is told by shape, not only by a slightly lighter orange. */
-.btn-primary:focus {
+.btn-primary:focus:enabled {
     border-bottom-width: 6px;
     border-color: var(--gk-offwhite);
 }
@@ -127,8 +136,10 @@ Label {
     border-color: var(--gk-offwhite);
 }
 
-.btn-ghost:hover,
-.btn-ghost:focus {
+.btn-ghost:hover:enabled,
+.btn-ghost:focus:enabled,
+.btn-ghost:active:enabled {
+    background-color: rgba(0, 0, 0, 0);
     color: var(--gk-orange);
     border-color: var(--gk-orange);
 }
@@ -262,8 +273,9 @@ Label {
     transition-duration: 0.12s;
 }
 
-.menu-bar:hover,
-.menu-bar:focus,
+.menu-bar:hover:enabled,
+.menu-bar:focus:enabled,
+.menu-bar:active:enabled,
 .menu-bar--selected {
     color: var(--gk-green-900);
     background-color: var(--gk-orange);

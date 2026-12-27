@@ -16,6 +16,9 @@ namespace Greenkeeper.Gameplay
         [SerializeField] private float _gravity = -9.81f;
         [SerializeField] private float _groundedStickVelocity = -2f;
 
+        [Tooltip("M.10c: keeps a loaded position out of the solid goals.")]
+        [SerializeField] private Greenkeeper.Pitch.StadiumDefinitionSO _stadium;
+
         private CharacterController _controller;
         private PlayerInputProvider _input;
         private float _verticalVelocity;
@@ -33,16 +36,25 @@ namespace Greenkeeper.Gameplay
         /// <summary>
         /// M.8 load: places the player (body yaw only; camera pitch lives on
         /// MouseLook). The CharacterController is toggled so the move is not
-        /// undone by its cached position.
+        /// undone by its cached position. A spot inside a goal's solid parts
+        /// (saved before M.10c) becomes the nearest free one.
         /// </summary>
         public void Teleport(Vector3 position, float yawDeg)
         {
+            if (_stadium != null)
+            {
+                position = Greenkeeper.Pitch.GoalLayout.NearestFree(position, _controller.radius + _controller.skinWidth,
+                    _stadium.pitchLengthM * 0.5f, _stadium.boundaryMarginM);
+            }
             bool wasEnabled = _controller.enabled;
             _controller.enabled = false;
             transform.SetPositionAndRotation(position, Quaternion.Euler(0f, yawDeg, 0f));
             _controller.enabled = wasEnabled;
             _verticalVelocity = 0f;
         }
+
+        /// <summary>Moves the player by a world offset with collisions (goal clearance, M.10c).</summary>
+        public void Push(Vector3 offset) => _controller.Move(offset);
 
         /// <summary>Horizontal speed chosen this frame (m/s), for verification drivers.</summary>
         public float CurrentSpeed { get; private set; }

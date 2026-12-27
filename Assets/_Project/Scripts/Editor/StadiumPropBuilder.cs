@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.IO;
 using Greenkeeper.Gameplay;
+using Greenkeeper.Pitch;
 using UnityEditor;
 using UnityEngine;
 
@@ -72,8 +73,9 @@ namespace Greenkeeper.EditorTools
 
         private static Shape Goal()
         {
-            // FIFA: 7.32 x 2.44 m inside the posts, 12 cm posts, net 2 m deep.
-            const float half = 3.66f, height = 2.44f, r = 0.06f, depthTop = 0.9f, depthBottom = 2f;
+            // Sizes come from GoalLayout, which also builds the colliders.
+            const float half = GoalLayout.HalfWidthM, height = GoalLayout.HeightM, r = GoalLayout.PostRadiusM;
+            const float depthTop = GoalLayout.NetDepthTopM, depthBottom = GoalLayout.NetDepthBottomM;
             var s = new Shape();
             foreach (float x in new[] { -half - r, half + r })
             {
