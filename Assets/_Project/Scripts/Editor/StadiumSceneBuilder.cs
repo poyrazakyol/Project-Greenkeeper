@@ -84,6 +84,10 @@ namespace Greenkeeper.EditorTools
         public const string RepairProgressChannelPath = ChannelsDir + "/OnRepairProgress.asset";
         public const string RepairBurstMaterialPath = "Assets/_Project/Art/Materials/M_RepairBurst.mat";
 
+        // Work effects (M.10b). Public: asset tests load the same paths.
+        public const string WaterFxMaterialPath = "Assets/_Project/Art/Materials/M_WaterFx.mat";
+        public const string WorkFxSettingsPath = "Assets/_Project/Data/WorkFx_Default.asset";
+
         // Balance + day indicator (M.8.5a). Public: asset tests load the same paths.
         public const string DayStatusChannelPath = ChannelsDir + "/OnDayStatus.asset";
         public const string MowerCutChannelPath = ChannelsDir + "/OnMowerCutChanged.asset";
@@ -418,6 +422,24 @@ namespace Greenkeeper.EditorTools
                 material.SetColor("_BaseColor", Color.white);
                 AssetDatabase.CreateAsset(material, RepairBurstMaterialPath);
                 UnityEngine.Debug.Log("[Greenkeeper] Repair burst material created at " + RepairBurstMaterialPath);
+            }
+
+            // Work effects (M.10b): soft translucent dot for drops and mist.
+            CreateIfMissing<WorkFxSettingsSO>(WorkFxSettingsPath);
+            if (AssetDatabase.LoadAssetAtPath<Material>(WaterFxMaterialPath) == null)
+            {
+                var water = new Material(Shader.Find("Universal Render Pipeline/Particles/Unlit")) { name = "M_WaterFx" };
+                water.SetColor("_BaseColor", Color.white);
+                water.SetTexture("_BaseMap", AssetDatabase.GetBuiltinExtraResource<Texture2D>("Default-Particle.psd"));
+                water.SetFloat("_Surface", 1f);
+                water.SetFloat("_Blend", 0f);
+                water.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+                water.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+                water.SetFloat("_ZWrite", 0f);
+                water.SetOverrideTag("RenderType", "Transparent");
+                water.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                water.renderQueue = (int)RenderQueue.Transparent;
+                AssetDatabase.CreateAsset(water, WaterFxMaterialPath);
             }
         }
 
@@ -1050,7 +1072,12 @@ namespace Greenkeeper.EditorTools
 
                 // Feel layer (F0.7). CameraFeel._noise is a scene object,
                 // wired on the instance.
-                root.AddComponent<MowerAudio>();
+                var workFxSettings = LoadRequired<WorkFxSettingsSO>(WorkFxSettingsPath);
+                SetReference(root.AddComponent<MowerAudio>(), "_workFx", workFxSettings);
+                WorkFx workFx = root.AddComponent<WorkFx>(); // M.10b; _bridge is wired on the instance
+                SetReference(workFx, "_settings", workFxSettings);
+                SetReference(workFx, "_clippingMaterial", LoadRequired<Material>(RepairBurstMaterialPath));
+                SetReference(workFx, "_waterMaterial", LoadRequired<Material>(WaterFxMaterialPath));
                 RepairAudio repairAudio = root.AddComponent<RepairAudio>(); // M.6 divot fork pokes
                 SetReference(repairAudio, "_progressChannel",
                     AssetDatabase.LoadAssetAtPath<RepairProgressEventChannelSO>(RepairProgressChannelPath));
@@ -1178,7 +1205,7 @@ namespace Greenkeeper.EditorTools
             PitchBoundary boundary = new GameObject("PitchBoundary").AddComponent<PitchBoundary>();
             SetReference(boundary, "_stadium", stadiumDefinition);
 
-            CreateEnvironmentAndLook(stadiumDefinition, light, grassRenderer);
+            LookController lookController = CreateEnvironmentAndLook(stadiumDefinition, light, grassRenderer);
 
             PitchGridOverlay overlay = new GameObject("Debug_PitchOverlay").AddComponent<PitchGridOverlay>();
             SetReference(overlay, "_pitch", pitchController);
@@ -1206,6 +1233,8 @@ namespace Greenkeeper.EditorTools
             ToolController toolController = player.GetComponent<ToolController>();
             SetReference(toolController, "_pitch", pitchController);
             SetReference(toolController, "_bridge", renderBridge);
+            SetReference(player.GetComponent<WorkFx>(), "_bridge", renderBridge); // wet paint (M.10b)
+            SetReference(lookController, "_workFx", player.GetComponent<WorkFx>());
 
             MowProgressTracker progressTracker =
                 new GameObject("MowProgressTracker").AddComponent<MowProgressTracker>();
@@ -1526,7 +1555,7 @@ namespace Greenkeeper.EditorTools
         /// Surroundings, light, sky and post-processing (M.10a). Assets are
         /// loaded here, after NewScene. Nothing in it carries a collider.
         /// </summary>
-        private static void CreateEnvironmentAndLook(StadiumDefinitionSO stadium, Light sun, GrassRenderer grass)
+        private static LookController CreateEnvironmentAndLook(StadiumDefinitionSO stadium, Light sun, GrassRenderer grass)
         {
             GameObject surroundings = GameObject.CreatePrimitive(PrimitiveType.Plane);
             surroundings.name = "Surroundings";
@@ -1556,6 +1585,7 @@ namespace Greenkeeper.EditorTools
             LookDebugPanel panel = new GameObject("Debug_LookPanel").AddComponent<LookDebugPanel>();
             SetReference(panel, "_look", look);
             SetReference(panel, "_environment", environment);
+            return look;
         }
 
         /// <summary>

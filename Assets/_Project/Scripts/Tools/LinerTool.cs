@@ -21,6 +21,9 @@ namespace Greenkeeper.Tools
         /// <summary>Recorded line passes — scorer + save (M.8) input.</summary>
         public IReadOnlyList<LineStroke> Strokes => _strokes;
 
+        /// <summary>True while a line is being drawn (feel layer, M.10b).</summary>
+        public bool IsPainting => _currentStroke != null;
+
         private readonly List<LineStroke> _strokes = new List<LineStroke>();
         private readonly List<Vector2Int> _cellBuffer = new List<Vector2Int>(64);
         private LineStroke _currentStroke;

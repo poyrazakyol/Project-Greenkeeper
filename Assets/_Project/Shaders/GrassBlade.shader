@@ -316,6 +316,11 @@ Shader "Greenkeeper/GrassBlade"
                 // Same white + light model as the PitchGround paint overlay
                 // so the blade/ground band transition stays coherent.
                 half3 paintLit = GkPaintLit(mainLight.color, diffuse, shadow, ambient) * rootShade;
+                if (paint > 0.02 && _GkWetPaint.z > 0.0)
+                {
+                    paintLit = GkWetPaintLook(paintLit, GkPaintWetness(overlayUv), coveredXz, float3(0.0, 1.0, 0.0),
+                        viewDirWS, halfDir, mainLight.color * shadow, ambient);
+                }
                 color = lerp(color, paintLit, paint * _PaintBladeStrength);
 
                 // Pitch view and hose ring (M.10b): like the paint, a blade

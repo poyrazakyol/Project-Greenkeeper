@@ -26,6 +26,7 @@ namespace Greenkeeper.Pitch
         [SerializeField] private int _grassStateSize = 2048;
         [SerializeField] private int _patternSize = 2048;
         [SerializeField] private int _paintSize = 4096;
+        [SerializeField] private int _paintWetSize = 2048;
 
         [Header("Moisture visual sync")]
         [Tooltip("Minimum real-time interval between moisture re-uploads while the grid is dirty.")]
@@ -40,6 +41,8 @@ namespace Greenkeeper.Pitch
         public RenderTexture GrassStateRt { get; private set; }
         public RenderTexture PatternRt { get; private set; }
         public RenderTexture PaintRt { get; private set; }
+        /// <summary>Time of painting per texel (M.10b wet shine); visual only.</summary>
+        public RenderTexture PaintWetRt { get; private set; }
         public PitchBounds Bounds { get; private set; }
         public int LastStampCount { get; private set; }
         public double LastBuildExecuteMs { get; private set; }
@@ -113,6 +116,10 @@ namespace Greenkeeper.Pitch
             // Mips are rebuilt by hand (throttled), never per stamp.
             PaintRt = CreateRt("RT_Paint", _paintSize, RenderTextureFormat.R8, true, _paintAnisoLevel);
 
+            // When a line was painted (M.10b): one 32-bit time per texel, so the
+            // shine fades in the shader without a pass per frame. Not saved.
+            PaintWetRt = CreateRt("RT_PaintWet", _paintWetSize, RenderTextureFormat.RFloat);
+
             _resolvedBrushShader = _brushShader != null ? _brushShader : Shader.Find("Greenkeeper/PitchBrush");
             _propertyBlock = new MaterialPropertyBlock();
             _quad = PitchStampRenderer.CreateQuadMesh();
@@ -130,6 +137,7 @@ namespace Greenkeeper.Pitch
             Shader.SetGlobalTexture("_GrassStateRt", GrassStateRt);
             Shader.SetGlobalTexture("_PatternRt", PatternRt);
             Shader.SetGlobalTexture("_PaintRt", PaintRt);
+            Shader.SetGlobalTexture("_PaintWetRt", PaintWetRt);
             Shader.SetGlobalTexture(FreshTurfTexId, Texture2D.blackTexture); // until the first seed
             Shader.SetGlobalVector("_PitchUvTransform", Bounds.UvTransform);
             // World size of one RT_Paint texel: lets the blade vertex stage
@@ -407,8 +415,26 @@ namespace Greenkeeper.Pitch
             {
                 case PitchRenderTarget.GrassState: return GrassStateRt;
                 case PitchRenderTarget.Pattern: return PatternRt;
+                case PitchRenderTarget.PaintWet: return PaintWetRt;
                 default: return PaintRt;
             }
+        }
+
+        /// <summary>Added to stored times: a cleared texel (0) is dry from the first second on.</summary>
+        public const float WetTimeOffset = 1000f;
+
+        /// <summary>Marks paint as fresh at this moment (M.10b, WorkFx). Visual only.</summary>
+        public void StampWetPaint(Vector3 worldPosition, float radiusM, float time)
+        {
+            EnqueueStamp(new StampRequest
+            {
+                Target = PitchRenderTarget.PaintWet,
+                WorldPosition = worldPosition,
+                WorldRadius = radiusM,
+                Value = new Color(time + WetTimeOffset, 0f, 0f, 1f),
+                Hardness = 0.95f,
+                Mask = ColorWriteMask.Red
+            });
         }
 
         public void EnqueueStamp(in StampRequest stamp)
@@ -501,6 +527,7 @@ namespace Greenkeeper.Pitch
             ClearTarget(GrassStateRt);
             ClearTarget(PatternRt);
             ClearTarget(PaintRt);
+            ClearTarget(PaintWetRt);
             Graphics.ExecuteCommandBuffer(_commandBuffer);
             _commandBuffer.Clear();
             PaintRt.GenerateMips(); // cleared chain: every level starts at zero
@@ -518,6 +545,7 @@ namespace Greenkeeper.Pitch
             ReleaseRt(GrassStateRt);
             ReleaseRt(PatternRt);
             ReleaseRt(PaintRt);
+            ReleaseRt(PaintWetRt);
             foreach (Material material in _brushMaterials.Values)
             {
                 Destroy(material);

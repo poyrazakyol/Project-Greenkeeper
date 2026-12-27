@@ -30,6 +30,9 @@ namespace Greenkeeper.Gameplay
         private AudioClip _chimeClip;
         private int _pokeIndex;
 
+        /// <summary>0–1 from VisualOptions.WorkSounds (M.10b).</summary>
+        public float WorkAmount { get; set; } = 1f;
+
         /// <summary>Counters for verification drivers.</summary>
         public int PokesPlayed { get; private set; }
         public int ChimesPlayed { get; private set; }
@@ -95,13 +98,13 @@ namespace Greenkeeper.Gameplay
             if (_toolController.ForkStruckThisFrame && fork.RepairedThisFrame)
             {
                 _source.pitch = 1f + Random.Range(-_pitchJitter, _pitchJitter);
-                _source.PlayOneShot(_pokeClips[_pokeIndex++ % _pokeClips.Length], _pokeVolume);
+                _source.PlayOneShot(_pokeClips[_pokeIndex++ % _pokeClips.Length], _pokeVolume * WorkAmount);
                 PokesPlayed++;
             }
 
             if (fork.AimCellCompletedThisFrame)
             {
-                _source.PlayOneShot(_completeClip, _completeVolume);
+                _source.PlayOneShot(_completeClip, _completeVolume * WorkAmount);
             }
         }
 
@@ -112,7 +115,7 @@ namespace Greenkeeper.Gameplay
                 return;
             }
             _source.pitch = 1f;
-            _source.PlayOneShot(_chimeClip, _chimeVolume);
+            _source.PlayOneShot(_chimeClip, _chimeVolume * WorkAmount);
             ChimesPlayed++;
         }
     }

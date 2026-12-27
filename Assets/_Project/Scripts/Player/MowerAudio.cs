@@ -23,6 +23,14 @@ namespace Greenkeeper.Gameplay
 
         [Header("Cutting")]
         [SerializeField] private float _swishMaxVolume = 0.8f;
+        [Tooltip("M.10b: how much the engine labours in tall grass.")]
+        [SerializeField] private WorkFxSettingsSO _workFx;
+        private WorkFx _fx;
+
+        /// <summary>0–1 from VisualOptions.WorkSounds: cutting swish and engine load.</summary>
+        public float WorkAmount { get; set; } = 1f;
+        /// <summary>Current engine pitch (verification drivers).</summary>
+        public float EnginePitch => _engineSource != null ? _engineSource.pitch : 0f;
 
         private ToolController _toolController;
         private CharacterController _characterController;
@@ -36,6 +44,7 @@ namespace Greenkeeper.Gameplay
         {
             _toolController = GetComponent<ToolController>();
             _characterController = GetComponent<CharacterController>();
+            _fx = GetComponent<WorkFx>();
         }
 
         private void Start()
@@ -91,12 +100,20 @@ namespace Greenkeeper.Gameplay
             bool engaged = mowerActive && mower.IsEngaged;
             float targetVolume = mowerActive ? (engaged ? _engagedVolume : _idleVolume) : 0f;
             float targetPitch = (engaged ? _engagedPitch : _idlePitch) + speed01 * _speedPitchGain;
+            // Tall grass loads the engine: it slows down and works harder. The
+            // load is the grass really cut, so mown turf leaves it untouched.
+            float strain = engaged && _workFx != null && _fx != null ? _fx.CutLoad01 * WorkAmount : 0f;
+            if (strain > 0f)
+            {
+                targetPitch -= strain * _workFx.strainPitchDrop;
+                targetVolume += strain * _workFx.strainVolumeGain;
+            }
             float blend = Mathf.Clamp01(Time.deltaTime / Mathf.Max(_responseSeconds, 0.01f));
             _engineSource.volume = Mathf.Lerp(_engineSource.volume, targetVolume, blend);
             _engineSource.pitch = Mathf.Lerp(_engineSource.pitch, targetPitch, blend);
 
             _swishSource.volume = Mathf.Lerp(
-                _swishSource.volume, (engaged ? mower.SmoothedCutRate01 : 0f) * _swishMaxVolume, blend);
+                _swishSource.volume, (engaged ? mower.SmoothedCutRate01 : 0f) * _swishMaxVolume * WorkAmount, blend);
 
             if (mower.BasketFull && !_basketWasFull)
             {

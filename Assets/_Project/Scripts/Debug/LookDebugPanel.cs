@@ -8,7 +8,7 @@ namespace Greenkeeper.Debugging
     /// M.10a debug view [F7]: time of day, stadium tier set and the visual
     /// options. While open: PageUp/PageDown moves the light through the day
     /// (the game clock is untouched), End returns to the clock, Home switches
-    /// the tier set, numpad 1-5 the options.
+    /// the tier set, numpad 1-8 the options.
     /// </summary>
     public sealed class LookDebugPanel : MonoBehaviour
     {
@@ -75,6 +75,18 @@ namespace Greenkeeper.Debugging
             {
                 options.Vignette = !options.Vignette;
             }
+            else if (keyboard.numpad6Key.wasPressedThisFrame)
+            {
+                options.Wind = NextAmount(options.Wind);
+            }
+            else if (keyboard.numpad7Key.wasPressedThisFrame)
+            {
+                options.WorkEffects = NextAmount(options.WorkEffects);
+            }
+            else if (keyboard.numpad8Key.wasPressedThisFrame)
+            {
+                options.WorkSounds = NextAmount(options.WorkSounds);
+            }
             else
             {
                 changed = false;
@@ -85,6 +97,8 @@ namespace Greenkeeper.Debugging
             }
         }
 
+        private static float NextAmount(float value) => value > 0.75f ? 0.5f : value > 0.25f ? 0f : 1f;
+
         private void OnGUI()
         {
             if (!_visible || DebugHudVisibility.Hidden)
@@ -93,12 +107,13 @@ namespace Greenkeeper.Debugging
             }
             VisualOptions o = _look.Options;
             string held = _look.TimeOverride01.HasValue ? "  (sabit, End = saate dön)" : "";
-            GUI.Box(new Rect(8f, 40f, 470f, 84f), GUIContent.none);
+            GUI.Box(new Rect(8f, 40f, 470f, 104f), GUIContent.none);
             GUI.Label(new Rect(14f, 44f, 460f, 20f), $"Işık saati [F7]: {_look.Time01:0.00}{held}  [PgUp/PgDn]");
             GUI.Label(new Rect(14f, 64f, 460f, 20f), $"Çevre seti: K{_environment.CurrentTier}  [Home]");
-            GUI.Label(new Rect(14f, 84f, 460f, 36f),
+            GUI.Label(new Rect(14f, 84f, 460f, 56f),
                 $"Num1 gölge {o.Shadows} · Num2 çim x{o.GrassDensity:0.0} · Num3 SSAO {OnOff(o.AmbientOcclusion)} · " +
-                $"Num4 bloom {OnOff(o.Bloom)} · Num5 vignette {OnOff(o.Vignette)}");
+                $"Num4 bloom {OnOff(o.Bloom)} · Num5 vignette {OnOff(o.Vignette)} · " +
+                $"Num6 rüzgâr x{o.Wind:0.0} · Num7 iş efekti x{o.WorkEffects:0.0} · Num8 iş sesi x{o.WorkSounds:0.0}");
         }
 
         private static string OnOff(bool on) => on ? "açık" : "kapalı";

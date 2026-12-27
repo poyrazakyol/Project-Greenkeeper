@@ -20,6 +20,9 @@ namespace Greenkeeper.Gameplay
         private ToolController _toolController;
         private ParticleSystem _particles;
 
+        /// <summary>0–1 from VisualOptions.WorkEffects (M.10b).</summary>
+        public float Amount { get; set; } = 1f;
+
         /// <summary>Bursts emitted so far (verification drivers).</summary>
         public int BurstCount { get; private set; }
 
@@ -49,7 +52,8 @@ namespace Greenkeeper.Gameplay
         /// <summary>Emits one burst at a world position.</summary>
         public void Burst(Vector3 position)
         {
-            if (_particles == null)
+            int count = Mathf.RoundToInt(_particlesPerBurst * Amount);
+            if (_particles == null || count == 0)
             {
                 return;
             }
@@ -58,7 +62,7 @@ namespace Greenkeeper.Gameplay
                 position = position + Vector3.up * 0.02f,
                 applyShapeToPosition = true,
             };
-            _particles.Emit(emit, _particlesPerBurst);
+            _particles.Emit(emit, count);
             BurstCount++;
         }
 

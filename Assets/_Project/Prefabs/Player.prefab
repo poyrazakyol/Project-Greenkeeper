@@ -47,6 +47,7 @@ GameObject:
   - component: {fileID: 7923292461522653447}
   - component: {fileID: 6282163578347633038}
   - component: {fileID: 3258836876534785076}
+  - component: {fileID: 3393933867075226129}
   - component: {fileID: 3441366387745760537}
   - component: {fileID: 3321531897101264718}
   - component: {fileID: 500227440592573786}
@@ -206,6 +207,23 @@ MonoBehaviour:
   _speedPitchGain: 0.05
   _responseSeconds: 0.25
   _swishMaxVolume: 0.8
+  _workFx: {fileID: 11400000, guid: 05bcead2ec30e694c914f0a2f994a568, type: 2}
+--- !u!114 &3393933867075226129
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8991932003401334463}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 552adbd3d4e2fb94cb5306e33504c1ee, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Greenkeeper.Gameplay::Greenkeeper.Gameplay.WorkFx
+  _settings: {fileID: 11400000, guid: 05bcead2ec30e694c914f0a2f994a568, type: 2}
+  _clippingMaterial: {fileID: 2100000, guid: e647caaab5b64b74d828d92f041c73e4, type: 2}
+  _waterMaterial: {fileID: 2100000, guid: daaab0f2206749a42a0d453b49c75380, type: 2}
+  _bridge: {fileID: 0}
 --- !u!114 &3441366387745760537
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -8,7 +8,9 @@ namespace Greenkeeper.Pitch
     {
         GrassState,
         Pattern,
-        Paint
+        Paint,
+        /// <summary>Time of painting, for the wet shine (M.10b). Look only, never saved.</summary>
+        PaintWet
     }
 
     /// <summary>

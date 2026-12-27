@@ -50,8 +50,14 @@ namespace Greenkeeper.Gameplay
         public RepairTool Repair { get; private set; }
         public ITool CurrentTool { get; private set; }
         public bool MowerActive => CurrentTool == Mower;
+        public bool LinerActive => CurrentTool == Liner;
         public bool HoseActive => CurrentTool == Hose;
         public bool RepairActive => CurrentTool == Repair;
+        /// <summary>World position where the water leaves the hose (WorkFx, M.10b).</summary>
+        public Vector3 HoseNozzle => _hoseVisual != null
+            ? _hoseVisual.TransformPoint(HoseTipLocal)
+            : transform.position + Vector3.up * 1.25f;
+        private static readonly Vector3 HoseTipLocal = new Vector3(0f, 0.05f, 0.2f);
 
         /// <summary>
         /// M.8.5a: a push tool (mower or liner) is equipped and its trigger is

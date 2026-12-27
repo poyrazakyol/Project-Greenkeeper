@@ -231,6 +231,30 @@ half3 GkHoseRing(half3 color, float2 xz, float dist)
     return lerp(color, half3(0.80, 0.92, 1.0), light * _GkHoseRing.w * 0.85);
 }
 
+// Fresh line paint (M.10b, WorkFx): RT_PaintWet holds the time of painting.
+TEXTURE2D(_PaintWetRt);
+SAMPLER(sampler_PaintWetRt);
+float4 _GkWetPaint; // x: now, y: 1 / duration, z: strength (0 = off)
+
+half GkPaintWetness(float2 uv)
+{
+    float painted = SAMPLE_TEXTURE2D_LOD(_PaintWetRt, sampler_PaintWetRt, uv, 0).r;
+    half left = saturate(1.0 - (_GkWetPaint.x - painted) * _GkWetPaint.y);
+    return smoothstep(0.0, 0.6, left) * _GkWetPaint.z;
+}
+
+// Wet paint: a shade deeper, with the sky and the sun mirrored in it.
+half3 GkWetPaintLook(half3 dry, half wet, float2 xz, float3 normalWS, float3 viewDirWS, float3 halfDir, half3 sun, half3 ambient)
+{
+    half nDotH = saturate(dot(normalWS, halfDir));
+    half fresnel = pow(1.0 - saturate(dot(normalWS, viewDirWS)), 4.0);
+    half3 shine = sun * (pow(nDotH, 60.0) * 1.6 + pow(nDotH, 10.0) * 0.22) + ambient * half3(0.5, 0.7, 1.0) * fresnel * 0.9;
+    // Glints that wander with the viewer, so it reads as wet from any side.
+    half glint = smoothstep(0.60, 0.78, GkNoise(xz * 11.0 + viewDirWS.xz * 7.0));
+    shine += glint * (sun * 0.45 + ambient * 0.4);
+    return lerp(dry, dry * half3(0.60, 0.67, 0.76) + shine, wet);
+}
+
 // Line paint: matte white that takes the scene light, sun colour and shadow.
 half3 GkPaintLit(half3 lightColor, half diffuse, half shadow, half3 ambient)
 {

@@ -26,6 +26,8 @@ namespace Greenkeeper.Gameplay
         private static readonly int SkyBrightnessId = Shader.PropertyToID("_SkyBrightness");
         private static readonly int GroundColorId = Shader.PropertyToID("_GroundColor");
 
+        private static readonly int WindId = Shader.PropertyToID("_GkWind");
+
         /// <summary>A larger jump (new day, loaded save, debug) is shown at once instead of eased.</summary>
         private const float SnapDelta01 = 0.02f;
         /// <summary>The sky reflection on the props is refreshed once per this much day.</summary>
@@ -38,6 +40,8 @@ namespace Greenkeeper.Gameplay
         [SerializeField] private DayStatusEventChannelSO _dayStatusChannel;
         [SerializeField] private StadiumEnvironment _environment;
         [SerializeField] private GrassRenderer _grass;
+        [Tooltip("Work effects on the player (M.10b).")]
+        [SerializeField] private WorkFx _workFx;
         [Tooltip("SSAO feature of the renderer asset; its active state is restored on destroy.")]
         [SerializeField] private ScriptableRendererFeature _ambientOcclusion;
         [Tooltip("Seconds to ease between two day-status ticks.")]
@@ -187,6 +191,11 @@ namespace Greenkeeper.Gameplay
             if (_grass != null)
             {
                 _grass.DensityScale = options.GrassDensity;
+            }
+            Shader.SetGlobalFloat(WindId, Mathf.Clamp01(options.Wind));
+            if (_workFx != null)
+            {
+                _workFx.ApplyAmounts(options.WorkEffects, options.WorkSounds);
             }
             if (_ambientOcclusion != null)
             {

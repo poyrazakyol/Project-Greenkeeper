@@ -268,7 +268,14 @@ Shader "Greenkeeper/PitchGround"
                 lit = lerp(lit, _LineGuideColor.rgb,
                     guide * _LineGuideStrength * (1.0 - smoothstep(0.0, 0.5, paint)));
 
-                lit = lerp(lit, GkPaintLit(mainLight.color, diffuse, shadow, ambient), paint);
+                half3 paintLit = GkPaintLit(mainLight.color, diffuse, shadow, ambient);
+                if (paint > 0.02 && _GkWetPaint.z > 0.0)
+                {
+                    paintLit = GkWetPaintLook(paintLit, GkPaintWetness(pitchUv), xz,
+                        normalize(float3(detail.x * 0.4, 1.0, detail.y * 0.4)), viewDirWS, halfDir,
+                        mainLight.color * shadow, ambient);
+                }
+                lit = lerp(lit, paintLit, paint);
 
                 // Pitch view and hose ring (M.10b), same functions as the blades.
                 float viewDist = distance(_WorldSpaceCameraPos, input.positionWS);
