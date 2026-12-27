@@ -12,25 +12,17 @@ using UnityEngine.UIElements;
 namespace Greenkeeper.Tests
 {
     /// <summary>
-    /// M.8b: settings limits / persistence, the pause-menu open rule, the
+    /// M.8b: settings limits (file and presets: SettingsFileTests), the pause-menu open rule, the
     /// menu UXML contracts (element names the screens bind, the About text)
     /// and the Boot → MainMenu → Stadium build order.
     /// </summary>
     public class MenuAndSettingsTests
     {
-        private const string TestPrefix = "gk.test.settings.";
-
         private static SettingsLimits Limits()
         {
             var def = AssetDatabase.LoadAssetAtPath<SettingsDefinitionSO>(StadiumSceneBuilder.SettingsDefinitionPath);
             Assert.IsNotNull(def, "Settings_Default missing — run Greenkeeper/Build Stadium Scene.");
             return def.ToLimits();
-        }
-
-        [TearDown]
-        public void TearDown()
-        {
-            SettingsStore.Delete(TestPrefix);
         }
 
         // ---------------- settings ----------------
@@ -50,53 +42,6 @@ namespace Greenkeeper.Tests
             Assert.That(l.VolumeMin, Is.EqualTo(0f));
             Assert.That(l.VolumeMax, Is.EqualTo(100f));
             Assert.That(l.VolumeDefault, Is.EqualTo(100f));
-        }
-
-        [Test]
-        public void Clamp_KeepsValuesInRange_AndRepairsNaN()
-        {
-            SettingsLimits l = Limits();
-            GameSettings c = l.Clamp(new GameSettings { FieldOfViewDeg = 120f, MouseSensitivity = -1f, MasterVolume = 250f });
-            Assert.That(c.FieldOfViewDeg, Is.EqualTo(l.FovMax));
-            Assert.That(c.MouseSensitivity, Is.EqualTo(l.SensitivityMin));
-            Assert.That(c.MasterVolume, Is.EqualTo(l.VolumeMax));
-
-            GameSettings n = l.Clamp(new GameSettings
-            {
-                FieldOfViewDeg = float.NaN, MouseSensitivity = float.PositiveInfinity, MasterVolume = float.NaN
-            });
-            Assert.That(n.FieldOfViewDeg, Is.EqualTo(l.FovDefault));
-            Assert.That(n.MouseSensitivity, Is.EqualTo(l.SensitivityDefault));
-            Assert.That(n.MasterVolume, Is.EqualTo(l.VolumeDefault));
-
-            GameSettings ok = new GameSettings { FieldOfViewDeg = 72f, MouseSensitivity = 1.7f, MasterVolume = 35f };
-            Assert.That(l.Clamp(ok), Is.EqualTo(ok));
-        }
-
-        [Test]
-        public void Store_MissingKeys_ReadAsDefaults()
-        {
-            SettingsLimits l = Limits();
-            SettingsStore.Delete(TestPrefix);
-            Assert.That(SettingsStore.Load(l, TestPrefix), Is.EqualTo(l.Defaults));
-        }
-
-        [Test]
-        public void Store_RoundTrips_AndClampsOnSaveAndLoad()
-        {
-            SettingsLimits l = Limits();
-            var s = new GameSettings { FieldOfViewDeg = 74f, MouseSensitivity = 0.6f, MasterVolume = 40f };
-            Assert.That(SettingsStore.Save(s, l, TestPrefix), Is.EqualTo(s));
-            Assert.That(SettingsStore.Load(l, TestPrefix), Is.EqualTo(s));
-
-            GameSettings stored = SettingsStore.Save(new GameSettings { FieldOfViewDeg = 10f, MouseSensitivity = 9f, MasterVolume = -5f }, l, TestPrefix);
-            Assert.That(stored.FieldOfViewDeg, Is.EqualTo(l.FovMin));
-            Assert.That(stored.MouseSensitivity, Is.EqualTo(l.SensitivityMax));
-            Assert.That(stored.MasterVolume, Is.EqualTo(l.VolumeMin));
-
-            // A hand-edited / damaged pref is clamped on load.
-            PlayerPrefs.SetFloat(TestPrefix + "fov", 500f);
-            Assert.That(SettingsStore.Load(l, TestPrefix).FieldOfViewDeg, Is.EqualTo(l.FovMax));
         }
 
         [Test]

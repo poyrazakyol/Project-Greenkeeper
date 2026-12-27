@@ -1,15 +1,8 @@
 using System;
+using Greenkeeper.Core;
 
 namespace Greenkeeper.Gameplay
 {
-    public enum ShadowQualityLevel
-    {
-        Off,
-        Hard,
-        SoftLow,
-        SoftHigh
-    }
-
     /// <summary>
     /// Every M.10a/M.10b effect the settings menu will be able to switch (M.10c).
     /// Applied in one place: <see cref="LookController.ApplyOptions"/>.
