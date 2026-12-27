@@ -27,6 +27,8 @@ namespace Greenkeeper.UI
         [SerializeField] private DayStatusEventChannelSO _dayStatusChannel;
         [Tooltip("M.8.5a: mower cut height while the mower is selected.")]
         [SerializeField] private MowerCutEventChannelSO _mowerCutChannel;
+        [Tooltip("M.10b: aimed spot, target window and whole-pitch share of the held tool.")]
+        [SerializeField] private ToolReadoutEventChannelSO _toolReadoutChannel;
         [Tooltip("M.10b: progress of the [K] end-day hold.")]
         [SerializeField] private FloatEventChannelSO _endDayHoldChannel;
         [Tooltip("M.10b: progress of the [R] back-to-start hold.")]
@@ -43,7 +45,21 @@ namespace Greenkeeper.UI
         private Label _contract;
         private VisualElement _repairBox;
         private Label _repairProgress;
+        private Label _repairSpots;
         private Label _repairDone;
+        private VisualElement _linerBox;
+        private VisualElement _hoseBox;
+        private VisualElement _pressureSteps;
+        private Label _hoseFlow;
+        private VisualElement _aimRow;
+        private Label _aimValue;
+        private Label _aimState;
+        private Label _aimTarget;
+        private Label _areaShare;
+        private Label _areaCard;
+        private Label _toolHint;
+        private ToolReadout _readout;
+        private bool _hasReadout;
         private float _repairDoneHideTime = -1f;
         private Label _dayLine;
         private Label _matchLine;
@@ -75,7 +91,10 @@ namespace Greenkeeper.UI
         /// <summary>Text currently shown, for verification drivers.</summary>
         public string BalanceText => _balance != null ? _balance.text : "";
         public string ContractText => _contract != null ? _contract.text : "";
-        public string RepairText => _repairProgress != null ? _repairProgress.text : "";
+        public string RepairText => _repairProgress != null ? _repairProgress.text + " · " + _repairSpots.text : "";
+        public string ReadoutText => _aimValue != null
+            ? $"{_aimValue.text} | {_aimState.text} | {_aimTarget.text} | {_areaShare.text} | {_areaCard.text} | {_toolHint.text}"
+            : "";
         public bool RepairShown => _repairBox != null && _repairBox.ClassListContains("hud-repair-box--shown");
         public bool RepairDoneShown => _repairDone != null && _repairDone.ClassListContains("hud-repair-done--shown");
         public string DayText => _dayLine != null && _hasDay ? DayIndicatorText.DayLine(_day) : "";
@@ -110,6 +129,10 @@ namespace Greenkeeper.UI
             {
                 _mowerCutChannel.Subscribe(OnMowerCut);
             }
+            if (_toolReadoutChannel != null)
+            {
+                _toolReadoutChannel.Subscribe(OnToolReadout);
+            }
             if (_endDayHoldChannel != null)
             {
                 _endDayHoldChannel.Subscribe(OnEndDayHold);
@@ -142,6 +165,10 @@ namespace Greenkeeper.UI
             {
                 _mowerCutChannel.Unsubscribe(OnMowerCut);
             }
+            if (_toolReadoutChannel != null)
+            {
+                _toolReadoutChannel.Unsubscribe(OnToolReadout);
+            }
             if (_endDayHoldChannel != null)
             {
                 _endDayHoldChannel.Unsubscribe(OnEndDayHold);
@@ -158,6 +185,7 @@ namespace Greenkeeper.UI
             Bind();
             Refresh();
             RefreshCut();
+            RefreshReadout();
             if (_hasDay)
             {
                 OnDayStatus(_day);
@@ -184,7 +212,19 @@ namespace Greenkeeper.UI
             _contract = root.Q<Label>("contract");
             _repairBox = root.Q<VisualElement>("repair-box");
             _repairProgress = root.Q<Label>("repair-progress");
+            _repairSpots = root.Q<Label>("repair-spots");
             _repairDone = root.Q<Label>("repair-done");
+            _linerBox = root.Q<VisualElement>("liner-box");
+            _hoseBox = root.Q<VisualElement>("hose-box");
+            _pressureSteps = root.Q<VisualElement>("pressure-steps");
+            _hoseFlow = root.Q<Label>("hose-flow");
+            _aimRow = root.Q<VisualElement>("aim-row");
+            _aimValue = root.Q<Label>("aim-value");
+            _aimState = root.Q<Label>("aim-state");
+            _aimTarget = root.Q<Label>("aim-target");
+            _areaShare = root.Q<Label>("area-share");
+            _areaCard = root.Q<Label>("area-card");
+            _toolHint = root.Q<Label>("tool-hint");
             _dayLine = root.Q<Label>("day-line");
             _matchLine = root.Q<Label>("match-line");
             _daySep = root.Q<VisualElement>("day-sep");
@@ -230,7 +270,8 @@ namespace Greenkeeper.UI
                 return;
             }
             int percent = UnityEngine.Mathf.FloorToInt(progress.Progress01 * 100f);
-            _repairProgress.text = $"ONARIM %{percent} · KALAN KEL NOKTA {progress.BaldSpots}";
+            _repairProgress.text = $"ONARIM %{percent}";
+            _repairSpots.text = $"KEL NOKTA {progress.BaldSpots}";
             if (progress.JustCompleted)
             {
                 _repairDone.EnableInClassList("hud-repair-done--shown", true);
@@ -314,6 +355,52 @@ namespace Greenkeeper.UI
             _basketFill.style.width = Length.Percent(DayIndicatorText.BasketPercent(_cut.BasketFill01));
             _basketText.text = DayIndicatorText.BasketText(_cut.BasketFill01, _cut.BasketFull);
             _cutBox.EnableInClassList("hud-cut-box--full", _cut.BasketFull);
+            _toolHint.text = ToolReadoutText.Hint(_readout.Tool, _cut.BasketFull);
+        }
+
+        private void OnToolReadout(ToolReadout readout)
+        {
+            _readout = readout;
+            _hasReadout = true;
+            RefreshReadout();
+        }
+
+        private void RefreshReadout()
+        {
+            if (!_hasReadout || !Bind())
+            {
+                return;
+            }
+            _linerBox.EnableInClassList("hud-tool-box--shown", _readout.Tool == HeldTool.Liner);
+            _hoseBox.EnableInClassList("hud-tool-box--shown", _readout.Tool == HeldTool.Hose);
+            _aimRow.style.display = _readout.Tool == HeldTool.Liner ? DisplayStyle.None : DisplayStyle.Flex;
+            _aimValue.text = ToolReadoutText.Aim(_readout);
+            _aimValue.EnableInClassList("hud-aim--none", _readout.Aim == AimState.None);
+            string state = ToolReadoutText.State(_readout);
+            _aimState.text = state;
+            _aimState.style.display = state.Length > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+            // A bald spot is a lack too: the fork uses the "low" colour for both.
+            bool high = _readout.Aim == AimState.High && _readout.Tool != HeldTool.Fork;
+            _aimState.EnableInClassList("hud-aim-state--high", high);
+            _aimState.EnableInClassList("hud-aim-state--low", _readout.Aim != AimState.Ideal && !high);
+            _aimTarget.text = ToolReadoutText.Target(_readout);
+            _areaShare.text = ToolReadoutText.Area(_readout);
+            _areaCard.text = ToolReadoutText.Card(_readout);
+            _toolHint.text = ToolReadoutText.Hint(_readout.Tool, _cut.BasketFull);
+            if (_readout.Tool == HeldTool.Hose)
+            {
+                _hoseFlow.text = ToolReadoutText.Flow(_readout);
+                while (_pressureSteps.childCount < _readout.PressureSteps)
+                {
+                    var step = new VisualElement { pickingMode = PickingMode.Ignore };
+                    step.AddToClassList("hud-step");
+                    _pressureSteps.Add(step);
+                }
+                for (int i = 0; i < _pressureSteps.childCount; i++)
+                {
+                    _pressureSteps[i].EnableInClassList("hud-step--on", i < _readout.PressureStep);
+                }
+            }
         }
 
         private void SetDuskShown(bool shown)

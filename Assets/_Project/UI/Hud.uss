@@ -13,6 +13,21 @@
     bottom: 0;
 }
 
+/* Aim point of every tool: a small light dot with a dark rim, readable on
+   grass, paint and sky. */
+.hud-crosshair {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 10px;
+    height: 10px;
+    margin: -5px 0 0 -5px;
+    border-radius: 5px;
+    border-width: 2px;
+    border-color: rgba(8, 18, 12, 0.75);
+    background-color: var(--gk-offwhite);
+}
+
 /* ---------- top left: day ---------- */
 
 .hud-day-box {
@@ -48,6 +63,7 @@
 }
 
 .hud-day {
+    white-space: nowrap;
     -unity-font-definition: url("Fonts/FA_BarlowCondensed-Bold.asset");
     font-size: 46px;
     letter-spacing: 1px;
@@ -66,6 +82,7 @@
 }
 
 .hud-match {
+    white-space: nowrap;
     -unity-font-definition: url("Fonts/FA_BarlowCondensed-Bold.asset");
     font-size: 46px;
     letter-spacing: 1px;
@@ -94,6 +111,7 @@
 }
 
 .hud-day-phase {
+    white-space: nowrap;
     -unity-font-definition: url("Fonts/FA_BarlowCondensed-SemiBold.asset");
     margin-top: 8px;
     font-size: 21px;
@@ -161,6 +179,7 @@
 }
 
 .hud-repair-box--shown,
+.hud-tool-box--shown,
 .hud-cut-box--shown {
     display: flex;
 }
@@ -177,12 +196,14 @@
 }
 
 .hud-cut {
+    white-space: nowrap;
     -unity-font-definition: url("Fonts/FA_BarlowCondensed-ExtraBold.asset");
     font-size: 58px;
     color: var(--gk-offwhite);
 }
 
 .hud-cut-ideal {
+    white-space: nowrap;
     -unity-font-definition: url("Fonts/FA_BarlowCondensed-SemiBold.asset");
     font-size: 30px;
     color: var(--gk-good);
@@ -221,6 +242,7 @@
 }
 
 .hud-basket-text {
+    white-space: nowrap;
     -unity-font-definition: url("Fonts/FA_BarlowCondensed-Bold.asset");
     width: 84px;
     font-size: 32px;
@@ -243,10 +265,104 @@
     font-size: 34px;
     letter-spacing: 1px;
     color: var(--gk-offwhite);
-    white-space: normal;
+    white-space: nowrap;
+}
+
+.hud-repair--spots {
+    color: var(--gk-orange-soft);
+}
+
+/* Hose pressure: one bar per step, filled up to the current one. */
+.hud-steps {
+    flex-direction: row;
+    align-items: flex-end;
+    flex-grow: 1;
+    margin: 0 20px 8px 20px;
+}
+
+.hud-step {
+    width: 44px;
+    height: 14px;
+    margin-right: 8px;
+    background-color: var(--gk-green-700);
+}
+
+.hud-step--on {
+    background-color: var(--gk-offwhite);
+}
+
+/* ---------- tool readout: aimed spot, whole pitch, keys (M.10b) ---------- */
+
+.hud-readout {
+    padding-top: 10px;
+    padding-bottom: 14px;
+    margin-top: 3px;
+}
+
+.hud-aim {
+    -unity-font-definition: url("Fonts/FA_BarlowCondensed-Bold.asset");
+    font-size: 34px;
+    color: var(--gk-offwhite);
+    white-space: nowrap;
+}
+
+.hud-aim--none {
+    font-size: 24px;
+    color: var(--gk-offwhite-dim);
+}
+
+/* State chip: the word carries the meaning, the colour repeats it. */
+.hud-aim-state {
+    -unity-font-definition: url("Fonts/FA_BarlowCondensed-ExtraBold.asset");
+    margin: 0 0 6px 14px;
+    padding: 1px 10px;
+    font-size: 24px;
+    letter-spacing: 1px;
+    color: var(--gk-green-900);
+    background-color: var(--gk-good);
+    white-space: nowrap;
+}
+
+.hud-aim-state--low {
+    background-color: var(--gk-orange);
+}
+
+.hud-aim-state--high {
+    background-color: #8FC1EE;
+}
+
+.hud-readout-small {
+    -unity-font-definition: url("Fonts/FA_BarlowCondensed-SemiBold.asset");
+    font-size: 26px;
+    color: var(--gk-offwhite-dim);
+    margin-bottom: 4px;
+    white-space: nowrap;
+}
+
+.hud-readout-text {
+    -unity-font-definition: url("Fonts/FA_BarlowCondensed-Bold.asset");
+    font-size: 30px;
+    color: var(--gk-offwhite);
+    white-space: nowrap;
+}
+
+.hud-tool-hints {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top-width: 1px;
+    border-color: var(--gk-green-700);
+}
+
+.hud-tool-hint {
+    -unity-font-definition: url("Fonts/FA_BarlowCondensed-Bold.asset");
+    font-size: 19px;
+    letter-spacing: 2px;
+    color: var(--gk-orange-soft);
+    white-space: nowrap;
 }
 
 .hud-repair-done {
+    white-space: nowrap;
     -unity-font-definition: url("Fonts/FA_BarlowCondensed-ExtraBold.asset");
     margin-top: 6px;
     font-size: 40px;
@@ -275,12 +391,14 @@
 }
 
 .hud-balance {
+    white-space: nowrap;
     -unity-font-definition: url("Fonts/FA_BarlowCondensed-ExtraBold.asset");
     font-size: 82px;
     color: var(--gk-offwhite);
 }
 
 .hud-change {
+    white-space: nowrap;
     -unity-font-definition: url("Fonts/FA_BarlowCondensed-Bold.asset");
     font-size: 34px;
     color: var(--gk-good);
@@ -292,6 +410,7 @@
 }
 
 .hud-contract {
+    white-space: nowrap;
     -unity-font-definition: url("Fonts/FA_BarlowCondensed-Bold.asset");
     padding: 8px 32px;
     font-size: 24px;
@@ -301,6 +420,7 @@
 }
 
 .hud-hint {
+    white-space: nowrap;
     -unity-font-definition: url("Fonts/FA_BarlowCondensed-Bold.asset");
     margin-top: 12px;
     padding: 5px 16px;

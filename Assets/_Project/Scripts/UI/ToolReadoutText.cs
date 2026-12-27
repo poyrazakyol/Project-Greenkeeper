@@ -1,0 +1,83 @@
+using System.Globalization;
+using Greenkeeper.Core;
+
+namespace Greenkeeper.UI
+{
+    /// <summary>Pure texts of the HUD's tool readout (M.10b); EditMode tested.</summary>
+    public static class ToolReadoutText
+    {
+        /// <summary>Measured value under the crosshair: "NEM 42", "BOY 48 MM", "HASAR 80".</summary>
+        public static string Aim(in ToolReadout r)
+        {
+            if (r.Tool == HeldTool.Liner)
+            {
+                return "";
+            }
+            if (r.Aim == AimState.None)
+            {
+                return "SAHAYA YAKINDAN BAK";
+            }
+            switch (r.Tool)
+            {
+                case HeldTool.Mower: return "BOY " + Int(r.AimValue) + " MM";
+                case HeldTool.Hose: return "NEM " + Int(r.AimValue);
+                default: return "HASAR " + Int(r.AimValue);
+            }
+        }
+
+        /// <summary>State word; the colour only repeats it.</summary>
+        public static string State(in ToolReadout r)
+        {
+            if (r.Aim == AimState.None || r.Tool == HeldTool.Liner)
+            {
+                return "";
+            }
+            if (r.Tool == HeldTool.Fork)
+            {
+                return r.Aim == AimState.High ? "KEL" : r.Aim == AimState.Low ? "HASARLI" : "SAĞLAM";
+            }
+            if (r.Aim == AimState.Ideal)
+            {
+                return "İDEAL";
+            }
+            bool low = r.Aim == AimState.Low;
+            return r.Tool == HeldTool.Hose ? (low ? "KURU" : "FAZLA") : (low ? "KISA" : "UZUN");
+        }
+
+        /// <summary>"HEDEF 30–85"; empty for the liner and the fork.</summary>
+        public static string Target(in ToolReadout r) =>
+            r.TargetMax > 0 ? "HEDEF " + Int(r.TargetMin) + "–" + Int(r.TargetMax) : "";
+
+        /// <summary>Whole-pitch share, the report card's own measure.</summary>
+        public static string Area(in ToolReadout r)
+        {
+            string percent = "%" + Int(r.AreaPercent);
+            switch (r.Tool)
+            {
+                case HeldTool.Liner: return "ÇİZGİLER " + percent + " BOYALI";
+                case HeldTool.Fork: return "SAHA " + percent + " SAĞLAM";
+                default: return "SAHA " + percent + " İDEAL";
+            }
+        }
+
+        /// <summary>"KARNE 88": the points this item would get right now.</summary>
+        public static string Card(in ToolReadout r) => "KARNE " + Int(r.CardScore);
+
+        /// <summary>"5 L/SN".</summary>
+        public static string Flow(in ToolReadout r) =>
+            r.FlowLPerSec.ToString("0.#", CultureInfo.GetCultureInfo("tr-TR")) + " L/SN";
+
+        /// <summary>Tool keys; a full basket asks for the empty key first.</summary>
+        public static string Hint(HeldTool tool, bool basketFull)
+        {
+            switch (tool)
+            {
+                case HeldTool.Mower: return basketFull ? "E · SEPETİ BOŞALT (BASILI TUT)" : "TEKER · KESİM BOYU";
+                case HeldTool.Hose: return "TEKER · BASINÇ";
+                default: return "";
+            }
+        }
+
+        private static string Int(int v) => v.ToString(CultureInfo.InvariantCulture);
+    }
+}

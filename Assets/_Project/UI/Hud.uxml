@@ -1,6 +1,7 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:gk="Greenkeeper.UI" editor-extension-mode="False">
     <Style src="Hud.uss" />
     <ui:VisualElement name="hud-root" class="hud-root" picking-mode="Ignore">
+        <ui:VisualElement name="crosshair" class="hud-crosshair" picking-mode="Ignore" />
         <ui:VisualElement name="day-box" class="hud-day-box" picking-mode="Ignore">
             <ui:VisualElement class="hud-day-head" picking-mode="Ignore">
                 <ui:Label name="club-mark" text="—" class="hud-club-mark" picking-mode="Ignore" />
@@ -31,8 +32,24 @@
             <ui:VisualElement name="repair-box" class="hud-tool-box hud-repair-box" picking-mode="Ignore">
                 <ui:Label text="DİVOT ÇATALI · 4" class="hud-tab" picking-mode="Ignore" />
                 <ui:VisualElement class="hud-block hud-tool-block" picking-mode="Ignore">
-                    <ui:Label name="repair-progress" text="" class="hud-repair" picking-mode="Ignore" />
+                    <ui:VisualElement class="hud-cut-row" picking-mode="Ignore">
+                        <ui:Label name="repair-progress" text="" class="hud-repair" picking-mode="Ignore" />
+                        <ui:Label name="repair-spots" text="" class="hud-repair hud-repair--spots" picking-mode="Ignore" />
+                    </ui:VisualElement>
                     <ui:Label name="repair-done" text="SAHA ONARILDI!" class="hud-repair-done" picking-mode="Ignore" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="liner-box" class="hud-tool-box" picking-mode="Ignore">
+                <ui:Label text="ÇİZGİ ARABASI · 2" class="hud-tab" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:VisualElement name="hose-box" class="hud-tool-box" picking-mode="Ignore">
+                <ui:Label text="HORTUM · 3" class="hud-tab" picking-mode="Ignore" />
+                <ui:VisualElement class="hud-block hud-tool-block" picking-mode="Ignore">
+                    <ui:VisualElement class="hud-cut-row" picking-mode="Ignore">
+                        <ui:Label text="BASINÇ" class="hud-repair" picking-mode="Ignore" />
+                        <ui:VisualElement name="pressure-steps" class="hud-steps" picking-mode="Ignore" />
+                        <ui:Label name="hose-flow" text="5 L/SN" class="hud-repair" picking-mode="Ignore" />
+                    </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement name="cut-box" class="hud-tool-box hud-cut-box" picking-mode="Ignore">
@@ -49,6 +66,22 @@
                         </ui:VisualElement>
                         <ui:Label name="basket-text" text="%0" class="hud-basket-text" picking-mode="Ignore" />
                     </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="readout" class="hud-block hud-tool-block hud-readout" picking-mode="Ignore">
+                <ui:VisualElement name="aim-row" class="hud-cut-row" picking-mode="Ignore">
+                    <ui:Label name="aim-value" text="" class="hud-aim" picking-mode="Ignore" />
+                    <ui:Label name="aim-state" text="" class="hud-aim-state" picking-mode="Ignore" />
+                    <ui:VisualElement class="grow" picking-mode="Ignore" />
+                    <ui:Label name="aim-target" text="" class="hud-readout-small" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:VisualElement class="hud-cut-row" picking-mode="Ignore">
+                    <ui:Label name="area-share" text="" class="hud-readout-text" picking-mode="Ignore" />
+                    <ui:Label name="area-card" text="" class="hud-readout-small" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:VisualElement class="hud-cut-row hud-tool-hints" picking-mode="Ignore">
+                    <ui:Label name="tool-hint" text="" class="hud-tool-hint" picking-mode="Ignore" />
+                    <ui:Label name="view-hint" text="TAB · SAHAYI GÖSTER" class="hud-tool-hint" picking-mode="Ignore" />
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>

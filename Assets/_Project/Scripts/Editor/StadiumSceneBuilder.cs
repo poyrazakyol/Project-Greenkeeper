@@ -32,7 +32,7 @@ namespace Greenkeeper.EditorTools
         private const string GroundMaterialPath = ArtDir + "/Pitch_Ground.mat";
         private const string PlayerPrefabPath = PrefabsDir + "/Player.prefab";
         private const string InputActionsPath = "Assets/_Project/Settings/Greenkeeper.inputactions";
-        private const string StadiumDefinitionPath = "Assets/_Project/Data/Stadium_Default.asset";
+        public const string StadiumDefinitionPath = "Assets/_Project/Data/Stadium_Default.asset";
         private const string BrushShaderPath = "Assets/_Project/Shaders/PitchBrush.shader";
         private const string GrassSettingsPath = "Assets/_Project/Data/GrassRender_Default.asset";
         private const string GrassShaderPath = "Assets/_Project/Shaders/GrassBlade.shader";
@@ -40,7 +40,7 @@ namespace Greenkeeper.EditorTools
         private const string MowerDefinitionPath = "Assets/_Project/Data/Tool_PushMower.asset";
         private const string LinerDefinitionPath = "Assets/_Project/Data/Tool_PushLiner.asset";
         private const string HoseDefinitionPath = "Assets/_Project/Data/Tool_PushHose.asset";
-        private const string LineLayoutPath = "Assets/_Project/Data/LineLayout_Default.asset";
+        public const string LineLayoutPath = "Assets/_Project/Data/LineLayout_Default.asset";
         private const string ChannelsDir = "Assets/_Project/Data/Channels";
         private const string MowProgressChannelPath = ChannelsDir + "/OnMowProgress.asset";
         private const string CameraNoisePath = "Assets/_Project/Data/CameraNoise_FP.asset";
@@ -87,6 +87,7 @@ namespace Greenkeeper.EditorTools
         // Balance + day indicator (M.8.5a). Public: asset tests load the same paths.
         public const string DayStatusChannelPath = ChannelsDir + "/OnDayStatus.asset";
         public const string MowerCutChannelPath = ChannelsDir + "/OnMowerCutChanged.asset";
+        public const string ToolReadoutChannelPath = ChannelsDir + "/OnToolReadout.asset"; // M.10b
         public const string EndDayHoldChannelPath = ChannelsDir + "/OnEndDayHold.asset"; // M.10b
         public const string RespawnHoldChannelPath = ChannelsDir + "/OnRespawnHold.asset"; // M.10b
         // Season end (M.8.5b). Public: asset tests load the same paths.
@@ -181,6 +182,7 @@ namespace Greenkeeper.EditorTools
             EnsureRepairPolishAssets();
             CreateIfMissing<DayStatusEventChannelSO>(DayStatusChannelPath);
             CreateIfMissing<MowerCutEventChannelSO>(MowerCutChannelPath);
+            CreateIfMissing<ToolReadoutEventChannelSO>(ToolReadoutChannelPath);
             CreateIfMissing<FloatEventChannelSO>(EndDayHoldChannelPath);
             CreateIfMissing<FloatEventChannelSO>(RespawnHoldChannelPath);
             CreateIfMissing<SeasonCompletedEventChannelSO>(SeasonCompletedChannelPath);
@@ -1408,6 +1410,17 @@ namespace Greenkeeper.EditorTools
                 AssetDatabase.LoadAssetAtPath<FloatEventChannelSO>(EndDayHoldChannelPath));
             SetReference(hud, "_respawnHoldChannel",
                 AssetDatabase.LoadAssetAtPath<FloatEventChannelSO>(RespawnHoldChannelPath));
+            // Held-tool readout (M.10b): aimed spot + whole-pitch share.
+            var readoutChannel = AssetDatabase.LoadAssetAtPath<ToolReadoutEventChannelSO>(ToolReadoutChannelPath);
+            SetReference(hud, "_toolReadoutChannel", readoutChannel);
+            ToolReadoutPublisher readoutPublisher =
+                new GameObject("ToolReadoutPublisher").AddComponent<ToolReadoutPublisher>();
+            SetReference(readoutPublisher, "_pitch", pitchController);
+            SetReference(readoutPublisher, "_tools", toolController);
+            SetReference(readoutPublisher, "_inspection", inspection);
+            SetReference(readoutPublisher, "_timeSystem", timeSystem);
+            SetReference(readoutPublisher, "_channel", readoutChannel);
+            SetReference(inspectionHud, "_readout", readoutPublisher);
             RepairProgressTracker repairTracker =
                 new GameObject("RepairProgressTracker").AddComponent<RepairProgressTracker>();
             SetReference(repairTracker, "_pitch", pitchController);

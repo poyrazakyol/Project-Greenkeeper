@@ -179,14 +179,14 @@ namespace Greenkeeper.Pitch
             return samples.ToArray();
         }
 
-        private static long Key(int cx, int cy) => ((long)cx << 32) ^ (uint)cy;
+        internal static long Key(int cx, int cy) => ((long)cx << 32) ^ (uint)cy;
 
         /// <summary>
         /// Ideal segments bucketed into every cell their bounding box touches.
         /// With cell size = MaxAssociationM, any segment within that distance
         /// of a point lies in the point's 3×3 cell neighbourhood.
         /// </summary>
-        private sealed class SegmentHash
+        internal sealed class SegmentHash
         {
             private readonly float _cell;
             private readonly List<Vector2> _a = new List<Vector2>();

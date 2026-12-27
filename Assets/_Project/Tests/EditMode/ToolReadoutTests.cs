@@ -1,0 +1,183 @@
+using System.Collections.Generic;
+using Greenkeeper.Core;
+using Greenkeeper.Core.Events;
+using Greenkeeper.EditorTools;
+using Greenkeeper.Gameplay;
+using Greenkeeper.Pitch;
+using Greenkeeper.UI;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+
+namespace Greenkeeper.Tests
+{
+    /// <summary>
+    /// M.10b tool readout: limits come from the league, shares are the report
+    /// card's own numbers, and the running line tracker equals the scorer.
+    /// </summary>
+    public class ToolReadoutTests
+    {
+        private static LeagueStandardSO League(string path) => AssetDatabase.LoadAssetAtPath<LeagueStandardSO>(path);
+
+        [TestCase(29f, AimState.Low, 29)]
+        [TestCase(29.6f, AimState.Low, 29)]
+        [TestCase(30f, AimState.Ideal, 30)]
+        [TestCase(85f, AimState.Ideal, 85)]
+        [TestCase(85.2f, AimState.High, 86)]
+        public void State_IncludesTheLimits_AndTheNumberAgrees(float value, AimState expected, int shown)
+        {
+            AimState state = ToolReadoutRules.StateFor(value, 30f, 85f);
+            Assert.That(state, Is.EqualTo(expected));
+            Assert.That(ToolReadoutRules.ShownValue(value, state), Is.EqualTo(shown));
+        }
+
+        [TestCase(0, AimState.Ideal)]
+        [TestCase(40, AimState.Ideal)]
+        [TestCase(41, AimState.Low)]
+        [TestCase(50, AimState.Low)]
+        [TestCase(51, AimState.High)]
+        public void DamageState_SoundDamagedBald(int damage, AimState expected)
+        {
+            Assert.That(ToolReadoutRules.DamageState(damage, 50, 40), Is.EqualTo(expected));
+        }
+
+        [TestCase(StadiumSceneBuilder.LeagueTier1Path)]
+        [TestCase(StadiumSceneBuilder.LeagueTier2Path)]
+        public void HudShares_EqualTheReportCard(string leaguePath)
+        {
+            var stadium = AssetDatabase.LoadAssetAtPath<StadiumDefinitionSO>(StadiumSceneBuilder.StadiumDefinitionPath);
+            var layout = AssetDatabase.LoadAssetAtPath<LineLayoutSO>(StadiumSceneBuilder.LineLayoutPath);
+            InspectionStandard s = League(leaguePath).ToStandard();
+            using (PitchGrid grid = PitchGrid.CreateCentered(stadium))
+            {
+                var random = new System.Random(5);
+                var cells = grid.Cells;
+                for (int i = 0; i < cells.Length; i++)
+                {
+                    CellState c = cells[i];
+                    c.GrassHeightMm = (Unity.Mathematics.half)(20f + (float)random.NextDouble() * 25f);
+                    c.Moisture = (byte)random.Next(10, 100);
+                    c.Damage = (byte)(random.Next(20) == 0 ? 70 : 0);
+                    c.PaintCoverage = (byte)random.Next(0, 101);
+                    cells[i] = c;
+                }
+                bool[] mask = PitchInspection.BuildPitchMask(grid, stadium.pitchLengthM, stadium.pitchWidthM);
+                IdealLine[] ideal = layout.BuildIdeal();
+                List<LineStroke> strokes = Strokes(ideal, 3);
+                InspectionScores card = PitchInspection.Evaluate(grid, mask, strokes, ideal, layout.ToScoreParams(), s);
+
+                AreaMeasure height = ToolReadoutRules.Height(cells, mask, s);
+                Assert.That(height.Share01, Is.EqualTo(card.Height.IdealShare01));
+                Assert.That(height.CardScore, Is.EqualTo(card.GrassHeight));
+                AreaMeasure moisture = ToolReadoutRules.Moisture(cells, mask, s);
+                Assert.That(moisture.Share01, Is.EqualTo(card.MoistureInRange01), "tolerant share, like the card");
+                Assert.That(moisture.CardScore, Is.EqualTo(card.Moisture));
+                AreaMeasure damage = ToolReadoutRules.Damage(cells, mask, s);
+                Assert.That(damage.Share01, Is.EqualTo(1f - card.DamagedRatio));
+                Assert.That(damage.CardScore, Is.EqualTo(card.Damage));
+                AreaMeasure lines = ToolReadoutRules.Lines(grid, new LineCoverageTracker(ideal, layout.ToScoreParams()), strokes, s);
+                Assert.That(lines.Share01, Is.EqualTo(card.Line.Coverage));
+                Assert.That(lines.CardScore, Is.EqualTo(card.Lines));
+                foreach (AreaMeasure m in new[] { height, moisture, damage, lines })
+                {
+                    Assert.That(m.CardPoints.ToString(), Is.EqualTo($"{m.CardScore:0}"), "rounded like the card");
+                }
+            }
+        }
+
+        [Test]
+        public void LineTracker_EqualsTheScorer_WhilePainting_AndAfterAClear()
+        {
+            IdealLine[] ideal = LineGeometry.Generate(105f, 68f, 0.25f);
+            var p = new LineScoreParams { MaxAssociationM = 1f, CoverageThresholdM = 0.15f, CoverageSampleSpacingM = 0.25f };
+            var tracker = new LineCoverageTracker(ideal, p);
+            var record = new List<LineStroke>();
+            foreach (LineStroke full in Strokes(ideal, 11))
+            {
+                var growing = new LineStroke();
+                record.Add(growing);
+                for (int half = 0; half < 2; half++)
+                {
+                    int from = half * full.Points.Count / 2;
+                    int to = (half + 1) * full.Points.Count / 2;
+                    growing.Points.AddRange(full.Points.GetRange(from, to - from));
+                    tracker.Sync(record);
+                }
+            }
+            AssertSame(tracker, record, ideal, p);
+            Assert.That(tracker.Coverage, Is.InRange(0.05f, 0.95f), "precondition: partly painted");
+
+            // Loading a save swaps the whole record.
+            List<LineStroke> other = Strokes(ideal, 23);
+            tracker.Sync(other);
+            AssertSame(tracker, other, ideal, p);
+            tracker.Sync(new List<LineStroke>());
+            Assert.That(tracker.Coverage, Is.EqualTo(0f));
+        }
+
+        private static void AssertSame(LineCoverageTracker tracker, List<LineStroke> strokes, IdealLine[] ideal, in LineScoreParams p)
+        {
+            var covered = new List<Vector2>();
+            LineScoreReport scorer = LineSmoothnessScorer.Score(strokes, ideal, p, covered);
+            Assert.That(tracker.Coverage, Is.EqualTo(scorer.OverallCoverage));
+            Assert.That(tracker.AvgDeviationCm, Is.EqualTo(scorer.OverallAvgDeviationCm));
+            Assert.That(tracker.CoveredSamples, Is.EquivalentTo(covered));
+        }
+
+        private static List<LineStroke> Strokes(IdealLine[] ideal, int seed)
+        {
+            var random = new System.Random(seed);
+            var strokes = new List<LineStroke>();
+            foreach (IdealLine line in ideal)
+            {
+                if (random.NextDouble() < 0.4)
+                {
+                    continue;
+                }
+                var stroke = new LineStroke();
+                foreach (Vector2 v in line.Polyline)
+                {
+                    stroke.Points.Add(v + new Vector2((float)random.NextDouble() - 0.5f, (float)random.NextDouble() - 0.5f) * 0.4f);
+                }
+                strokes.Add(stroke);
+            }
+            return strokes;
+        }
+
+        [Test]
+        public void Texts_NameValueTargetStateAndShare()
+        {
+            var hose = new ToolReadout
+            {
+                Tool = HeldTool.Hose, Aim = AimState.Low, AimValue = 22, TargetMin = 30, TargetMax = 85,
+                AreaPercent = 71, CardScore = 80, FlowLPerSec = 5f,
+            };
+            Assert.That(ToolReadoutText.Aim(hose), Is.EqualTo("NEM 22"));
+            Assert.That(ToolReadoutText.State(hose), Is.EqualTo("KURU"));
+            Assert.That(ToolReadoutText.Target(hose), Is.EqualTo("HEDEF 30–85"));
+            Assert.That(ToolReadoutText.Area(hose), Is.EqualTo("SAHA %71 İDEAL"));
+            Assert.That(ToolReadoutText.Card(hose), Is.EqualTo("KARNE 80"));
+            Assert.That(ToolReadoutText.Flow(hose), Is.EqualTo("5 L/SN"));
+            hose.Aim = AimState.High;
+            Assert.That(ToolReadoutText.State(hose), Is.EqualTo("FAZLA"));
+
+            var mower = new ToolReadout { Tool = HeldTool.Mower, Aim = AimState.High, AimValue = 48, TargetMin = 25, TargetMax = 35 };
+            Assert.That(ToolReadoutText.Aim(mower), Is.EqualTo("BOY 48 MM"));
+            Assert.That(ToolReadoutText.State(mower), Is.EqualTo("UZUN"));
+            mower.Aim = AimState.None;
+            Assert.That(ToolReadoutText.State(mower), Is.Empty);
+            Assert.That(ToolReadoutText.Hint(HeldTool.Mower, true), Does.StartWith("E · SEPETİ BOŞALT"));
+
+            var liner = new ToolReadout { Tool = HeldTool.Liner, AreaPercent = 64 };
+            Assert.That(ToolReadoutText.Area(liner), Is.EqualTo("ÇİZGİLER %64 BOYALI"));
+            Assert.That(ToolReadoutText.Target(liner), Is.Empty);
+        }
+
+        [Test]
+        public void ReadoutChannel_Exists()
+        {
+            Assert.IsNotNull(AssetDatabase.LoadAssetAtPath<ToolReadoutEventChannelSO>(StadiumSceneBuilder.ToolReadoutChannelPath),
+                "OnToolReadout channel missing — run the scene builder.");
+        }
+    }
+}

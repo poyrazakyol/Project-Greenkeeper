@@ -8,8 +8,8 @@ namespace Greenkeeper.Debugging
     /// <summary>
     /// Divot fork debug view (M.6, HoseHud pattern): while the fork is
     /// equipped, shows the aimed cell's damage / health / height straight from
-    /// the CPU grid, the cells finished today and the visual sync cost, plus a
-    /// small crosshair. F1's damage layer shows the field spatially. A
+    /// the CPU grid, the cells finished today and the visual sync cost (the
+    /// crosshair moved to the player HUD in M.10b). F1's damage layer shows the field spatially. A
     /// player-facing tool HUD arrives at M.9 (same as mower and hose).
     /// </summary>
     public sealed class RepairHud : MonoBehaviour
@@ -29,10 +29,6 @@ namespace Greenkeeper.Debugging
                 return;
             }
             RepairTool fork = _toolController.Repair;
-
-            // Crosshair: the aim ray is the camera centre.
-            var center = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
-            GUI.Label(new Rect(center.x - 6f, center.y - 11f, 20f, 22f), "+");
 
             var box = new Rect((Screen.width - 560f) * 0.5f, Screen.height - 86f, 560f, 78f);
             GUI.Box(box, GUIContent.none);

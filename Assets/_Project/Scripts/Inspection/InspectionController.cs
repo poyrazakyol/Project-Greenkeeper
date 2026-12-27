@@ -33,6 +33,7 @@ namespace Greenkeeper.Gameplay
         private bool[] _pitchMask;
         private string _clubName = "";
         private IdealLine[] _ideal;
+        private LineCoverageTracker _lineTracker;
         private readonly List<Vector2> _coveredBuffer = new List<Vector2>(4096);
 
         public LeagueStandardSO ActiveLeague =>
@@ -124,6 +125,28 @@ namespace Greenkeeper.Gameplay
                 _reportChannel.Raise(report);
             }
             return report;
+        }
+
+        /// <summary>
+        /// One card item for the player HUD (M.10b), measured like the card
+        /// does but only for that item; publishes nothing.
+        /// </summary>
+        public AreaMeasure MeasureItem(InspectionItemKind kind, IReadOnlyList<LineStroke> strokes)
+        {
+            EnsureCaches();
+            InspectionStandard standard = ActiveLeague.ToStandard();
+            switch (kind)
+            {
+                case InspectionItemKind.GrassHeight:
+                    return ToolReadoutRules.Height(_pitch.Grid.Cells, _pitchMask, standard);
+                case InspectionItemKind.Moisture:
+                    return ToolReadoutRules.Moisture(_pitch.Grid.Cells, _pitchMask, standard);
+                case InspectionItemKind.Damage:
+                    return ToolReadoutRules.Damage(_pitch.Grid.Cells, _pitchMask, standard);
+                default:
+                    _lineTracker = _lineTracker ?? new LineCoverageTracker(_ideal, _lineLayout.ToScoreParams());
+                    return ToolReadoutRules.Lines(_pitch.Grid, _lineTracker, strokes, standard);
+            }
         }
 
         private void EnsureCaches()

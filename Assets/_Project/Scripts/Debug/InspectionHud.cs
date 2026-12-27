@@ -27,6 +27,8 @@ namespace Greenkeeper.Debugging
 
         [Header("M.5a match")]
         [SerializeField] private MatchController _match;
+        [Tooltip("M.10b: cost of the player HUD's whole-pitch scan.")]
+        [SerializeField] private ToolReadoutPublisher _readout;
         [SerializeField] private PitchRenderBridge _bridge;
         [SerializeField] private TimeSystem _timeSystem;
 
@@ -150,7 +152,8 @@ namespace Greenkeeper.Debugging
             }
             LeagueStandardSO league = _inspection.ActiveLeague;
             string header = league != null
-                ? $"Denetim: {league.leagueName} (Kademe {league.tier})   [I] önizle  [O] lig  [U] test hasarı  [M] maç"
+                ? $"Denetim: {league.leagueName} (Kademe {league.tier})   [I] önizle  [O] lig  [U] test hasarı  [M] maç" +
+                  (_readout != null ? $"   HUD taraması {_readout.LastScanMs:F2} ms" : "")
                 : "Denetim: lig standardı yok";
             if (_inspection.HasReport)
             {
