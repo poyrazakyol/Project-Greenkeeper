@@ -27,7 +27,7 @@
             </ui:Button>
             <ui:Label name="slot-message" text="" class="dark-text menu-message" />
         </ui:VisualElement>
-        <ui:Label name="menu-footer" text="Poyraz Akyol · Hacettepe Üniversitesi · Dönem Projesi 2026–2027 Güz" class="menu-footer" />
+        <ui:Label name="menu-footer" text="Poyraz Akyol" class="menu-footer" />
         <ui:VisualElement name="last-save-note" class="note menu-note" picking-mode="Ignore">
             <ui:VisualElement class="note-tape" />
             <ui:Label text="SON KAYIT" class="note-kicker" />
@@ -38,7 +38,7 @@
                 <ui:Label text="HAKKINDA" class="dark-title" />
                 <ui:Label text="Greenkeeper — Stadyum Çim Müdürlüğü Simülasyonu" class="dark-text about-subtitle" />
                 <ui:Label name="about-author" text="Poyraz Akyol" class="about-line about-line--name" />
-                <ui:Label name="about-school" text="Hacettepe Üniversitesi · Dönem Projesi · 2026" class="about-line" />
+                <ui:Label name="about-school" text="Hacettepe Üniversitesi" class="about-line" />
                 <ui:Label text="ARAÇLAR" class="dark-kicker about-caption" />
                 <ui:Label name="about-tools" text="Unity 6 · Tripo · Claude Code" class="about-line" />
                 <ui:Label text="SES KAYNAKLARI" class="dark-kicker about-caption" />

@@ -197,7 +197,7 @@ namespace Greenkeeper.Tests
 
             string about = string.Join("\n", root.Q<VisualElement>("about-root").Query<Label>().ToList().Select(l => l.text));
             StringAssert.Contains("Poyraz Akyol", about);
-            StringAssert.Contains("Hacettepe Üniversitesi · Dönem Projesi · 2026", about);
+            Assert.That(root.Q<Label>("about-school").text, Is.EqualTo("Hacettepe Üniversitesi"));
             StringAssert.Contains("Unity 6", about);
             StringAssert.Contains("Tripo", about);
             StringAssert.Contains("Claude Code", about);

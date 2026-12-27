@@ -344,7 +344,7 @@ namespace Greenkeeper.Tests
             AssertHas<VisualElement>(root, "last-save-note");
             AssertHas<Label>(root, "last-save", "menu-footer");
             Assert.That(root.Q<Label>("menu-footer").text,
-                Is.EqualTo("Poyraz Akyol · Hacettepe Üniversitesi · Dönem Projesi 2026–2027 Güz"));
+                Is.EqualTo("Poyraz Akyol"));
             Assert.That(root.Q<Button>("continue").Contains(root.Q<Label>("continue-detail")), Is.True,
                 "save summary sits inside the DEVAM ET bar");
         }
@@ -375,6 +375,15 @@ namespace Greenkeeper.Tests
             VisualElement box = InkCircle.Around(f);
             Assert.That(f.hierarchy.childCount, Is.EqualTo(0), "F loop is the label's sibling");
             Assert.That(box.Q<InkCircle>(), Is.Not.Null);
+        }
+
+        [Test]
+        public void Uxml_NoTermProjectText()
+        {
+            foreach (string path in Directory.GetFiles("Assets/_Project/UI", "*.uxml"))
+            {
+                StringAssert.DoesNotContain("Dönem Projesi", File.ReadAllText(path), path);
+            }
         }
 
         [Test]
