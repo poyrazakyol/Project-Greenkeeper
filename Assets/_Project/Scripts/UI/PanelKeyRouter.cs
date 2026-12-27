@@ -8,7 +8,8 @@ namespace Greenkeeper.UI
     /// <summary>
     /// The only reader of the menu keys (M.10b): Esc closes the top panel or
     /// opens the pause menu, B opens and closes the shop, Enter presses the
-    /// main button, E dismisses the morning note. At most one key acts per
+    /// main button, E dismisses the morning note, PgUp / PgDn change the
+    /// settings tab. At most one key acts per
     /// frame. Arrows and Tab move the focus inside the top panel; the focus
     /// never reaches a panel underneath. Enter on a focused button is left to
     /// UI Toolkit (Submit), so a button is never pressed twice.
@@ -63,7 +64,7 @@ namespace Greenkeeper.UI
             }
             evt.StopImmediatePropagation();
             _stack.Top.Root.panel.focusController.IgnoreEvent(evt);
-            List<VisualElement> stops = FocusStops(_stack.Top.Root);
+            List<VisualElement> stops = _stack.Top.TabStops?.Invoke() ?? FocusStops(_stack.Top.Root);
             // A slider hands the focus to its inner part: look for the stop around it.
             int index = stops.FindIndex(stop => stop == focused || stop.Contains(focused));
             if (stops.Count > 0)
@@ -125,6 +126,14 @@ namespace Greenkeeper.UI
             {
                 _stack.Handle(PanelKey.Interact, Time.frameCount);
             }
+            else if (keyboard.pageUpKey.wasPressedThisFrame)
+            {
+                _stack.Handle(PanelKey.PageUp, Time.frameCount);
+            }
+            else if (keyboard.pageDownKey.wasPressedThisFrame)
+            {
+                _stack.Handle(PanelKey.PageDown, Time.frameCount);
+            }
         }
 
         private void LateUpdate()
@@ -175,8 +184,22 @@ namespace Greenkeeper.UI
             }
         }
 
-        private static bool CanFocus(VisualElement element) =>
-            element != null && element.panel != null && element.canGrabFocus;
+        /// <summary>canGrabFocus does not notice a hidden parent (the closed dialog inside the settings).</summary>
+        private static bool CanFocus(VisualElement element)
+        {
+            if (element == null || element.panel == null || !element.canGrabFocus)
+            {
+                return false;
+            }
+            for (VisualElement e = element; e != null; e = e.hierarchy.parent)
+            {
+                if (e.resolvedStyle.display == DisplayStyle.None)
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
 
         /// <summary>The focused element if it lies inside the entry's panel, else null.</summary>
         private static VisualElement Focused(PanelEntry entry)

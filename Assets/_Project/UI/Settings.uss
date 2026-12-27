@@ -1,0 +1,361 @@
+/* Settings screen (M.10c), world layer (ART_DIRECTION §7.1): flat dark-green
+   blocks like the pause menu; each line is a scoreboard strip. Colours come
+   from GreenkeeperTheme.uss; custom properties take the literal palette
+   values where a variable cannot be read by Painter2D elements. */
+
+.settings-screen {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: var(--gk-dim);
+}
+
+/* ---------- left: heading and tabs ---------- */
+
+.settings-side {
+    width: 480px;
+    --slant-px: 70;
+}
+
+.settings-nav {
+    position: absolute;
+    left: 60px;
+    top: 56px;
+    width: 340px;
+}
+
+.settings-kicker {
+    font-size: 20px;
+}
+
+.settings-heading {
+    -unity-font-definition: url("Fonts/FA_BarlowCondensed-ExtraBold.asset");
+    font-size: 84px;
+    color: var(--gk-offwhite);
+    margin: -6px 0 18px -3px;
+}
+
+.settings-tabs > .settings-tab {
+    height: 58px;
+    margin-bottom: 8px;
+    font-size: 34px;
+}
+
+/* The open tab keeps an orange mark while the selection is on a line. */
+.settings-tab--open {
+    color: var(--gk-orange);
+}
+
+.settings-tab--open > .menu-bar__mark {
+    --slant-fill: var(--gk-orange);
+}
+
+.settings-tab--open:hover:enabled,
+.settings-tab--open:focus:enabled,
+.settings-tab--open:active:enabled {
+    color: var(--gk-green-900);
+}
+
+.settings-tab--open:hover > .menu-bar__mark,
+.settings-tab--open:focus > .menu-bar__mark {
+    --slant-fill: var(--gk-green-900);
+}
+
+.settings-note {
+    margin-top: 18px;
+    width: 290px;
+    font-size: 17px;
+}
+
+/* ---------- right: lines, explanation, buttons ---------- */
+
+.settings-main {
+    position: absolute;
+    left: 510px;
+    top: 56px;
+    right: 60px;
+    bottom: 48px;
+}
+
+.settings-tab-title {
+    font-size: 24px;
+    flex-shrink: 0;
+}
+
+.settings-body {
+    flex-direction: row;
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-height: 0;
+}
+
+.settings-list {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+}
+
+.setting {
+    flex-direction: row;
+    align-items: center;
+    height: 62px;
+    margin-bottom: 5px;
+    padding: 0 10px 0 30px;
+    background-color: var(--gk-green-800);
+    transition-property: background-color;
+    transition-duration: 0.1s;
+}
+
+.setting__mark {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 12px;
+    --slant-fill: var(--gk-green-700);
+    --slant-px: 5;
+}
+
+.setting:focus {
+    background-color: var(--gk-green-700);
+}
+
+.setting:focus > .setting__mark {
+    --slant-fill: var(--gk-orange);
+}
+
+.setting__label {
+    -unity-font-definition: url("Fonts/FA_BarlowCondensed-Bold.asset");
+    flex-grow: 1;
+    flex-shrink: 1;
+    font-size: 26px;
+    letter-spacing: 2px;
+    color: var(--gk-offwhite);
+}
+
+/* The dark window with the figures, like a scoreboard. */
+.setting__control {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    width: 340px;
+    height: 44px;
+    padding: 0 12px;
+    background-color: var(--gk-green-900);
+}
+
+.setting__choice,
+.setting__number,
+.setting__key {
+    -unity-font-definition: url("Fonts/FA_BarlowCondensed-Bold.asset");
+    font-size: 28px;
+    letter-spacing: 1px;
+    color: var(--gk-offwhite);
+    white-space: nowrap;
+    padding-bottom: 4px; /* the font sits low in its line */
+}
+
+.setting__choice {
+    flex-grow: 1;
+    -unity-text-align: middle-center;
+}
+
+.setting__number {
+    width: 74px;
+    -unity-text-align: middle-right;
+}
+
+.setting:focus .setting__choice,
+.setting:focus .setting__number,
+.setting:focus .setting__key {
+    color: var(--gk-orange);
+}
+
+/* 18 px glyph, 44 px target. */
+.setting__arrow {
+    width: 40px;
+    height: 44px;
+    padding: 12px 12px;
+    color: var(--gk-offwhite);
+}
+
+.setting__arrow:hover {
+    color: var(--gk-orange-hover);
+}
+
+.setting:focus .setting__arrow {
+    color: var(--gk-orange);
+}
+
+.setting__arrow--end,
+.setting:focus .setting__arrow--end {
+    color: var(--gk-green-700);
+}
+
+.setting__bar {
+    flex-grow: 1;
+    height: 22px;
+    --bar-on: var(--gk-offwhite);
+    --bar-off: var(--gk-green-700);
+    --bar-slant: 6;
+}
+
+.setting:focus .setting__bar {
+    --bar-on: var(--gk-orange);
+}
+
+.setting__state {
+    -unity-font-definition: url("Fonts/FA_BarlowCondensed-Bold.asset");
+    flex-grow: 1;
+    flex-basis: 0;
+    height: 32px;
+    font-size: 24px;
+    letter-spacing: 2px;
+    -unity-text-align: middle-center;
+    color: var(--gk-offwhite-dim);
+}
+
+.setting__state--on {
+    color: var(--gk-green-900);
+    background-color: var(--gk-offwhite);
+}
+
+.setting:focus .setting__state--on {
+    background-color: var(--gk-orange);
+}
+
+.setting--off .setting__label,
+.setting--off .setting__control {
+    opacity: 0.45;
+}
+
+/* Controls list: more lines, lower strips. */
+.setting--key {
+    height: 48px;
+    margin-bottom: 4px;
+}
+
+.setting--key > .setting__control {
+    width: 220px;
+    height: 34px;
+    justify-content: center;
+}
+
+
+.setting--key .setting__key {
+    height: 34px;
+    padding-bottom: 6px;
+    -unity-text-align: middle-center;
+    font-size: 24px;
+    letter-spacing: 2px;
+}
+
+.settings-list .unity-scroller--vertical {
+    width: 12px;
+    margin-left: 8px;
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.settings-list .unity-scroller--vertical > .unity-repeat-button {
+    display: none;
+}
+
+.settings-list .unity-scroller--vertical > .unity-slider {
+    margin: 0;
+}
+
+.settings-list .unity-scroller--vertical .unity-base-slider__tracker {
+    width: 4px;
+    height: auto;
+    left: 4px;
+    margin: 0;
+    background-color: var(--gk-track);
+}
+
+.settings-list .unity-scroller--vertical .unity-base-slider__dragger {
+    width: 8px;
+    left: 2px;
+    margin: 0;
+    background-color: var(--gk-orange);
+}
+
+/* ---------- explanation ---------- */
+
+.settings-info {
+    flex-shrink: 0;
+    width: 360px;
+    margin: 0 0 5px 24px;
+    padding: 24px 26px;
+    background-color: var(--gk-green-900);
+}
+
+.settings-info-title {
+    -unity-font-definition: url("Fonts/FA_BarlowCondensed-Bold.asset");
+    font-size: 30px;
+    letter-spacing: 1px;
+    color: var(--gk-offwhite);
+    white-space: normal;
+}
+
+.settings-info-text {
+    margin-top: 12px;
+    font-size: 21px;
+    color: var(--gk-offwhite);
+    white-space: normal;
+}
+
+.settings-cost-caption {
+    -unity-font-definition: url("Fonts/FA_BarlowCondensed-SemiBold.asset");
+    font-size: 18px;
+    letter-spacing: 3px;
+    color: var(--gk-orange-soft);
+    margin-bottom: 8px;
+}
+
+.settings-pip {
+    width: 40px;
+    height: 16px;
+    margin-right: 4px;
+    --slant-fill: var(--gk-green-700);
+    --slant-px: 6;
+}
+
+.settings-pip--on {
+    --slant-fill: var(--gk-orange);
+}
+
+.settings-cost-word {
+    -unity-font-definition: url("Fonts/FA_BarlowCondensed-Bold.asset");
+    margin-left: 12px;
+    font-size: 26px;
+    letter-spacing: 1px;
+    color: var(--gk-offwhite);
+}
+
+.settings-footer {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+    margin-top: 18px;
+}
+
+.settings-footer > Button {
+    margin-left: 16px;
+    height: 58px;
+    justify-content: center;
+    -unity-text-align: middle-center;
+}
+
+.settings-keys {
+    -unity-font-definition: url("Fonts/FA_BarlowCondensed-SemiBold.asset");
+    flex-grow: 1;
+    flex-shrink: 1;
+    font-size: 18px;
+    letter-spacing: 1px;
+    color: var(--gk-offwhite-dim);
+    white-space: normal;
+}

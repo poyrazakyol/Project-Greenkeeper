@@ -208,6 +208,19 @@ namespace Greenkeeper.Core
 
         // -------------------------------------------------------------- monitor
 
+        /// <summary>Changes when the window moves to another monitor; cheap enough to ask often.</summary>
+        public static long CurrentMonitorId
+        {
+            get
+            {
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+                return Win.WindowMonitor().ToInt64();
+#else
+                return Screen.mainWindowDisplayInfo.name.GetHashCode();
+#endif
+            }
+        }
+
         public static MonitorModes CurrentMonitor()
         {
 #if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN

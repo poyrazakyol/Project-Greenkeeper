@@ -2,6 +2,7 @@ using Greenkeeper.Core;
 using Greenkeeper.Core.Events;
 using Greenkeeper.Gameplay;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
 
@@ -26,6 +27,8 @@ namespace Greenkeeper.UI
         [SerializeField] private SaveCompletedEventChannelSO _saveCompletedChannel;
         [SerializeField] private SettingsDefinitionSO _settingsDefinition;
         [SerializeField] private SettingsEventChannelSO _settingsChannel;
+        [Tooltip("M.10c: key names of the controls list.")]
+        [SerializeField] private InputActionAsset _actions;
         [SerializeField] private PanelKeyRouter _keys;
 
         private PanelEntry _panel;
@@ -96,12 +99,13 @@ namespace Greenkeeper.UI
             _root = root;
             _main = root.Q<VisualElement>("pause-main");
             _message = root.Q<Label>("pause-message");
+            root.Q<Label>("respawn-hint").text = KeyNames.Of(_actions, "Respawn") + " · BAŞA DÖN (OYUNDA 1 SN BASILI TUT)";
             Button resume = root.Q<Button>("resume");
             Button settings = root.Q<Button>("settings");
             Button saveMenu = root.Q<Button>("save-menu");
             Button quit = root.Q<Button>("quit");
             _buttons = new[] { resume, settings, saveMenu, quit };
-            _settings = new SettingsPanelController(root.Q<VisualElement>("settings-panel"), _settingsDefinition, _settingsChannel, _keys);
+            _settings = new SettingsPanelController(root.Q<VisualElement>("settings-panel"), _settingsDefinition, _settingsChannel, _actions, _keys);
             _settings.Closed += () => _main.style.display = DisplayStyle.Flex;
             _confirm = new ConfirmDialogController(root.Q<VisualElement>("confirm-dialog"), _keys);
             _confirm.Hidden += () => _main.style.display = DisplayStyle.Flex;

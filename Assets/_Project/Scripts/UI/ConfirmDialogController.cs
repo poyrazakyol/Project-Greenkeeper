@@ -1,11 +1,13 @@
 using System;
+using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace Greenkeeper.UI
 {
     /// <summary>
     /// Binds the shared ConfirmDialog.uxml subtree (M.8b): title, message,
-    /// a primary action, an optional second action and "Vazgeç".
+    /// a primary action, an optional second action and "Vazgeç". M.10c: a
+    /// countdown that cancels by itself ("Bu ayarı koru?").
     /// </summary>
     public sealed class ConfirmDialogController
     {
@@ -18,6 +20,11 @@ namespace Greenkeeper.UI
         private readonly PanelEntry _panel;
         private Action _onPrimary;
         private Action _onSecondary;
+        private Action _onCancel;
+        private readonly Button _cancel;
+        private readonly IVisualElementScheduledItem _tick;
+        private Func<int, string> _countdownText;
+        private float _deadline;
 
         public bool IsOpen { get; private set; }
 
@@ -34,25 +41,30 @@ namespace Greenkeeper.UI
             _secondary = root.Q<Button>("confirm-secondary");
             _primary.clicked += () => Run(_onPrimary);
             _secondary.clicked += () => Run(_onSecondary);
-            root.Q<Button>("confirm-cancel").clicked += Hide;
+            _cancel = root.Q<Button>("confirm-cancel");
+            _cancel.clicked += Cancel;
+            _tick = root.schedule.Execute(Tick).Every(100);
+            _tick.Pause();
             _panel = new PanelEntry("confirm")
             {
                 Root = root,
                 DefaultFocus = () => _primary,
                 Primary = () => Run(_onPrimary),
-                Cancel = Hide,
+                Cancel = Cancel,
             };
             Hide();
         }
 
         public void Show(string title, string message, string primaryText, Action onPrimary,
-            string secondaryText = null, Action onSecondary = null)
+            string secondaryText = null, Action onSecondary = null, string cancelText = "Vazgeç · ESC", Action onCancel = null)
         {
             _title.text = TrText.Upper(title);
             _message.text = message;
             _primary.text = TrText.Upper(primaryText);
             _onPrimary = onPrimary;
             _onSecondary = onSecondary;
+            _onCancel = onCancel;
+            _cancel.text = TrText.Upper(cancelText);
             bool hasSecondary = !string.IsNullOrEmpty(secondaryText) && onSecondary != null;
             _secondary.text = TrText.Upper(secondaryText ?? "");
             _secondary.style.display = hasSecondary ? DisplayStyle.Flex : DisplayStyle.None;
@@ -64,8 +76,32 @@ namespace Greenkeeper.UI
             }
         }
 
+        /// <summary>Cancels after this many seconds of real time; the text is written once per second.</summary>
+        public void CountDown(int seconds, Func<int, string> text)
+        {
+            _deadline = Time.realtimeSinceStartup + seconds;
+            _countdownText = text;
+            _tick.Resume();
+            Tick();
+        }
+
+        private void Tick()
+        {
+            float left = _deadline - Time.realtimeSinceStartup;
+            if (left <= 0f)
+            {
+                Cancel();
+                return;
+            }
+            _message.text = _countdownText(Mathf.CeilToInt(left));
+        }
+
+        /// <summary>The cancel button, Esc or the end of the countdown.</summary>
+        public void Cancel() => Run(_onCancel);
+
         public void Hide()
         {
+            _tick.Pause();
             bool wasOpen = IsOpen;
             IsOpen = false;
             _root.style.display = DisplayStyle.None;

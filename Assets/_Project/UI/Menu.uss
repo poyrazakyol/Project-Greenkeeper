@@ -156,7 +156,7 @@
     height: 84px;
 }
 
-/* ---------- dialogs: settings, confirm, about ---------- */
+/* ---------- dialogs: confirm, about (settings: Settings.uss) ---------- */
 
 .dialog-buttons {
     flex-direction: row;
@@ -168,43 +168,6 @@
     margin-left: 16px;
     -unity-text-align: middle-center;
     justify-content: center;
-}
-
-.settings-panel {
-    width: 900px;
-}
-
-.settings-subtitle {
-    margin: 4px 0 26px 0;
-}
-
-.settings-row {
-    flex-direction: row;
-    align-items: center;
-    height: 70px;
-    border-bottom-width: 1px;
-    border-color: var(--gk-track);
-}
-
-.settings-label {
-    -unity-font-definition: url("Fonts/FA_BarlowCondensed-Bold.asset");
-    width: 300px;
-    font-size: 26px;
-    letter-spacing: 3px;
-    color: var(--gk-offwhite);
-}
-
-.settings-slider {
-    flex-grow: 1;
-    margin: 0 24px;
-}
-
-.settings-value {
-    -unity-font-definition: url("Fonts/FA_BarlowCondensed-Bold.asset");
-    width: 90px;
-    font-size: 30px;
-    color: var(--gk-orange);
-    -unity-text-align: middle-right;
 }
 
 .confirm-panel {
@@ -242,30 +205,3 @@
     margin: 22px 0 6px 0;
 }
 
-/* Slider parts: more specific than the default runtime theme. */
-.settings-slider .unity-base-slider__tracker {
-    background-color: var(--gk-track);
-    border-width: 0;
-    border-radius: 0;
-}
-
-.settings-slider .unity-base-slider__dragger {
-    background-color: var(--gk-orange);
-    border-width: 0;
-    border-radius: 0;
-    width: 14px;
-    height: 24px;
-    margin-top: -12px;
-}
-
-.settings-slider:focus .unity-base-slider__dragger {
-    background-color: var(--gk-offwhite);
-}
-
-.settings-slider:focus .unity-base-slider__tracker {
-    background-color: var(--gk-orange);
-}
-
-.settings-slider .unity-base-slider__dragger-border {
-    border-width: 0;
-}

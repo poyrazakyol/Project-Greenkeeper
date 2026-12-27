@@ -47,9 +47,9 @@ namespace Greenkeeper.Tests
         [Test]
         public void SettingsLabels_UseTurkishFormatting()
         {
-            Assert.That(SettingsPanelController.FormatFov(60f), Is.EqualTo("60°"));
-            Assert.That(SettingsPanelController.FormatSensitivity(1.5f), Is.EqualTo("1,5×"));
-            Assert.That(SettingsPanelController.FormatVolume(80f), Is.EqualTo("80"));
+            Assert.That(SettingsCatalog.FormatFov(60f), Is.EqualTo("60°"));
+            Assert.That(SettingsCatalog.FormatSensitivity(1.5f), Is.EqualTo("1,5×"));
+            Assert.That(SettingsCatalog.FormatVolume(80f), Is.EqualTo("80"));
         }
 
         // ---------------- pause rule ----------------
@@ -140,7 +140,6 @@ namespace Greenkeeper.Tests
             AssertHas<Button>(root, "continue", "new-game", "settings", "about", "quit", "about-back");
             AssertHas<Label>(root, "game-title", "continue-detail", "slot-message");
             AssertHas<VisualElement>(root, "about-root", "settings-panel", "confirm-dialog");
-            AssertHas<Slider>(root, "fov", "sensitivity", "volume");
             AssertHas<Button>(root, "confirm-primary", "confirm-secondary", "confirm-cancel");
 
             string about = string.Join("\n", root.Q<VisualElement>("about-root").Query<Label>().ToList().Select(l => l.text));
@@ -166,12 +165,13 @@ namespace Greenkeeper.Tests
         }
 
         [Test]
-        public void SettingsPanel_HasSlidersAndValueLabels()
+        public void SettingsPanel_HasListExplanationAndConfirmation()
         {
             VisualElement root = Clone(StadiumSceneBuilder.SettingsPanelUxmlPath);
-            AssertHas<Slider>(root, "fov", "sensitivity", "volume");
-            AssertHas<Label>(root, "fov-value", "sensitivity-value", "volume-value");
-            AssertHas<Button>(root, "settings-defaults", "settings-back");
+            AssertHas<ScrollView>(root, "settings-list");
+            AssertHas<Label>(root, "settings-tab-title", "settings-info-title", "settings-info-text", "settings-cost-word");
+            AssertHas<VisualElement>(root, "settings-tabs", "settings-cost", "settings-confirm");
+            AssertHas<Button>(root, "settings-defaults", "settings-back", "confirm-primary", "confirm-cancel");
         }
 
         // ---------------- scenes ----------------

@@ -9,7 +9,9 @@ namespace Greenkeeper.UI
         Escape,
         Enter,
         Shop,
-        Interact
+        Interact,
+        PageUp,
+        PageDown
     }
 
     /// <summary>What one open panel does with the menu keys (M.10b).</summary>
@@ -28,6 +30,10 @@ namespace Greenkeeper.UI
         public Action Shop;
         /// <summary>E. Null: ignored.</summary>
         public Action Interact;
+        /// <summary>PgUp (-1) / PgDn (+1). Null: ignored.</summary>
+        public Action<int> Page;
+        /// <summary>Stops of the Tab ring. Null: every button and field of the panel.</summary>
+        public Func<List<VisualElement>> TabStops;
         /// <summary>Entrance still running; the focus waits for its end.</summary>
         public Func<bool> IsAnimating;
         /// <summary>Jumps to the end of the entrance (first Enter).</summary>
@@ -101,6 +107,8 @@ namespace Greenkeeper.UI
                 case PanelKey.Escape: top.Cancel?.Invoke(); break;
                 case PanelKey.Enter: top.Primary?.Invoke(); break;
                 case PanelKey.Shop: top.Shop?.Invoke(); break;
+                case PanelKey.PageUp: top.Page?.Invoke(-1); break;
+                case PanelKey.PageDown: top.Page?.Invoke(1); break;
                 default: top.Interact?.Invoke(); break;
             }
             return true;

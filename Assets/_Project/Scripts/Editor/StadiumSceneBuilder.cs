@@ -572,6 +572,7 @@ namespace Greenkeeper.EditorTools
             SetReference(menu, "_slot", slot);
             SetReference(menu, "_settingsDefinition", settingsDefinition);
             SetReference(menu, "_settingsChannel", settingsChannel);
+            SetReference(menu, "_actions", LoadRequired<InputActionAsset>(InputActionsPath));
             SetReference(menu, "_keys", menuGo.AddComponent<PanelKeyRouter>());
 
             EditorSceneManager.SaveScene(scene, MainMenuScenePath);
@@ -1547,6 +1548,7 @@ namespace Greenkeeper.EditorTools
                 AssetDatabase.LoadAssetAtPath<SaveCompletedEventChannelSO>(SaveCompletedChannelPath));
             SetReference(pauseMenu, "_settingsDefinition", settingsDefinition);
             SetReference(pauseMenu, "_settingsChannel", settingsChannel);
+            SetReference(pauseMenu, "_actions", LoadRequired<InputActionAsset>(InputActionsPath));
 
             // Season report card (M.8.5b): above the shop, under the pause menu.
             var seasonGo = new GameObject("UI_SeasonComplete");

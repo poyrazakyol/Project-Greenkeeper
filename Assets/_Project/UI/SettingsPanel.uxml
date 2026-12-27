@@ -1,28 +1,40 @@
-<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:gk="Greenkeeper.UI" editor-extension-mode="False">
     <Style src="Menu.uss" />
-    <ui:VisualElement name="settings-root" class="screen-dim" picking-mode="Position">
-        <ui:VisualElement class="dark-panel settings-panel">
-            <ui:Label text="AYARLAR" class="dark-title" />
-            <ui:Label text="Bu bilgisayara kaydedilir; kariyer kaydından ayrıdır." class="dark-text settings-subtitle" />
-            <ui:VisualElement class="settings-row">
-                <ui:Label text="GÖRÜŞ AÇISI (FOV)" class="settings-label" />
-                <ui:Slider name="fov" low-value="50" high-value="80" value="60" class="settings-slider" />
-                <ui:Label name="fov-value" text="60°" class="settings-value" />
+    <Style src="Settings.uss" />
+    <ui:Template name="ConfirmDialog" src="ConfirmDialog.uxml" />
+    <ui:VisualElement name="settings-root" class="settings-screen" picking-mode="Position">
+        <gk:SlantBlock name="settings-side" side="Right" class="menu-side settings-side" picking-mode="Ignore" />
+        <ui:VisualElement name="settings-nav" class="settings-nav">
+            <ui:Label text="GREENKEEPER" class="dark-kicker settings-kicker" />
+            <ui:Label text="AYARLAR" class="settings-heading" />
+            <ui:VisualElement name="settings-tabs" class="settings-tabs" />
+            <ui:Label text="Bu bilgisayara kaydedilir; kariyer kaydından ayrıdır." class="dark-text settings-note" />
+        </ui:VisualElement>
+        <ui:VisualElement name="settings-main" class="settings-main">
+            <ui:Label name="settings-tab-title" text="GÖRÜNTÜ" class="hud-tab settings-tab-title" />
+            <ui:VisualElement class="settings-body">
+                <ui:ScrollView name="settings-list" class="settings-list" horizontal-scroller-visibility="Hidden" />
+                <ui:VisualElement name="settings-info" class="settings-info">
+                    <ui:Label name="settings-info-title" text="" class="settings-info-title" />
+                    <ui:Label name="settings-info-text" text="" class="settings-info-text" />
+                    <ui:VisualElement class="grow" />
+                    <ui:VisualElement name="settings-cost">
+                        <ui:Label text="PERFORMANSA ETKİSİ" class="settings-cost-caption" />
+                        <ui:VisualElement class="row">
+                            <gk:SlantBlock side="Both" class="settings-pip" />
+                            <gk:SlantBlock side="Both" class="settings-pip" />
+                            <gk:SlantBlock side="Both" class="settings-pip" />
+                            <ui:Label name="settings-cost-word" text="YOK" class="settings-cost-word" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:VisualElement>
             </ui:VisualElement>
-            <ui:VisualElement class="settings-row">
-                <ui:Label text="FARE HASSASİYETİ" class="settings-label" />
-                <ui:Slider name="sensitivity" low-value="0.2" high-value="3" value="1" class="settings-slider" />
-                <ui:Label name="sensitivity-value" text="1,0×" class="settings-value" />
-            </ui:VisualElement>
-            <ui:VisualElement class="settings-row">
-                <ui:Label text="ANA SES" class="settings-label" />
-                <ui:Slider name="volume" low-value="0" high-value="100" value="100" class="settings-slider" />
-                <ui:Label name="volume-value" text="100" class="settings-value" />
-            </ui:VisualElement>
-            <ui:VisualElement class="dialog-buttons">
-                <ui:Button name="settings-defaults" text="VARSAYILANLAR" class="btn-ghost" />
+            <ui:VisualElement class="settings-footer">
+                <ui:Label text="OKLAR · SEÇ VE DEĞİŞTİR     TAB · BÖLÜM     PGUP / PGDN · SEKME" class="settings-keys" />
+                <ui:Button name="settings-defaults" text="VARSAYILANA DÖN" class="btn-ghost" />
                 <ui:Button name="settings-back" text="GERİ · ESC" class="btn-primary" />
             </ui:VisualElement>
         </ui:VisualElement>
+        <ui:Instance template="ConfirmDialog" name="settings-confirm" class="overlay" />
     </ui:VisualElement>
 </ui:UXML>

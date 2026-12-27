@@ -2,6 +2,7 @@ using Greenkeeper.Core;
 using Greenkeeper.Core.Events;
 using Greenkeeper.Gameplay;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 
 namespace Greenkeeper.UI
@@ -20,6 +21,8 @@ namespace Greenkeeper.UI
         [SerializeField] private SaveSlotService _slot;
         [SerializeField] private SettingsDefinitionSO _settingsDefinition;
         [SerializeField] private SettingsEventChannelSO _settingsChannel;
+        [Tooltip("M.10c: key names of the controls list.")]
+        [SerializeField] private InputActionAsset _actions;
         [SerializeField] private PanelKeyRouter _keys;
 
         private PanelEntry _aboutPanel;
@@ -32,6 +35,7 @@ namespace Greenkeeper.UI
         private VisualElement _about;
         private SettingsPanelController _settings;
         private ConfirmDialogController _confirm;
+        private VisualElement[] _menuParts;
         private bool _bound;
 
         public bool AboutOpen => _about != null && _about.style.display == DisplayStyle.Flex;
@@ -76,12 +80,15 @@ namespace Greenkeeper.UI
             _lastSaveNote = root.Q<VisualElement>("last-save-note");
             _lastSave = root.Q<Label>("last-save");
             _about = root.Q<VisualElement>("about-root");
-            _settings = new SettingsPanelController(root.Q<VisualElement>("settings-panel"), _settingsDefinition, _settingsChannel, _keys);
+            _settings = new SettingsPanelController(root.Q<VisualElement>("settings-panel"), _settingsDefinition, _settingsChannel, _actions, _keys);
             _confirm = new ConfirmDialogController(root.Q<VisualElement>("confirm-dialog"), _keys);
 
             _continue.clicked += Continue;
             _newGame.clicked += NewGame;
-            root.Q<Button>("settings").clicked += _settings.Open;
+            root.Q<Button>("settings").clicked += OpenSettings;
+            _settings.Closed += () => ShowMenu(true);
+            _menuParts = new[] { root.Q<VisualElement>("menu-side"), root.Q<VisualElement>("menu-panel"),
+                root.Q<VisualElement>("menu-footer"), _lastSaveNote };
             root.Q<Button>("about").clicked += OpenAbout;
             Button aboutBack = root.Q<Button>("about-back");
             aboutBack.clicked += CloseAbout;
@@ -115,6 +122,21 @@ namespace Greenkeeper.UI
                 return null;
             }
             return _continue.enabledSelf ? _continue : _newGame;
+        }
+
+        /// <summary>The settings have their own heading; only the pitch stays behind them.</summary>
+        private void OpenSettings()
+        {
+            ShowMenu(false);
+            _settings.Open();
+        }
+
+        private void ShowMenu(bool shown)
+        {
+            foreach (VisualElement part in _menuParts)
+            {
+                part.style.visibility = shown ? StyleKeyword.Null : new StyleEnum<Visibility>(Visibility.Hidden);
+            }
         }
 
         private void OpenAbout()
