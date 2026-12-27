@@ -5,7 +5,7 @@
 
 ## Aktif
 
-- **MVP** — **M.10 cila** (dal `feature/m10-polish`), beş alt blok: **M.10a görünüm** ✅ 2026-12-24 · M.10b kontroller, geri bildirim ve iş efektleri 27–28 Aralık (sıradaki, Poyraz onayıyla başlar) · M.10c ayarlar 29 Aralık · M.10d ilerleme 30 Aralık – 1 Ocak · M.10e model/ses/müzik 2–4 Ocak. Özellik dondurma **4 Ocak 2027**, teslim **11 Ocak 2027** (resmi son gün 20 Ocak). TDD §12 M.9 cilasının yerine; TDD metni değişmedi. Son kapanan: **M.10a** ✅ 2026-12-24 (Poyraz editör turu geçti). M.7 M.5b'ye birleştirildi.
+- **MVP** — **M.10 cila** (dal `feature/m10-polish`), beş alt blok: **M.10a görünüm** ✅ 2026-12-24 · M.10b kontroller, geri bildirim ve iş efektleri 27–28 Aralık (**uygulandı 2026-12-27, Poyraz editör turu bekliyor**) · M.10c ayarlar 29 Aralık · M.10d ilerleme 30 Aralık – 1 Ocak · M.10e model/ses/müzik 2–4 Ocak. Özellik dondurma **4 Ocak 2027**, teslim **11 Ocak 2027** (resmi son gün 20 Ocak). TDD §12 M.9 cilasının yerine; TDD metni değişmedi. Son kapanan: **M.10a** ✅ 2026-12-24 (Poyraz editör turu geçti). M.7 M.5b'ye birleştirildi.
 - **Tasarım notu:** Taban aletlerle sahanın tamamına yetişmek kasıtlı olarak imkânsız; ilerleme hissi yükseltmelerden gelir (Poyraz, editör turu 2026-12-21).
 
 ## Faz 0 Kapanışı — 2026-06-12 ✅
@@ -83,6 +83,10 @@ Faz 0 sorusu "Biçmek keyifli mi?" → **evet.** MVP'ye geçiş Poyraz onayıyla
 - UI: `SeasonCompleteScreen` — "SEZON TAMAMLANDI", kulüp · lig, büyük "Sezon karnesi" harf notu (ortalama puan, ligin karne eşikleriyle) + puan, maç listesi ART §7 renk skalasıyla (`GradeStyle`, karneyle ortak); "Oynamaya devam et" / Enter, "Ana menü" = duraklatma menüsünün Kaydet + MainMenu yolu (M.8.5b)
 - §9: STAT'a `season` bloğu (sürüm 1: maç listesi, terfi günü, tamamlandı/gün, karne bekliyor, kısmi). Format sürümü değişmedi; bloğu olmayan eski kayıt = sürüm 0 → boş, "kısmi" günlük; sezon takvime göre zaten bitmişse sessizce kapanır (karnesiz). Geçersiz not/sürüm → InvalidData. Gün sonu autosave'i karne beklerken alınırsa yüklemede karne yeniden açılır (M.8.5b)
 - Kalibrasyon düzeneği `SeasonBalanceSimulation` (EditMode, gerçek asset + saf çekirdekler, deterministik); uzun tarama/probe `[Explicit]`, varsayılan sette yalnız hızlı hedef assert'leri (~26 sn) (M.8.5a)
+- §10/§6.1: Ekran tableti yerine **saha görünümü** — `Tablet` eylemi (Tab, basılı) sahanın kendisini eldeki alete göre renklendirir (`PitchViewController`, shader global'leri; mantık yine CPU) (Poyraz onayı) (M.10b)
+- §5.2: Yeni kanallar `OnToolReadout` (`ToolReadout`: alet, nişan, değer, hedef, durum, ideal payı, kalem puanı), `OnPitchView` (Bool), `OnEndDayHold` ve `OnRespawnHold` (Float 0–1) (M.10b)
+- §3.2: Islak boya için ayrı RT (`PaintWetRt`, 2048² RFloat, damga **zamanı** tutar) — `RT_Paint`'e ve kayda dokunmaz; yüklemeden sonra çizgiler kuru başlar (M.10b)
+- §2.2: `Greenkeeper.Debug` artık gerçekten yalnız `UNITY_EDITOR || DEVELOPMENT_BUILD` (öncesinde release build'e de giriyordu) (M.10b)
 
 ## Tamamlanan Bloklar
 
@@ -138,7 +142,35 @@ Faz 0 sorusu "Biçmek keyifli mi?" → **evet.** MVP'ye geçiş Poyraz onayıyla
     - [x] Tur öncesi düzeltme (2026-12-24): çit ve kale ağında "Preserve Specular" telin deliklerine de gökyüzü yansıması ekliyordu (arkası göl/levha gibi okunuyordu), kapatıldı; uzak arazide yatay bantlar yok; sabah gölgesi nötr.
     - [x] Poyraz editör turu ✅ 2026-12-24 — konsol temiz; tek bulgu: onarılmış yama uzun çimde soluk ve daire daire. Düzeltildi: çatal artık R damgası basmıyor, yama `RegrowthNights`'tan üretilen maskeyle çiziliyor (`FreshTurfMap`): kırık kenar, içe yatan uzun çim, seyrek filiz, az toprak; geceler geçtikçe çevreye karışır. Kural, puan ve kayıt formatı aynı.
     - Debug F7: PgUp/PgDn ışık saati, End = oyun saatine dön, Home = K1/K2, Num1–5 = gölge, çim, SSAO, bloom, vignette.
-  - [ ] M.10b — kontroller, geri bildirim ve iş efektleri (27–28 Aralık)
+  - [ ] M.10b — kontroller, geri bildirim ve iş efektleri (27–28 Aralık) — uygulandı 2026-12-27 (554/554, CLI play turu, release build); **Poyraz editör turu bekliyor**
+    - [x] Menü tuşları: `PanelStack` (saf) + `PanelKeyRouter`, menülerde klavyeyi okuyan tek yer. Esc en üstteki paneli kapatır, B dükkânı açar/kapatır, Enter ana buton, oklar/Tab gezinme. Sözleşme teklifi Esc ile kapanmaz (Poyraz kararı). Karne, sezon karnesi ve sabah notunda Esc = Enter: ilk basış animasyonu tamamlar, ikincisi kapatır.
+    - [x] Oyuncu/debug ayrımı: `Greenkeeper.Debug` yalnız editör ve Development Build'de derlenir; release sahnelerinden `Debug_*` nesneleri çıkarılır. K (günü bitir) ve R (başa dön) 1 sn basılı tutulur.
+    - [x] Alet okuması: baktığım yerin değeri, hedef, durum ve karnenin kendi ölçüsüyle ideal yüzdesi + kalem puanı (iki ligde karneyle eşitliği testli). Onarım satırı iki alana ayrıldı; en uzun HUD metinleri dört aletle 1920×1080, 1280×720, 1920×1200 ve 2560×1080'de taşmıyor.
+    - [x] Saha görünümü (Tab basılı): az = turuncu tarama, fazla = mavi nokta, eksik çizgi ve kel nokta desenli; gri tonlama ve döteranopi benzetiminde ayırt ediliyor. Hortumda düşme halkası.
+    - [x] İş efektleri: kırpıntı ve motor zorlanması sepete giren çimle orantılı, damla + sis, ıslak boya (~20 sn), onarım miktarı. İş yoksa efekt yok (sayaçla doğrulandı).
+    - [x] Rüzgâr: çimde boyun karesiyle büyüyen salınım + sahada ilerleyen esinti; ağaç tacı, bayrak ve kale ağı `PropWind` ile. Şerit kontrastı açık/kapalı aynı.
+    - [x] M.10d için yer: `Hud.uxml` `status-slot`, `MorningSummary.uxml` `extra-lines` (boş, gizli; kod yok).
+    - GPU ortanca 1080p (RTX 3070 Laptop, editör): genel 2,9 · Tab 3,1 · uzun çim 3,5 · biçme + kırpıntı 3,6 · sulama 3,3 · boyama 3,6 ms; damga ≤ 0,08 ms. HUD yüzde taraması saniyede bir ~1,3–1,6 ms (editör).
+    - Debug F7'ye eklenen: Num6 rüzgâr, Num7 iş efektleri, Num8 iş sesleri (1 → 0,5 → 0).
+    - Bilinen: `MowerTool.SmoothedCutRate01` uzun çimde bile ~0,05'te kalıyor, F0.7'den gelen kesim hışırtısı bu yüzden çok kısık. Dokunulmadı; M.10e ses işinde bakılacak.
+
+    | Oyuncu tuşu | Eylem | Oyuncu tuşu | Eylem |
+    |---|---|---|---|
+    | WASD, fare, Shift | Yürü, bak, koş | Tab (basılı) | Sahayı alete göre renklendir |
+    | Sol tık | Aleti kullan | K (1 sn basılı) | Günü bitir / denetim ve maç |
+    | 1–4, Q | Alet seç / sıradaki | R (1 sn basılı) | Başlangıç noktasına dön |
+    | Tekerlek | Kesim boyu / hortum basıncı | T | Zaman hızı |
+    | E (basılı) | Sepeti boşalt | B | Dükkânı aç / kapat |
+    | Esc | Üstteki paneli kapat / duraklat | Enter, oklar, Tab | Panelde ana buton, gezinme |
+
+    | Debug tuşu (yalnız editör / Development Build) | Eylem | Debug tuşu | Eylem |
+    |---|---|---|---|
+    | F1 / F2 / F4 | Izgara / performans / RT görüntüleyici | I / O | Denetim önizleme / lig |
+    | F5, G | LOD tonu, çim aç-kapa | U / M | Test hasarı / maç oynat |
+    | F6 | Debug kutularını gizle | L / C / H | Çizgi skoru / kaydı sil / rehber |
+    | F7, Home, End, PgUp/PgDn, Num1–8 | Görünüm paneli | P / J / N | +1.000 ₺ / terfi / sezonu bitir |
+    | F8 / F9 / F10 | Kaydet / kaydet + yükle / RT CRC | | |
+
   - [ ] M.10c — ayarlar (29 Aralık)
   - [ ] M.10d — ilerleme (30 Aralık – 1 Ocak)
   - [ ] M.10e — model / ses / müzik (2–4 Ocak)
