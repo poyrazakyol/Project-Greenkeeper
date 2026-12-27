@@ -89,6 +89,13 @@ namespace Greenkeeper.Tests
             }
         }
 
+        [TestCase(false, "K · GÜNÜ BİTİR (BASILI TUT)")]
+        [TestCase(true, "K · DENETİM VE MAÇ (BASILI TUT)")]
+        public void EndDayHint_SaysWhatTheKeyDoesToday(bool matchDay, string expected)
+        {
+            Assert.That(Greenkeeper.UI.DayIndicatorText.EndDayHint(matchDay), Is.EqualTo(expected));
+        }
+
         [Test]
         public void HoldTimer_NeedsAFreshPress_FiresOnce_AndResets()
         {

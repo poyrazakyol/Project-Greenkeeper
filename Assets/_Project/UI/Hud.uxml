@@ -9,11 +9,19 @@
                     <ui:VisualElement name="day-sep" class="hud-day-sep" picking-mode="Ignore" />
                     <ui:Label name="match-line" text="" class="hud-match" picking-mode="Ignore" />
                 </gk:SlantBlock>
+                <ui:VisualElement name="status-slot" class="hud-status-slot" picking-mode="Ignore" />
             </ui:VisualElement>
             <ui:VisualElement name="day-bar" class="hud-day-bar" picking-mode="Ignore">
                 <ui:VisualElement name="day-bar-fill" class="hud-day-bar-fill" picking-mode="Ignore" />
             </ui:VisualElement>
-            <ui:Label name="day-phase" text="SABAH" class="hud-day-phase" picking-mode="Ignore" />
+            <ui:VisualElement class="hud-phase-row" picking-mode="Ignore">
+                <ui:Label name="day-phase" text="SABAH" class="hud-day-phase" picking-mode="Ignore" />
+                <ui:Label name="day-speed" text="T · HIZ 1×" class="hud-day-phase" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:VisualElement name="end-day" class="hud-hint hud-hold" picking-mode="Ignore">
+                <ui:VisualElement name="end-day-fill" class="hud-hold-fill" picking-mode="Ignore" />
+                <ui:Label name="end-day-text" text="K · GÜNÜ BİTİR (BASILI TUT)" class="hud-hold-text" picking-mode="Ignore" />
+            </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement name="dusk-note" class="hud-dusk-note" picking-mode="Ignore">
             <ui:Label name="dusk-banner" text="Hava kararıyor — gün yakında bitecek" class="hud-dusk-banner" picking-mode="Ignore" />
@@ -50,7 +58,13 @@
                 <ui:Label name="balance" text="0 ₺" class="hud-balance" picking-mode="Ignore" />
             </ui:VisualElement>
             <ui:Label name="contract" text="SÖZLEŞME YOK" class="hud-contract" picking-mode="Ignore" />
-            <ui:Label name="hint" text="B · DÜKKÂN" class="hud-hint" picking-mode="Ignore" />
+            <ui:VisualElement class="row" picking-mode="Ignore">
+                <ui:VisualElement name="respawn" class="hud-hint hud-hold hud-hint--left" picking-mode="Ignore">
+                    <ui:VisualElement name="respawn-fill" class="hud-hold-fill" picking-mode="Ignore" />
+                    <ui:Label name="respawn-text" text="R · BAŞA DÖN (BASILI TUT)" class="hud-hold-text" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:Label name="hint" text="B · DÜKKÂN" class="hud-hint" picking-mode="Ignore" />
+            </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

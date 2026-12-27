@@ -144,6 +144,7 @@ MonoBehaviour:
   _spawnYawDeg: 0
   _fallLimitY: -5
   _holdSeconds: 1
+  _holdChannel: {fileID: 11400000, guid: 0d86dbe0af7caed4d800f3c844843778, type: 2}
 --- !u!114 &7923292461522653447
 MonoBehaviour:
   m_ObjectHideFlags: 0

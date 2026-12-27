@@ -32,7 +32,7 @@ namespace Greenkeeper.UI
             public string Footer;
         }
 
-        public const string MatchDayWarning = "BUGÜN MAÇ GÜNÜ — akşam [K] ile maç öncesi denetim";
+        public const string MatchDayWarning = "BUGÜN MAÇ GÜNÜ — saha hazır olunca [K] basılı tut: denetim ve maç";
 
         public static Summary Build(in DayReport report, bool hasMatch, in MatchDamageReport match,
             bool hasIncome, in EconomyDelta income)

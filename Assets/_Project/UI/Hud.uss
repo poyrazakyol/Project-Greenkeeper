@@ -102,6 +102,19 @@
     text-shadow: 0 1px 3px rgba(8, 18, 12, 0.85);
 }
 
+.hud-phase-row {
+    flex-direction: row;
+    justify-content: space-between;
+    width: 450px;
+}
+
+/* Room for one more state next to the day (filled in a later block). */
+.hud-status-slot {
+    height: 78px;
+    margin-left: 14px;
+    display: none;
+}
+
 .hud-day-phase--dusk {
     color: var(--gk-orange-soft);
 }
@@ -295,4 +308,29 @@
     letter-spacing: 3px;
     color: var(--gk-green-900);
     background-color: rgba(242, 238, 227, 0.82);
+}
+
+.hud-hint--left {
+    margin-right: 12px;
+}
+
+/* Hold-to-confirm chip: the orange fill grows while the key is down. */
+.hud-hold {
+    overflow: hidden;
+}
+
+.hud-hold-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 0;
+    background-color: var(--gk-orange);
+}
+
+.hud-hold-text {
+    font-size: 20px;
+    letter-spacing: 3px;
+    color: var(--gk-green-900);
+    white-space: nowrap;
 }

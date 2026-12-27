@@ -34,6 +34,11 @@
     margin-bottom: 14px;
 }
 
+/* Room for further lines under the summary (filled in a later block). */
+.morning-extra {
+    display: none;
+}
+
 .morning-line {
     -unity-font-definition: url("Fonts/FA_Caveat-SemiBold.asset");
     font-size: 31px;

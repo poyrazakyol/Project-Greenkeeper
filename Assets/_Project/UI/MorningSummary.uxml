@@ -7,6 +7,7 @@
                 <ui:Label text="SABAH ÖZETİ" class="note-kicker" />
                 <ui:Label name="summary-title" text="GÜN 1 BİTTİ" class="morning-title" />
                 <ui:VisualElement name="summary-lines" class="morning-lines" />
+                <ui:VisualElement name="extra-lines" class="morning-lines morning-extra" />
                 <ui:VisualElement class="morning-footer-row">
                     <ui:Label name="summary-footer" text="[Enter / Esc] Gün 2 — yeni güne başla" class="printed-faint morning-footer" />
                     <gk:EnterGlyph class="morning-enter" />

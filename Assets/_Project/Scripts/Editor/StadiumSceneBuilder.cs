@@ -87,6 +87,8 @@ namespace Greenkeeper.EditorTools
         // Balance + day indicator (M.8.5a). Public: asset tests load the same paths.
         public const string DayStatusChannelPath = ChannelsDir + "/OnDayStatus.asset";
         public const string MowerCutChannelPath = ChannelsDir + "/OnMowerCutChanged.asset";
+        public const string EndDayHoldChannelPath = ChannelsDir + "/OnEndDayHold.asset"; // M.10b
+        public const string RespawnHoldChannelPath = ChannelsDir + "/OnRespawnHold.asset"; // M.10b
         // Season end (M.8.5b). Public: asset tests load the same paths.
         public const string SeasonCompletedChannelPath = ChannelsDir + "/OnSeasonCompleted.asset";
         public const string SeasonScreenClosedChannelPath = ChannelsDir + "/OnSeasonScreenClosed.asset";
@@ -179,6 +181,8 @@ namespace Greenkeeper.EditorTools
             EnsureRepairPolishAssets();
             CreateIfMissing<DayStatusEventChannelSO>(DayStatusChannelPath);
             CreateIfMissing<MowerCutEventChannelSO>(MowerCutChannelPath);
+            CreateIfMissing<FloatEventChannelSO>(EndDayHoldChannelPath);
+            CreateIfMissing<FloatEventChannelSO>(RespawnHoldChannelPath);
             CreateIfMissing<SeasonCompletedEventChannelSO>(SeasonCompletedChannelPath);
             CreateIfMissing<BoolEventChannelSO>(SeasonScreenClosedChannelPath);
             EnsureSaveAssets();
@@ -1013,7 +1017,9 @@ namespace Greenkeeper.EditorTools
 
                 PlayerInputProvider inputProvider = root.AddComponent<PlayerInputProvider>();
                 root.AddComponent<FirstPersonController>();
-                root.AddComponent<PlayerSafetyNet>(); // M.8.5a: fall below y −5 → spawn (spawn set on the instance)
+                // M.8.5a: fall below y −5 → spawn (spawn set on the instance); M.10b: also [R] held.
+                SetReference(root.AddComponent<PlayerSafetyNet>(), "_holdChannel",
+                    AssetDatabase.LoadAssetAtPath<FloatEventChannelSO>(RespawnHoldChannelPath));
                 MouseLook mouseLook = root.AddComponent<MouseLook>();
                 ToolController toolController = root.AddComponent<ToolController>();
 
@@ -1241,6 +1247,8 @@ namespace Greenkeeper.EditorTools
             DayEndController dayEndController =
                 new GameObject("DayEndController").AddComponent<DayEndController>();
             SetReference(dayEndController, "_timeSystem", timeSystem);
+            SetReference(dayEndController, "_endDayHoldChannel",
+                AssetDatabase.LoadAssetAtPath<FloatEventChannelSO>(EndDayHoldChannelPath));
             SetReference(dayEndController, "_pitch", pitchController);
             SetReference(dayEndController, "_bridge", renderBridge);
             SetReference(dayEndController, "_growthProfile", growthProfile);
@@ -1396,6 +1404,10 @@ namespace Greenkeeper.EditorTools
                 AssetDatabase.LoadAssetAtPath<DayStatusEventChannelSO>(DayStatusChannelPath));
             SetReference(hud, "_mowerCutChannel",
                 AssetDatabase.LoadAssetAtPath<MowerCutEventChannelSO>(MowerCutChannelPath));
+            SetReference(hud, "_endDayHoldChannel",
+                AssetDatabase.LoadAssetAtPath<FloatEventChannelSO>(EndDayHoldChannelPath));
+            SetReference(hud, "_respawnHoldChannel",
+                AssetDatabase.LoadAssetAtPath<FloatEventChannelSO>(RespawnHoldChannelPath));
             RepairProgressTracker repairTracker =
                 new GameObject("RepairProgressTracker").AddComponent<RepairProgressTracker>();
             SetReference(repairTracker, "_pitch", pitchController);

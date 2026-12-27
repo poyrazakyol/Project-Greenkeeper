@@ -17,5 +17,7 @@ namespace Greenkeeper.Core
         public bool IsMatchDay;
         /// <summary>True once the day's remaining game time is under the warning threshold.</summary>
         public bool DuskWarning;
+        /// <summary>Game speed step (1, 4, 12); M.10b, shown next to the [T] key.</summary>
+        public float TimeScale;
     }
 }

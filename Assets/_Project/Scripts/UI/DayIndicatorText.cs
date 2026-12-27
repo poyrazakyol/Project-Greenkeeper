@@ -85,6 +85,14 @@ namespace Greenkeeper.UI
             return time01 >= 0.25f ? PhaseNoon : PhaseMorning;
         }
 
+        /// <summary>M.10b: "T · HIZ 4×".</summary>
+        public static string Speed(float timeScale) =>
+            "T · HIZ " + timeScale.ToString("0.#", CultureInfo.GetCultureInfo("tr-TR")) + "×";
+
+        /// <summary>M.10b: what holding [K] does today.</summary>
+        public static string EndDayHint(bool matchDay) =>
+            matchDay ? "K · DENETİM VE MAÇ (BASILI TUT)" : "K · GÜNÜ BİTİR (BASILI TUT)";
+
         /// <summary>"KESİM 25 MM".</summary>
         public static string CutHeight(float cutMm) => "KESİM " + Mm(cutMm) + " MM";
 

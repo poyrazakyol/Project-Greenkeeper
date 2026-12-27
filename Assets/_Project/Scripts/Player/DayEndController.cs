@@ -36,6 +36,13 @@ namespace Greenkeeper.Gameplay
         [Tooltip("M.8.5a: day status publish interval (real seconds).")]
         [SerializeField] private float _statusIntervalSeconds = 0.25f;
 
+        [Tooltip("M.10b: seconds [K] must be held to end the day.")]
+        [SerializeField] private float _endDayHoldSeconds = 1f;
+        [Tooltip("M.10b: progress of the running [K] hold, 0-1 (player HUD bar).")]
+        [SerializeField] private FloatEventChannelSO _endDayHoldChannel;
+
+        private HoldTimer _endDayHold;
+        private float _lastHold;
         private float _nextStatusTime;
         private DayStatus _lastStatus;
         private bool _hasStatus;
@@ -50,7 +57,9 @@ namespace Greenkeeper.Gameplay
                 _timeSystem.CycleTimeScale();
             }
             // Blocked while paused (morning summary open).
-            if (_input.EndDay.WasPressedThisFrame() && !_timeSystem.Paused)
+            // M.10b: held, not tapped — it runs the inspection and the match.
+            if (_endDayHold.Tick(_input.EndDay.WasPressedThisFrame(), _input.EndDay.IsPressed(),
+                _timeSystem.Paused || _input.ModalOpen, Time.unscaledDeltaTime, _endDayHoldSeconds))
             {
                 EndDay();
             }
@@ -62,6 +71,21 @@ namespace Greenkeeper.Gameplay
                 EndDay();
             }
             PublishStatus();
+            PublishHold();
+        }
+
+        private void PublishHold()
+        {
+            float hold = _endDayHold.Progress01;
+            if (hold == _lastHold)
+            {
+                return;
+            }
+            _lastHold = hold;
+            if (_endDayHoldChannel != null)
+            {
+                _endDayHoldChannel.Raise(hold);
+            }
         }
 
         /// <summary>
@@ -77,10 +101,11 @@ namespace Greenkeeper.Gameplay
                 Time01 = _timeSystem.DayTime01,
                 DaysUntilMatch = _match != null ? _match.DaysUntilNextMatch(day) : -1,
                 IsMatchDay = _match != null && _match.IsMatchDay(day),
-                DuskWarning = IsDusk(_timeSystem.RemainingGameSeconds, _timeSystem.DayLengthSeconds, _duskWarningGameSeconds)
+                DuskWarning = IsDusk(_timeSystem.RemainingGameSeconds, _timeSystem.DayLengthSeconds, _duskWarningGameSeconds),
+                TimeScale = _timeSystem.TimeScale
             };
             bool flipped = !_hasStatus || status.Day != _lastStatus.Day || status.DuskWarning != _lastStatus.DuskWarning
-                || status.DaysUntilMatch != _lastStatus.DaysUntilMatch;
+                || status.DaysUntilMatch != _lastStatus.DaysUntilMatch || status.TimeScale != _lastStatus.TimeScale;
             if (!flipped && Time.unscaledTime < _nextStatusTime)
             {
                 return;

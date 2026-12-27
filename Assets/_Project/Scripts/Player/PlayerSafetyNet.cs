@@ -1,4 +1,5 @@
 using Greenkeeper.Core;
+using Greenkeeper.Core.Events;
 using UnityEngine;
 
 namespace Greenkeeper.Gameplay
@@ -19,14 +20,14 @@ namespace Greenkeeper.Gameplay
         [SerializeField] private float _fallLimitY = -5f;
         [Tooltip("M.10b: seconds [R] must be held to go back to the start point.")]
         [SerializeField] private float _holdSeconds = 1f;
+        [Tooltip("M.10b: progress of the running [R] hold, 0-1 (player HUD bar).")]
+        [SerializeField] private FloatEventChannelSO _holdChannel;
 
         private FirstPersonController _controller;
         private ToolController _tools;
         private PlayerInputProvider _input;
         private HoldTimer _hold;
-
-        /// <summary>Progress of the running [R] hold, 0–1.</summary>
-        public float HoldProgress01 => _hold.Progress01;
+        private float _lastHold;
 
         public Vector3 SpawnPosition => _spawnPosition;
         public int RespawnCount { get; private set; }
@@ -46,6 +47,14 @@ namespace Greenkeeper.Gameplay
                 _input.ModalOpen, Time.unscaledDeltaTime, _holdSeconds))
             {
                 Respawn();
+            }
+            if (_hold.Progress01 != _lastHold)
+            {
+                _lastHold = _hold.Progress01;
+                if (_holdChannel != null)
+                {
+                    _holdChannel.Raise(_lastHold);
+                }
             }
         }
 

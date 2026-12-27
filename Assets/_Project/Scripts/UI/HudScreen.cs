@@ -27,6 +27,10 @@ namespace Greenkeeper.UI
         [SerializeField] private DayStatusEventChannelSO _dayStatusChannel;
         [Tooltip("M.8.5a: mower cut height while the mower is selected.")]
         [SerializeField] private MowerCutEventChannelSO _mowerCutChannel;
+        [Tooltip("M.10b: progress of the [K] end-day hold.")]
+        [SerializeField] private FloatEventChannelSO _endDayHoldChannel;
+        [Tooltip("M.10b: progress of the [R] back-to-start hold.")]
+        [SerializeField] private FloatEventChannelSO _respawnHoldChannel;
         [Tooltip("Seconds the dusk warning band stays visible.")]
         [SerializeField] private float _duskBannerSeconds = 6f;
         [Tooltip("Seconds the balance change stays visible.")]
@@ -45,6 +49,10 @@ namespace Greenkeeper.UI
         private Label _matchLine;
         private VisualElement _daySep;
         private Label _dayPhase;
+        private Label _daySpeed;
+        private Label _endDayText;
+        private VisualElement _endDayFill;
+        private VisualElement _respawnFill;
         private Label _clubMark;
         private Label _cutIdeal;
         private VisualElement _basketFill;
@@ -102,6 +110,14 @@ namespace Greenkeeper.UI
             {
                 _mowerCutChannel.Subscribe(OnMowerCut);
             }
+            if (_endDayHoldChannel != null)
+            {
+                _endDayHoldChannel.Subscribe(OnEndDayHold);
+            }
+            if (_respawnHoldChannel != null)
+            {
+                _respawnHoldChannel.Subscribe(OnRespawnHold);
+            }
         }
 
         private void OnDisable()
@@ -125,6 +141,14 @@ namespace Greenkeeper.UI
             if (_mowerCutChannel != null)
             {
                 _mowerCutChannel.Unsubscribe(OnMowerCut);
+            }
+            if (_endDayHoldChannel != null)
+            {
+                _endDayHoldChannel.Unsubscribe(OnEndDayHold);
+            }
+            if (_respawnHoldChannel != null)
+            {
+                _respawnHoldChannel.Unsubscribe(OnRespawnHold);
             }
             _balance = null;
         }
@@ -165,6 +189,10 @@ namespace Greenkeeper.UI
             _matchLine = root.Q<Label>("match-line");
             _daySep = root.Q<VisualElement>("day-sep");
             _dayPhase = root.Q<Label>("day-phase");
+            _daySpeed = root.Q<Label>("day-speed");
+            _endDayText = root.Q<Label>("end-day-text");
+            _endDayFill = root.Q<VisualElement>("end-day-fill");
+            _respawnFill = root.Q<VisualElement>("respawn-fill");
             _clubMark = root.Q<Label>("club-mark");
             _cutIdeal = root.Q<Label>("cut-ideal");
             _basketFill = root.Q<VisualElement>("basket-fill");
@@ -218,6 +246,18 @@ namespace Greenkeeper.UI
             RefreshCut();
         }
 
+        private void OnEndDayHold(float progress01) => SetHold(_endDayFill, progress01);
+
+        private void OnRespawnHold(float progress01) => SetHold(_respawnFill, progress01);
+
+        private static void SetHold(VisualElement fill, float progress01)
+        {
+            if (fill != null)
+            {
+                fill.style.width = Length.Percent(Mathf.Clamp01(progress01) * 100f);
+            }
+        }
+
         private void OnDayStatus(DayStatus status)
         {
             _day = status;
@@ -237,6 +277,8 @@ namespace Greenkeeper.UI
             _dayBarFill.EnableInClassList("hud-day-bar-fill--dusk", status.DuskWarning);
             _dayPhase.text = DayIndicatorText.Phase(status.Time01, status.DuskWarning);
             _dayPhase.EnableInClassList("hud-day-phase--dusk", status.DuskWarning);
+            _daySpeed.text = DayIndicatorText.Speed(status.TimeScale);
+            _endDayText.text = DayIndicatorText.EndDayHint(status.IsMatchDay);
             // The band shows once per day, when the warning first turns on.
             if (status.DuskWarning && _duskBannerDay != status.Day)
             {
