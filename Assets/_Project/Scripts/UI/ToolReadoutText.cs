@@ -48,20 +48,32 @@ namespace Greenkeeper.UI
         public static string Target(in ToolReadout r) =>
             r.TargetMax > 0 ? "HEDEF " + Int(r.TargetMin) + "–" + Int(r.TargetMax) : "";
 
-        /// <summary>Whole-pitch share, the report card's own measure.</summary>
-        public static string Area(in ToolReadout r)
+        /// <summary>"ÇİM NOTU 71 · B": points and grade the report card would print for this item now.</summary>
+        public static string Note(in ToolReadout r) =>
+            NoteName(r.Tool) + " NOTU " + Int(r.CardScore) + " · " + InspectionGradeText.ToLabel(r.CardGrade);
+
+        private static string NoteName(HeldTool tool)
         {
-            string percent = "%" + Int(r.AreaPercent);
-            switch (r.Tool)
+            switch (tool)
             {
-                case HeldTool.Liner: return "ÇİZGİLER " + percent + " BOYALI";
-                case HeldTool.Fork: return "SAHA " + percent + " SAĞLAM";
-                default: return "SAHA " + percent + " İDEAL";
+                case HeldTool.Mower: return "ÇİM";
+                case HeldTool.Hose: return "NEM";
+                case HeldTool.Fork: return "HASAR";
+                default: return "ÇİZGİ";
             }
         }
 
-        /// <summary>"KARNE 88": the points this item would get right now.</summary>
-        public static string Card(in ToolReadout r) => "KARNE " + Int(r.CardScore);
+        /// <summary>Tab above the panel: tool name and its number key.</summary>
+        public static string Tab(HeldTool tool)
+        {
+            switch (tool)
+            {
+                case HeldTool.Mower: return "BİÇME MAKİNESİ · 1";
+                case HeldTool.Liner: return "ÇİZGİ ARABASI · 2";
+                case HeldTool.Hose: return "HORTUM · 3";
+                default: return "DİVOT ÇATALI · 4";
+            }
+        }
 
         /// <summary>"5 L/SN".</summary>
         public static string Flow(in ToolReadout r) =>

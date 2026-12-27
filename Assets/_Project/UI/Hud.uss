@@ -59,7 +59,9 @@
 }
 
 .hud-legend-mark--ideal {
-    background-color: #8D978C;
+    background-color: #6B766A; /* the flat tone on the field */
+    border-width: 2px;
+    border-color: var(--gk-green-900); /* same tone as the field: needs an outline */
 }
 
 .hud-legend-mark--painted {
@@ -174,17 +176,18 @@
 .hud-day-phase {
     white-space: nowrap;
     -unity-font-definition: url("Fonts/FA_BarlowCondensed-SemiBold.asset");
-    margin-top: 8px;
     font-size: 21px;
     letter-spacing: 4px;
     color: var(--gk-offwhite);
-    text-shadow: 0 1px 3px rgba(8, 18, 12, 0.85);
 }
 
+/* Light backing: the row often lies over trees and sky. */
 .hud-phase-row {
     flex-direction: row;
     justify-content: space-between;
     width: 450px;
+    padding: 4px 12px 5px 12px;
+    background-color: rgba(20, 40, 28, 0.72);
 }
 
 /* Room for one more state next to the day (filled in a later block). */
@@ -234,8 +237,9 @@
     align-items: flex-start;
 }
 
-.hud-tool-box {
-    align-items: flex-start;
+.hud-tool-box,
+.hud-repair-box,
+.hud-cut-box {
     display: none;
 }
 
@@ -245,9 +249,10 @@
     display: flex;
 }
 
+/* One panel for every tool (M.10b): tool rows, aimed spot, note, keys. */
 .hud-tool-block {
-    width: 510px;
-    padding: 18px 30px 20px 30px;
+    width: 430px;
+    padding: 8px 22px 10px 22px;
 }
 
 .hud-cut-row {
@@ -259,16 +264,8 @@
 .hud-cut {
     white-space: nowrap;
     -unity-font-definition: url("Fonts/FA_BarlowCondensed-ExtraBold.asset");
-    font-size: 58px;
+    font-size: 42px;
     color: var(--gk-offwhite);
-}
-
-.hud-cut-ideal {
-    white-space: nowrap;
-    -unity-font-definition: url("Fonts/FA_BarlowCondensed-SemiBold.asset");
-    font-size: 30px;
-    color: var(--gk-good);
-    margin-bottom: 8px;
 }
 
 .hud-cut--outside {
@@ -278,21 +275,20 @@
 .hud-basket-row {
     flex-direction: row;
     align-items: center;
-    margin-top: 10px;
 }
 
 .hud-basket-caption {
     -unity-font-definition: url("Fonts/FA_Barlow-Regular.asset");
-    width: 96px;
-    font-size: 21px;
+    width: 80px;
+    font-size: 19px;
     letter-spacing: 2px;
     color: var(--gk-offwhite-dim);
 }
 
 .hud-basket-bar {
     flex-grow: 1;
-    height: 12px;
-    margin-right: 22px;
+    height: 10px;
+    margin-right: 14px;
     background-color: var(--gk-green-700);
 }
 
@@ -305,8 +301,8 @@
 .hud-basket-text {
     white-space: nowrap;
     -unity-font-definition: url("Fonts/FA_BarlowCondensed-Bold.asset");
-    width: 84px;
-    font-size: 32px;
+    width: 70px;
+    font-size: 27px;
     color: var(--gk-offwhite);
     -unity-text-align: middle-right;
 }
@@ -323,7 +319,7 @@
 
 .hud-repair {
     -unity-font-definition: url("Fonts/FA_BarlowCondensed-Bold.asset");
-    font-size: 34px;
+    font-size: 30px;
     letter-spacing: 1px;
     color: var(--gk-offwhite);
     white-space: nowrap;
@@ -352,17 +348,11 @@
     background-color: var(--gk-offwhite);
 }
 
-/* ---------- tool readout: aimed spot, whole pitch, keys (M.10b) ---------- */
-
-.hud-readout {
-    padding-top: 10px;
-    padding-bottom: 14px;
-    margin-top: 3px;
-}
+/* ---------- tool readout: aimed spot, note, keys (M.10b) ---------- */
 
 .hud-aim {
     -unity-font-definition: url("Fonts/FA_BarlowCondensed-Bold.asset");
-    font-size: 34px;
+    font-size: 30px;
     color: var(--gk-offwhite);
     white-space: nowrap;
 }
@@ -375,9 +365,9 @@
 /* State chip: the word carries the meaning, the colour repeats it. */
 .hud-aim-state {
     -unity-font-definition: url("Fonts/FA_BarlowCondensed-ExtraBold.asset");
-    margin: 0 0 6px 14px;
-    padding: 1px 10px;
-    font-size: 24px;
+    margin: 0 0 5px 12px;
+    padding: 0 8px;
+    font-size: 21px;
     letter-spacing: 1px;
     color: var(--gk-green-900);
     background-color: var(--gk-good);
@@ -394,22 +384,24 @@
 
 .hud-readout-small {
     -unity-font-definition: url("Fonts/FA_BarlowCondensed-SemiBold.asset");
-    font-size: 26px;
+    font-size: 24px;
     color: var(--gk-offwhite-dim);
-    margin-bottom: 4px;
+    margin-bottom: 3px;
     white-space: nowrap;
 }
 
-.hud-readout-text {
+/* The one number about the whole pitch: the card's points and grade. */
+.hud-note {
     -unity-font-definition: url("Fonts/FA_BarlowCondensed-Bold.asset");
     font-size: 30px;
+    letter-spacing: 1px;
     color: var(--gk-offwhite);
     white-space: nowrap;
 }
 
 .hud-tool-hints {
-    margin-top: 8px;
-    padding-top: 8px;
+    margin-top: 5px;
+    padding-top: 6px;
     border-top-width: 1px;
     border-color: var(--gk-green-700);
 }
@@ -417,7 +409,7 @@
 .hud-tool-hint {
     -unity-font-definition: url("Fonts/FA_BarlowCondensed-Bold.asset");
     font-size: 19px;
-    letter-spacing: 2px;
+    letter-spacing: 1px;
     color: var(--gk-orange-soft);
     white-space: nowrap;
 }
@@ -425,8 +417,7 @@
 .hud-repair-done {
     white-space: nowrap;
     -unity-font-definition: url("Fonts/FA_BarlowCondensed-ExtraBold.asset");
-    margin-top: 6px;
-    font-size: 40px;
+    font-size: 32px;
     color: var(--gk-good);
     display: none;
 }
@@ -493,6 +484,15 @@
 
 .hud-hint--left {
     margin-right: 12px;
+}
+
+/* [R] is explained in the pause menu; its bar shows only while it is held. */
+.hud-respawn {
+    visibility: hidden; /* keeps its place, so the balance above does not jump */
+}
+
+.hud-respawn--shown {
+    visibility: visible;
 }
 
 /* Hold-to-confirm chip: the orange fill grows while the key is down. */

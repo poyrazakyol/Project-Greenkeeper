@@ -55,7 +55,13 @@ namespace Greenkeeper.Tests
         [Test]
         public void Assets_Exist_AndTheWaterMaterialIsTransparent()
         {
-            Assert.IsNotNull(AssetDatabase.LoadAssetAtPath<WorkFxSettingsSO>(StadiumSceneBuilder.WorkFxSettingsPath));
+            var settings = AssetDatabase.LoadAssetAtPath<WorkFxSettingsSO>(StadiumSceneBuilder.WorkFxSettingsPath);
+            Assert.IsNotNull(settings);
+            Assert.That(settings.clippingLengthM.x, Is.GreaterThan(settings.clippingWidthM * 3f), "cut leaves, not confetti");
+            Mesh leaf = WorkFx.BuildLeafMesh();
+            Assert.That(leaf.GetVertexAttributeFormat(UnityEngine.Rendering.VertexAttribute.Color),
+                Is.EqualTo(UnityEngine.Rendering.VertexAttributeFormat.UNorm8), "particle meshes misread float colours");
+            Object.DestroyImmediate(leaf);
             var water = AssetDatabase.LoadAssetAtPath<Material>(StadiumSceneBuilder.WaterFxMaterialPath);
             Assert.IsNotNull(water, "run the scene builder");
             Assert.IsTrue(water.IsKeywordEnabled("_SURFACE_TYPE_TRANSPARENT"));

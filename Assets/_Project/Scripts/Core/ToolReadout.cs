@@ -20,9 +20,9 @@ namespace Greenkeeper.Core
     /// <summary>
     /// Payload of the OnToolReadout channel (M.10b): what the player HUD shows
     /// about the held tool — the spot under the crosshair, the target window
-    /// and the state of the whole pitch. The area share and the score use the
-    /// report card's own measures (ToolReadoutRules), so the HUD never shows a
-    /// number the card contradicts. Raised only when a shown value changes.
+    /// and one note for the whole pitch. Points and grade are the report card's
+    /// own (ToolReadoutRules), so the HUD never shows a number the card
+    /// contradicts. Raised only when a shown value changes.
     /// </summary>
     public struct ToolReadout : System.IEquatable<ToolReadout>
     {
@@ -33,10 +33,10 @@ namespace Greenkeeper.Core
         /// <summary>Target window of the active league; both 0 when the tool has none.</summary>
         public int TargetMin;
         public int TargetMax;
-        /// <summary>Share of the pitch (liner: of the lines) that is right, whole percent, rounded down.</summary>
-        public int AreaPercent;
         /// <summary>Points the report card would print for this item right now.</summary>
         public int CardScore;
+        /// <summary>Grade of those points, by the active league's thresholds.</summary>
+        public InspectionGrade CardGrade;
         /// <summary>Hose: flow (l/s), pressure step (1-based) and number of steps.</summary>
         public float FlowLPerSec;
         public int PressureStep;
@@ -44,10 +44,10 @@ namespace Greenkeeper.Core
 
         public bool Equals(ToolReadout o) =>
             Tool == o.Tool && Aim == o.Aim && AimValue == o.AimValue && TargetMin == o.TargetMin &&
-            TargetMax == o.TargetMax && AreaPercent == o.AreaPercent && CardScore == o.CardScore &&
+            TargetMax == o.TargetMax && CardScore == o.CardScore && CardGrade == o.CardGrade &&
             FlowLPerSec == o.FlowLPerSec && PressureStep == o.PressureStep && PressureSteps == o.PressureSteps;
 
         public override bool Equals(object obj) => obj is ToolReadout o && Equals(o);
-        public override int GetHashCode() => ((int)Tool * 397) ^ (AimValue * 31) ^ (AreaPercent * 7) ^ CardScore;
+        public override int GetHashCode() => ((int)Tool * 397) ^ (AimValue * 31) ^ (CardScore * 7) ^ (int)CardGrade;
     }
 }

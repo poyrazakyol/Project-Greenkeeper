@@ -8,8 +8,8 @@ namespace Greenkeeper.Gameplay
 {
     /// <summary>
     /// Feeds the player HUD's tool block (M.10b): the grid cell under the
-    /// crosshair ten times a second, the whole-pitch share of the held tool's
-    /// card item once a second. CPU grid only. Nothing is raised while the
+    /// crosshair ten times a second, the card's note for the held tool's
+    /// item once a second. CPU grid only. Nothing is raised while the
     /// shown values stay the same.
     /// </summary>
     public sealed class ToolReadoutPublisher : MonoBehaviour
@@ -80,8 +80,8 @@ namespace Greenkeeper.Gameplay
             var readout = new ToolReadout
             {
                 Tool = (HeldTool)_tools.CurrentToolIndex,
-                AreaPercent = _area.Percent,
                 CardScore = _area.CardPoints,
+                CardGrade = PitchInspection.GradeFor(_area.CardScore, s),
             };
             bool hasCell;
             CellState cell;

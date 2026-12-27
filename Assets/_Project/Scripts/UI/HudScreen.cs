@@ -49,7 +49,7 @@ namespace Greenkeeper.UI
         private Label _repairProgress;
         private Label _repairSpots;
         private Label _repairDone;
-        private VisualElement _linerBox;
+        private Label _toolTab;
         private VisualElement _hoseBox;
         private VisualElement _pressureSteps;
         private Label _hoseFlow;
@@ -57,8 +57,7 @@ namespace Greenkeeper.UI
         private Label _aimValue;
         private Label _aimState;
         private Label _aimTarget;
-        private Label _areaShare;
-        private Label _areaCard;
+        private Label _toolNote;
         private Label _toolHint;
         private VisualElement _legend;
         private Label _legendLowMark;
@@ -78,9 +77,9 @@ namespace Greenkeeper.UI
         private Label _daySpeed;
         private Label _endDayText;
         private VisualElement _endDayFill;
+        private VisualElement _respawn;
         private VisualElement _respawnFill;
         private Label _clubMark;
-        private Label _cutIdeal;
         private VisualElement _basketFill;
         private Label _basketText;
         private VisualElement _dayBarFill;
@@ -103,7 +102,7 @@ namespace Greenkeeper.UI
         public string ContractText => _contract != null ? _contract.text : "";
         public string RepairText => _repairProgress != null ? _repairProgress.text + " · " + _repairSpots.text : "";
         public string ReadoutText => _aimValue != null
-            ? $"{_aimValue.text} | {_aimState.text} | {_aimTarget.text} | {_areaShare.text} | {_areaCard.text} | {_toolHint.text}"
+            ? $"{_aimValue.text} | {_aimState.text} | {_aimTarget.text} | {_toolNote.text} | {_toolHint.text}"
             : "";
         public bool RepairShown => _repairBox != null && _repairBox.ClassListContains("hud-repair-box--shown");
         public bool RepairDoneShown => _repairDone != null && _repairDone.ClassListContains("hud-repair-done--shown");
@@ -232,7 +231,7 @@ namespace Greenkeeper.UI
             _repairProgress = root.Q<Label>("repair-progress");
             _repairSpots = root.Q<Label>("repair-spots");
             _repairDone = root.Q<Label>("repair-done");
-            _linerBox = root.Q<VisualElement>("liner-box");
+            _toolTab = root.Q<Label>("tool-tab");
             _hoseBox = root.Q<VisualElement>("hose-box");
             _pressureSteps = root.Q<VisualElement>("pressure-steps");
             _hoseFlow = root.Q<Label>("hose-flow");
@@ -240,8 +239,7 @@ namespace Greenkeeper.UI
             _aimValue = root.Q<Label>("aim-value");
             _aimState = root.Q<Label>("aim-state");
             _aimTarget = root.Q<Label>("aim-target");
-            _areaShare = root.Q<Label>("area-share");
-            _areaCard = root.Q<Label>("area-card");
+            _toolNote = root.Q<Label>("tool-note");
             _toolHint = root.Q<Label>("tool-hint");
             _legend = root.Q<VisualElement>("view-legend");
             _legendLowMark = root.Q<Label>("legend-low-mark");
@@ -257,9 +255,9 @@ namespace Greenkeeper.UI
             _daySpeed = root.Q<Label>("day-speed");
             _endDayText = root.Q<Label>("end-day-text");
             _endDayFill = root.Q<VisualElement>("end-day-fill");
+            _respawn = root.Q<VisualElement>("respawn");
             _respawnFill = root.Q<VisualElement>("respawn-fill");
             _clubMark = root.Q<Label>("club-mark");
-            _cutIdeal = root.Q<Label>("cut-ideal");
             _basketFill = root.Q<VisualElement>("basket-fill");
             _basketText = root.Q<Label>("basket-text");
             _dayBarFill = root.Q<VisualElement>("day-bar-fill");
@@ -314,7 +312,11 @@ namespace Greenkeeper.UI
 
         private void OnEndDayHold(float progress01) => SetHold(_endDayFill, progress01);
 
-        private void OnRespawnHold(float progress01) => SetHold(_respawnFill, progress01);
+        private void OnRespawnHold(float progress01)
+        {
+            _respawn?.EnableInClassList("hud-respawn--shown", progress01 > 0f);
+            SetHold(_respawnFill, progress01);
+        }
 
         private static void SetHold(VisualElement fill, float progress01)
         {
@@ -372,11 +374,9 @@ namespace Greenkeeper.UI
                 return;
             }
             _cutBox.EnableInClassList("hud-cut-box--shown", _cut.MowerSelected);
-            float min = IdealMin;
-            float max = IdealMax;
             _cutLine.text = DayIndicatorText.CutHeight(_cut.CutMm);
-            _cutIdeal.text = DayIndicatorText.IdealWindow(min, max);
-            _cutIdeal.EnableInClassList("hud-cut--outside", DayIndicatorText.CutOutsideWindow(_cut.CutMm, min, max));
+            // The target itself is written once, beside the measured height.
+            _cutLine.EnableInClassList("hud-cut--outside", DayIndicatorText.CutOutsideWindow(_cut.CutMm, IdealMin, IdealMax));
             _basketFill.style.width = Length.Percent(DayIndicatorText.BasketPercent(_cut.BasketFill01));
             _basketText.text = DayIndicatorText.BasketText(_cut.BasketFill01, _cut.BasketFull);
             _cutBox.EnableInClassList("hud-cut-box--full", _cut.BasketFull);
@@ -425,7 +425,7 @@ namespace Greenkeeper.UI
             {
                 return;
             }
-            _linerBox.EnableInClassList("hud-tool-box--shown", _readout.Tool == HeldTool.Liner);
+            _toolTab.text = ToolReadoutText.Tab(_readout.Tool);
             _hoseBox.EnableInClassList("hud-tool-box--shown", _readout.Tool == HeldTool.Hose);
             _aimRow.style.display = _readout.Tool == HeldTool.Liner ? DisplayStyle.None : DisplayStyle.Flex;
             _aimValue.text = ToolReadoutText.Aim(_readout);
@@ -438,8 +438,7 @@ namespace Greenkeeper.UI
             _aimState.EnableInClassList("hud-aim-state--high", high);
             _aimState.EnableInClassList("hud-aim-state--low", _readout.Aim != AimState.Ideal && !high);
             _aimTarget.text = ToolReadoutText.Target(_readout);
-            _areaShare.text = ToolReadoutText.Area(_readout);
-            _areaCard.text = ToolReadoutText.Card(_readout);
+            _toolNote.text = ToolReadoutText.Note(_readout);
             RefreshLegend();
             _toolHint.text = ToolReadoutText.Hint(_readout.Tool, _cut.BasketFull);
             if (_readout.Tool == HeldTool.Hose)

@@ -335,8 +335,7 @@ Shader "Greenkeeper/GrassBlade"
                         guideDist = length(SAMPLE_TEXTURE2D_LOD(_LineGuideTex, sampler_LineGuideTex, viewUv, 0).rg
                             * 2.0 - 1.0) * _LineGuideParams.x;
                     }
-                    color = GkPitchView(color, coveredXz, viewUv, viewState, viewPaint, guideDist, viewDist)
-                        * lerp(1.0, 0.82 + 0.18 * heightFrac, _GkView.y);
+                    color = GkPitchView(color, coveredXz, viewUv, viewState, viewPaint, guideDist, viewDist);
                 }
                 if (_GkHoseRing.w > 0.001)
                 {

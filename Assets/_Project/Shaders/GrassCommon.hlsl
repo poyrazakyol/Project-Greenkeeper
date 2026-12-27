@@ -175,10 +175,9 @@ half3 GkPitchView(half3 color, float2 xz, float2 uv, half4 state, half paint, fl
     const half3 kLowDark = half3(0.30, 0.055, 0.01);
     const half3 kHigh = half3(0.06, 0.26, 0.85);
     const half3 kHighLight = half3(0.72, 0.86, 1.0);
-    half luma = dot(color, half3(0.299, 0.587, 0.114));
-    // Whatever is fine steps back: a pale grey-green that keeps its shading.
-    // Flattened, so puddles, dry patches and soil do not compete with the marks.
-    half3 view = lerp(lerp(luma.xxx, color, 0.2), half3(0.17, 0.2, 0.17), 0.6);
+    // Whatever is fine is one flat tone for every tool: no puddles, dry patches,
+    // stripes or soil behind the marks.
+    half3 view = half3(0.155, 0.185, 0.155);
     float3 scale = GkViewScale(dist);
 
     if (_GkView.x < 0.5 || (_GkView.x > 1.5 && _GkView.x < 2.5))
@@ -212,13 +211,13 @@ half3 GkPitchView(half3 color, float2 xz, float2 uv, half4 state, half paint, fl
         // Dark rim where the damage starts to fall off, then hatch or cross.
         half hatch = lerp(GkHatch(xz, scale.x), GkHatch(xz, scale.y), scale.z);
         half cross = lerp(GkCross(xz, scale.x), GkCross(xz, scale.y), scale.z);
-        half rim = smoothstep(_GkView.z * 0.35, _GkView.z * 0.6, state.a);
+        half rim = smoothstep(_GkView.z * 0.80, _GkView.z * 0.95, state.a);
         view = lerp(view, half3(0.012, 0.012, 0.012), rim);
         view = lerp(view, lerp(kLow, kLowDark, hatch * 0.75), damaged);
         view = lerp(view, lerp(kLow, half3(0.012, 0.012, 0.012), cross), bald);
     }
     // White lines stay readable in every mode.
-    view = lerp(view, max(color, 0.6), smoothstep(0.15, 0.6, paint));
+    view = lerp(view, 0.72, smoothstep(0.15, 0.6, paint));
     return lerp(color, view, _GkView.y);
 }
 

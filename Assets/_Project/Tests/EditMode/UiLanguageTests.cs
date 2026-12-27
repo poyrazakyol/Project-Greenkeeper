@@ -178,8 +178,6 @@ namespace Greenkeeper.Tests
             Assert.That(DayIndicatorText.Phase(0.3f, true), Is.EqualTo(DayIndicatorText.PhaseEvening), "dusk warning reads AKŞAM");
 
             Assert.That(DayIndicatorText.CutHeight(25f), Is.EqualTo("KESİM 25 MM"));
-            Assert.That(DayIndicatorText.IdealWindow(25f, 35f), Is.EqualTo("İDEAL 25–35"));
-            Assert.That(DayIndicatorText.IdealWindow(0f, 0f), Is.EqualTo(""));
             Assert.That(DayIndicatorText.BasketText(0.704f, false), Is.EqualTo("%70"));
             Assert.That(DayIndicatorText.BasketText(1f, true), Is.EqualTo("DOLU"));
             Assert.That(DayIndicatorText.ClubMark("Yeşilvadi Amatör SK"), Is.EqualTo("YA"));

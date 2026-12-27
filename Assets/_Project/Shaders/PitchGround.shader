@@ -71,7 +71,11 @@ Shader "Greenkeeper/PitchGround"
             half _WetSheenPower;
             half4 _PuddleWaterColor;
             half _PuddleOpacity;
-            half4 _PuddleSkyColor;
+            half4 _PuddleTreeColor;
+            half _PuddleReflectionMax;
+            // Sky of the hour (LookController), so the water mirrors the real one.
+            half4 _GkSkyTop;
+            half4 _GkSkyHorizon;
             half _PuddleSpecular;
             half _PuddleGlintPower;
             half _PuddleReflection;
@@ -182,6 +186,8 @@ Shader "Greenkeeper/PitchGround"
                 float2 noisePos = input.positionWS.xz / _PuddleNoiseScale;
                 half noise = GkNoise(noisePos) * 0.65 + GkNoise(noisePos * 2.3 + 17.0) * 0.35;
                 half puddle = smoothstep(cutoff, cutoff + 0.06, noise) * presence;
+                // The water deepens toward the middle, so it has no even fill.
+                half depth = smoothstep(cutoff, cutoff + 0.30, noise);
 
                 // Soaked rim just outside each patch: darker wet soil, so the
                 // water edge reads as a waterline instead of a cut-out.
@@ -225,12 +231,12 @@ Shader "Greenkeeper/PitchGround"
 
                 half3 lit = albedo * lighting;
 
-                // Water surface: shallow, slightly transparent water over the
-                // soaked ground. The body is the ground seen through the water,
-                // pulled toward the dark deep tone by _PuddleOpacity. Sky
-                // reflection is pure fresnel (faint when looking down, strong
-                // at grazing angles) and sun glints appear only on ripple
-                // crests — dark water with sparkle, never a white sheet.
+                // Water surface: soaked, dark ground under a thin film. The body
+                // is the ground seen through the water, pulled toward the dark
+                // mud tone with depth. The film mirrors the scene without a
+                // probe: the tree line low over the horizon (so far puddles
+                // stay dark), above it the sky of the hour with soft clouds.
+                // Fresnel, capped, keeps it a hint; sun glints sit on crests.
                 float2 ripplePos = input.positionWS.xz / max(_PuddleNoiseScale * 0.35, 0.05);
                 float t = _Time.y;
                 float rippleA = GkNoise(ripplePos + float2(t * 0.35, 0.0));
@@ -240,11 +246,18 @@ Shader "Greenkeeper/PitchGround"
 
                 half waterLambert = saturate(dot(waterN, mainLight.direction)) * 0.5 + 0.5;
                 half3 deep = _PuddleWaterColor.rgb * (mainLight.color * waterLambert * shadow + SampleSH(waterN));
-                half3 body = lerp(lit * 0.8, deep, _PuddleOpacity);
+                half3 body = lerp(lit * 0.55, deep, _PuddleOpacity * (0.45 + 0.55 * depth));
                 half fresnel = 0.02 + 0.98 * pow(1.0 - saturate(dot(waterN, viewDirWS)), 5.0);
-                half3 sky = _PuddleSkyColor.rgb * (0.7 + 0.3 * SampleSH(reflect(-viewDirWS, waterN)));
+                fresnel = min(fresnel * _PuddleReflection, _PuddleReflectionMax);
+                float3 mirrored = reflect(-viewDirWS, waterN);
+                half up = saturate(mirrored.y);
+                half3 sky = lerp(_GkSkyHorizon.rgb, _GkSkyTop.rgb, saturate(up * 2.2));
+                half cloud = GkNoise(mirrored.xz / (up + 0.25) * 2.4 + 9.0);
+                sky *= 0.62 + 0.55 * smoothstep(0.35, 0.75, cloud);
+                half3 trees = _PuddleTreeColor.rgb * (mainLight.color + ambient);
+                sky = lerp(trees, sky, smoothstep(0.10, 0.26, up + (cloud - 0.5) * 0.08));
                 half glint = pow(saturate(dot(waterN, halfDir)), _PuddleGlintPower) * _PuddleSpecular * crest;
-                half3 waterLit = lerp(body, sky, saturate(fresnel * _PuddleReflection))
+                half3 waterLit = lerp(body, sky, fresnel)
                     + mainLight.color * glint * shadow;
                 lit = lerp(lit, waterLit, puddle);
 

@@ -144,8 +144,11 @@ namespace Greenkeeper.Tests
             // directly under hud-root; the cut box carries the basket readout.
             VisualElement root = Clone(StadiumSceneBuilder.HudUxmlPath);
             AssertHas<Label>(root, "day-line", "dusk-banner", "cut-line", "balance", "contract",
-                "match-line", "day-phase", "club-mark", "cut-ideal", "basket-text");
-            AssertHas<VisualElement>(root, "day-box", "day-bar", "day-bar-fill", "cut-box", "hud-box", "basket-fill");
+                "match-line", "day-phase", "club-mark", "basket-text", "tool-tab", "tool-note");
+            AssertHas<VisualElement>(root, "day-box", "day-bar", "day-bar-fill", "cut-box", "hud-box", "basket-fill", "tool-panel", "respawn");
+            Assert.That(root.Query<Label>().ToList().FindAll(l => l.text.Contains("İDEAL") || l.text.Contains("HEDEF")).Count,
+                Is.EqualTo(1), "the target is written once (the other hit is the view legend)");
+            AssertHas<Label>(Clone(StadiumSceneBuilder.PauseMenuUxmlPath), "respawn-hint");
             VisualElement hudRoot = root.Q<VisualElement>("hud-root");
             VisualElement dayBox = root.Q<VisualElement>("day-box");
             VisualElement moneyBox = root.Q<VisualElement>("hud-box");

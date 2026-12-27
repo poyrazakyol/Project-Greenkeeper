@@ -17,6 +17,8 @@ namespace Greenkeeper.Gameplay
     public sealed class LookController : MonoBehaviour
     {
         private static readonly int SkyTopId = Shader.PropertyToID("_SkyTop");
+        private static readonly int MirrorTopId = Shader.PropertyToID("_GkSkyTop");
+        private static readonly int MirrorHorizonId = Shader.PropertyToID("_GkSkyHorizon");
         private static readonly int SkyHorizonId = Shader.PropertyToID("_SkyHorizon");
         private static readonly int HorizonFalloffId = Shader.PropertyToID("_HorizonFalloff");
         private static readonly int SunGlowId = Shader.PropertyToID("_SunGlow");
@@ -136,6 +138,9 @@ namespace Greenkeeper.Gameplay
             _sky.SetFloat(SkyBrightnessId, key.skyBrightness);
             _sky.SetColor(SkyTopId, key.skyTop);
             _sky.SetColor(SkyHorizonId, key.skyHorizon);
+            // Standing water mirrors the same sky (PitchGround).
+            Shader.SetGlobalVector(MirrorTopId, key.skyTop.linear * key.skyBrightness);
+            Shader.SetGlobalVector(MirrorHorizonId, key.skyHorizon.linear * key.skyBrightness);
             _sky.SetFloat(HorizonFalloffId, key.horizonFalloff);
             _sky.SetColor(SunGlowId, key.sunGlow);
             _sky.SetColor(CloudColorId, key.cloudColor);

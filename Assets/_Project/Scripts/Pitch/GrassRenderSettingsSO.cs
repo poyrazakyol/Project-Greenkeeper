@@ -105,12 +105,14 @@ namespace Greenkeeper.Pitch
         [Tooltip("Broadness of the wet sheen lobe (lower = wider, visible at more angles).")]
         [Range(1f, 32f)] public float wetSheenPower = 6f;
 
-        [Tooltip("Deep water tone the body fades toward (dark).")]
-        public Color puddleWaterColor = new Color(0.04f, 0.06f, 0.06f);
+        [Tooltip("Soaked mud under the water, the tone the body fades toward with depth. Linear value: shader globals are not converted.")]
+        public Color puddleWaterColor = new Color(0.014f, 0.017f, 0.012f);
         [Tooltip("How much the water body hides the soaked ground beneath: 0 = clear shallow water, 1 = opaque dark water.")]
-        [Range(0f, 1f)] public float puddleOpacity = 0.55f;
-        [Tooltip("Sky color reflected by standing water. Fresnel keeps it faint when looking down, strong at grazing angles.")]
-        public Color puddleSkyColor = new Color(0.45f, 0.55f, 0.65f);
+        [Range(0f, 1f)] public float puddleOpacity = 0.85f;
+        [Tooltip("Tree line mirrored at grazing angles; keeps far puddles dark. The sky above it comes from the look of the hour.")]
+        public Color puddleTreeColor = new Color(0.02f, 0.034f, 0.014f);
+        [Tooltip("Upper limit of the reflection: water stays a hint of sky, never a grey sheet.")]
+        [Range(0f, 1f)] public float puddleReflectionMax = 0.3f;
         [Tooltip("Sky reflection strength (multiplies the fresnel term).")]
         [Range(0f, 2f)] public float puddleReflection = 1f;
         [Tooltip("Sun glint strength — glints appear only on ripple crests.")]

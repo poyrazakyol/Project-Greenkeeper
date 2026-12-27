@@ -12,8 +12,6 @@ namespace Greenkeeper.Gameplay
         public float Share01;
         public float CardScore;
 
-        /// <summary>Whole percent, rounded down: "100" only when nothing is left to do.</summary>
-        public int Percent => Mathf.Clamp(Mathf.FloorToInt(Share01 * 100f + 1e-3f), 0, 100);
         /// <summary>Rounded like the card prints it ("{score:0}").</summary>
         public int CardPoints => (int)System.Math.Round((double)CardScore, System.MidpointRounding.AwayFromZero);
     }

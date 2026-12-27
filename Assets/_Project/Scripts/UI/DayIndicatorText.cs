@@ -96,10 +96,6 @@ namespace Greenkeeper.UI
         /// <summary>"KESİM 25 MM".</summary>
         public static string CutHeight(float cutMm) => "KESİM " + Mm(cutMm) + " MM";
 
-        /// <summary>"İDEAL 25–35"; empty without a known window.</summary>
-        public static string IdealWindow(float idealMinMm, float idealMaxMm) =>
-            HasWindow(idealMinMm, idealMaxMm) ? "İDEAL " + Mm(idealMinMm) + "–" + Mm(idealMaxMm) : "";
-
         /// <summary>Whole basket percent, 0..100, floored (same bucket as the event change key).</summary>
         public static int BasketPercent(float fill01) => MowerCutInfo.BasketPercent(fill01);
 

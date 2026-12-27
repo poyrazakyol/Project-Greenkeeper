@@ -22,6 +22,7 @@
                 <ui:Button name="quit" text="Çıkış" class="menu-bar">
                     <gk:SlantBlock class="menu-bar__mark" picking-mode="Ignore" />
                 </ui:Button>
+                <ui:Label name="respawn-hint" text="R · BAŞA DÖN (OYUNDA 1 SN BASILI TUT)" class="pause-key" />
                 <ui:Label name="pause-message" text="" class="dark-text menu-message" />
             </ui:VisualElement>
         </ui:VisualElement>

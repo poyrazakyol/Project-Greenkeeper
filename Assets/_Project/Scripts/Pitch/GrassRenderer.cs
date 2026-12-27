@@ -140,7 +140,8 @@ namespace Greenkeeper.Pitch
             Shader.SetGlobalFloat("_WetSheenPower", _settings.wetSheenPower);
             Shader.SetGlobalColor("_PuddleWaterColor", _settings.puddleWaterColor);
             Shader.SetGlobalFloat("_PuddleOpacity", _settings.puddleOpacity);
-            Shader.SetGlobalColor("_PuddleSkyColor", _settings.puddleSkyColor);
+            Shader.SetGlobalColor("_PuddleTreeColor", _settings.puddleTreeColor);
+            Shader.SetGlobalFloat("_PuddleReflectionMax", _settings.puddleReflectionMax);
             Shader.SetGlobalFloat("_PuddleSpecular", _settings.puddleSpecular);
             Shader.SetGlobalFloat("_PuddleGlintPower", _settings.puddleGlintPower);
             Shader.SetGlobalFloat("_PuddleReflection", _settings.puddleReflection);

@@ -136,6 +136,16 @@
     margin-bottom: 40px;
 }
 
+/* Player key that is not worth a permanent HUD chip. */
+.pause-key {
+    -unity-font-definition: url("Fonts/FA_BarlowCondensed-Bold.asset");
+    margin-top: 26px;
+    font-size: 22px;
+    letter-spacing: 2px;
+    color: var(--gk-orange-soft);
+    white-space: nowrap;
+}
+
 .pause-panel {
     top: 150px;
     width: 600px;

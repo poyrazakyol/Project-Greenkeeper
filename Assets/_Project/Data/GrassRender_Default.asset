@@ -56,9 +56,10 @@ MonoBehaviour:
   wetSaturation: 0.35
   wetGloss: 0.5
   wetSheenPower: 6
-  puddleWaterColor: {r: 0.04, g: 0.06, b: 0.06, a: 1}
-  puddleOpacity: 0.55
-  puddleSkyColor: {r: 0.45, g: 0.55, b: 0.65, a: 1}
+  puddleWaterColor: {r: 0.014, g: 0.017, b: 0.012, a: 1}
+  puddleOpacity: 0.85
+  puddleTreeColor: {r: 0.02, g: 0.034, b: 0.014, a: 1}
+  puddleReflectionMax: 0.3
   puddleReflection: 1
   puddleSpecular: 1.2
   puddleGlintPower: 140

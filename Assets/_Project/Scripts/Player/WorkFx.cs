@@ -26,6 +26,7 @@ namespace Greenkeeper.Gameplay
         private CharacterController _body;
         private Camera _camera;
         private ParticleSystem _clippings;
+        private Mesh _leafMesh;
         private ParticleSystem _drops;
         private ParticleSystem _mist;
         private float _clippingDebt;
@@ -60,7 +61,8 @@ namespace Greenkeeper.Gameplay
                 enabled = false;
                 return;
             }
-            _clippings = BuildSystem("WorkFx_Clippings", _clippingMaterial, 400, 1f, 0.016f, 0.036f);
+            _clippings = BuildSystem("WorkFx_Clippings", _clippingMaterial, 400, _settings.clippingGravity, 1f, 1f);
+            ShapeAsLeaves(_clippings);
             _drops = BuildSystem("WorkFx_Drops", _waterMaterial, 500, 1f, 0.022f, 0.045f);
             ParticleSystemRenderer dropRenderer = _drops.GetComponent<ParticleSystemRenderer>();
             dropRenderer.renderMode = ParticleSystemRenderMode.Stretch;
@@ -131,7 +133,10 @@ namespace Greenkeeper.Gameplay
                 {
                     position = outlet + transform.forward * Random.Range(-0.16f, 0.16f),
                     velocity = velocity,
-                    startLifetime = Random.Range(0.35f, 0.6f),
+                    startLifetime = Random.Range(0.5f, 0.8f),
+                    startSize3D = new Vector3(_settings.clippingWidthM * Random.Range(0.7f, 1.2f),
+                        Random.Range(_settings.clippingLengthM.x, _settings.clippingLengthM.y), 0.03f),
+                    rotation3D = Random.rotationUniform.eulerAngles,
                     startColor = Shade(Color.Lerp(_settings.clippingDark, _settings.clippingLight, Random.value), light),
                 };
                 _clippings.Emit(emit, 1);
@@ -235,6 +240,66 @@ namespace Greenkeeper.Gameplay
             int count = (int)debt;
             debt -= count;
             return count;
+        }
+
+        /// <summary>Clippings are cut leaves: narrow bent strips that tumble in the air.</summary>
+        private void ShapeAsLeaves(ParticleSystem ps)
+        {
+            var main = ps.main;
+            main.startSize3D = true;
+            main.startRotation3D = true;
+            float spin = _settings.clippingSpinDeg * Mathf.Deg2Rad;
+            var tumble = ps.rotationOverLifetime;
+            tumble.enabled = true;
+            tumble.separateAxes = true;
+            tumble.x = tumble.y = tumble.z = new ParticleSystem.MinMaxCurve(-spin, spin);
+            var renderer = ps.GetComponent<ParticleSystemRenderer>();
+            renderer.renderMode = ParticleSystemRenderMode.Mesh;
+            renderer.alignment = ParticleSystemRenderSpace.World;
+            renderer.enableGPUInstancing = false; // a few hundred tiny strips batch on the CPU
+            _leafMesh = BuildLeafMesh();
+            renderer.mesh = _leafMesh;
+        }
+
+        /// <summary>
+        /// Leaf of unit width (x) and length (y), bent in z, pointed at the tip,
+        /// paler at the cut end. Both sides, as the particle material culls.
+        /// </summary>
+        public static Mesh BuildLeafMesh()
+        {
+            var vertices = new Vector3[7];
+            var colors = new Color32[7];
+            for (int row = 0; row < 3; row++)
+            {
+                float t = row / 3f;
+                float half = 0.5f * (1f - 0.25f * t);
+                float bend = Mathf.Sin(t * Mathf.PI) * 0.5f;
+                float tone = Mathf.Lerp(1f, 0.82f, t);
+                vertices[row * 2] = new Vector3(-half, t - 0.5f, bend);
+                vertices[row * 2 + 1] = new Vector3(half, t - 0.5f, bend);
+                colors[row * 2] = colors[row * 2 + 1] = new Color(tone, tone, tone, 1f);
+            }
+            vertices[6] = new Vector3(0f, 0.5f, 0f);
+            colors[6] = new Color(0.82f, 0.82f, 0.82f, 1f);
+            var mesh = new Mesh { name = "WorkFx_Leaf", hideFlags = HideFlags.DontSave };
+            mesh.vertices = vertices;
+            // Byte colours: particle meshes misread float ones (black and orange ends).
+            mesh.colors32 = colors;
+            mesh.triangles = new[]
+            {
+                0, 2, 1, 1, 2, 3, 2, 4, 3, 3, 4, 5, 4, 6, 5,
+                0, 1, 2, 1, 3, 2, 2, 3, 4, 3, 5, 4, 4, 5, 6
+            };
+            mesh.RecalculateBounds();
+            return mesh;
+        }
+
+        private void OnDestroy()
+        {
+            if (_leafMesh != null)
+            {
+                Destroy(_leafMesh);
+            }
         }
 
         private static Color Shade(Color c, float light) => new Color(c.r * light, c.g * light, c.b * light, c.a);

@@ -78,8 +78,15 @@ namespace Greenkeeper.Tests
                 AreaMeasure lines = ToolReadoutRules.Lines(grid, new LineCoverageTracker(ideal, layout.ToScoreParams()), strokes, s);
                 Assert.That(lines.Share01, Is.EqualTo(card.Line.Coverage));
                 Assert.That(lines.CardScore, Is.EqualTo(card.Lines));
-                foreach (AreaMeasure m in new[] { height, moisture, damage, lines })
+                InspectionReport report = InspectionFeedback.BuildReport(card, s, 1, "", 1, null, null);
+                foreach ((InspectionItemKind kind, AreaMeasure m) in new[]
                 {
+                    (InspectionItemKind.GrassHeight, height), (InspectionItemKind.Moisture, moisture),
+                    (InspectionItemKind.Damage, damage), (InspectionItemKind.Lines, lines)
+                })
+                {
+                    InspectionItemResult item = System.Array.Find(report.Items, i => i.Kind == kind);
+                    Assert.That(PitchInspection.GradeFor(m.CardScore, s), Is.EqualTo(item.Grade), kind + " letter");
                     Assert.That(m.CardPoints.ToString(), Is.EqualTo($"{m.CardScore:0}"), "rounded like the card");
                 }
             }
@@ -150,13 +157,12 @@ namespace Greenkeeper.Tests
             var hose = new ToolReadout
             {
                 Tool = HeldTool.Hose, Aim = AimState.Low, AimValue = 22, TargetMin = 30, TargetMax = 85,
-                AreaPercent = 71, CardScore = 80, FlowLPerSec = 5f,
+                CardScore = 80, CardGrade = InspectionGrade.B, FlowLPerSec = 5f,
             };
             Assert.That(ToolReadoutText.Aim(hose), Is.EqualTo("NEM 22"));
             Assert.That(ToolReadoutText.State(hose), Is.EqualTo("KURU"));
             Assert.That(ToolReadoutText.Target(hose), Is.EqualTo("HEDEF 30–85"));
-            Assert.That(ToolReadoutText.Area(hose), Is.EqualTo("SAHA %71 İDEAL"));
-            Assert.That(ToolReadoutText.Card(hose), Is.EqualTo("KARNE 80"));
+            Assert.That(ToolReadoutText.Note(hose), Is.EqualTo("NEM NOTU 80 · B"));
             Assert.That(ToolReadoutText.Flow(hose), Is.EqualTo("5 L/SN"));
             hose.Aim = AimState.High;
             Assert.That(ToolReadoutText.State(hose), Is.EqualTo("FAZLA"));
@@ -168,8 +174,8 @@ namespace Greenkeeper.Tests
             Assert.That(ToolReadoutText.State(mower), Is.Empty);
             Assert.That(ToolReadoutText.Hint(HeldTool.Mower, true), Does.StartWith("E · SEPETİ BOŞALT"));
 
-            var liner = new ToolReadout { Tool = HeldTool.Liner, AreaPercent = 64 };
-            Assert.That(ToolReadoutText.Area(liner), Is.EqualTo("ÇİZGİLER %64 BOYALI"));
+            var liner = new ToolReadout { Tool = HeldTool.Liner, CardScore = 100, CardGrade = InspectionGrade.APlus };
+            Assert.That(ToolReadoutText.Note(liner), Is.EqualTo("ÇİZGİ NOTU 100 · A+"));
             Assert.That(ToolReadoutText.Target(liner), Is.Empty);
         }
 

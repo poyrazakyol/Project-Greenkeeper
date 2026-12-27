@@ -13,9 +13,17 @@ namespace Greenkeeper.Gameplay
         [Header("Clippings (scaled by the grass that really enters the basket)")]
         [Tooltip("Basket inflow (litres/s) that counts as full load; about a base mower in 57 mm grass.")]
         [Min(0.01f)] public float fullLoadLitresPerSecond = 0.9f;
-        [Min(0f)] public float clippingsPerSecond = 130f;
-        public Color clippingLight = new Color(0.72f, 0.86f, 0.40f);
-        public Color clippingDark = new Color(0.27f, 0.45f, 0.13f);
+        [Min(0f)] public float clippingsPerSecond = 260f;
+        [Tooltip("Turf tones, a step lighter than the standing grass so the cut pieces show against it.")]
+        public Color clippingLight = new Color(0.86f, 0.94f, 0.50f);
+        public Color clippingDark = new Color(0.50f, 0.68f, 0.20f);
+        [Tooltip("Length range of a cut leaf (m).")]
+        public Vector2 clippingLengthM = new Vector2(0.035f, 0.075f);
+        [Min(0.001f)] public float clippingWidthM = 0.011f;
+        [Tooltip("Fall speed factor: light pieces hang a little.")]
+        [Range(0f, 1.5f)] public float clippingGravity = 0.6f;
+        [Tooltip("Tumbling (degrees per second, each way and axis).")]
+        [Min(0f)] public float clippingSpinDeg = 620f;
         [Tooltip("Sideways / upward throw speed (m/s).")]
         public Vector2 clippingThrow = new Vector2(1.7f, 1.5f);
         [Tooltip("Share of the walking speed the pieces keep, so they are seen beside the deck instead of behind the player.")]
