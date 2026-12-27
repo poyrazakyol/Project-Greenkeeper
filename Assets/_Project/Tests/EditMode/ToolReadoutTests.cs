@@ -174,6 +174,32 @@ namespace Greenkeeper.Tests
         }
 
         [Test]
+        public void PitchView_UsesTheLeagueLimits_InTextureUnits()
+        {
+            InspectionStandard s = League(StadiumSceneBuilder.LeagueTier1Path).ToStandard();
+            Vector4 mower = PitchViewController.Limits(HeldTool.Mower, s, 50);
+            Assert.That(mower.x, Is.EqualTo(0f));
+            Assert.That(mower.z, Is.EqualTo(s.IdealHeightMinMm / 60f).Within(1e-5f));
+            Assert.That(mower.w, Is.EqualTo(s.IdealHeightMaxMm / 60f).Within(1e-5f));
+            Vector4 hose = PitchViewController.Limits(HeldTool.Hose, s, 50);
+            Assert.That((hose.x, hose.z, hose.w), Is.EqualTo((2f, s.MoistureMin / 100f, s.MoistureMax / 100f)));
+            Vector4 fork = PitchViewController.Limits(HeldTool.Fork, s, 50);
+            Assert.That((fork.x, fork.z, fork.w), Is.EqualTo((3f, s.DamageCellThreshold / 100f, 0.5f)));
+            Assert.That(PitchViewController.Limits(HeldTool.Liner, s, 50).x, Is.EqualTo(1f));
+        }
+
+        [Test]
+        public void Legend_NamesBothSides_AndOnlyMissingForTheLiner()
+        {
+            Assert.That(ToolReadoutText.LegendLow(HeldTool.Hose), Is.EqualTo("KURU"));
+            Assert.That(ToolReadoutText.LegendHigh(HeldTool.Hose), Is.EqualTo("FAZLA"));
+            Assert.That(ToolReadoutText.LegendHigh(HeldTool.Fork), Is.EqualTo("KEL"));
+            Assert.That(ToolReadoutText.LegendLow(HeldTool.Liner), Is.EqualTo("EKSİK ÇİZGİ"));
+            Assert.That(ToolReadoutText.LegendHigh(HeldTool.Liner), Is.Empty);
+            Assert.IsNotNull(AssetDatabase.LoadAssetAtPath<BoolEventChannelSO>(StadiumSceneBuilder.PitchViewChannelPath));
+        }
+
+        [Test]
         public void ReadoutChannel_Exists()
         {
             Assert.IsNotNull(AssetDatabase.LoadAssetAtPath<ToolReadoutEventChannelSO>(StadiumSceneBuilder.ToolReadoutChannelPath),

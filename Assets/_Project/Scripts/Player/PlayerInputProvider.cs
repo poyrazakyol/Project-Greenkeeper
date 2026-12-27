@@ -30,6 +30,8 @@ namespace Greenkeeper.Gameplay
         public InputAction TimeScale { get; private set; }
         /// <summary>M.10b: hold to go back to the start point.</summary>
         public InputAction Respawn { get; private set; }
+        /// <summary>M.10b: hold to colour the pitch for the held tool (Tab).</summary>
+        public InputAction Tablet { get; private set; }
         /// <summary>M.6: direct tool selection, 1–4 (Mower, Liner, Hose, Repair); Q still cycles.</summary>
         public InputAction[] ToolSlots { get; private set; }
 
@@ -51,6 +53,7 @@ namespace Greenkeeper.Gameplay
             EndDay = _playerMap.FindAction("EndDay", throwIfNotFound: true);
             TimeScale = _playerMap.FindAction("TimeScale", throwIfNotFound: true);
             Respawn = _playerMap.FindAction("Respawn", throwIfNotFound: true);
+            Tablet = _playerMap.FindAction("Tablet", throwIfNotFound: true);
             ToolSlots = new[]
             {
                 _playerMap.FindAction("ToolSlot1", throwIfNotFound: true),

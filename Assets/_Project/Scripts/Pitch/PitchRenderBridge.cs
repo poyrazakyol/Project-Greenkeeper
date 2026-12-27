@@ -278,13 +278,13 @@ namespace Greenkeeper.Pitch
         {
             if (_freshTurfTexture == null)
             {
-                _freshTurfTexture = new Texture2D(grid.Width, grid.Height, TextureFormat.RG16, false, true)
+                _freshTurfTexture = new Texture2D(grid.Width, grid.Height, TextureFormat.RGBA32, false, true)
                 {
                     name = "FreshTurf",
                     filterMode = FilterMode.Bilinear,
                     wrapMode = TextureWrapMode.Clamp
                 };
-                _freshTurfBytes = new byte[grid.CellCount * 2];
+                _freshTurfBytes = new byte[grid.CellCount * 4];
             }
             FreshTurfMap.WriteMask(_cellCopy, _freshTurfBytes);
             _freshTurfTexture.SetPixelData(_freshTurfBytes, 0);

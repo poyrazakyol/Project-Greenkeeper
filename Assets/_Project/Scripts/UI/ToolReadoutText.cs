@@ -78,6 +78,33 @@ namespace Greenkeeper.UI
             }
         }
 
+        /// <summary>Legend of the pitch view: mark, meaning; colour class is the caller's.</summary>
+        public static string LegendLow(HeldTool tool)
+        {
+            switch (tool)
+            {
+                case HeldTool.Mower: return "KISA";
+                case HeldTool.Hose: return "KURU";
+                case HeldTool.Fork: return "HASARLI";
+                default: return "EKSİK ÇİZGİ";
+            }
+        }
+
+        /// <summary>Second legend entry; empty for the liner.</summary>
+        public static string LegendHigh(HeldTool tool)
+        {
+            switch (tool)
+            {
+                case HeldTool.Mower: return "UZUN";
+                case HeldTool.Hose: return "FAZLA";
+                case HeldTool.Fork: return "KEL";
+                default: return "";
+            }
+        }
+
+        public static string LegendIdeal(HeldTool tool) =>
+            tool == HeldTool.Fork ? "SAĞLAM" : tool == HeldTool.Liner ? "BOYALI" : "İDEAL";
+
         private static string Int(int v) => v.ToString(CultureInfo.InvariantCulture);
     }
 }

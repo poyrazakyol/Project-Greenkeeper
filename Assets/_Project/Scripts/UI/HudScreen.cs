@@ -29,6 +29,8 @@ namespace Greenkeeper.UI
         [SerializeField] private MowerCutEventChannelSO _mowerCutChannel;
         [Tooltip("M.10b: aimed spot, target window and whole-pitch share of the held tool.")]
         [SerializeField] private ToolReadoutEventChannelSO _toolReadoutChannel;
+        [Tooltip("M.10b: the pitch view is shown (Tab held).")]
+        [SerializeField] private BoolEventChannelSO _pitchViewChannel;
         [Tooltip("M.10b: progress of the [K] end-day hold.")]
         [SerializeField] private FloatEventChannelSO _endDayHoldChannel;
         [Tooltip("M.10b: progress of the [R] back-to-start hold.")]
@@ -58,6 +60,14 @@ namespace Greenkeeper.UI
         private Label _areaShare;
         private Label _areaCard;
         private Label _toolHint;
+        private VisualElement _legend;
+        private Label _legendLowMark;
+        private Label _legendIdealMark;
+        private Label _legendLow;
+        private Label _legendIdeal;
+        private Label _legendHighMark;
+        private Label _legendHigh;
+        private bool _pitchView;
         private ToolReadout _readout;
         private bool _hasReadout;
         private float _repairDoneHideTime = -1f;
@@ -133,6 +143,10 @@ namespace Greenkeeper.UI
             {
                 _toolReadoutChannel.Subscribe(OnToolReadout);
             }
+            if (_pitchViewChannel != null)
+            {
+                _pitchViewChannel.Subscribe(OnPitchView);
+            }
             if (_endDayHoldChannel != null)
             {
                 _endDayHoldChannel.Subscribe(OnEndDayHold);
@@ -168,6 +182,10 @@ namespace Greenkeeper.UI
             if (_toolReadoutChannel != null)
             {
                 _toolReadoutChannel.Unsubscribe(OnToolReadout);
+            }
+            if (_pitchViewChannel != null)
+            {
+                _pitchViewChannel.Unsubscribe(OnPitchView);
             }
             if (_endDayHoldChannel != null)
             {
@@ -225,6 +243,13 @@ namespace Greenkeeper.UI
             _areaShare = root.Q<Label>("area-share");
             _areaCard = root.Q<Label>("area-card");
             _toolHint = root.Q<Label>("tool-hint");
+            _legend = root.Q<VisualElement>("view-legend");
+            _legendLowMark = root.Q<Label>("legend-low-mark");
+            _legendIdealMark = root.Q<Label>("legend-ideal-mark");
+            _legendLow = root.Q<Label>("legend-low");
+            _legendIdeal = root.Q<Label>("legend-ideal");
+            _legendHighMark = root.Q<Label>("legend-high-mark");
+            _legendHigh = root.Q<Label>("legend-high");
             _dayLine = root.Q<Label>("day-line");
             _matchLine = root.Q<Label>("match-line");
             _daySep = root.Q<VisualElement>("day-sep");
@@ -365,6 +390,35 @@ namespace Greenkeeper.UI
             RefreshReadout();
         }
 
+        private void OnPitchView(bool shown)
+        {
+            _pitchView = shown;
+            if (Bind())
+            {
+                RefreshLegend();
+            }
+        }
+
+        private void RefreshLegend()
+        {
+            _legend.EnableInClassList("hud-legend--shown", _pitchView && _hasReadout);
+            if (!_pitchView)
+            {
+                return;
+            }
+            HeldTool tool = _readout.Tool;
+            _legendLowMark.text = tool == HeldTool.Liner ? "– –" : "///";
+            _legendLow.text = ToolReadoutText.LegendLow(tool);
+            _legendIdealMark.EnableInClassList("hud-legend-mark--painted", tool == HeldTool.Liner);
+            _legendIdeal.text = ToolReadoutText.LegendIdeal(tool);
+            _legendHigh.text = ToolReadoutText.LegendHigh(tool);
+            _legendHighMark.text = tool == HeldTool.Fork ? "×××" : "•••";
+            _legendHighMark.EnableInClassList("hud-legend-mark--bald", tool == HeldTool.Fork);
+            DisplayStyle high = tool == HeldTool.Liner ? DisplayStyle.None : DisplayStyle.Flex;
+            _legendHigh.style.display = high;
+            _legendHighMark.style.display = high;
+        }
+
         private void RefreshReadout()
         {
             if (!_hasReadout || !Bind())
@@ -386,6 +440,7 @@ namespace Greenkeeper.UI
             _aimTarget.text = ToolReadoutText.Target(_readout);
             _areaShare.text = ToolReadoutText.Area(_readout);
             _areaCard.text = ToolReadoutText.Card(_readout);
+            RefreshLegend();
             _toolHint.text = ToolReadoutText.Hint(_readout.Tool, _cut.BasketFull);
             if (_readout.Tool == HeldTool.Hose)
             {

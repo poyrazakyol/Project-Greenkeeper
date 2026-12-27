@@ -17,16 +17,20 @@ namespace Greenkeeper.Pitch
         public const int MaxFillRadius = 8;
 
         /// <summary>
-        /// RG8 per cell. R = re-laid or not, G = nights left / MaxNights. Bilinear
+        /// RGBA8 per cell. R = re-laid or not, G = nights left / MaxNights. Bilinear
         /// sampling fades both together, so G / R is the age anywhere in a patch.
+        /// B = the cell's own height (GrassStateEncoding), for the pitch view (M.10b).
         /// </summary>
-        public static void WriteMask(CellState[] cells, byte[] rg)
+        public static void WriteMask(CellState[] cells, byte[] rgba)
         {
             for (int i = 0; i < cells.Length; i++)
             {
                 int nights = Mathf.Min(cells[i].RegrowthNights, MaxNights);
-                rg[i * 2] = nights > 0 ? (byte)255 : (byte)0;
-                rg[i * 2 + 1] = (byte)(nights * 255 / MaxNights);
+                rgba[i * 4] = nights > 0 ? (byte)255 : (byte)0;
+                rgba[i * 4 + 1] = (byte)(nights * 255 / MaxNights);
+                rgba[i * 4 + 2] = nights > 0
+                    ? (byte)Mathf.RoundToInt(GrassStateEncoding.HeightTo01(cells[i].GrassHeightMm) * 255f)
+                    : (byte)255;
             }
         }
 

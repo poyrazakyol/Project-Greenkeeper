@@ -71,7 +71,7 @@ float GkNoise(float2 p)
 }
 
 // Re-laid turf (FreshTurfMap, uploaded by PitchRenderBridge).
-// R: re-laid, G: regrowth nights left / 16.
+// R: re-laid, G: regrowth nights left / 16, B: own height01 (pitch view).
 TEXTURE2D(_FreshTurfTex);
 SAMPLER(sampler_FreshTurfTex);
 half4 _FreshTintColor;
@@ -125,6 +125,110 @@ half GkTranslucency(float3 viewDirWS, float3 lightDir)
 {
     half t = saturate(dot(viewDirWS, -lightDir));
     return t * t * t * _GrassLightParams.y;
+}
+
+// Pitch view (M.10b, PitchViewController): while the player holds the key the
+// field is coloured for the held tool. Colour AND pattern carry the meaning, so
+// it also reads without colour vision. Visual only.
+float4 _GkView;      // x: 0 height, 1 lines, 2 moisture, 3 damage; y: blend; z, w: limits
+float4 _GkViewArea;  // xy: half pitch size (m)
+float4 _GkHoseRing;  // xy: centre XZ, z: radius, w: strength
+
+// The pattern doubles its size with distance, so it neither shimmers far away
+// nor turns coarse at the player's feet. x: scale, y: next scale, z: blend.
+float3 GkViewScale(float dist)
+{
+    float level = max(log2(max(dist, 0.1) / 7.0), 0.0);
+    float base = exp2(floor(level));
+    return float3(base, base * 2.0, smoothstep(0.3, 1.0, frac(level)));
+}
+
+half GkHatch(float2 xz, float scale)
+{
+    float d = abs(frac((xz.x + xz.y) / (0.55 * scale)) - 0.5);
+    return smoothstep(0.24, 0.30, d);
+}
+
+half GkDots(float2 xz, float scale)
+{
+    float2 q = frac(xz / (0.42 * scale)) - 0.5;
+    return 1.0 - smoothstep(0.20, 0.27, length(q));
+}
+
+half GkCross(float2 xz, float scale)
+{
+    float2 q = abs(frac(xz / (0.5 * scale)) - 0.5);
+    return (1.0 - smoothstep(0.06, 0.11, abs(q.x - q.y))) * step(max(q.x, q.y), 0.42);
+}
+
+// guideDist: distance to the nearest ideal line (m), only read in line mode.
+half3 GkPitchView(half3 color, float2 xz, float2 uv, half4 state, half paint, float guideDist, float dist)
+{
+    float2 inside = _GkViewArea.xy - abs(xz);
+    if (min(inside.x, inside.y) < -0.2)
+    {
+        return color;
+    }
+    const half3 kLow = half3(0.92, 0.23, 0.03);
+    const half3 kLowDark = half3(0.30, 0.055, 0.01);
+    const half3 kHigh = half3(0.06, 0.26, 0.85);
+    const half3 kHighLight = half3(0.72, 0.86, 1.0);
+    half luma = dot(color, half3(0.299, 0.587, 0.114));
+    // Whatever is fine steps back: a pale grey-green that keeps its shading.
+    // Flattened, so puddles, dry patches and soil do not compete with the marks.
+    half3 view = lerp(lerp(luma.xxx, color, 0.2), half3(0.17, 0.2, 0.17), 0.6);
+    float3 scale = GkViewScale(dist);
+
+    if (_GkView.x < 0.5 || (_GkView.x > 1.5 && _GkView.x < 2.5))
+    {
+        half value = state.b;
+        if (_GkView.x < 0.5)
+        {
+            // Re-laid turf keeps the surrounding height in R; show its own.
+            half2 own = SAMPLE_TEXTURE2D_LOD(_FreshTurfTex, sampler_FreshTurfTex, uv, 0).rb;
+            value = own.x > 0.5 ? min(state.r, own.y) : state.r;
+        }
+        // The half-step keeps a cell that sits exactly on a limit ideal.
+        half low = step(value, _GkView.z - 0.004);
+        half high = step(_GkView.w + 0.004, value);
+        half hatch = lerp(GkHatch(xz, scale.x), GkHatch(xz, scale.y), scale.z);
+        half dots = lerp(GkDots(xz, scale.x), GkDots(xz, scale.y), scale.z);
+        view = lerp(view, lerp(kLow, kLowDark, hatch * 0.75), low);
+        view = lerp(view, lerp(kHigh, kHighLight, dots), high);
+    }
+    else if (_GkView.x < 1.5)
+    {
+        float halfWidth = clamp(dist * 0.0045, 0.09, 0.22);
+        half missing = (1.0 - smoothstep(halfWidth * 0.8, halfWidth, guideDist)) * (1.0 - smoothstep(0.08, 0.3, paint));
+        half dash = step(frac((xz.x + xz.y) / (1.6 * scale.x)), 0.68);
+        view = lerp(view, lerp(kLowDark * 0.5, kLow, dash), missing);
+    }
+    else
+    {
+        half damaged = step(_GkView.z + 0.004, state.a);
+        half bald = step(_GkView.w + 0.004, state.a);
+        // Dark rim where the damage starts to fall off, then hatch or cross.
+        half hatch = lerp(GkHatch(xz, scale.x), GkHatch(xz, scale.y), scale.z);
+        half cross = lerp(GkCross(xz, scale.x), GkCross(xz, scale.y), scale.z);
+        half rim = smoothstep(_GkView.z * 0.35, _GkView.z * 0.6, state.a);
+        view = lerp(view, half3(0.012, 0.012, 0.012), rim);
+        view = lerp(view, lerp(kLow, kLowDark, hatch * 0.75), damaged);
+        view = lerp(view, lerp(kLow, half3(0.012, 0.012, 0.012), cross), bald);
+    }
+    // White lines stay readable in every mode.
+    view = lerp(view, max(color, 0.6), smoothstep(0.15, 0.6, paint));
+    return lerp(color, view, _GkView.y);
+}
+
+// Where the water will land: a thin light ring with a dark outer edge.
+half3 GkHoseRing(half3 color, float2 xz, float dist)
+{
+    float d = length(xz - _GkHoseRing.xy) - _GkHoseRing.z;
+    float width = 0.012 + dist * 0.0022;
+    half dark = 1.0 - smoothstep(width, width * 2.2, abs(d));
+    half light = 1.0 - smoothstep(width * 0.6, width, abs(d));
+    color = lerp(color, color * 0.45, dark * _GkHoseRing.w);
+    return lerp(color, half3(0.80, 0.92, 1.0), light * _GkHoseRing.w * 0.85);
 }
 
 // Line paint: matte white that takes the scene light, sun colour and shadow.

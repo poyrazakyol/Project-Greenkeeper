@@ -88,6 +88,7 @@ namespace Greenkeeper.EditorTools
         public const string DayStatusChannelPath = ChannelsDir + "/OnDayStatus.asset";
         public const string MowerCutChannelPath = ChannelsDir + "/OnMowerCutChanged.asset";
         public const string ToolReadoutChannelPath = ChannelsDir + "/OnToolReadout.asset"; // M.10b
+        public const string PitchViewChannelPath = ChannelsDir + "/OnPitchView.asset"; // M.10b
         public const string EndDayHoldChannelPath = ChannelsDir + "/OnEndDayHold.asset"; // M.10b
         public const string RespawnHoldChannelPath = ChannelsDir + "/OnRespawnHold.asset"; // M.10b
         // Season end (M.8.5b). Public: asset tests load the same paths.
@@ -183,6 +184,7 @@ namespace Greenkeeper.EditorTools
             CreateIfMissing<DayStatusEventChannelSO>(DayStatusChannelPath);
             CreateIfMissing<MowerCutEventChannelSO>(MowerCutChannelPath);
             CreateIfMissing<ToolReadoutEventChannelSO>(ToolReadoutChannelPath);
+            CreateIfMissing<BoolEventChannelSO>(PitchViewChannelPath);
             CreateIfMissing<FloatEventChannelSO>(EndDayHoldChannelPath);
             CreateIfMissing<FloatEventChannelSO>(RespawnHoldChannelPath);
             CreateIfMissing<SeasonCompletedEventChannelSO>(SeasonCompletedChannelPath);
@@ -1421,6 +1423,15 @@ namespace Greenkeeper.EditorTools
             SetReference(readoutPublisher, "_timeSystem", timeSystem);
             SetReference(readoutPublisher, "_channel", readoutChannel);
             SetReference(inspectionHud, "_readout", readoutPublisher);
+            // Pitch view (M.10b): Tab colours the field for the held tool.
+            var pitchViewChannel = AssetDatabase.LoadAssetAtPath<BoolEventChannelSO>(PitchViewChannelPath);
+            SetReference(hud, "_pitchViewChannel", pitchViewChannel);
+            PitchViewController pitchView = new GameObject("PitchView").AddComponent<PitchViewController>();
+            SetReference(pitchView, "_input", player.GetComponent<PlayerInputProvider>());
+            SetReference(pitchView, "_tools", toolController);
+            SetReference(pitchView, "_inspection", inspection);
+            SetReference(pitchView, "_stadium", AssetDatabase.LoadAssetAtPath<StadiumDefinitionSO>(StadiumDefinitionPath));
+            SetReference(pitchView, "_shownChannel", pitchViewChannel);
             RepairProgressTracker repairTracker =
                 new GameObject("RepairProgressTracker").AddComponent<RepairProgressTracker>();
             SetReference(repairTracker, "_pitch", pitchController);

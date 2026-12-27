@@ -28,6 +28,67 @@
     background-color: var(--gk-offwhite);
 }
 
+/* Pitch view legend (M.10b), shown while the key is held. Marks repeat the
+   pattern drawn on the field. */
+.hud-legend {
+    display: none;
+    position: absolute;
+    bottom: 48px;
+    left: 0;
+    right: 0;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+}
+
+.hud-legend--shown {
+    display: flex;
+}
+
+.hud-legend-mark {
+    -unity-font-definition: url("Fonts/FA_BarlowCondensed-ExtraBold.asset");
+    -unity-text-align: middle-center;
+    width: 62px;
+    height: 40px;
+    margin: 0;
+    padding: 0;
+    font-size: 28px;
+    color: #4A1A06;
+    background-color: var(--gk-orange);
+    white-space: nowrap;
+}
+
+.hud-legend-mark--ideal {
+    background-color: #8D978C;
+}
+
+.hud-legend-mark--painted {
+    background-color: var(--gk-offwhite);
+}
+
+.hud-legend-mark--high {
+    color: var(--gk-offwhite);
+    background-color: #2F6FD6;
+}
+
+.hud-legend-mark--bald {
+    color: #0B0B0B;
+    background-color: var(--gk-orange);
+}
+
+.hud-legend-text {
+    -unity-font-definition: url("Fonts/FA_BarlowCondensed-Bold.asset");
+    -unity-text-align: middle-left;
+    height: 40px;
+    margin: 0 14px 0 0;
+    padding: 0 16px 0 12px;
+    font-size: 24px;
+    letter-spacing: 1px;
+    color: var(--gk-offwhite);
+    background-color: var(--gk-green-900);
+    white-space: nowrap;
+}
+
 /* ---------- top left: day ---------- */
 
 .hud-day-box {

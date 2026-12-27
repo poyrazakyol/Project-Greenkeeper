@@ -34,14 +34,16 @@ namespace Greenkeeper.Tests
         {
             CellState[] cells = Field(52f);
             Relay(cells, 4, 3, 15f, 4);
-            var rg = new byte[cells.Length * 2];
+            var rg = new byte[cells.Length * 4];
             FreshTurfMap.WriteMask(cells, rg);
 
             int patch = 3 * Width + 4;
             for (int i = 0; i < cells.Length; i++)
             {
-                Assert.That(rg[i * 2], Is.EqualTo(i == patch ? 255 : 0));
-                Assert.That(rg[i * 2 + 1], Is.EqualTo(i == patch ? 4 * 255 / FreshTurfMap.MaxNights : 0));
+                Assert.That(rg[i * 4], Is.EqualTo(i == patch ? 255 : 0));
+                Assert.That(rg[i * 4 + 1], Is.EqualTo(i == patch ? 4 * 255 / FreshTurfMap.MaxNights : 0));
+                // Own height for the pitch view (M.10b): 15 mm, not the turf around it.
+                Assert.That(rg[i * 4 + 2], Is.EqualTo(i == patch ? 64 : 255));
             }
         }
 

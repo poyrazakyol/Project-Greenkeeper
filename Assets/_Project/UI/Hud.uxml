@@ -1,6 +1,14 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:gk="Greenkeeper.UI" editor-extension-mode="False">
     <Style src="Hud.uss" />
     <ui:VisualElement name="hud-root" class="hud-root" picking-mode="Ignore">
+        <ui:VisualElement name="view-legend" class="hud-legend" picking-mode="Ignore">
+            <ui:Label name="legend-low-mark" text="///" class="hud-legend-mark" picking-mode="Ignore" />
+            <ui:Label name="legend-low" text="KURU" class="hud-legend-text" picking-mode="Ignore" />
+            <ui:Label name="legend-ideal-mark" text="" class="hud-legend-mark hud-legend-mark--ideal" picking-mode="Ignore" />
+            <ui:Label name="legend-ideal" text="İDEAL" class="hud-legend-text" picking-mode="Ignore" />
+            <ui:Label name="legend-high-mark" text="•••" class="hud-legend-mark hud-legend-mark--high" picking-mode="Ignore" />
+            <ui:Label name="legend-high" text="FAZLA" class="hud-legend-text" picking-mode="Ignore" />
+        </ui:VisualElement>
         <ui:VisualElement name="crosshair" class="hud-crosshair" picking-mode="Ignore" />
         <ui:VisualElement name="day-box" class="hud-day-box" picking-mode="Ignore">
             <ui:VisualElement class="hud-day-head" picking-mode="Ignore">

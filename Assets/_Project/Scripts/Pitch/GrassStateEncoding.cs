@@ -14,6 +14,9 @@ namespace Greenkeeper.Pitch
         /// <summary>Logical grass height ceiling in mm (CellState range, TDD §3.1).</summary>
         public const float MaxGrassHeightMm = 60f;
 
+        /// <summary>Height as stored in channel R (shader limits of the pitch view).</summary>
+        public static float HeightTo01(float heightMm) => Mathf.Clamp01(heightMm / MaxGrassHeightMm);
+
         public static Color32 Encode(in CellState cell) => Encode(cell, cell.GrassHeightMm);
 
         /// <summary>Same, with the height to show instead of the cell's own (FreshTurfMap).</summary>

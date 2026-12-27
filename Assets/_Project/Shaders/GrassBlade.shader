@@ -318,6 +318,27 @@ Shader "Greenkeeper/GrassBlade"
                 half3 paintLit = GkPaintLit(mainLight.color, diffuse, shadow, ambient) * rootShade;
                 color = lerp(color, paintLit, paint * _PaintBladeStrength);
 
+                // Pitch view and hose ring (M.10b): like the paint, a blade
+                // shows the ground it covers on screen. Off = two compares.
+                if (_GkView.y > 0.001)
+                {
+                    float2 viewUv = coveredXz * _PitchUvTransform.zw + _PitchUvTransform.xy;
+                    half4 viewState = SAMPLE_TEXTURE2D_LOD(_GrassStateRt, sampler_GrassStateRt, viewUv, 0);
+                    half viewPaint = SAMPLE_TEXTURE2D_LOD(_PaintRt, sampler_PaintRt, viewUv, paintLod).r;
+                    float guideDist = 1.0;
+                    if (_GkView.x > 0.5 && _GkView.x < 1.5)
+                    {
+                        guideDist = length(SAMPLE_TEXTURE2D_LOD(_LineGuideTex, sampler_LineGuideTex, viewUv, 0).rg
+                            * 2.0 - 1.0) * _LineGuideParams.x;
+                    }
+                    color = GkPitchView(color, coveredXz, viewUv, viewState, viewPaint, guideDist, viewDist)
+                        * lerp(1.0, 0.82 + 0.18 * heightFrac, _GkView.y);
+                }
+                if (_GkHoseRing.w > 0.001)
+                {
+                    color = GkHoseRing(color, coveredXz, viewDist);
+                }
+
                 output.color = color * GkContact(positionWS.xz);
                 output.fog = ComputeFogFactor(output.positionCS.z);
                 return output;

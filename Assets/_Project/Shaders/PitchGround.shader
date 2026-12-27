@@ -269,6 +269,17 @@ Shader "Greenkeeper/PitchGround"
                     guide * _LineGuideStrength * (1.0 - smoothstep(0.0, 0.5, paint)));
 
                 lit = lerp(lit, GkPaintLit(mainLight.color, diffuse, shadow, ambient), paint);
+
+                // Pitch view and hose ring (M.10b), same functions as the blades.
+                float viewDist = distance(_WorldSpaceCameraPos, input.positionWS);
+                if (_GkView.y > 0.001)
+                {
+                    lit = GkPitchView(lit, xz, pitchUv, state, paint, guideDist, viewDist);
+                }
+                if (_GkHoseRing.w > 0.001)
+                {
+                    lit = GkHoseRing(lit, xz, viewDist);
+                }
             #if defined(_SCREEN_SPACE_OCCLUSION)
                 lit *= SampleAmbientOcclusion(GetNormalizedScreenSpaceUV(input.positionCS));
             #endif
