@@ -119,7 +119,7 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1 &54850159
+--- !u!1 &168181535
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -127,145 +127,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 54850163}
-  - component: {fileID: 54850162}
-  - component: {fileID: 54850161}
-  - component: {fileID: 54850160}
-  m_Layer: 0
-  m_Name: UI_MainMenu
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &54850160
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 54850159}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3416cc0fb98ee7b4cb6600b02fa10463, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Greenkeeper.UI::Greenkeeper.UI.PanelKeyRouter
-  _pauseMenu: {fileID: 0}
-  _shop: {fileID: 0}
---- !u!114 &54850161
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 54850159}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 51d792ff288d6384c86984655ef919b8, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Greenkeeper.UI::Greenkeeper.UI.MainMenuScreen
-  _document: {fileID: 54850162}
-  _slot: {fileID: 1557306534}
-  _settingsDefinition: {fileID: 11400000, guid: a82fbe35a3766514b8c8974af443da75, type: 2}
-  _settingsChannel: {fileID: 11400000, guid: 0b5ee1665f4b5ff46b6297b492c71f6f, type: 2}
-  _keys: {fileID: 54850160}
---- !u!114 &54850162
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 54850159}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
-  m_PanelSettings: {fileID: 11400000, guid: 6a6951d78859f1c4281dd31ed2d97df7, type: 2}
-  m_ParentUI: {fileID: 0}
-  sourceAsset: {fileID: 9197481963319205126, guid: 0afb10d8cc76cf14a854e6318a3c95d4, type: 3}
-  m_SortingOrder: 0
-  m_Position: 0
-  m_WorldSpaceSizeMode: 1
-  m_WorldSpaceWidth: 1920
-  m_WorldSpaceHeight: 1080
-  m_PivotReferenceSize: 0
-  m_Pivot: 0
-  m_WorldSpaceCollider: {fileID: 0}
---- !u!4 &54850163
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 54850159}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &174614108
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 174614110}
-  - component: {fileID: 174614109}
-  m_Layer: 0
-  m_Name: SettingsApplier
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &174614109
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 174614108}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fc7ab2da9a3c0d643ac58fd1be8d8ddc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Greenkeeper.Gameplay::Greenkeeper.Gameplay.SettingsApplier
-  _definition: {fileID: 11400000, guid: a82fbe35a3766514b8c8974af443da75, type: 2}
-  _settingsChannel: {fileID: 11400000, guid: 0b5ee1665f4b5ff46b6297b492c71f6f, type: 2}
-  _camera: {fileID: 0}
-  _look: {fileID: 0}
---- !u!4 &174614110
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 174614108}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1069529692
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1069529695}
-  - component: {fileID: 1069529694}
-  - component: {fileID: 1069529693}
+  - component: {fileID: 168181538}
+  - component: {fileID: 168181537}
+  - component: {fileID: 168181536}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -273,21 +137,21 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!81 &1069529693
+--- !u!81 &168181536
 AudioListener:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1069529692}
+  m_GameObject: {fileID: 168181535}
   m_Enabled: 1
---- !u!20 &1069529694
+--- !u!20 &168181537
 Camera:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1069529692}
+  m_GameObject: {fileID: 168181535}
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 2
@@ -332,13 +196,13 @@ Camera:
   m_OcclusionCulling: 1
   m_StereoConvergence: 10
   m_StereoSeparation: 0.022
---- !u!4 &1069529695
+--- !u!4 &168181538
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1069529692}
+  m_GameObject: {fileID: 168181535}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -347,7 +211,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1557306533
+--- !u!1 &379269808
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -355,8 +219,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1557306535}
-  - component: {fileID: 1557306534}
+  - component: {fileID: 379269810}
+  - component: {fileID: 379269809}
   m_Layer: 0
   m_Name: SaveSlotService
   m_TagString: Untagged
@@ -364,26 +228,181 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1557306534
+--- !u!114 &379269809
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1557306533}
+  m_GameObject: {fileID: 379269808}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: aea376facd549684d872f880aef176f8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Greenkeeper.Gameplay::Greenkeeper.Gameplay.SaveSlotService
   _registry: {fileID: 11400000, guid: 34384d686d029614b8574308fdd2d530, type: 2}
---- !u!4 &1557306535
+--- !u!4 &379269810
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1557306533}
+  m_GameObject: {fileID: 379269808}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &857833229
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 857833232}
+  - component: {fileID: 857833231}
+  - component: {fileID: 857833230}
+  m_Layer: 0
+  m_Name: SettingsApplier
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &857833230
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 857833229}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5301875dc21487e44b2f23d8630373ef, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Greenkeeper.Gameplay::Greenkeeper.Gameplay.AudioSettingsApplier
+  _mixer: {fileID: 24100000, guid: bdea52f7daaef1b43bd49efce1d4e5ef, type: 2}
+  _settingsChannel: {fileID: 11400000, guid: 0b5ee1665f4b5ff46b6297b492c71f6f, type: 2}
+--- !u!114 &857833231
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 857833229}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fc7ab2da9a3c0d643ac58fd1be8d8ddc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Greenkeeper.Gameplay::Greenkeeper.Gameplay.SettingsApplier
+  _definition: {fileID: 11400000, guid: a82fbe35a3766514b8c8974af443da75, type: 2}
+  _settingsChannel: {fileID: 11400000, guid: 0b5ee1665f4b5ff46b6297b492c71f6f, type: 2}
+  _panelSettings: {fileID: 11400000, guid: 6a6951d78859f1c4281dd31ed2d97df7, type: 2}
+  _camera: {fileID: 0}
+  _look: {fileID: 0}
+  _visuals: {fileID: 0}
+  _cameraFeel: {fileID: 0}
+  _pitchView: {fileID: 0}
+--- !u!4 &857833232
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 857833229}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1295683032
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1295683036}
+  - component: {fileID: 1295683035}
+  - component: {fileID: 1295683034}
+  - component: {fileID: 1295683033}
+  m_Layer: 0
+  m_Name: UI_MainMenu
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1295683033
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1295683032}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3416cc0fb98ee7b4cb6600b02fa10463, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Greenkeeper.UI::Greenkeeper.UI.PanelKeyRouter
+  _pauseMenu: {fileID: 0}
+  _shop: {fileID: 0}
+--- !u!114 &1295683034
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1295683032}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 51d792ff288d6384c86984655ef919b8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Greenkeeper.UI::Greenkeeper.UI.MainMenuScreen
+  _document: {fileID: 1295683035}
+  _slot: {fileID: 379269809}
+  _settingsDefinition: {fileID: 11400000, guid: a82fbe35a3766514b8c8974af443da75, type: 2}
+  _settingsChannel: {fileID: 11400000, guid: 0b5ee1665f4b5ff46b6297b492c71f6f, type: 2}
+  _keys: {fileID: 1295683033}
+--- !u!114 &1295683035
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1295683032}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
+  m_PanelSettings: {fileID: 11400000, guid: 6a6951d78859f1c4281dd31ed2d97df7, type: 2}
+  m_ParentUI: {fileID: 0}
+  sourceAsset: {fileID: 9197481963319205126, guid: 0afb10d8cc76cf14a854e6318a3c95d4, type: 3}
+  m_SortingOrder: 0
+  m_Position: 0
+  m_WorldSpaceSizeMode: 1
+  m_WorldSpaceWidth: 1920
+  m_WorldSpaceHeight: 1080
+  m_PivotReferenceSize: 0
+  m_Pivot: 0
+  m_WorldSpaceCollider: {fileID: 0}
+--- !u!4 &1295683036
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1295683032}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -396,7 +415,7 @@ Transform:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 1069529695}
-  - {fileID: 1557306535}
-  - {fileID: 174614110}
-  - {fileID: 54850163}
+  - {fileID: 168181538}
+  - {fileID: 379269810}
+  - {fileID: 857833232}
+  - {fileID: 1295683036}

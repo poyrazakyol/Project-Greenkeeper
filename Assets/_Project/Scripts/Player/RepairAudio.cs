@@ -2,6 +2,7 @@ using Greenkeeper.Core;
 using Greenkeeper.Core.Events;
 using Greenkeeper.Tools;
 using UnityEngine;
+using UnityEngine.Audio;
 
 namespace Greenkeeper.Gameplay
 {
@@ -18,6 +19,8 @@ namespace Greenkeeper.Gameplay
     public sealed class RepairAudio : MonoBehaviour
     {
         [SerializeField] private RepairProgressEventChannelSO _progressChannel;
+        [Tooltip("M.10c: Effects group of GK_Mixer.")]
+        [SerializeField] private AudioMixerGroup _output;
         [SerializeField] private float _pokeVolume = 0.55f;
         [SerializeField] private float _pitchJitter = 0.1f;
         [SerializeField] private float _completeVolume = 0.35f;
@@ -83,6 +86,7 @@ namespace Greenkeeper.Gameplay
                 ProceduralAudioClips.GenerateChimeSamples());
 
             _source = gameObject.AddComponent<AudioSource>();
+            _source.outputAudioMixerGroup = _output;
             _source.playOnAwake = false;
             _source.spatialBlend = 0f; // player-attached, 2D
         }

@@ -10,7 +10,8 @@ namespace Greenkeeper.Gameplay
     /// Pitch view (M.10b): while the key is held the field itself is coloured
     /// for the held tool — moisture, height, missing lines or bald spots — with
     /// the active league's limits. Letting go, changing the tool or opening a
-    /// panel ends it; a new press is needed to start again. Also draws the ring
+    /// panel ends it; a new press is needed to start again. M.10c setting: one
+    /// press opens, the next one closes. Also draws the ring
     /// where the hose water lands. Only pushes shader globals: the game logic
     /// and the HUD numbers never read the picture.
     /// </summary>
@@ -35,6 +36,18 @@ namespace Greenkeeper.Gameplay
         private float _blend;
 
         public bool Shown { get; private set; }
+        /// <summary>M.10c setting: press to open and close instead of holding.</summary>
+        public bool Toggle { get; set; }
+
+        /// <summary>Whether the view stays or goes on this frame; pure.</summary>
+        public static bool Next(bool shown, bool toggle, bool blocked, bool toolChanged, bool pressedNow, bool held)
+        {
+            if (blocked || (shown && toolChanged))
+            {
+                return false;
+            }
+            return shown ? (toggle ? !pressedNow : held) : pressedNow;
+        }
 
         private void OnEnable() => Clear();
         private void OnDisable()
@@ -51,15 +64,12 @@ namespace Greenkeeper.Gameplay
             }
             int tool = _tools.CurrentToolIndex;
             bool blocked = _input.ModalOpen || _inspection == null || _inspection.ActiveLeague == null;
-            if (Shown && (blocked || tool != _tool || !_input.Tablet.IsPressed()))
-            {
-                SetShown(false);
-            }
-            else if (!Shown && !blocked && _input.Tablet.WasPressedThisFrame())
+            bool next = Next(Shown, Toggle, blocked, tool != _tool, _input.Tablet.WasPressedThisFrame(), _input.Tablet.IsPressed());
+            if (next && !Shown)
             {
                 _tool = tool;
-                SetShown(true);
             }
+            SetShown(next);
 
             float target = Shown ? 1f : 0f;
             _blend = _fadeSeconds > 0f

@@ -23,12 +23,16 @@ namespace Greenkeeper.Gameplay
         private ToolController _toolController;
         private CharacterController _characterController;
         private float _pulseAmplitude;
+        private float _baseAmplitude;
 
         private void Awake()
         {
             _toolController = GetComponent<ToolController>();
             _characterController = GetComponent<CharacterController>();
         }
+
+        /// <summary>M.10c setting: share of the designed camera movement, 0–1 (0 = still).</summary>
+        public float Amount { get; set; } = 1f;
 
         /// <summary>One-shot feel accent (completion celebration).</summary>
         public void TriggerPulse(float amplitude)
@@ -50,12 +54,12 @@ namespace Greenkeeper.Gameplay
 
             float target = speed01 * _walkBobAmplitude + (engaged ? _mowRumbleAmplitude : 0f);
             float blend = Mathf.Clamp01(Time.deltaTime / Mathf.Max(_responseSeconds, 0.01f));
-            float baseAmplitude = Mathf.Lerp(_noise.AmplitudeGain, target, blend);
+            _baseAmplitude = Mathf.Lerp(_baseAmplitude + _pulseAmplitude, target, blend);
 
             _pulseAmplitude = Mathf.MoveTowards(
                 _pulseAmplitude, 0f, Time.deltaTime / Mathf.Max(_pulseDecaySeconds, 0.01f));
 
-            _noise.AmplitudeGain = baseAmplitude + _pulseAmplitude;
+            _noise.AmplitudeGain = (_baseAmplitude + _pulseAmplitude) * Amount;
         }
     }
 }

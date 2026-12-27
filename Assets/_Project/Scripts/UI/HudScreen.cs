@@ -1,6 +1,8 @@
 using Greenkeeper.Core;
 using Greenkeeper.Core.Events;
+using Greenkeeper.Gameplay;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 
 namespace Greenkeeper.UI
@@ -35,6 +37,10 @@ namespace Greenkeeper.UI
         [SerializeField] private FloatEventChannelSO _endDayHoldChannel;
         [Tooltip("M.10b: progress of the [R] back-to-start hold.")]
         [SerializeField] private FloatEventChannelSO _respawnHoldChannel;
+        [Tooltip("M.10c: key hints on / off.")]
+        [SerializeField] private SettingsEventChannelSO _settingsChannel;
+        [Tooltip("M.10c: key names come from the bindings.")]
+        [SerializeField] private InputActionAsset _actions;
         [Tooltip("Seconds the dusk warning band stays visible.")]
         [SerializeField] private float _duskBannerSeconds = 6f;
         [Tooltip("Seconds the balance change stays visible.")]
@@ -42,6 +48,11 @@ namespace Greenkeeper.UI
         [Tooltip("Seconds \"Saha onarıldı!\" stays visible after the last bald spot is repaired.")]
         [SerializeField] private float _repairDoneSeconds = 4f;
 
+        private bool _showHints = true;
+        private VisualElement _endDay;
+        private VisualElement _hintRow;
+        private Label _viewHint;
+        private Label _shopHint;
         private Label _balance;
         private Label _change;
         private Label _contract;
@@ -154,6 +165,10 @@ namespace Greenkeeper.UI
             {
                 _respawnHoldChannel.Subscribe(OnRespawnHold);
             }
+            if (_settingsChannel != null)
+            {
+                _settingsChannel.Subscribe(OnSettings);
+            }
         }
 
         private void OnDisable()
@@ -194,12 +209,17 @@ namespace Greenkeeper.UI
             {
                 _respawnHoldChannel.Unsubscribe(OnRespawnHold);
             }
+            if (_settingsChannel != null)
+            {
+                _settingsChannel.Unsubscribe(OnSettings);
+            }
             _balance = null;
         }
 
         private void Start()
         {
             Bind();
+            RefreshHints();
             Refresh();
             RefreshCut();
             RefreshReadout();
@@ -255,6 +275,13 @@ namespace Greenkeeper.UI
             _daySpeed = root.Q<Label>("day-speed");
             _endDayText = root.Q<Label>("end-day-text");
             _endDayFill = root.Q<VisualElement>("end-day-fill");
+            _endDay = root.Q<VisualElement>("end-day");
+            _hintRow = root.Q<VisualElement>("tool-hints");
+            _viewHint = root.Q<Label>("view-hint");
+            _shopHint = root.Q<Label>("hint");
+            _viewHint.text = Key("Tablet") + " · SAHAYI GÖSTER";
+            _shopHint.text = KeyNames.Shop + " · DÜKKÂN";
+            root.Q<Label>("respawn-text").text = Key("Respawn") + " · BAŞA DÖN (BASILI TUT)";
             _respawn = root.Q<VisualElement>("respawn");
             _respawnFill = root.Q<VisualElement>("respawn-fill");
             _clubMark = root.Q<Label>("club-mark");
@@ -310,7 +337,53 @@ namespace Greenkeeper.UI
             RefreshCut();
         }
 
-        private void OnEndDayHold(float progress01) => SetHold(_endDayFill, progress01);
+        /// <summary>
+        /// M.10c: without hints only the key names go. Speed, cut height,
+        /// basket and the hold bars (while a key is held) stay.
+        /// </summary>
+        private void OnSettings(GameSettings settings)
+        {
+            if (_showHints == settings.ShowKeyHints)
+            {
+                return;
+            }
+            _showHints = settings.ShowKeyHints;
+            RefreshHints();
+            RefreshReadout();
+            if (_hasDay)
+            {
+                OnDayStatus(_day);
+            }
+        }
+
+        private void RefreshHints()
+        {
+            if (!Bind())
+            {
+                return;
+            }
+            DisplayStyle shown = _showHints ? DisplayStyle.Flex : DisplayStyle.None;
+            _hintRow.style.display = shown;
+            _shopHint.style.display = shown;
+            _endDay.style.visibility = _showHints ? StyleKeyword.Null : new StyleEnum<Visibility>(Visibility.Hidden);
+        }
+
+        private string Key(string action) => KeyNames.Of(_actions, action);
+
+        /// <summary>Key name of a hint, or empty while hints are off.</summary>
+        private string HintKey(string action) => _showHints ? Key(action) : "";
+
+        private string ToolHint() =>
+            ToolReadoutText.Hint(_readout.Tool, _cut.BasketFull, Key("Interact"), Key("HeightAdjust"));
+
+        private void OnEndDayHold(float progress01)
+        {
+            SetHold(_endDayFill, progress01);
+            if (_endDay != null && !_showHints)
+            {
+                _endDay.style.visibility = progress01 > 0f ? Visibility.Visible : Visibility.Hidden;
+            }
+        }
 
         private void OnRespawnHold(float progress01)
         {
@@ -345,8 +418,8 @@ namespace Greenkeeper.UI
             _dayBarFill.EnableInClassList("hud-day-bar-fill--dusk", status.DuskWarning);
             _dayPhase.text = DayIndicatorText.Phase(status.Time01, status.DuskWarning);
             _dayPhase.EnableInClassList("hud-day-phase--dusk", status.DuskWarning);
-            _daySpeed.text = DayIndicatorText.Speed(status.TimeScale);
-            _endDayText.text = DayIndicatorText.EndDayHint(status.IsMatchDay);
+            _daySpeed.text = DayIndicatorText.Speed(status.TimeScale, HintKey("TimeScale"));
+            _endDayText.text = DayIndicatorText.EndDayHint(status.IsMatchDay, Key("EndDay"));
             // The band shows once per day, when the warning first turns on.
             if (status.DuskWarning && _duskBannerDay != status.Day)
             {
@@ -380,7 +453,7 @@ namespace Greenkeeper.UI
             _basketFill.style.width = Length.Percent(DayIndicatorText.BasketPercent(_cut.BasketFill01));
             _basketText.text = DayIndicatorText.BasketText(_cut.BasketFill01, _cut.BasketFull);
             _cutBox.EnableInClassList("hud-cut-box--full", _cut.BasketFull);
-            _toolHint.text = ToolReadoutText.Hint(_readout.Tool, _cut.BasketFull);
+            _toolHint.text = ToolHint();
         }
 
         private void OnToolReadout(ToolReadout readout)
@@ -425,7 +498,7 @@ namespace Greenkeeper.UI
             {
                 return;
             }
-            _toolTab.text = ToolReadoutText.Tab(_readout.Tool);
+            _toolTab.text = ToolReadoutText.Tab(_readout.Tool, HintKey("ToolSlot" + ((int)_readout.Tool + 1)));
             _hoseBox.EnableInClassList("hud-tool-box--shown", _readout.Tool == HeldTool.Hose);
             _aimRow.style.display = _readout.Tool == HeldTool.Liner ? DisplayStyle.None : DisplayStyle.Flex;
             _aimValue.text = ToolReadoutText.Aim(_readout);
@@ -440,7 +513,7 @@ namespace Greenkeeper.UI
             _aimTarget.text = ToolReadoutText.Target(_readout);
             _toolNote.text = ToolReadoutText.Note(_readout);
             RefreshLegend();
-            _toolHint.text = ToolReadoutText.Hint(_readout.Tool, _cut.BasketFull);
+            _toolHint.text = ToolHint();
             if (_readout.Tool == HeldTool.Hose)
             {
                 _hoseFlow.text = ToolReadoutText.Flow(_readout);

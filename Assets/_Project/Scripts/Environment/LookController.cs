@@ -53,11 +53,21 @@ namespace Greenkeeper.Gameplay
         private VolumeProfile _post;
         private UniversalAdditionalLightData _sunData;
         private bool _ambientOcclusionWasActive;
+        // Runtime copy of the pipeline asset: MSAA and render scale are asset
+        // values, and playing must not edit the asset.
+        private UniversalRenderPipelineAsset _pipeline;
+        private RenderPipelineAsset _authoredPipeline;
+        private int _authoredShadowMap;
+        private int _authoredCascades;
         private float _targetTime01;
         private float _velocity;
         private float _reflectionTime01 = -1f;
 
         public float Time01 { get; private set; }
+        /// <summary>Shadow map and cascades of the lowest shadow level.</summary>
+        private const int LowShadowMap = 1024;
+        private const int LowCascades = 2;
+
         public VisualOptions Options { get; private set; } = VisualOptions.Default;
         /// <summary>Debug: holds the light at this time of day; the clock itself is untouched. Null follows the day.</summary>
         public float? TimeOverride01 { get; set; }
@@ -74,6 +84,15 @@ namespace Greenkeeper.Gameplay
             _post = _volume.profile; // instantiates the shared profile
             _sunData = _sun.GetUniversalAdditionalLightData();
             _ambientOcclusionWasActive = _ambientOcclusion != null && _ambientOcclusion.isActive;
+            if (GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset current)
+            {
+                _authoredPipeline = QualitySettings.renderPipeline;
+                _pipeline = Instantiate(current);
+                _pipeline.name = current.name + " (runtime)";
+                _authoredShadowMap = current.mainLightShadowmapResolution;
+                _authoredCascades = current.shadowCascadeCount;
+                QualitySettings.renderPipeline = _pipeline;
+            }
             RenderSettings.skybox = _sky;
             RenderSettings.sun = _sun;
             RenderSettings.ambientMode = AmbientMode.Trilight;
@@ -164,7 +183,7 @@ namespace Greenkeeper.Gameplay
         {
             if (_post.TryGet(out ColorAdjustments color))
             {
-                color.postExposure.Override(key.exposureEv);
+                color.postExposure.Override(key.exposureEv + Options.BrightnessEv);
                 color.contrast.Override(key.contrast);
                 color.saturation.Override(key.saturation);
             }
@@ -188,11 +207,23 @@ namespace Greenkeeper.Gameplay
         public void ApplyOptions(VisualOptions options)
         {
             Options = options;
+            if (_sky == null)
+            {
+                return; // not awake yet; Awake applies Options
+            }
             // Per light, not on the pipeline asset: playing must not edit assets.
             _sun.shadows = options.Shadows == ShadowQualityLevel.Off ? LightShadows.None
                 : options.Shadows == ShadowQualityLevel.Hard ? LightShadows.Hard : LightShadows.Soft;
             _sunData.softShadowQuality = options.Shadows == ShadowQualityLevel.SoftHigh
                 ? SoftShadowQuality.High : SoftShadowQuality.Low;
+            if (_pipeline != null)
+            {
+                bool low = options.Shadows == ShadowQualityLevel.Hard;
+                _pipeline.msaaSampleCount = options.AntiAliasing;
+                _pipeline.renderScale = options.RenderScale;
+                _pipeline.mainLightShadowmapResolution = low ? Mathf.Min(LowShadowMap, _authoredShadowMap) : _authoredShadowMap;
+                _pipeline.shadowCascadeCount = low ? Mathf.Min(LowCascades, _authoredCascades) : _authoredCascades;
+            }
             if (_grass != null)
             {
                 _grass.DensityScale = options.GrassDensity;
@@ -214,6 +245,7 @@ namespace Greenkeeper.Gameplay
             {
                 vignette.active = options.Vignette;
             }
+            ApplyGrade(_profile.Evaluate(Time01)); // brightness
         }
 
         private void OnDestroy()
@@ -224,6 +256,11 @@ namespace Greenkeeper.Gameplay
                 if (_ambientOcclusion != null)
                 {
                     _ambientOcclusion.SetActive(_ambientOcclusionWasActive);
+                }
+                if (_pipeline != null)
+                {
+                    QualitySettings.renderPipeline = _authoredPipeline;
+                    Destroy(_pipeline);
                 }
             }
         }

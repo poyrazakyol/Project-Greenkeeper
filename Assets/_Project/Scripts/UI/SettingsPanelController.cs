@@ -128,13 +128,12 @@ namespace Greenkeeper.UI
             {
                 return;
             }
-            _current = _definition.ToLimits().Clamp(new GameSettings
-            {
-                // FOV and volume in whole steps, sensitivity in tenths.
-                FieldOfViewDeg = (float)Math.Round(_fov.value),
-                MouseSensitivity = (float)Math.Round(_sensitivity.value, 1),
-                MasterVolume = (float)Math.Round(_volume.value)
-            });
+            // FOV and volume in whole steps, sensitivity in tenths.
+            GameSettings s = _current;
+            s.FieldOfViewDeg = (float)Math.Round(_fov.value);
+            s.MouseSensitivity = (float)Math.Round(_sensitivity.value, 1);
+            s.MasterVolume = (float)Math.Round(_volume.value);
+            _current = _definition.ToLimits().Clamp(s);
             UpdateLabels(_current);
             Publish();
         }

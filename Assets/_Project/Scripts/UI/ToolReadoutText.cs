@@ -64,28 +64,30 @@ namespace Greenkeeper.UI
         }
 
         /// <summary>Tab above the panel: tool name and its number key.</summary>
-        public static string Tab(HeldTool tool)
+        public static string Tab(HeldTool tool, string key)
         {
             switch (tool)
             {
-                case HeldTool.Mower: return "BİÇME MAKİNESİ · 1";
-                case HeldTool.Liner: return "ÇİZGİ ARABASI · 2";
-                case HeldTool.Hose: return "HORTUM · 3";
-                default: return "DİVOT ÇATALI · 4";
+                case HeldTool.Mower: return WithKeyAfter("BİÇME MAKİNESİ", key);
+                case HeldTool.Liner: return WithKeyAfter("ÇİZGİ ARABASI", key);
+                case HeldTool.Hose: return WithKeyAfter("HORTUM", key);
+                default: return WithKeyAfter("DİVOT ÇATALI", key);
             }
         }
+
+        private static string WithKeyAfter(string text, string key) => string.IsNullOrEmpty(key) ? text : text + " · " + key;
 
         /// <summary>"5 L/SN".</summary>
         public static string Flow(in ToolReadout r) =>
             r.FlowLPerSec.ToString("0.#", CultureInfo.GetCultureInfo("tr-TR")) + " L/SN";
 
         /// <summary>Tool keys; a full basket asks for the empty key first.</summary>
-        public static string Hint(HeldTool tool, bool basketFull)
+        public static string Hint(HeldTool tool, bool basketFull, string interactKey, string wheelKey)
         {
             switch (tool)
             {
-                case HeldTool.Mower: return basketFull ? "E · SEPETİ BOŞALT (BASILI TUT)" : "TEKER · KESİM BOYU";
-                case HeldTool.Hose: return "TEKER · BASINÇ";
+                case HeldTool.Mower: return basketFull ? interactKey + " · SEPETİ BOŞALT (BASILI TUT)" : wheelKey + " · KESİM BOYU";
+                case HeldTool.Hose: return wheelKey + " · BASINÇ";
                 default: return "";
             }
         }

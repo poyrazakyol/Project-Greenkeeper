@@ -21,3 +21,42 @@ MonoBehaviour:
   volumeMin: 0
   volumeMax: 100
   volumeDefault: 100
+  brightnessRangeEv: 1
+  uiScales:
+  - 0.8
+  - 0.9
+  - 1
+  - 1.1
+  - 1.25
+  frameLimits: 1e0000003c0000005a0000007800000090000000a5000000f000000000000000
+  renderScaleMin: 0.5
+  low:
+    GrassDensity: 0.4
+    Shadows: 1
+    AntiAliasing: 2
+    RenderScale: 0.8
+    AmbientOcclusion: 0
+    Bloom: 0
+    Vignette: 0
+    Wind: 50
+    WorkEffects: 50
+  medium:
+    GrassDensity: 0.7
+    Shadows: 2
+    AntiAliasing: 4
+    RenderScale: 1
+    AmbientOcclusion: 0
+    Bloom: 1
+    Vignette: 1
+    Wind: 100
+    WorkEffects: 100
+  high:
+    GrassDensity: 1
+    Shadows: 3
+    AntiAliasing: 4
+    RenderScale: 1
+    AmbientOcclusion: 1
+    Bloom: 1
+    Vignette: 1
+    Wind: 100
+    WorkEffects: 100

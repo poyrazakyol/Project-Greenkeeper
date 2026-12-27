@@ -50,9 +50,16 @@ namespace Greenkeeper.Gameplay
         /// <summary>M.8b setting: multiplier on the base sensitivity (SettingsApplier).</summary>
         public float SensitivityMultiplier { get; set; } = 1f;
 
+        /// <summary>M.10c setting: mouse up looks down.</summary>
+        public bool InvertY { get; set; }
+
         private void Update()
         {
             Vector2 look = _input.Look.ReadValue<Vector2>() * (_sensitivity * SensitivityMultiplier);
+            if (InvertY)
+            {
+                look.y = -look.y;
+            }
 
             transform.Rotate(0f, look.x, 0f);
 

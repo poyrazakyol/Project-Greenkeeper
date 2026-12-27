@@ -70,7 +70,7 @@
                     <ui:Label name="aim-target" text="" class="hud-readout-small" picking-mode="Ignore" />
                 </ui:VisualElement>
                 <ui:Label name="tool-note" text="" class="hud-note" picking-mode="Ignore" />
-                <ui:VisualElement class="hud-cut-row hud-tool-hints" picking-mode="Ignore">
+                <ui:VisualElement name="tool-hints" class="hud-cut-row hud-tool-hints" picking-mode="Ignore">
                     <ui:Label name="tool-hint" text="" class="hud-tool-hint" picking-mode="Ignore" />
                     <ui:Label name="view-hint" text="TAB · SAHAYI GÖSTER" class="hud-tool-hint" picking-mode="Ignore" />
                 </ui:VisualElement>

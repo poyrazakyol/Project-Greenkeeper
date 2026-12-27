@@ -214,6 +214,7 @@ MonoBehaviour:
   _responseSeconds: 0.25
   _swishMaxVolume: 0.8
   _workFx: {fileID: 11400000, guid: 05bcead2ec30e694c914f0a2f994a568, type: 2}
+  _output: {fileID: 8534180028552742181, guid: bdea52f7daaef1b43bd49efce1d4e5ef, type: 2}
 --- !u!114 &3393933867075226129
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -243,6 +244,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Greenkeeper.Gameplay::Greenkeeper.Gameplay.RepairAudio
   _progressChannel: {fileID: 11400000, guid: dcb0647b00f154c48b645a44501c0bcd, type: 2}
+  _output: {fileID: 8534180028552742181, guid: bdea52f7daaef1b43bd49efce1d4e5ef, type: 2}
   _pokeVolume: 0.55
   _pitchJitter: 0.1
   _completeVolume: 0.35

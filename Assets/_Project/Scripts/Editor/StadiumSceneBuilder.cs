@@ -535,6 +535,9 @@ namespace Greenkeeper.EditorTools
         {
             CreateIfMissing<SettingsDefinitionSO>(SettingsDefinitionPath);
             CreateIfMissing<SettingsEventChannelSO>(SettingsChannelPath);
+            // Keeps the asset's values and writes the fields added in M.10c.
+            EditorUtility.SetDirty(LoadRequired<SettingsDefinitionSO>(SettingsDefinitionPath));
+            AudioMixerBuilder.Ensure();
             AssetDatabase.SaveAssets();
         }
 
@@ -560,9 +563,7 @@ namespace Greenkeeper.EditorTools
             SaveSlotService slot = new GameObject("SaveSlotService").AddComponent<SaveSlotService>();
             SetReference(slot, "_registry", LoadRequired<SaveRegistrySO>(SaveRegistryPath));
 
-            SettingsApplier applier = new GameObject("SettingsApplier").AddComponent<SettingsApplier>();
-            SetReference(applier, "_definition", settingsDefinition);
-            SetReference(applier, "_settingsChannel", settingsChannel);
+            CreateSettingsAppliers(settingsDefinition, settingsChannel);
 
             var menuGo = new GameObject("UI_MainMenu");
             UIDocument document = CreateDocument(menuGo, MainMenuUxmlPath, 0);
@@ -574,6 +575,19 @@ namespace Greenkeeper.EditorTools
             SetReference(menu, "_keys", menuGo.AddComponent<PanelKeyRouter>());
 
             EditorSceneManager.SaveScene(scene, MainMenuScenePath);
+        }
+
+        /// <summary>Window, UI size and sound in both scenes; the caller wires the rest.</summary>
+        private static SettingsApplier CreateSettingsAppliers(SettingsDefinitionSO definition, SettingsEventChannelSO channel)
+        {
+            SettingsApplier applier = new GameObject("SettingsApplier").AddComponent<SettingsApplier>();
+            SetReference(applier, "_definition", definition);
+            SetReference(applier, "_settingsChannel", channel);
+            SetReference(applier, "_panelSettings", LoadRequired<PanelSettings>(PanelSettingsPath));
+            AudioSettingsApplier sound = applier.gameObject.AddComponent<AudioSettingsApplier>();
+            SetReference(sound, "_mixer", AudioMixerBuilder.Ensure());
+            SetReference(sound, "_settingsChannel", channel);
+            return applier;
         }
 
         private static void CreateIfMissing<T>(string path) where T : ScriptableObject
@@ -1075,12 +1089,15 @@ namespace Greenkeeper.EditorTools
                 // Feel layer (F0.7). CameraFeel._noise is a scene object,
                 // wired on the instance.
                 var workFxSettings = LoadRequired<WorkFxSettingsSO>(WorkFxSettingsPath);
-                SetReference(root.AddComponent<MowerAudio>(), "_workFx", workFxSettings);
+                MowerAudio mowerAudio = root.AddComponent<MowerAudio>();
+                SetReference(mowerAudio, "_workFx", workFxSettings);
+                SetReference(mowerAudio, "_output", AudioMixerBuilder.Group(AudioMixerBuilder.EffectsGroup));
                 WorkFx workFx = root.AddComponent<WorkFx>(); // M.10b; _bridge is wired on the instance
                 SetReference(workFx, "_settings", workFxSettings);
                 SetReference(workFx, "_clippingMaterial", LoadRequired<Material>(RepairBurstMaterialPath));
                 SetReference(workFx, "_waterMaterial", LoadRequired<Material>(WaterFxMaterialPath));
                 RepairAudio repairAudio = root.AddComponent<RepairAudio>(); // M.6 divot fork pokes
+                SetReference(repairAudio, "_output", AudioMixerBuilder.Group(AudioMixerBuilder.EffectsGroup));
                 SetReference(repairAudio, "_progressChannel",
                     AssetDatabase.LoadAssetAtPath<RepairProgressEventChannelSO>(RepairProgressChannelPath));
                 RepairBurstFx repairBurst = root.AddComponent<RepairBurstFx>(); // M.6 polish
@@ -1280,6 +1297,7 @@ namespace Greenkeeper.EditorTools
             SetReference(celebration, "_progressChannel", progressChannel);
             SetReference(celebration, "_dayEndedChannel", dayEndedChannel);
             SetReference(celebration, "_cameraFeel", cameraFeel);
+            SetReference(celebration, "_output", AudioMixerBuilder.Group(AudioMixerBuilder.EffectsGroup));
 
             DayEndController dayEndController =
                 new GameObject("DayEndController").AddComponent<DayEndController>();
@@ -1508,9 +1526,12 @@ namespace Greenkeeper.EditorTools
             // Settings + pause menu (M.8b). Assets loaded after NewScene.
             var settingsDefinition = AssetDatabase.LoadAssetAtPath<SettingsDefinitionSO>(SettingsDefinitionPath);
             var settingsChannel = AssetDatabase.LoadAssetAtPath<SettingsEventChannelSO>(SettingsChannelPath);
-            SettingsApplier settingsApplier = new GameObject("SettingsApplier").AddComponent<SettingsApplier>();
-            SetReference(settingsApplier, "_definition", settingsDefinition);
-            SetReference(settingsApplier, "_settingsChannel", settingsChannel);
+            SettingsApplier settingsApplier = CreateSettingsAppliers(settingsDefinition, settingsChannel);
+            SetReference(settingsApplier, "_visuals", lookController);
+            SetReference(settingsApplier, "_cameraFeel", cameraFeel);
+            SetReference(settingsApplier, "_pitchView", pitchView);
+            SetReference(hud, "_settingsChannel", settingsChannel);
+            SetReference(hud, "_actions", LoadRequired<InputActionAsset>(InputActionsPath));
             SetReference(settingsApplier, "_camera", cinemachineCamera);
             SetReference(settingsApplier, "_look", player.GetComponent<MouseLook>());
 
@@ -1601,6 +1622,7 @@ namespace Greenkeeper.EditorTools
             AudioSource source = screen.gameObject.AddComponent<AudioSource>();
             source.playOnAwake = false;
             source.spatialBlend = 0f;
+            source.outputAudioMixerGroup = AudioMixerBuilder.Group(AudioMixerBuilder.InterfaceGroup);
             SetReference(screen, "_sfx", source);
             var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(StampSfxPath);
             if (clip != null)

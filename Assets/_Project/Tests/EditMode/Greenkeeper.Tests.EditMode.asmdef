@@ -5,6 +5,7 @@
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
         "Greenkeeper.Core",
+        "Unity.InputSystem",
         "Greenkeeper.Pitch",
         "Greenkeeper.Tools",
         "Greenkeeper.Gameplay",

@@ -1,5 +1,6 @@
 using Greenkeeper.Tools;
 using UnityEngine;
+using UnityEngine.Audio;
 
 namespace Greenkeeper.Gameplay
 {
@@ -25,6 +26,8 @@ namespace Greenkeeper.Gameplay
         [SerializeField] private float _swishMaxVolume = 0.8f;
         [Tooltip("M.10b: how much the engine labours in tall grass.")]
         [SerializeField] private WorkFxSettingsSO _workFx;
+        [Tooltip("M.10c: Effects group of GK_Mixer.")]
+        [SerializeField] private AudioMixerGroup _output;
         private WorkFx _fx;
 
         /// <summary>0–1 from VisualOptions.WorkSounds: cutting swish and engine load.</summary>
@@ -67,6 +70,7 @@ namespace Greenkeeper.Gameplay
             _engineSource = CreateLoopSource(engineClip, _idleVolume, _idlePitch);
             _swishSource = CreateLoopSource(swishClip, 0f, 1f);
             _oneShotSource = gameObject.AddComponent<AudioSource>();
+            _oneShotSource.outputAudioMixerGroup = _output;
             _oneShotSource.playOnAwake = false;
             _oneShotSource.spatialBlend = 0f;
         }
@@ -74,6 +78,7 @@ namespace Greenkeeper.Gameplay
         private AudioSource CreateLoopSource(AudioClip clip, float volume, float pitch)
         {
             var source = gameObject.AddComponent<AudioSource>();
+            source.outputAudioMixerGroup = _output;
             source.clip = clip;
             source.loop = true;
             source.volume = volume;

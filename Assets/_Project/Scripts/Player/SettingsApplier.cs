@@ -2,26 +2,42 @@ using Greenkeeper.Core;
 using Greenkeeper.Core.Events;
 using Unity.Cinemachine;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace Greenkeeper.Gameplay
 {
     /// <summary>
-    /// Applies the player settings (M.8b) in the scene it lives in: master
-    /// volume always (AudioListener.volume, global), and — when wired, in
-    /// the Stadium — the first-person camera FOV and the mouse-look
-    /// sensitivity multiplier. Reads PlayerPrefs on start, then follows
-    /// OnSettingsChanged so slider moves show live.
+    /// Applies the player settings in the scene it lives in (M.8b, M.10c).
+    /// Reads settings.json on start and publishes it once on
+    /// OnSettingsChanged, then follows the channel, so every change in the
+    /// menu shows at once. Window, frame pacing and UI size work in both
+    /// scenes; the rest only where it is wired (Stadium). Sound:
+    /// AudioSettingsApplier.
     /// </summary>
     public sealed class SettingsApplier : MonoBehaviour
     {
         [SerializeField] private SettingsDefinitionSO _definition;
         [SerializeField] private SettingsEventChannelSO _settingsChannel;
-        [Tooltip("Optional (Stadium): first-person camera whose lens FOV follows the setting.")]
+        [Tooltip("Shared UI panel whose scale follows the UI size.")]
+        [SerializeField] private PanelSettings _panelSettings;
+        [Header("Stadium only")]
         [SerializeField] private CinemachineCamera _camera;
-        [Tooltip("Optional (Stadium): mouse look whose sensitivity multiplier follows the setting.")]
         [SerializeField] private MouseLook _look;
+        [SerializeField] private LookController _visuals;
+        [SerializeField] private CameraFeel _cameraFeel;
+        [SerializeField] private PitchViewController _pitchView;
+
+        private float _authoredScale = 1f;
 
         public GameSettings Current { get; private set; }
+
+        private void Awake()
+        {
+            if (_panelSettings != null)
+            {
+                _authoredScale = _panelSettings.scale;
+            }
+        }
 
         private void OnEnable()
         {
@@ -37,13 +53,26 @@ namespace Greenkeeper.Gameplay
             {
                 _settingsChannel.Unsubscribe(Apply);
             }
+            if (_panelSettings != null)
+            {
+                _panelSettings.scale = _authoredScale; // an asset: playing must not edit it
+            }
         }
 
         private void Start()
         {
-            if (_definition != null)
+            if (_definition == null)
             {
-                Apply(SettingsStore.Load(_definition.ToLimits()));
+                return;
+            }
+            GameSettings settings = SettingsStore.Load(_definition.ToLimits());
+            if (_settingsChannel != null)
+            {
+                _settingsChannel.Raise(settings); // the HUD listens too
+            }
+            else
+            {
+                Apply(settings);
             }
         }
 
@@ -54,7 +83,12 @@ namespace Greenkeeper.Gameplay
                 settings = _definition.ToLimits().Clamp(settings);
             }
             Current = settings;
-            AudioListener.volume = settings.MasterVolume / 100f;
+            DisplaySettings.ApplyWindow(settings);
+            DisplaySettings.ApplyPacing(settings);
+            if (_panelSettings != null)
+            {
+                _panelSettings.scale = _authoredScale * settings.UiScale;
+            }
             if (_camera != null)
             {
                 LensSettings lens = _camera.Lens;
@@ -64,6 +98,19 @@ namespace Greenkeeper.Gameplay
             if (_look != null)
             {
                 _look.SensitivityMultiplier = settings.MouseSensitivity;
+                _look.InvertY = settings.InvertY;
+            }
+            if (_visuals != null)
+            {
+                _visuals.ApplyOptions(VisualOptions.From(settings, _definition != null ? _definition.brightnessRangeEv : 1f));
+            }
+            if (_cameraFeel != null)
+            {
+                _cameraFeel.Amount = settings.CameraShake / 100f;
+            }
+            if (_pitchView != null)
+            {
+                _pitchView.Toggle = settings.PitchViewToggle;
             }
         }
     }

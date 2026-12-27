@@ -172,7 +172,7 @@ namespace Greenkeeper.Tests
             Assert.That(ToolReadoutText.State(mower), Is.EqualTo("UZUN"));
             mower.Aim = AimState.None;
             Assert.That(ToolReadoutText.State(mower), Is.Empty);
-            Assert.That(ToolReadoutText.Hint(HeldTool.Mower, true), Does.StartWith("E · SEPETİ BOŞALT"));
+            Assert.That(ToolReadoutText.Hint(HeldTool.Mower, true, "E", "TEKER"), Does.StartWith("E · SEPETİ BOŞALT"));
 
             var liner = new ToolReadout { Tool = HeldTool.Liner, CardScore = 100, CardGrade = InspectionGrade.APlus };
             Assert.That(ToolReadoutText.Note(liner), Is.EqualTo("ÇİZGİ NOTU 100 · A+"));

@@ -1,5 +1,6 @@
 using Greenkeeper.Core.Events;
 using UnityEngine;
+using UnityEngine.Audio;
 
 namespace Greenkeeper.Gameplay
 {
@@ -17,6 +18,9 @@ namespace Greenkeeper.Gameplay
         [SerializeField, Range(0.5f, 1f)] private float _threshold = 0.99f;
         [SerializeField] private float _pulseAmplitude = 1.4f;
 
+        [Tooltip("M.10c: Effects group of GK_Mixer.")]
+        [SerializeField] private AudioMixerGroup _output;
+
         private AudioSource _stingSource;
         private AudioClip _stingClip;
         private bool _fired;
@@ -24,6 +28,7 @@ namespace Greenkeeper.Gameplay
         private void Start()
         {
             _stingSource = gameObject.AddComponent<AudioSource>();
+            _stingSource.outputAudioMixerGroup = _output;
             _stingSource.playOnAwake = false;
             _stingSource.spatialBlend = 0f;
             _stingClip = ProceduralAudioClips.CreateClip(

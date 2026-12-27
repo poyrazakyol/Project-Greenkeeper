@@ -93,7 +93,7 @@ namespace Greenkeeper.Tests
         [TestCase(true, "K · DENETİM VE MAÇ (BASILI TUT)")]
         public void EndDayHint_SaysWhatTheKeyDoesToday(bool matchDay, string expected)
         {
-            Assert.That(Greenkeeper.UI.DayIndicatorText.EndDayHint(matchDay), Is.EqualTo(expected));
+            Assert.That(Greenkeeper.UI.DayIndicatorText.EndDayHint(matchDay, "K"), Is.EqualTo(expected));
         }
 
         [Test]
