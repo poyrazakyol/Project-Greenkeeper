@@ -5,7 +5,7 @@
 
 ## Aktif
 
-- **MVP** — **M.10 cila** (dal `feature/m10-polish`), beş alt blok: **M.10a görünüm** ✅ 2026-12-24 · M.10b kontroller, geri bildirim ve iş efektleri 27–28 Aralık (**uygulandı 2026-12-27, Poyraz editör turu bekliyor**) · M.10c ayarlar 29 Aralık · M.10d ilerleme 30 Aralık – 1 Ocak · M.10e model/ses/müzik 2–4 Ocak. Özellik dondurma **4 Ocak 2027**, teslim **11 Ocak 2027** (resmi son gün 20 Ocak). TDD §12 M.9 cilasının yerine; TDD metni değişmedi. Son kapanan: **M.10a** ✅ 2026-12-24 (Poyraz editör turu geçti). M.7 M.5b'ye birleştirildi.
+- **MVP** — **M.10 cila** (dal `feature/m10-polish`), beş alt blok: **M.10a görünüm** ✅ 2026-12-24 · **M.10b kontroller, geri bildirim ve iş efektleri** ✅ 2026-12-27 · **M.10c ayarlar** 29 Aralık (**aktif**; plan Poyraz onaylı 2026-12-27) · M.10d ilerleme 30 Aralık – 1 Ocak · M.10e model/ses/müzik 2–4 Ocak. Özellik dondurma **4 Ocak 2027**, teslim **11 Ocak 2027** (resmi son gün 20 Ocak). TDD §12 M.9 cilasının yerine; TDD metni değişmedi. Son kapanan: **M.10b** ✅ 2026-12-27 (Poyraz editör turu geçti, sorun yok). M.7 M.5b'ye birleştirildi.
 - **Tasarım notu:** Taban aletlerle sahanın tamamına yetişmek kasıtlı olarak imkânsız; ilerleme hissi yükseltmelerden gelir (Poyraz, editör turu 2026-12-21).
 
 ## Faz 0 Kapanışı — 2026-06-12 ✅
@@ -142,7 +142,7 @@ Faz 0 sorusu "Biçmek keyifli mi?" → **evet.** MVP'ye geçiş Poyraz onayıyla
     - [x] Tur öncesi düzeltme (2026-12-24): çit ve kale ağında "Preserve Specular" telin deliklerine de gökyüzü yansıması ekliyordu (arkası göl/levha gibi okunuyordu), kapatıldı; uzak arazide yatay bantlar yok; sabah gölgesi nötr.
     - [x] Poyraz editör turu ✅ 2026-12-24 — konsol temiz; tek bulgu: onarılmış yama uzun çimde soluk ve daire daire. Düzeltildi: çatal artık R damgası basmıyor, yama `RegrowthNights`'tan üretilen maskeyle çiziliyor (`FreshTurfMap`): kırık kenar, içe yatan uzun çim, seyrek filiz, az toprak; geceler geçtikçe çevreye karışır. Kural, puan ve kayıt formatı aynı.
     - Debug F7: PgUp/PgDn ışık saati, End = oyun saatine dön, Home = K1/K2, Num1–5 = gölge, çim, SSAO, bloom, vignette.
-  - [ ] M.10b — kontroller, geri bildirim ve iş efektleri (27–28 Aralık) — uygulandı 2026-12-27 (554/554, CLI play turu, release build); **Poyraz editör turu bekliyor**
+  - [x] M.10b — kontroller, geri bildirim ve iş efektleri ✅ 2026-12-27 (554/554, CLI play turu, release build; Poyraz editör turu geçti, sorun yok)
     - [x] Menü tuşları: `PanelStack` (saf) + `PanelKeyRouter`, menülerde klavyeyi okuyan tek yer. Esc en üstteki paneli kapatır, B dükkânı açar/kapatır, Enter ana buton, oklar/Tab gezinme. Sözleşme teklifi Esc ile kapanmaz (Poyraz kararı). Karne, sezon karnesi ve sabah notunda Esc = Enter: ilk basış animasyonu tamamlar, ikincisi kapatır.
     - [x] Oyuncu/debug ayrımı: `Greenkeeper.Debug` yalnız editör ve Development Build'de derlenir; release sahnelerinden `Debug_*` nesneleri çıkarılır. K (günü bitir) ve R (başa dön) 1 sn basılı tutulur; R duraklatma menüsünde yazar, HUD'da yalnız basılıyken görünür.
     - [x] Alet okuması: baktığım yerin değeri, hedef, durum ve karnenin kalem notu, örn. "ÇİM NOTU 71 · C" (puan ve harf iki ligde karneyle eşit, testli). Ayrı ideal yüzdesi Poyraz'ın görüntü incelemesinden sonra kaldırıldı. Onarım satırı iki alana ayrıldı; en uzun HUD metinleri dört aletle 1920×1080, 1280×720, 1920×1200 ve 2560×1080'de taşmıyor.
