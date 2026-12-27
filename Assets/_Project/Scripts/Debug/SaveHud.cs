@@ -14,14 +14,12 @@ namespace Greenkeeper.Debugging
     /// [F8] save now · [F9] save, then reload the scene from the slot
     /// (Continue) · [F10] CRC32 of the pitch RTs (Pattern, Paint, grass R and
     /// G/B/A) for a before/after comparison — the same numbers are logged.
-    /// [R] back to the spawn point (M.8.5a; the y &lt; −5 safety net itself is
-    /// gameplay and stays in builds). Hidden with the other debug views by [F6].
+    /// Hidden with the other debug views by [F6].
     /// </summary>
     public sealed class SaveHud : MonoBehaviour
     {
         [SerializeField] private SaveController _save;
         [SerializeField] private PitchRenderBridge _bridge;
-        [SerializeField] private PlayerSafetyNet _safetyNet;
 
         private string _crcLine = "[F10] RT CRC: —";
 
@@ -39,10 +37,6 @@ namespace Greenkeeper.Debugging
             if (keyboard.f9Key.wasPressedThisFrame)
             {
                 _save.DebugSaveAndReload();
-            }
-            if (keyboard.rKey.wasPressedThisFrame && _safetyNet != null)
-            {
-                _safetyNet.Respawn();
             }
             if (keyboard.f10Key.wasPressedThisFrame)
             {
@@ -111,7 +105,7 @@ namespace Greenkeeper.Debugging
             var box = new Rect(Screen.width - 568f, Screen.height - 132f, 560f, 124f);
             GUI.Box(box, GUIContent.none);
             GUI.Label(new Rect(box.x + 8f, box.y + 4f, box.width - 16f, 20f),
-                "Kayıt  [F8] kaydet  [F9] kaydet + yeniden yükle  [F10] RT CRC  [R] spawn");
+                "Kayıt  [F8] kaydet  [F9] kaydet + yeniden yükle  [F10] RT CRC");
             GUI.Label(new Rect(box.x + 8f, box.y + 24f, box.width - 16f, 20f), saveLine + timeLine);
             GUI.Label(new Rect(box.x + 8f, box.y + 44f, box.width - 16f, 20f), loadLine);
             GUI.Label(new Rect(box.x + 8f, box.y + 64f, box.width - 16f, 20f), _crcLine);

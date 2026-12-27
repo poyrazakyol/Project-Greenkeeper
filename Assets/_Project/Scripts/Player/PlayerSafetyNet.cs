@@ -1,3 +1,4 @@
+using Greenkeeper.Core;
 using UnityEngine;
 
 namespace Greenkeeper.Gameplay
@@ -8,6 +9,7 @@ namespace Greenkeeper.Gameplay
     /// on the spawn point. Same player object as the controller and tools.
     /// The active tool use is released first so the mower/liner does not
     /// sweep a cut or stroke from the old position to the spawn point.
+    /// M.10b: holding [R] does the same on request (player key, was a debug key).
     /// </summary>
     [RequireComponent(typeof(FirstPersonController))]
     public sealed class PlayerSafetyNet : MonoBehaviour
@@ -15,9 +17,16 @@ namespace Greenkeeper.Gameplay
         [SerializeField] private Vector3 _spawnPosition = new Vector3(0f, 0.05f, 0f);
         [SerializeField] private float _spawnYawDeg;
         [SerializeField] private float _fallLimitY = -5f;
+        [Tooltip("M.10b: seconds [R] must be held to go back to the start point.")]
+        [SerializeField] private float _holdSeconds = 1f;
 
         private FirstPersonController _controller;
         private ToolController _tools;
+        private PlayerInputProvider _input;
+        private HoldTimer _hold;
+
+        /// <summary>Progress of the running [R] hold, 0–1.</summary>
+        public float HoldProgress01 => _hold.Progress01;
 
         public Vector3 SpawnPosition => _spawnPosition;
         public int RespawnCount { get; private set; }
@@ -28,6 +37,16 @@ namespace Greenkeeper.Gameplay
         {
             _controller = GetComponent<FirstPersonController>();
             _tools = GetComponent<ToolController>();
+            _input = GetComponent<PlayerInputProvider>();
+        }
+
+        private void Update()
+        {
+            if (_input != null && _hold.Tick(_input.Respawn.WasPressedThisFrame(), _input.Respawn.IsPressed(),
+                _input.ModalOpen, Time.unscaledDeltaTime, _holdSeconds))
+            {
+                Respawn();
+            }
         }
 
         private void LateUpdate()
@@ -39,7 +58,7 @@ namespace Greenkeeper.Gameplay
             }
         }
 
-        /// <summary>Puts the player on the spawn point (also the debug [R] key).</summary>
+        /// <summary>Puts the player on the spawn point.</summary>
         public void Respawn()
         {
             _tools?.ReleaseActiveUse();

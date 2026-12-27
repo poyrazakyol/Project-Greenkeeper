@@ -1106,7 +1106,7 @@ namespace Greenkeeper.EditorTools
 
             var player = (GameObject)PrefabUtility.InstantiatePrefab(playerPrefab, scene);
             player.transform.position = PlayerSpawnPosition;
-            // M.8.5a safety net / debug [R]: the spawn point is this placement.
+            // M.8.5a safety net / player key [R]: the spawn point is this placement.
             var safetyNet = new SerializedObject(player.GetComponent<PlayerSafetyNet>());
             safetyNet.FindProperty("_spawnPosition").vector3Value = PlayerSpawnPosition;
             safetyNet.FindProperty("_spawnYawDeg").floatValue = 0f;
@@ -1434,7 +1434,6 @@ namespace Greenkeeper.EditorTools
             SaveHud saveHud = new GameObject("Debug_SaveHud").AddComponent<SaveHud>();
             SetReference(saveHud, "_save", save);
             SetReference(saveHud, "_bridge", renderBridge);
-            SetReference(saveHud, "_safetyNet", player.GetComponent<PlayerSafetyNet>());
 
             // Settings + pause menu (M.8b). Assets loaded after NewScene.
             var settingsDefinition = AssetDatabase.LoadAssetAtPath<SettingsDefinitionSO>(SettingsDefinitionPath);
