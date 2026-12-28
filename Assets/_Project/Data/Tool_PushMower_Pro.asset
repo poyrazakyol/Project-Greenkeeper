@@ -39,5 +39,5 @@ MonoBehaviour:
   cutRateFullScaleMmPerSec: 100
   moveSpeedMultiplier: 1.7
   unlockTier: 1
-  price: 1800
-  fuelSeconds: 260
+  price: 1400
+  fuelSeconds: 190

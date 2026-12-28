@@ -1,607 +1,154 @@
 using System;
 using System.Collections.Generic;
-using System.Text;
+using System.Globalization;
+using System.Reflection;
 using Greenkeeper.Core;
 using Greenkeeper.EditorTools;
 using Greenkeeper.Gameplay;
 using Greenkeeper.Pitch;
 using Greenkeeper.Tools;
 using Unity.Collections;
+using Unity.Mathematics;
 using UnityEditor;
 using UnityEngine;
 using Object = UnityEngine.Object;
+using Random = Unity.Mathematics.Random;
 
 namespace Greenkeeper.Tests
 {
     /// <summary>
-    /// M.8.5a balance harness: plays whole seasons on the real pitch grid with
-    /// the real data assets and the real pure cores (MowSweep, LinerTool,
-    /// RepairTool, MatchDamageGenerator, NightPipeline, PitchInspection).
-    /// Only the player is modelled: a deterministic priority policy that spends
-    /// a fixed share of every 8-minute day.
-    ///
-    /// Time model (documented approximations):
-    /// - Work moves at walk × the tool's moveSpeedMultiplier (sprint is locked
-    ///   while a push tool is in use, M.8.5a rule); transits move at sprint.
-    /// - Mowing: rows of cells along the pitch length; a pass of width w covers
-    ///   w / cellSize rows; every pass ends with a turn. Basket emptying costs
-    ///   the definition's basketEmptySeconds per fill.
-    /// - Lines: painted exactly along the ideal layout (a skilled player with the
-    ///   guide), element by element, transits between elements at sprint.
-    /// - Hose: max pressure; a moving disc of radius r delivers the dose d at
-    ///   π r² · flow · moisturePerLiter / d m² per second (same formula as the
-    ///   per-cell add in HoseTool: every cell inside the disc gains flow · mpl / s).
-    /// - Repair: the real RepairTool, worst spot first (RepairCalibrationTests
-    ///   aiming), plus the walk between spots beyond the fork's reach at sprint.
-    /// - Evaporation: the daily total in one step at day end (the in-day rate is
-    ///   linear, so the order of watering and drying does not matter).
-    ///   Moisture diffusion is skipped (it conserves the total).
+    /// Every tunable asset of a season as an in-memory copy, so a probe can try
+    /// values ("League1.areaKneeShare=0.3") without touching the files. Built
+    /// and changed on the main thread; the seasons only read it.
     /// </summary>
-    internal sealed class BalanceToolSet
-    {
-        public string Name;
-        public ToolDefinitionSO Mower;
-        public LinerToolDefinitionSO Liner;
-        public HoseToolDefinitionSO Hose;
-
-        public float MowSpeed => BalanceSim.WalkSpeed * Multiplier(Mower.moveSpeedMultiplier);
-        public float LineSpeed => BalanceSim.WalkSpeed * Multiplier(Liner.moveSpeedMultiplier);
-        public float MaxFlow => Hose.pressureStepsLPerSec[Hose.pressureStepsLPerSec.Length - 1];
-
-        private static float Multiplier(float m) => m > 0f ? m : 1f;
-    }
-
     internal sealed class BalanceAssets : IDisposable
     {
+        public const string StadiumPath = "Assets/_Project/Data/Stadium_Default.asset";
+        public const string LineLayoutPath = "Assets/_Project/Data/LineLayout_Default.asset";
+        public const string EnvironmentPath = "Assets/_Project/Data/StadiumEnvironment_Default.asset";
+        public const string LookPath = "Assets/_Project/Data/Look_Stadium.asset";
+
+        // Names used by Set().
         public StadiumDefinitionSO Stadium;
         public GrassGrowthProfileSO Growth;
         public MatchDamageProfileSO Damage;
-        public RepairToolDefinitionSO Fork;
-        public LineLayoutSO Layout;
+        public ContractSO Contract1, Contract2;
+        public LeagueStandardSO League1, League2;
+        public WeatherProfileSO Weather;
+        public DayEventProfileSO Events;
+        public ToolDefinitionSO Mower, WideMower, StadiumMower;
+        public LinerToolDefinitionSO Liner, LinerPro, LaserLiner;
+        public HoseToolDefinitionSO Hose, HosePro, RainGun;
+        public RepairToolDefinitionSO Fork, WideFork;
+        public SprinklerDefinitionSO SprinklerPair, SprinklerFour;
+
+        public ShopCatalogSO Catalog;
         public IdealLine[] Ideal;
         public LineScoreParams LineParams;
-        public ContractSO Contract1;
-        public ContractSO Contract2;
-        public BalanceToolSet Base;
-        public BalanceToolSet Pro;
-        public BalanceToolSet Elite;
+        public List<Vector2[]> Tour;
+        public float LineLengthM, LineTransitM;
+        /// <summary>Moisture class of every cell: [0] K1 set, [1] K2 set.</summary>
+        public byte[][] Classes;
+        public bool[] Mask;
+        /// <summary>Pitch cells row by row along the length.</summary>
+        public int[][] Rows;
+        public int PitchCells;
+        /// <summary>Cells a sprinkler reaches from each of its 6 × 4 places.</summary>
+        public int[][] SprinklerSpots;
 
         private readonly List<Object> _owned = new List<Object>();
 
-        public const string StadiumPath = "Assets/_Project/Data/Stadium_Default.asset";
-        public const string LineLayoutPath = "Assets/_Project/Data/LineLayout_Default.asset";
-
-        public static BalanceAssets Load()
+        public static BalanceAssets Load(IEnumerable<string> overrides = null)
         {
             var a = new BalanceAssets
             {
-                Stadium = Load<StadiumDefinitionSO>(StadiumPath),
-                Growth = Load<GrassGrowthProfileSO>(StadiumSceneBuilder.GrowthProfileAssetPath),
-                Damage = Load<MatchDamageProfileSO>(StadiumSceneBuilder.MatchDamageProfilePath),
-                Fork = Load<RepairToolDefinitionSO>(StadiumSceneBuilder.RepairDefinitionPath),
-                Layout = Load<LineLayoutSO>(LineLayoutPath),
-                Contract1 = Load<ContractSO>(StadiumSceneBuilder.ContractTier1Path),
-                Contract2 = Load<ContractSO>(StadiumSceneBuilder.ContractTier2Path)
+                Ideal = Asset<LineLayoutSO>(LineLayoutPath).BuildIdeal(),
+                LineParams = Asset<LineLayoutSO>(LineLayoutPath).ToScoreParams()
             };
-            a.Ideal = a.Layout.BuildIdeal();
-            a.LineParams = a.Layout.ToScoreParams();
-            a.Base = new BalanceToolSet
+            a.Stadium = a.Copy<StadiumDefinitionSO>(StadiumPath);
+            a.Growth = a.Copy<GrassGrowthProfileSO>(StadiumSceneBuilder.GrowthProfileAssetPath);
+            a.Damage = a.Copy<MatchDamageProfileSO>(StadiumSceneBuilder.MatchDamageProfilePath);
+            a.Contract1 = a.Copy<ContractSO>(StadiumSceneBuilder.ContractTier1Path);
+            a.Contract2 = a.Copy<ContractSO>(StadiumSceneBuilder.ContractTier2Path);
+            a.League1 = a.Contract1.league = a.Own(Object.Instantiate(a.Contract1.league));
+            a.League2 = a.Contract2.league = a.Own(Object.Instantiate(a.Contract2.league));
+            a.Contract1.nextContract = a.Contract2;
+            a.Weather = a.Copy<WeatherProfileSO>(ProgressionAssetsBuilder.WeatherPath);
+            a.Events = a.Copy<DayEventProfileSO>(ProgressionAssetsBuilder.EventsPath);
+            a.Mower = a.Copy<ToolDefinitionSO>(StadiumSceneBuilder.MowerDefinitionAssetPath);
+            a.Liner = a.Copy<LinerToolDefinitionSO>(StadiumSceneBuilder.LinerDefinitionAssetPath);
+            a.Hose = a.Copy<HoseToolDefinitionSO>(StadiumSceneBuilder.HoseDefinitionAssetPath);
+            a.Fork = a.Copy<RepairToolDefinitionSO>(StadiumSceneBuilder.RepairDefinitionPath);
+
+            // The shop's own upgrades, copied, in the shop's order.
+            a.Catalog = a.Copy<ShopCatalogSO>(StadiumSceneBuilder.ShopCatalogPath);
+            foreach (ShopCatalogSO.Offer offer in a.Catalog.offers)
             {
-                Name = "Taban",
-                Mower = Load<ToolDefinitionSO>(StadiumSceneBuilder.MowerDefinitionAssetPath),
-                Liner = Load<LinerToolDefinitionSO>(StadiumSceneBuilder.LinerDefinitionAssetPath),
-                Hose = Load<HoseToolDefinitionSO>(StadiumSceneBuilder.HoseDefinitionAssetPath)
-            };
-            a.Pro = new BalanceToolSet
+                offer.upgrade = a.Own(Object.Instantiate(offer.upgrade));
+            }
+            a.WideMower = (ToolDefinitionSO)a.Catalog.Get(0).upgrade;
+            a.LinerPro = (LinerToolDefinitionSO)a.Catalog.Get(1).upgrade;
+            a.HosePro = (HoseToolDefinitionSO)a.Catalog.Get(2).upgrade;
+            a.WideFork = (RepairToolDefinitionSO)a.Catalog.Get(3).upgrade;
+            a.SprinklerPair = (SprinklerDefinitionSO)a.Catalog.Get(4).upgrade;
+            a.StadiumMower = (ToolDefinitionSO)a.Catalog.Get(5).upgrade;
+            a.LaserLiner = (LinerToolDefinitionSO)a.Catalog.Get(6).upgrade;
+            a.RainGun = (HoseToolDefinitionSO)a.Catalog.Get(7).upgrade;
+            a.SprinklerFour = (SprinklerDefinitionSO)a.Catalog.Get(8).upgrade;
+
+            if (overrides != null)
             {
-                Name = "Pro",
-                Mower = Load<ToolDefinitionSO>(StadiumSceneBuilder.MowerProDefinitionPath),
-                Liner = Load<LinerToolDefinitionSO>(StadiumSceneBuilder.LinerProDefinitionPath),
-                Hose = Load<HoseToolDefinitionSO>(StadiumSceneBuilder.HoseProDefinitionPath)
-            };
-            a.Elite = a.BuildEliteInMemory();
+                foreach (string o in overrides)
+                {
+                    a.Set(o);
+                }
+            }
+            a.BuildTour();
+            a.BuildClasses();
             return a;
         }
 
-        /// <summary>
-        /// M.8.5b Elite candidates, in memory only (the assets come with M.8.5b):
-        /// Pro body, mowing ×2.3 with a 100 L basket; liner ×1.6, fade ×0.3;
-        /// hose 4/10/16 L/s.
-        /// </summary>
-        private BalanceToolSet BuildEliteInMemory()
+        /// <summary>"Asset.field=value" or "Asset.struct.field=value"; "Asset.list[2]=value" for arrays.</summary>
+        public void Set(string assignment)
         {
-            var mower = Object.Instantiate(Pro.Mower);
-            mower.moveSpeedMultiplier = 2.3f;
-            mower.basketCapacityL = 100f;
-            var liner = Object.Instantiate(Pro.Liner);
-            liner.moveSpeedMultiplier = 1.6f;
-            liner.paintFadeMultiplier = 0.3f;
-            var hose = Object.Instantiate(Pro.Hose);
-            hose.pressureStepsLPerSec = new[] { 4f, 10f, 16f };
-            _owned.Add(mower);
-            _owned.Add(liner);
-            _owned.Add(hose);
-            return new BalanceToolSet { Name = "Elite", Mower = mower, Liner = liner, Hose = hose };
+            string[] sides = assignment.Split('=');
+            string[] path = sides[0].Trim().Split('.');
+            FieldInfo root = typeof(BalanceAssets).GetField(path[0]) ?? throw new ArgumentException("no asset " + path[0]);
+            SetField(root.GetValue(this), path, 1, sides[1].Trim());
         }
 
-        /// <summary>
-        /// Swap the tunable assets for in-memory copies (fork, match damage,
-        /// growth, both contracts with their leagues, hoses) so a probe can
-        /// try values without touching the asset files.
-        /// </summary>
-        public void MakeTunable()
+        private static object SetField(object target, string[] path, int k, string value)
         {
-            Fork = Own(Object.Instantiate(Fork));
-            Damage = Own(Object.Instantiate(Damage));
-            Growth = Own(Object.Instantiate(Growth));
-            ContractSO c2 = Own(Object.Instantiate(Contract2));
-            c2.league = Own(Object.Instantiate(Contract2.league));
-            ContractSO c1 = Own(Object.Instantiate(Contract1));
-            c1.league = Own(Object.Instantiate(Contract1.league));
-            c1.nextContract = c2;
-            Contract1 = c1;
-            Contract2 = c2;
-            Base.Hose = Own(Object.Instantiate(Base.Hose));
-            Pro.Hose = Own(Object.Instantiate(Pro.Hose));
-            Elite.Hose = Own(Elite.Hose);
+            string name = path[k];
+            int bracket = name.IndexOf('[');
+            FieldInfo f = target.GetType().GetField(bracket < 0 ? name : name.Substring(0, bracket))
+                ?? throw new ArgumentException($"no field {name} in {target.GetType().Name}");
+            if (bracket >= 0)
+            {
+                var array = (Array)f.GetValue(target);
+                int index = int.Parse(name.Substring(bracket + 1).TrimEnd(']'));
+                array.SetValue(Convert.ChangeType(value, array.GetType().GetElementType(), CultureInfo.InvariantCulture), index);
+            }
+            else if (k + 1 < path.Length)
+            {
+                f.SetValue(target, SetField(f.GetValue(target), path, k + 1, value));
+            }
+            else
+            {
+                f.SetValue(target, Convert.ChangeType(value, f.FieldType, CultureInfo.InvariantCulture));
+            }
+            return target;
         }
 
-        private T Own<T>(T o) where T : Object
+        /// <summary>Painting order a player would pick: nearest line end next, either direction.</summary>
+        private void BuildTour()
         {
-            if (!_owned.Contains(o))
-            {
-                _owned.Add(o);
-            }
-            return o;
-        }
-
-        public void Dispose()
-        {
-            foreach (Object o in _owned)
-            {
-                if (o != null)
-                {
-                    Object.DestroyImmediate(o);
-                }
-            }
-            _owned.Clear();
-        }
-
-        private static T Load<T>(string path) where T : Object
-        {
-            var asset = AssetDatabase.LoadAssetAtPath<T>(path);
-            if (asset == null)
-            {
-                throw new InvalidOperationException($"Balance asset missing: {path} (run the scene builder).");
-            }
-            return asset;
-        }
-    }
-
-    internal struct BalancePolicy
-    {
-        /// <summary>Share of the 480 s day the player spends working (the rest is looking around, menus, idling).</summary>
-        public float UseFraction;
-        /// <summary>Share of the match-day budget left after repair and lines that goes to the hose.</summary>
-        public float WaterShare;
-        /// <summary>When ≥ 2 nights remain before the match, cut one step below the ideal window (it grows into it).</summary>
-        public bool AdaptiveCut;
-        /// <summary>Season flow: buy upgrades (mower → hose → liner) as soon as they are affordable.</summary>
-        public bool BuyUpgrades;
-        /// <summary>
-        /// Also fork the sub-threshold wear (damage &gt; threshold − wearMax). Wear never heals
-        /// on its own, so without this the next match stacks on it and crosses the threshold.
-        /// </summary>
-        public bool CleanWear;
-
-        public override string ToString() =>
-            $"kullanım %{UseFraction * 100f:0} · sulama payı %{WaterShare * 100f:0}{(AdaptiveCut ? " · uyarlamalı kesim" : "")}{(CleanWear ? " · aşınma da" : "")}";
-    }
-
-    internal struct BalanceDayLog
-    {
-        public int Day;
-        public int Tier;
-        public string Tools;
-        public float Budget;
-        public float RepairSeconds;
-        public float LineSeconds;
-        public float WaterSeconds;
-        public float MowSeconds;
-        public float BasketSeconds;
-        public int BasketFills;
-        public bool IsMatch;
-        public InspectionScores Scores;
-        public int Income;
-        public int Balance;
-        public string Bought;
-        public bool Promoted;
-
-        public float Used => RepairSeconds + LineSeconds + WaterSeconds + MowSeconds + BasketSeconds;
-    }
-
-    /// <summary>One simulated pitch + player. Dispose to free the native grid.</summary>
-    internal sealed class BalanceSim : IDisposable
-    {
-        public const float DayLengthSeconds = 480f;
-        public const float WalkSpeed = 3.5f;     // FirstPersonController._walkSpeed default
-        public const float SprintSpeed = 6f;     // FirstPersonController._sprintSpeed default
-        public const float TurnSeconds = 1f;     // end-of-stripe turn
-        public const float EvaporationPerDay = 18f; // PitchController._moistureEvaporationPerDay default
-        public const float RepairDt = 1f / 30f;
-        public const float UiSecondsPerDay = 20f; // report card + morning summary + shop glance
-        public const float WaterTargetMargin = 3f; // aim this far inside the league's moisture minimum
-
-        private readonly BalanceAssets _a;
-        private readonly BalancePolicy _policy;
-        private readonly PitchGrid _grid;
-        private readonly bool[] _mask;
-        private readonly int[][] _rows;
-        private readonly float _cellSize;
-        private readonly LinerTool _liner;
-        private readonly RepairTool _fork;
-        private readonly List<Vector2Int> _scratch = new List<Vector2Int>();
-        private float _basketLevel;
-
-        // Metrics
-        private readonly int[] _mowedDay;
-        private readonly bool[] _wateredToday;
-        private double _dwellNightsSum;
-        private int _dwellCount;
-        private double _growthWateredSum, _growthDrySum;
-        private int _growthWateredCount, _growthDryCount;
-        private double _clippingsL;
-
-        public readonly List<BalanceDayLog> Log = new List<BalanceDayLog>();
-        public ContractSO Contract { get; private set; }
-        public ContractInfo Info { get; private set; }
-        public BalanceToolSet Tools { get; private set; }
-        public int Balance { get; private set; }
-        public int Streak { get; private set; }
-        public bool OwnsMowerPro, OwnsHosePro, OwnsLinerPro;
-
-        public float AverageDwellNights => _dwellCount > 0 ? (float)(_dwellNightsSum / _dwellCount) : 0f;
-        public float AverageGrowthWatered => _growthWateredCount > 0 ? (float)(_growthWateredSum / _growthWateredCount) : 0f;
-        public float AverageGrowthDry => _growthDryCount > 0 ? (float)(_growthDrySum / _growthDryCount) : 0f;
-        public double ClippingsLiters => _clippingsL;
-
-        public BalanceSim(BalanceAssets assets, BalancePolicy policy, ContractSO contract, BalanceToolSet tools)
-        {
-            _a = assets;
-            _policy = policy;
-            _grid = PitchGrid.CreateCentered(assets.Stadium, Allocator.Persistent);
-            PitchGridInitializer.Initialize(_grid, assets.Stadium.ToInitParams());
-            _mask = PitchInspection.BuildPitchMask(_grid, assets.Stadium.pitchLengthM, assets.Stadium.pitchWidthM);
-            _cellSize = assets.Stadium.cellSizeM;
-            _rows = BuildRows();
-            _liner = new LinerTool(tools.Liner);
-            _fork = new RepairTool(assets.Fork);
-            _mowedDay = new int[_grid.CellCount];
-            for (int i = 0; i < _mowedDay.Length; i++)
-            {
-                _mowedDay[i] = -1;
-            }
-            _wateredToday = new bool[_grid.CellCount];
-            Contract = contract;
-            Info = contract.ToInfo(1);
-            Tools = tools;
-        }
-
-        public void Dispose() => _grid.Dispose();
-
-        public InspectionStandard Standard => Contract.league.ToStandard();
-
-        private int[][] BuildRows()
-        {
-            var rows = new List<int[]>();
-            for (int y = 0; y < _grid.Height; y++)
-            {
-                var row = new List<int>();
-                for (int x = 0; x < _grid.Width; x++)
-                {
-                    int i = _grid.IndexOf(x, y);
-                    if (_mask[i])
-                    {
-                        row.Add(i);
-                    }
-                }
-                if (row.Count > 0)
-                {
-                    rows.Add(row.ToArray());
-                }
-            }
-            return rows.ToArray();
-        }
-
-        public int PitchCellCount
-        {
-            get
-            {
-                int n = 0;
-                foreach (int[] r in _rows) n += r.Length;
-                return n;
-            }
-        }
-
-        /// <summary>Switch contract (promotion) on the morning of <paramref name="startDay"/>.</summary>
-        public void AcceptContract(ContractSO contract, int startDay)
-        {
-            Contract = contract;
-            Info = contract.ToInfo(startDay, true);
-            Streak = 0;
-        }
-
-        public void SetTools(BalanceToolSet tools)
-        {
-            Tools = tools;
-            _liner.SetDefinition(tools.Liner);
-        }
-
-        // ---------------------------------------------------------------- day
-
-        public BalanceDayLog RunDay(int day, BalanceToolSet proSet = null)
-        {
-            var log = new BalanceDayLog { Day = day, Tier = Contract.Tier, Bought = "" };
-            if (_policy.BuyUpgrades && proSet != null)
-            {
-                log.Bought = BuyUpgrades(proSet);
-            }
-            log.Tools = Tools.Name;
-            log.Budget = _policy.UseFraction * DayLengthSeconds;
-            int untilMatch = MatchCalendar.DaysUntilNextMatch(day, Info);
-            log.IsMatch = untilMatch == 0;
-            InspectionStandard s = Standard;
-            Array.Clear(_wateredToday, 0, _wateredToday.Length);
-
-            float left = log.Budget;
-            int repairTarget = _policy.CleanWear
-                ? Mathf.Max(1, s.DamageCellThreshold - Mathf.RoundToInt(_a.Damage.wearMax * _a.Damage.intensity))
-                : s.DamageCellThreshold;
-            log.RepairSeconds = Repair(repairTarget, left);
-            left -= log.RepairSeconds;
-
-            if (log.IsMatch)
-            {
-                log.LineSeconds = LinesIfNeeded(s, left);
-                left -= log.LineSeconds;
-                float water = left * Mathf.Clamp01(_policy.WaterShare);
-                log.WaterSeconds = Water(s, water);
-                left -= log.WaterSeconds;
-            }
-
-            Mow(s, day, untilMatch, left, ref log);
-
-            // Day end: evaporation, inspection, match, night.
-            Evaporate();
-            if (log.IsMatch)
-            {
-                log.Scores = PitchInspection.Evaluate(_grid, _mask, _liner.Strokes, _a.Ideal, _a.LineParams, s);
-                float multiplier = MatchIncome.MultiplierFor(Contract.gradeMultipliers, log.Scores.Grade);
-                log.Income = MatchIncome.Compute(Contract.baseMatchFee, multiplier);
-                Balance += log.Income;
-                int previous = Streak;
-                Streak = PromotionRule.NextStreak(Streak, log.Scores.Grade, Contract.promotionMinGrade);
-                log.Promoted = PromotionRule.IsEarned(previous, Streak, Contract.promotionMatchesRequired,
-                    Contract.nextContract != null);
-                MatchDamageGenerator.Apply(_grid, _mask, _a.Damage.ToParams(_a.Stadium),
-                    MatchDamageGenerator.MatchSeed((uint)_a.Stadium.initialStateSeed, day));
-            }
-            Night(day, s);
-            log.Balance = Balance;
-            Log.Add(log);
-            return log;
-        }
-
-        private string BuyUpgrades(BalanceToolSet pro)
-        {
-            var bought = new StringBuilder();
-            if (!OwnsMowerPro && Balance >= Price(pro.Mower.price))
-            {
-                Balance -= Price(pro.Mower.price);
-                OwnsMowerPro = true;
-                bought.Append("Biçme Pro ");
-            }
-            if (OwnsMowerPro && !OwnsHosePro && Balance >= Price(pro.Hose.price))
-            {
-                Balance -= Price(pro.Hose.price);
-                OwnsHosePro = true;
-                bought.Append("Hortum Pro ");
-            }
-            if (OwnsMowerPro && OwnsHosePro && !OwnsLinerPro && Balance >= Price(pro.Liner.price))
-            {
-                Balance -= Price(pro.Liner.price);
-                OwnsLinerPro = true;
-                bought.Append("Çizgi Pro ");
-            }
-            var set = new BalanceToolSet
-            {
-                Name = OwnsMowerPro || OwnsHosePro || OwnsLinerPro
-                    ? (OwnsMowerPro && OwnsHosePro && OwnsLinerPro ? "Pro" : "Karışık")
-                    : "Taban",
-                Mower = OwnsMowerPro ? pro.Mower : _a.Base.Mower,
-                Hose = OwnsHosePro ? pro.Hose : _a.Base.Hose,
-                Liner = OwnsLinerPro ? pro.Liner : _a.Base.Liner
-            };
-            SetTools(set);
-            return bought.ToString().Trim();
-        }
-
-        private static int Price(float price) => Mathf.RoundToInt(price);
-
-        // ------------------------------------------------------------- repair
-
-        public int LastRepairAims;
-        public int LastRepairTimeouts;
-
-        public int CountDamaged(int threshold)
-        {
-            var cells = _grid.Cells;
-            int n = 0;
-            for (int i = 0; i < cells.Length; i++)
-            {
-                if (_mask[i] && cells[i].Damage > threshold) n++;
-            }
-            return n;
-        }
-
-        private float Repair(int threshold, float budget)
-        {
-            LastRepairAims = 0;
-            LastRepairTimeouts = 0;
-            if (budget <= 0f)
-            {
-                return 0f;
-            }
-            var cells = _grid.Cells;
-            float seconds = 0f;
-            Vector3 last = new Vector3(float.NaN, 0f, 0f);
-            float reach = _a.Fork.maxRangeM;
-
-            // Candidate cells (counted damage) with their centres; validated
-            // lazily: a candidate cleaned by a neighbouring disc is dropped
-            // when it would be picked.
-            var candidates = new List<int>();
-            var cx = new List<float>();
-            var cz = new List<float>();
-            int worstStart = -1;
-            int worstDamage = threshold;
-            for (int i = 0; i < cells.Length; i++)
-            {
-                if (!_mask[i])
-                {
-                    continue;
-                }
-                int d = cells[i].Damage;
-                if (d <= threshold)
-                {
-                    continue;
-                }
-                Vector3 c = _grid.CellToWorldCenter(i % _grid.Width, i / _grid.Width);
-                candidates.Add(i);
-                cx.Add(c.x);
-                cz.Add(c.z);
-                if (d > worstDamage)
-                {
-                    worstDamage = d;
-                    worstStart = i;
-                }
-            }
-
-            while (seconds < budget && candidates.Count > 0)
-            {
-                // First spot: the worst one; then the nearest counted cell to
-                // where the player stands (a player sweeps an area, not the
-                // whole pitch back and forth).
-                int worst = -1;
-                if (float.IsNaN(last.x))
-                {
-                    worst = worstStart;
-                }
-                else
-                {
-                    while (candidates.Count > 0)
-                    {
-                        int bestK = 0;
-                        float best = float.MaxValue;
-                        for (int k = 0; k < candidates.Count; k++)
-                        {
-                            float dx = cx[k] - last.x;
-                            float dz = cz[k] - last.z;
-                            float d2 = dx * dx + dz * dz;
-                            if (d2 < best)
-                            {
-                                best = d2;
-                                bestK = k;
-                            }
-                        }
-                        int pick = candidates[bestK];
-                        if (cells[pick].Damage > threshold)
-                        {
-                            worst = pick;
-                            break;
-                        }
-                        int lastK = candidates.Count - 1;
-                        candidates[bestK] = candidates[lastK];
-                        cx[bestK] = cx[lastK];
-                        cz[bestK] = cz[lastK];
-                        candidates.RemoveAt(lastK);
-                        cx.RemoveAt(lastK);
-                        cz.RemoveAt(lastK);
-                    }
-                }
-                if (worst < 0)
-                {
-                    break;
-                }
-                Vector3 target = SpotCentre(worst, threshold);
-                if (!float.IsNaN(last.x))
-                {
-                    float walk = Mathf.Max(0f, Vector3.Distance(last, target) - reach);
-                    seconds += walk / SprintSpeed;
-                }
-                last = target;
-                var origin = new Vector3(target.x, 1.6f, target.z);
-                var ctx = new ToolContext(origin, Vector3.forward, new Ray(origin, Vector3.down), _grid, _ => { });
-                _grid.TryWorldToCell(target, out int ax, out int ay);
-                int aim = _grid.IndexOf(ax, ay);
-                int guard = 0;
-                while ((cells[aim].Damage > 0 || cells[worst].Damage > threshold) && guard++ < 600 && seconds < budget)
-                {
-                    _fork.OnUseHeld(ctx, RepairDt);
-                    seconds += RepairDt;
-                }
-                _fork.OnUseReleased(ctx);
-                LastRepairAims++;
-                if (guard >= 600) LastRepairTimeouts++;
-            }
-            return Mathf.Min(seconds, budget);
-        }
-
-        private Vector3 SpotCentre(int worst, int threshold)
-        {
-            var cells = _grid.Cells;
-            int wx = worst % _grid.Width;
-            int wy = worst / _grid.Width;
-            double sx = 0, sz = 0, sw = 0;
-            for (int y = Mathf.Max(0, wy - 2); y <= Mathf.Min(_grid.Height - 1, wy + 2); y++)
-            {
-                for (int x = Mathf.Max(0, wx - 2); x <= Mathf.Min(_grid.Width - 1, wx + 2); x++)
-                {
-                    int i = _grid.IndexOf(x, y);
-                    int d = cells[i].Damage;
-                    if (!_mask[i] || d <= threshold)
-                    {
-                        continue;
-                    }
-                    Vector3 c = _grid.CellToWorldCenter(x, y);
-                    sx += c.x * d;
-                    sz += c.z * d;
-                    sw += d;
-                }
-            }
-            return sw > 0 ? new Vector3((float)(sx / sw), 0f, (float)(sz / sw)) : _grid.CellToWorldCenter(wx, wy);
-        }
-
-        // -------------------------------------------------------------- lines
-
-        private List<Vector2[]> _tour;
-
-        /// <summary>
-        /// Painting order a player would pick: greedy nearest element end,
-        /// elements may be painted in either direction.
-        /// </summary>
-        private List<Vector2[]> Tour()
-        {
-            if (_tour != null)
-            {
-                return _tour;
-            }
             var left = new List<Vector2[]>();
-            foreach (IdealLine line in _a.Ideal)
+            foreach (IdealLine line in Ideal)
             {
                 left.Add(line.Polyline);
             }
-            _tour = new List<Vector2[]>(left.Count);
+            Tour = new List<Vector2[]>(left.Count);
             Vector2 at = left[0][0];
             while (left.Count > 0)
             {
@@ -616,20 +163,23 @@ namespace Greenkeeper.Tests
                     if (d0 < bestD) { bestD = d0; best = k; reverse = false; }
                     if (d1 < bestD) { bestD = d1; best = k; reverse = true; }
                 }
-                Vector2[] chosen = left[best];
+                var chosen = (Vector2[])left[best].Clone();
                 left.RemoveAt(best);
                 if (reverse)
                 {
-                    chosen = (Vector2[])chosen.Clone();
                     Array.Reverse(chosen);
                 }
-                _tour.Add(chosen);
+                if (Tour.Count > 0)
+                {
+                    LineTransitM += Vector2.Distance(at, chosen[0]);
+                }
+                Tour.Add(chosen);
+                LineLengthM += Length(chosen);
                 at = chosen[chosen.Length - 1];
             }
-            return _tour;
         }
 
-        private static float Length(Vector2[] p)
+        public static float Length(Vector2[] p)
         {
             float length = 0f;
             for (int k = 0; k < p.Length - 1; k++)
@@ -639,281 +189,970 @@ namespace Greenkeeper.Tests
             return length;
         }
 
-        public float LineLengthM
+        private void BuildClasses()
         {
-            get
+            var env = Asset<StadiumEnvironmentSO>(EnvironmentPath);
+            var look = Asset<LookProfileSO>(LookPath);
+            var half = new Vector2(Stadium.pitchLengthM, Stadium.pitchWidthM) * 0.5f;
+            Classes = new byte[2][];
+            using (PitchGrid grid = PitchGrid.CreateCentered(Stadium, Allocator.Persistent))
             {
-                float sum = 0f;
-                foreach (Vector2[] p in Tour()) sum += Length(p);
-                return sum;
+                BuildMaps(grid, half);
+                float[] low = PitchClimateMap.BuildLowSpots(grid, half, Weather, (uint)Stadium.initialStateSeed);
+                for (int t = 0; t < 2; t++)
+                {
+                    List<StadiumProp> props = StadiumLayout.Tier(half, Stadium.boundaryMarginM, t == 0 ? env.tier1 : env.tier2,
+                        env.sizes, (uint)env.seed);
+                    Classes[t] = PitchClimateMap.BuildClasses(grid, PitchClimateMap.CastersOf(props, env.sizes), look, low);
+                }
             }
         }
 
-        public float LineTransitM
+        private void BuildMaps(PitchGrid grid, Vector2 half)
         {
-            get
+            Mask = PitchInspection.BuildPitchMask(grid, Stadium.pitchLengthM, Stadium.pitchWidthM);
+            var rows = new List<int[]>();
+            for (int y = 0; y < grid.Height; y++)
             {
-                List<Vector2[]> tour = Tour();
-                float sum = 0f;
-                for (int e = 1; e < tour.Count; e++)
+                var row = new List<int>();
+                for (int x = 0; x < grid.Width; x++)
                 {
-                    sum += Vector2.Distance(tour[e - 1][tour[e - 1].Length - 1], tour[e][0]);
+                    if (Mask[grid.IndexOf(x, y)])
+                    {
+                        row.Add(grid.IndexOf(x, y));
+                    }
                 }
-                return sum;
+                if (row.Count > 0)
+                {
+                    rows.Add(row.ToArray());
+                    PitchCells += row.Count;
+                }
+            }
+            Rows = rows.ToArray();
+            SprinklerSpots = new int[24][];
+            var cells = new List<Vector2Int>();
+            for (int k = 0; k < SprinklerSpots.Length; k++)
+            {
+                var c = new Vector3((k % 6 + 0.5f) / 6f * 2f * half.x - half.x, 0f, (k / 6 + 0.5f) / 4f * 2f * half.y - half.y);
+                CapsuleCells.Collect(grid, c, c, SprinklerPair.radiusM, cells);
+                SprinklerSpots[k] = cells.ConvertAll(v => grid.IndexOf(v.x, v.y)).ToArray();
             }
         }
 
-        public float FullLineSeconds(BalanceToolSet tools) =>
-            LineLengthM / tools.LineSpeed + LineTransitM / SprintSpeed;
+        private T Copy<T>(string path) where T : Object => Own(Object.Instantiate(Asset<T>(path)));
 
-        private float LinesIfNeeded(in InspectionStandard s, float budget)
+        private T Own<T>(T o) where T : Object
         {
-            bool painted = _liner.Strokes.Count > 0;
-            if (painted)
+            _owned.Add(o);
+            return o;
+        }
+
+        private static T Asset<T>(string path) where T : Object
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<T>(path);
+            return asset != null ? asset : throw new InvalidOperationException($"Balance asset missing: {path} (run the scene builder).");
+        }
+
+        public void Dispose()
+        {
+            foreach (Object o in _owned)
             {
-                InspectionScores morning = PitchInspection.Evaluate(_grid, _mask, _liner.Strokes, _a.Ideal, _a.LineParams, s);
-                float line01 = morning.Line.Coverage01 * morning.Line.Smoothness01 * morning.Line.Freshness01;
-                if (line01 >= 0.999f)
+                if (o != null)
                 {
-                    return 0f;
+                    Object.DestroyImmediate(o);
                 }
             }
-            float full = FullLineSeconds(Tools);
-            if (painted && full > budget)
+            _owned.Clear();
+        }
+    }
+
+    /// <summary>How somebody plays. The three profiles of Docs/BALANCE.md.</summary>
+    internal sealed class PlayerProfile
+    {
+        public string Name;
+        /// <summary>Share of the 480 s day spent working (the rest is looking around, menus, detours).</summary>
+        public float Use;
+        /// <summary>Part of the swath that is new turf: overlap, missed strips, crooked rows.</summary>
+        public float MowEfficiency;
+        /// <summary>Chance per pass that the safe cut height on the HUD is respected.</summary>
+        public float FollowsSafeCut;
+        /// <summary>Mean distance from the ideal line with the first liner (cm).</summary>
+        public float LineWobbleCm;
+        /// <summary>Plans which strip pays most at the next match; otherwise simply the longest grass first.</summary>
+        public bool Plans;
+        /// <summary>Largest part of a day given to the fork / of the rest of a match day to water.</summary>
+        public float RepairShare;
+        public float WaterShare;
+        /// <summary>Chance to drain the puddles after rain on a match day.</summary>
+        public float Drains;
+        /// <summary>Waits with other purchases when they would delay the next mower.</summary>
+        public bool SavesForMower;
+        public int[] ShoppingOrder;
+
+        public static PlayerProfile Novice() => new PlayerProfile
+        {
+            Name = "Acemi", Use = 0.45f, MowEfficiency = 0.8f, FollowsSafeCut = 0.5f, LineWobbleCm = 6f, Plans = false,
+            RepairShare = 0.3f, WaterShare = 0.15f, Drains = 0.4f, SavesForMower = false,
+            ShoppingOrder = new[] { 3, 2, 0, 1, 4, 5, 7, 8, 6 }
+        };
+
+        public static PlayerProfile Average() => new PlayerProfile
+        {
+            Name = "Ortalama", Use = 0.65f, MowEfficiency = 0.88f, FollowsSafeCut = 0.85f, LineWobbleCm = 3.5f, Plans = true,
+            RepairShare = 0.4f, WaterShare = 0.35f, Drains = 0.8f, SavesForMower = false,
+            ShoppingOrder = new[] { 0, 4, 3, 2, 1, 5, 8, 7, 6 }
+        };
+
+        public static PlayerProfile Good() => new PlayerProfile
+        {
+            Name = "İyi", Use = 0.85f, MowEfficiency = 0.95f, FollowsSafeCut = 1f, LineWobbleCm = 2f, Plans = true,
+            RepairShare = 0.5f, WaterShare = 0.45f, Drains = 1f, SavesForMower = true,
+            ShoppingOrder = new[] { 0, 5, 4, 3, 2, 1, 8, 7, 6 }
+        };
+
+        public static PlayerProfile[] All() => new[] { Novice(), Average(), Good() };
+    }
+
+    internal struct BalanceDayLog
+    {
+        public DayPlan Plan;
+        public int Day;
+        public int Tier;
+        public int Owned;
+        public float Budget;
+        public float RepairSeconds;
+        public float LineSeconds;
+        public float WaterSeconds;
+        public float DrainSeconds;
+        public float MowSeconds;
+        public float BasketSeconds;
+        public float FuelSeconds;
+        public int BasketFills;
+        public int Refuels;
+        public float MowedShare;
+        public bool IsMatch;
+        public InspectionScores Scores;
+        public int Income;
+        /// <summary>Money after the day.</summary>
+        public int Balance;
+        public string Bought;
+        public bool Promoted;
+        /// <summary>The shop still had something to work toward this morning.</summary>
+        public bool HasGoal;
+
+        public float Used => RepairSeconds + LineSeconds + WaterSeconds + DrainSeconds + MowSeconds + BasketSeconds + FuelSeconds;
+    }
+
+    internal sealed class SeasonRun
+    {
+        public uint Seed;
+        public readonly List<BalanceDayLog> Days = new List<BalanceDayLog>();
+        public int PromotionDay = -1;
+        public bool Finished;
+        /// <summary>Day each offer was bought, 0 = never.</summary>
+        public readonly int[] BoughtOn = new int[ProgressionAssetsBuilder.OfferCount];
+
+        public int LastDay => Days[Days.Count - 1].Day;
+
+        public int Offers
+        {
+            get
             {
-                return 0f; // a partial repaint would drop the old strokes: keep them
+                int n = 0;
+                foreach (int d in BoughtOn) if (d > 0) n++;
+                return n;
             }
-            _liner.ClearStrokes();
+        }
+
+        /// <summary>Days the stadium mower was in use before the season ended.</summary>
+        public int StadiumMowerDays => BoughtOn[5] > 0 ? LastDay - BoughtOn[5] + 1 : 0;
+    }
+
+    /// <summary>
+    /// Balance harness (M.8.5a, rebuilt in M.10d): plays a whole season on the
+    /// real grid with the real data and the real pure cores (day plan, day
+    /// moisture, cut rule, liner, fork, match damage, night, inspection, shop
+    /// rules). Only the player is modelled (<see cref="PlayerProfile"/>).
+    ///
+    /// Documented approximations:
+    /// - Work moves at walk × the tool's multiplier, transits at sprint; mowing
+    ///   goes in rows along the pitch with a turn at each end, and a swath
+    ///   counts with its width (the game cuts every cell it touches, so real
+    ///   mowing is a little faster).
+    /// - Water: a moving disc of radius r gives dose d to π r² · flow · mpl / d
+    ///   m² per second. Sprinklers stand on a fixed set of spots.
+    /// - The day's weather is applied at day end and water is dosed for it;
+    ///   moisture diffusion is left out (it moves water, it does not add any).
+    /// </summary>
+    internal sealed class SeasonSim : IDisposable
+    {
+        public const float DayLengthSeconds = 480f;
+        public const float WalkSpeed = 3.5f;   // FirstPersonController._walkSpeed default
+        public const float SprintSpeed = 6f;   // FirstPersonController._sprintSpeed default
+        public const float TurnSeconds = 1f;
+        public const float RepairDt = 1f / 30f;
+        public const float WaterMargin = 3f;   // aim this far inside the league's moisture minimum
+        public const float RefuelWalkM = 60f;  // to the shed and back, on average
+        public const float SprinklerWalkM = 25f;
+        public const int MaxDays = 30;
+
+        private readonly BalanceAssets _a;
+        private readonly PlayerProfile _p;
+        private readonly bool _weatherOn;
+        private readonly PitchGrid _grid;
+        private readonly bool[] _mask;
+        private readonly int[][] _rows;
+        private readonly List<Vector2> _covered = new List<Vector2>();
+        private readonly float _cellArea;
+        private readonly CellState[] _c;
+        private readonly LinerTool _liner;
+        private readonly RepairTool _fork;
+        private readonly DayMoisture _moisture = new DayMoisture();
+        private readonly int[] _delta = new int[DayMoisture.ClassCount];
+        private readonly EconomyLedger _ledger = new EconomyLedger();
+        private readonly FuelTank _tank;
+        private readonly uint _seed;
+        private Random _random;
+        private float _basket;
+        private ContractSO _contract;
+        private ContractInfo _info;
+        private DayPlan _previous, _beforeThat;
+
+        // Current tools.
+        private ToolDefinitionSO _mower;
+        private LinerToolDefinitionSO _linerDef;
+        private HoseToolDefinitionSO _hose;
+        private RepairToolDefinitionSO _forkDef;
+        private SprinklerDefinitionSO _sprinkler;
+
+        /// <summary>Never waters (balance criterion of the moisture item).</summary>
+        public bool NeverWaters;
+
+        public SeasonSim(BalanceAssets assets, PlayerProfile profile, uint seed, bool weatherOn = true)
+        {
+            _a = assets;
+            _p = profile;
+            _seed = seed;
+            _weatherOn = weatherOn;
+            _random = new Random(math.hash(new uint2(seed, 0x1B56C4E9u)) | 1u);
+            _grid = PitchGrid.CreateCentered(assets.Stadium, Allocator.Persistent);
+            PitchGridInitializer.Initialize(_grid, assets.Stadium.ToInitParams());
+            _mask = assets.Mask;
+            _cellArea = assets.Stadium.cellSizeM * assets.Stadium.cellSizeM;
+            _c = new CellState[_grid.CellCount];
+            _rows = assets.Rows;
+            _mower = assets.Mower;
+            _linerDef = assets.Liner;
+            _hose = assets.Hose;
+            _forkDef = assets.Fork;
+            _liner = new LinerTool(_linerDef);
+            _fork = new RepairTool(_forkDef);
+            _tank = new FuelTank(_mower.fuelSeconds);
+            _contract = assets.Contract1;
+            _info = _contract.ToInfo(1);
+        }
+
+        public void Dispose() => _grid.Dispose();
+
+        /// <summary>First day to the final contract's season end (or MaxDays).</summary>
+        public SeasonRun Play()
+        {
+            var run = new SeasonRun { Seed = _seed };
+            int finalMatches = 0;
+            for (int day = 1; day <= MaxDays; day++)
+            {
+                BalanceDayLog log = RunDay(day, run);
+                run.Days.Add(log);
+                if (log.IsMatch && _contract.seasonEndMatches > 0 && ++finalMatches >= _contract.seasonEndMatches)
+                {
+                    run.Finished = true;
+                    break;
+                }
+                if (log.Promoted)
+                {
+                    run.PromotionDay = day;
+                    _contract = _contract.nextContract;
+                    _info = _contract.ToInfo(day + 1, true);
+                    _ledger.ResetStreak();
+                }
+            }
+            return run;
+        }
+
+        // ---------------------------------------------------------------- day
+
+        private void Pull() => _grid.Cells.CopyTo(_c);
+        private void Push() => _grid.Cells.CopyFrom(_c);
+
+        private BalanceDayLog RunDay(int day, SeasonRun run)
+        {
+            DayPlan plan = _weatherOn
+                ? DayPlanGenerator.Generate(_seed, day, _info, _previous, _beforeThat, _a.Weather, _a.Events)
+                : CalmDay(day);
+            _beforeThat = _previous;
+            _previous = plan;
+            WeatherSettings weather = _a.Weather.Get(plan.Weather);
+            InspectionStandard standard = DayEvents.StandardFor(_contract.league.ToStandard(), plan, _a.Events);
+            var log = new BalanceDayLog { Plan = plan, Day = day, Tier = _contract.Tier, HasGoal = HasGoal() };
+            log.Bought = Shop(day, run);
+            log.Owned = run.Offers;
+            log.Budget = _p.Use * DayLengthSeconds * _random.NextFloat(0.92f, 1.08f);
+            int untilMatch = MatchCalendar.DaysUntilNextMatch(day, _info);
+            log.IsMatch = untilMatch == 0;
+
+            if (plan.Event == DayEventKind.Moles)
+            {
+                DayEvents.RaiseHeaps(_grid, DayEvents.MoleHeaps(plan.Seed, PitchHalf, _a.Events), _a.Events);
+            }
+            _moisture.Configure(weather.ToMoisture());
+            _moisture.Fill(_delta, 0f, 1f);
+            Pull();
+
+            float left = log.Budget;
+            if (!log.IsMatch && untilMatch == 1 && _p.Plans)
+            {
+                // The eve of a match: lines first, so match day is free for the rest.
+                log.LineSeconds = Lines(standard, 1, left * 0.6f);
+                left -= log.LineSeconds;
+            }
+            log.RepairSeconds = Repair(standard.DamageCellThreshold, left * _p.RepairShare);
+            left -= log.RepairSeconds;
+            if (log.IsMatch)
+            {
+                log.LineSeconds = Lines(standard, 0, left);
+                left -= log.LineSeconds;
+                bool drains = weather.rainPerDay > 0f && _random.NextFloat() < _p.Drains;
+                if (drains)
+                {
+                    left -= DrainCost(); // the time is kept free for the end of the rain
+                }
+                if (!NeverWaters)
+                {
+                    log.WaterSeconds = Water(standard, Mathf.Max(0f, left) * _p.WaterShare);
+                    left -= log.WaterSeconds;
+                }
+                Mow(standard, untilMatch, left, weather.clippingsMultiplier, ref log);
+                ApplyDayMoisture();
+                log.DrainSeconds = drains ? Drain() : 0f;
+            }
+            else
+            {
+                Mow(standard, untilMatch, left, weather.clippingsMultiplier, ref log);
+                ApplyDayMoisture();
+            }
+            Push();
+
+            if (log.IsMatch)
+            {
+                log.Scores = PitchInspection.Evaluate(_grid, _mask, _liner.Strokes, _a.Ideal, _a.LineParams, standard, _covered);
+                int fee = Mathf.RoundToInt(_contract.baseMatchFee * DayEvents.PayMultiplier(plan, _a.Events));
+                Settle(fee, ref log);
+                MatchDamageGenerator.Apply(_grid, _mask, _a.Damage.ToParams(_a.Stadium),
+                    MatchDamageGenerator.MatchSeed((uint)_a.Stadium.initialStateSeed, day));
+            }
+            else if (plan.Event == DayEventKind.YouthTraining)
+            {
+                DayEvents.Train(_grid, _mask, DayEvents.TrainingZone(plan.Seed, PitchHalf, _a.Events, out _),
+                    _a.Damage.ToParams(_a.Stadium), _a.Events, plan.Seed);
+            }
+
+            DayEndParams growth = _a.Growth.ToParams();
+            growth.PaintFadePerDay *= Mathf.Clamp01(_linerDef.paintFadeMultiplier);
+            NightPipeline.Run(_grid.Cells, _grid.Width, _grid.Height, _a.Growth.ToErosionParams(), growth,
+                (uint)_a.Stadium.initialStateSeed, day);
+            log.Balance = _ledger.Balance;
+            return log;
+        }
+
+        private Vector2 PitchHalf => new Vector2(_a.Stadium.pitchLengthM, _a.Stadium.pitchWidthM) * 0.5f;
+
+        /// <summary>The same season with neither hard weather nor events (what they cost is the difference).</summary>
+        private DayPlan CalmDay(int day) => new DayPlan
+        {
+            Day = day, Weather = (math.hash(new uint2(_seed, (uint)day)) & 1u) == 0u ? WeatherKind.Clear : WeatherKind.Cloudy, Seed = 1u
+        };
+
+        private void Settle(int fee, ref BalanceDayLog log)
+        {
+            MatchSettlement delta = _ledger.SettleMatch(log.Scores.Grade, fee, _contract.gradeMultipliers,
+                _contract.promotionMinGrade, _contract.promotionMatchesRequired, _contract.nextContract != null);
+            log.Income = delta.Income;
+            log.Promoted = delta.PromotionEarned;
+        }
+
+        // --------------------------------------------------------------- shop
+
+        private int PriceOf(int offer) => ShopCatalogSO.PriceOf(_a.Catalog.Get(offer).upgrade);
+
+        private PurchaseResult StateOf(int offer)
+        {
+            ShopCatalogSO.Offer o = _a.Catalog.Get(offer);
+            return ShopRules.Evaluate(_ledger.Balance, PriceOf(offer), ShopCatalogSO.UnlockTierOf(o.upgrade), _contract.Tier,
+                _ledger.Owns(offer), true, o.requiresOffer < 0 || _ledger.Owns(o.requiresOffer));
+        }
+
+        /// <summary>An unlocked offer that two good matches pay for.</summary>
+        private bool HasGoal()
+        {
+            for (int k = 0; k < _a.Catalog.Count; k++)
+            {
+                PurchaseResult r = StateOf(k);
+                if (r == PurchaseResult.Ok
+                    || (r == PurchaseResult.InsufficientFunds && PriceOf(k) - _ledger.Balance <= 2 * _contract.baseMatchFee))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private string Shop(int day, SeasonRun run)
+        {
+            string bought = "";
+            foreach (int k in _p.ShoppingOrder)
+            {
+                if (StateOf(k) != PurchaseResult.Ok)
+                {
+                    continue;
+                }
+                if (_p.SavesForMower && k != 0 && k != 5 && !_ledger.Owns(5))
+                {
+                    // Only what still leaves the next mower payable after the next match (a B).
+                    int mower = _ledger.Owns(0) ? 5 : 0;
+                    int next = _contract.Tier >= 2 || mower == 0 ? _contract.baseMatchFee : 0;
+                    if (_ledger.Balance - PriceOf(k) + next < PriceOf(mower) - (_contract.Tier == 1 && mower == 5 ? 2 * _a.Contract2.baseMatchFee : 0))
+                    {
+                        continue;
+                    }
+                }
+                ShopCatalogSO.Offer o = _a.Catalog.Get(k);
+                if (_ledger.TryPurchase(k, _a.Catalog.Count, PriceOf(k), ShopCatalogSO.UnlockTierOf(o.upgrade), _contract.Tier,
+                    o.requiresOffer) == PurchaseResult.Ok)
+                {
+                    run.BoughtOn[k] = day;
+                    Equip(o.upgrade);
+                    bought += (bought.Length > 0 ? ", " : "") + o.displayName;
+                }
+            }
+            _tank.Refill(); // full every morning
+            return bought;
+        }
+
+        private void Equip(ScriptableObject upgrade)
+        {
+            switch (upgrade)
+            {
+                case ToolDefinitionSO m: _mower = m; _tank.SetCapacity(m.fuelSeconds); break;
+                case LinerToolDefinitionSO l: _linerDef = l; _liner.SetDefinition(l); break;
+                case HoseToolDefinitionSO h: _hose = h; break;
+                case RepairToolDefinitionSO f: _forkDef = f; break;
+                case SprinklerDefinitionSO s: _sprinkler = s; break;
+            }
+        }
+
+        // ------------------------------------------------------------- repair
+
+        /// <summary>
+        /// Worst spot first, then always the nearest damaged one. Same rate and
+        /// radius as RepairTool (RepairBrush), one held aim at a time.
+        /// </summary>
+        private float Repair(int threshold, float budget)
+        {
+            var rule = new RepairParams
+            {
+                ReseedAboveDamage = _forkDef.reseedAboveDamage, RegrowHeightMm = _forkDef.regrowHeightMm,
+                RegrowthNights = (byte)_forkDef.regrowthNights, HealthFloorOnRepair = (byte)_forkDef.healthFloorOnRepair
+            };
+            var candidates = new List<int>();
+            int at = -1;
+            int worst = threshold;
+            for (int i = 0; i < _c.Length; i++)
+            {
+                if (_mask[i] && _c[i].Damage > threshold)
+                {
+                    candidates.Add(i);
+                    if (_c[i].Damage > worst)
+                    {
+                        worst = _c[i].Damage;
+                        at = i;
+                    }
+                }
+            }
             float seconds = 0f;
-            Vector2 prevEnd = default;
-            List<Vector2[]> tour = Tour();
-            for (int e = 0; e < tour.Count; e++)
+            var cells = new List<Vector2Int>();
+            int width = _grid.Width;
+            bool first = true;
+            while (candidates.Count > 0 && seconds < budget)
             {
-                Vector2[] p = tour[e];
-                float cost = Length(p) / Tools.LineSpeed + (e > 0 ? Vector2.Distance(prevEnd, p[0]) / SprintSpeed : 0f);
-                if (seconds + cost > budget)
+                int bestK = 0;
+                int best = int.MaxValue;
+                for (int k = 0; k < candidates.Count; k++)
+                {
+                    int dx = candidates[k] % width - at % width;
+                    int dy = candidates[k] / width - at / width;
+                    int d2 = dx * dx + dy * dy;
+                    if (d2 < best)
+                    {
+                        best = d2;
+                        bestK = k;
+                    }
+                }
+                int pick = candidates[bestK];
+                candidates[bestK] = candidates[candidates.Count - 1];
+                candidates.RemoveAt(candidates.Count - 1);
+                if (_c[pick].Damage <= threshold)
+                {
+                    continue;
+                }
+                Vector3 target = SpotCentre(pick, threshold);
+                if (!first)
+                {
+                    float walk = Vector3.Distance(target, _grid.CellToWorldCenter(at % width, at / width)) - _forkDef.maxRangeM;
+                    seconds += Mathf.Max(0f, walk) / SprintSpeed;
+                }
+                first = false;
+                CapsuleCells.Collect(_grid, target, target, _forkDef.repairRadiusM, cells);
+                int most = 0;
+                foreach (Vector2Int v in cells)
+                {
+                    most = Mathf.Max(most, _c[_grid.IndexOf(v.x, v.y)].Damage);
+                }
+                float hold = Mathf.Ceil(most / _forkDef.repairRatePerSec / RepairDt) * RepairDt + 0.25f / Mathf.Max(0.5f, _p.Use);
+                if (seconds + hold > budget)
                 {
                     break;
                 }
-                InspectionTestUtil.PaintAlong(_liner, _grid, p, 0.1f);
-                seconds += cost;
-                prevEnd = p[p.Length - 1];
+                seconds += hold;
+                foreach (Vector2Int v in cells)
+                {
+                    int i = _grid.IndexOf(v.x, v.y);
+                    _c[i] = RepairBrush.Apply(_c[i], 100, rule).Cell;
+                }
+                at = pick;
             }
+            return Mathf.Min(seconds, budget);
+        }
+
+        private Vector3 SpotCentre(int cell, int threshold)
+        {
+            int wx = cell % _grid.Width;
+            int wy = cell / _grid.Width;
+            float sx = 0f, sz = 0f, sw = 0f;
+            for (int y = Mathf.Max(0, wy - 2); y <= Mathf.Min(_grid.Height - 1, wy + 2); y++)
+            {
+                for (int x = Mathf.Max(0, wx - 2); x <= Mathf.Min(_grid.Width - 1, wx + 2); x++)
+                {
+                    int i = _grid.IndexOf(x, y);
+                    int d = _c[i].Damage;
+                    if (_mask[i] && d > threshold)
+                    {
+                        Vector3 c = _grid.CellToWorldCenter(x, y);
+                        sx += c.x * d;
+                        sz += c.z * d;
+                        sw += d;
+                    }
+                }
+            }
+            return new Vector3(sx / sw, 0f, sz / sw);
+        }
+
+        // -------------------------------------------------------------- lines
+
+        private static float SpeedOf(float multiplier) => WalkSpeed * (multiplier > 0f ? multiplier : 1f);
+
+        /// <summary>
+        /// Paints the lines that are missing or will be too pale at the match,
+        /// palest first, as far as the time goes. Going over a pale line again
+        /// adds a stroke to the record, as in the game.
+        /// </summary>
+        private float Lines(in InspectionStandard s, int untilMatch, float budget)
+        {
+            Push();
+            float fade = untilMatch * _a.Growth.paintFadePerDay * _linerDef.paintFadeMultiplier;
+            float enough = s.LineFreshPaintFullCredit * (_p.Plans ? 1f : 0.85f);
+            var pale = new List<(float paint, int element)>();
+            for (int e = 0; e < _a.Tour.Count; e++)
+            {
+                float paint = PitchInspection.MeanPaintAt(_grid, _a.Tour[e]) - fade;
+                if (paint < enough)
+                {
+                    pale.Add((paint, e));
+                }
+            }
+            if (pale.Count == 0)
+            {
+                return 0f;
+            }
+            if (pale.Count == _a.Tour.Count)
+            {
+                _liner.ClearStrokes();
+            }
+            pale.Sort((x, y) => Mathf.Abs(x.paint - y.paint) > 5f ? x.paint.CompareTo(y.paint) : x.element.CompareTo(y.element));
+            float wobble = _p.LineWobbleCm * (_linerDef.snapToGuideM > 0f ? 0.25f : 1f);
+            float seconds = 0f;
+            Vector2 previousEnd = default;
+            foreach ((float _, int e) in pale)
+            {
+                Vector2[] p = _a.Tour[e];
+                float cost = BalanceAssets.Length(p) / SpeedOf(_linerDef.moveSpeedMultiplier)
+                    + (seconds > 0f ? Vector2.Distance(previousEnd, p[0]) / SprintSpeed : 0f);
+                if (seconds + cost > budget)
+                {
+                    continue;
+                }
+                InspectionTestUtil.PaintAlong(_liner, _grid, Wobbly(p, wobble), 0.4f);
+                seconds += cost;
+                previousEnd = p[p.Length - 1];
+            }
+            Pull();
             return seconds;
+        }
+
+        /// <summary>The line as this player draws it: a slow drift around the ideal, mean distance in cm.</summary>
+        private Vector2[] Wobbly(Vector2[] p, float meanCm)
+        {
+            uint seed = _random.NextUInt();
+            var points = new List<Vector2>();
+            float along = 0f;
+            for (int k = 0; k < p.Length - 1; k++)
+            {
+                Vector2 step = p[k + 1] - p[k];
+                float length = step.magnitude;
+                if (length < 1e-4f)
+                {
+                    continue;
+                }
+                Vector2 normal = new Vector2(-step.y, step.x) / length;
+                int parts = Mathf.Max(1, Mathf.CeilToInt(length / 0.75f));
+                for (int n = 0; n < parts; n++)
+                {
+                    float t = n / (float)parts;
+                    // |noise| averages about a third of its range.
+                    float offset = ValueNoise.Signed((along + t * length) / 3f, 0.5f, seed) * meanCm * 0.03f;
+                    points.Add(p[k] + step * t + normal * offset);
+                }
+                along += length;
+            }
+            points.Add(p[p.Length - 1]);
+            return points.ToArray();
         }
 
         // -------------------------------------------------------------- water
 
-        public float WaterAreaRate(BalanceToolSet tools, float dose)
+        private int EveningMoisture(int i, int moisture)
         {
-            float r = tools.Hose.coneRadiusM;
-            return dose <= 0f ? float.PositiveInfinity : Mathf.PI * r * r * tools.MaxFlow * tools.Hose.moisturePerLiter / dose;
+            int cls = _a.Classes[Mathf.Min(1, _contract.Tier - 1)][i];
+            return DayMoisture.Apply((byte)moisture, _delta[cls]);
         }
 
+        private void ApplyDayMoisture()
+        {
+            for (int i = 0; i < _c.Length; i++)
+            {
+                _c[i].Moisture = (byte)EveningMoisture(i, _c[i].Moisture);
+            }
+        }
+
+        private static float DoseRate(HoseToolDefinitionSO hose)
+        {
+            float r = hose.coneRadiusM;
+            return Mathf.PI * r * r * hose.pressureStepsLPerSec[hose.pressureStepsLPerSec.Length - 1] * hose.moisturePerLiter;
+        }
+
+        /// <summary>Sprinklers on their spots first, the hose for the rest.</summary>
         private float Water(in InspectionStandard s, float budget)
         {
-            if (budget <= 0f)
-            {
-                return 0f;
-            }
-            var cells = _grid.Cells;
-            float target = s.MoistureMin + WaterTargetMargin;
-            float cellArea = _cellSize * _cellSize;
+            float target = s.MoistureMin + WaterMargin;
             float seconds = 0f;
-            float r = Tools.Hose.coneRadiusM;
-            float perDoseUnit = Mathf.PI * r * r * Tools.MaxFlow * Tools.Hose.moisturePerLiter; // m²·moisture / s
+            if (_sprinkler != null)
+            {
+                seconds += Sprinkle(target, budget);
+            }
+            float rate = DoseRate(_hose) * _p.MowEfficiency;
             foreach (int[] row in _rows)
             {
                 foreach (int i in row)
                 {
-                    CellState c = cells[i];
-                    float endMoisture = c.Moisture - EvaporationPerDay;
-                    float dose = target - endMoisture;
+                    float dose = target - EveningMoisture(i, _c[i].Moisture);
                     if (dose <= 0f)
                     {
                         continue;
                     }
-                    float cost = cellArea * dose / perDoseUnit;
+                    float cost = _cellArea * dose / rate;
                     if (seconds + cost > budget)
                     {
                         return seconds;
                     }
                     seconds += cost;
-                    c.Moisture = (byte)Mathf.Min(100, Mathf.CeilToInt(c.Moisture + dose));
-                    cells[i] = c;
-                    _wateredToday[i] = true;
+                    _c[i].Moisture = (byte)Mathf.Min(100, _c[i].Moisture + Mathf.CeilToInt(dose));
                 }
+            }
+            return seconds;
+        }
+
+        /// <summary>
+        /// Puts the sprinklers on the driest of 24 spots, one after another: a
+        /// spot runs until its middle cell value is right, so its wet half gets
+        /// a little too much.
+        /// </summary>
+        private float Sprinkle(float target, float budget)
+        {
+            float handling = 2f * _sprinkler.handlingSeconds + SprinklerWalkM / SprintSpeed;
+            float freeSeconds = _sprinkler.count * DayLengthSeconds * _p.Use;
+            float seconds = 0f;
+            int[][] spots = _a.SprinklerSpots;
+            var need = new float[spots.Length];
+            for (int k = 0; k < need.Length; k++)
+            {
+                need[k] = MeanDose(spots[k], target);
+            }
+            while (true)
+            {
+                int best = -1;
+                float bestDose = 2f;
+                for (int k = 0; k < need.Length; k++)
+                {
+                    if (need[k] > bestDose)
+                    {
+                        bestDose = need[k];
+                        best = k;
+                    }
+                }
+                float run = bestDose / _sprinkler.moisturePerSecond;
+                if (best < 0 || seconds + handling > budget || freeSeconds < run + handling)
+                {
+                    return seconds;
+                }
+                need[best] = 0f;
+                seconds += handling;
+                freeSeconds -= run + handling;
+                foreach (int i in spots[best])
+                {
+                    _c[i].Moisture = (byte)Mathf.Min(100, _c[i].Moisture + Mathf.CeilToInt(bestDose));
+                }
+            }
+        }
+
+        private float MeanDose(int[] cells, float target)
+        {
+            float dose = 0f;
+            foreach (int i in cells)
+            {
+                dose += target - EveningMoisture(i, _c[i].Moisture);
+            }
+            return dose / cells.Length;
+        }
+
+        private int FloodedCells()
+        {
+            int n = 0;
+            for (int i = 0; i < _c.Length; i++)
+            {
+                if (_mask[i] && _c[i].Moisture > _forkDef.drainAboveMoisture)
+                {
+                    n++;
+                }
+            }
+            return n;
+        }
+
+        private float DrainSecondsFor(int flooded)
+        {
+            float disc = Mathf.PI * _forkDef.drainRadiusM * _forkDef.drainRadiusM * 0.65f;
+            float aims = flooded * _cellArea / disc;
+            // One aim: up to 15 units of standing water, then the next step; plus the walk between low spots.
+            return flooded == 0 ? 0f : aims * (15f / _forkDef.drainRatePerSec + 0.5f) + _a.Weather.lowSpotCount * 4f;
+        }
+
+        private float DrainCost()
+        {
+            int flooded = 0;
+            for (int i = 0; i < _c.Length; i++)
+            {
+                if (_mask[i] && EveningMoisture(i, _c[i].Moisture) > _forkDef.drainAboveMoisture)
+                {
+                    flooded++;
+                }
+            }
+            return DrainSecondsFor(flooded);
+        }
+
+        private float Drain()
+        {
+            float seconds = DrainSecondsFor(FloodedCells());
+            for (int i = 0; i < _c.Length; i++)
+            {
+                RepairBrush.Drain(ref _c[i], 100, _forkDef.drainAboveMoisture, _forkDef.drainToMoisture);
             }
             return seconds;
         }
 
         // --------------------------------------------------------------- mow
 
-        public float FullMowSeconds(BalanceToolSet tools)
+        private static float HeightValue(float h, in InspectionStandard s)
         {
-            float seconds = 0f;
-            float rowsPerPass = tools.Mower.mowWidthM / _cellSize;
-            foreach (int[] row in _rows)
-            {
-                seconds += (row.Length * _cellSize / tools.MowSpeed + TurnSeconds) / rowsPerPass;
-            }
-            return seconds;
+            float band = PitchInspection.RangeCellScore(h, s.HeightMinMm, s.HeightMaxMm, s.HeightToleranceMm);
+            bool ideal = h >= s.IdealHeightMinMm && h <= s.IdealHeightMaxMm;
+            return s.HeightBandWeight * band + (ideal ? 1f - s.HeightBandWeight : 0f);
         }
 
-        public float CutHeightFor(in InspectionStandard s, int untilMatch)
-        {
-            float[] steps = Tools.Mower.cutHeightStepsMm;
-            float inWindow = steps[Mathf.Clamp(Tools.Mower.defaultStepIndex, 0, steps.Length - 1)];
-            // Lowest step inside the window (the default 25 mm when it is inside).
-            for (int k = 0; k < steps.Length; k++)
-            {
-                if (steps[k] >= s.IdealHeightMinMm && steps[k] <= s.IdealHeightMaxMm)
-                {
-                    inWindow = steps[k];
-                    break;
-                }
-            }
-            if (!_policy.AdaptiveCut || untilMatch < 2)
-            {
-                return inWindow;
-            }
-            // One step below the window still inside the band: grows into the window before the match.
-            for (int k = steps.Length - 1; k >= 0; k--)
-            {
-                if (steps[k] < inWindow && steps[k] >= s.HeightMinMm)
-                {
-                    return steps[k];
-                }
-            }
-            return inWindow;
-        }
-
-        private void Mow(in InspectionStandard s, int day, int untilMatch, float budget, ref BalanceDayLog log)
+        /// <summary>Mows row by row; returns the seconds used with basket and fuel stops.</summary>
+        private float Mow(in InspectionStandard s, int untilMatch, float budget, float clippings, ref BalanceDayLog log)
         {
             if (budget <= 0f)
             {
-                return;
+                return 0f;
             }
-            var cells = _grid.Cells;
-            float cut = CutHeightFor(s, untilMatch);
-            ToolDefinitionSO m = Tools.Mower;
-            float rowsPerPass = m.mowWidthM / _cellSize;
-            float cellArea = _cellSize * _cellSize;
-
-            // Tallest rows first; a row whose mean is already at the cut is skipped.
-            var order = new List<(float mean, int row)>(_rows.Length);
-            for (int r = 0; r < _rows.Length; r++)
+            CutStressParams stress = _mower.ToCutStress();
+            float growth = _a.Growth.baseGrowthMmPerDay * _a.Growth.seasonMultiplier * 0.7f * untilMatch;
+            // The step that is inside the ideal window at match time, as low as possible.
+            float[] steps = _mower.cutHeightStepsMm;
+            float wish = steps[steps.Length - 1];
+            for (int k = steps.Length - 1; k >= 0; k--)
             {
-                double sum = 0;
-                foreach (int i in _rows[r]) sum += cells[i].GrassHeightMm;
-                float mean = (float)(sum / _rows[r].Length);
-                if (mean > cut + 0.5f)
+                float atMatch = steps[k] + (_p.Plans ? growth : 0f);
+                if (atMatch >= s.IdealHeightMinMm && steps[k] >= s.HeightMinMm)
                 {
-                    order.Add((mean, r));
+                    wish = steps[k];
                 }
             }
-            order.Sort((x, y) => y.mean != x.mean ? y.mean.CompareTo(x.mean) : x.row.CompareTo(y.row));
 
-            var p = new MowCutParams
+            var order = new List<(float gain, int row, float cut)>(_rows.Length);
+            for (int r = 0; r < _rows.Length; r++)
             {
-                CutHeightMm = cut,
-                MoveDir = Vector2.right,
-                Stress = m.ToCutStress()
-            };
+                float sum = 0f;
+                float tallest = 0f;
+                foreach (int i in _rows[r])
+                {
+                    float h = _c[i].GrassHeightMm;
+                    sum += h;
+                    tallest = Mathf.Max(tallest, h);
+                }
+                float mean = sum / _rows[r].Length;
+                float safe = CutStress.SafeStepMm(tallest, steps, stress);
+                float cut = _random.NextFloat() < _p.FollowsSafeCut ? Mathf.Max(wish, safe) : wish;
+                if (mean <= cut + 0.5f)
+                {
+                    continue;
+                }
+                float gain = mean;
+                if (_p.Plans)
+                {
+                    gain = HeightValue(cut + growth, s) - HeightValue(mean + growth, s);
+                    // A first cut also opens the way to the lower one later.
+                    if (untilMatch > 0 && cut > wish)
+                    {
+                        gain += 0.15f;
+                    }
+                    if (gain <= 0.01f)
+                    {
+                        continue;
+                    }
+                }
+                order.Add((gain, r, cut));
+            }
+            order.Sort((x, y) => Mathf.Abs(y.gain - x.gain) > 0.02f ? y.gain.CompareTo(x.gain) : x.row.CompareTo(y.row));
+
+            float rowsPerPass = _mower.mowWidthM / _a.Stadium.cellSizeM * _p.MowEfficiency;
+            float speed = SpeedOf(_mower.moveSpeedMultiplier);
             float spent = 0f;
-            foreach ((float _, int r) in order)
+            int cellsCut = 0;
+            foreach ((float _, int r, float cut) in order)
             {
                 int[] row = _rows[r];
-                float rowTime = (row.Length * _cellSize / m.MowSpeedOf() + TurnSeconds) / rowsPerPass;
+                float cutting = row.Length * _a.Stadium.cellSizeM / speed / rowsPerPass;
+                float rowTime = cutting + TurnSeconds / rowsPerPass;
+                if (_tank.Seconds < cutting && !_tank.IsUnlimited)
+                {
+                    float stop = _mower.refuelSeconds + RefuelWalkM / speed;
+                    if (spent + stop + rowTime > budget)
+                    {
+                        break;
+                    }
+                    _tank.Refill();
+                    log.Refuels++;
+                    log.FuelSeconds += stop;
+                    spent += stop;
+                }
                 if (spent + rowTime > budget)
                 {
                     break;
                 }
                 spent += rowTime;
                 log.MowSeconds += rowTime;
-                double liters = 0;
+                _tank.Burn(cutting);
+                var p = new MowCutParams { CutHeightMm = cut, MoveDir = Vector2.right, Stress = stress };
                 foreach (int i in row)
                 {
-                    MowCutResult res = MowSweep.ApplyCut(cells[i], p);
-                    if (res.CutMm > 0f)
-                    {
-                        cells[i] = res.Cell;
-                        liters += res.CutMm * cellArea * m.clippingsLPerM2PerMm;
-                        if (cut >= s.IdealHeightMinMm - 5f)
-                        {
-                            _mowedDay[i] = day;
-                        }
-                    }
+                    MowCutResult result = MowSweep.ApplyCut(_c[i], p);
+                    _c[i] = result.Cell;
+                    _basket += result.CutMm * _cellArea * _mower.clippingsLPerM2PerMm * clippings;
                 }
-                _clippingsL += liters;
-                _basketLevel += (float)liters;
-                while (_basketLevel >= m.basketCapacityL)
+                cellsCut += row.Length;
+                while (_basket >= _mower.basketCapacityL)
                 {
-                    _basketLevel -= m.basketCapacityL;
+                    _basket -= _mower.basketCapacityL;
                     log.BasketFills++;
-                    log.BasketSeconds += m.basketEmptySeconds;
-                    spent += m.basketEmptySeconds;
+                    log.BasketSeconds += _mower.basketEmptySeconds;
+                    spent += _mower.basketEmptySeconds;
                 }
             }
+            log.MowedShare = cellsCut / (float)_a.PitchCells;
+            return spent;
         }
 
-        // ------------------------------------------------------------ day end
+        // ------------------------------------------------- work against time
 
-        private void Evaporate()
+        /// <summary>Seconds to fork one normal match out of a mown pitch.</summary>
+        public static float RepairAfterMatch(BalanceAssets a, ContractSO contract, RepairToolDefinitionSO fork)
         {
-            var cells = _grid.Cells;
-            for (int i = 0; i < cells.Length; i++)
+            using (var sim = new SeasonSim(a, PlayerProfile.Good(), 1u))
             {
-                CellState c = cells[i];
-                c.Moisture = (byte)Mathf.Max(0, c.Moisture - Mathf.RoundToInt(EvaporationPerDay));
-                cells[i] = c;
+                InspectionTestUtil.FillAll(sim._grid, contract.league.idealHeightMaxMm, 50);
+                MatchDamageGenerator.Apply(sim._grid, sim._mask, a.Damage.ToParams(a.Stadium), 7u);
+                sim._forkDef = fork;
+                sim.Pull();
+                return sim.Repair(contract.league.damageCellThreshold, 100000f);
             }
         }
 
-        private void Night(int day, in InspectionStandard s)
+        /// <summary>
+        /// Everything on the whole pitch once per match cycle against the time
+        /// of a cycle, played without waste: mowing, water for a dry match day,
+        /// lines, repair after a match.
+        /// </summary>
+        public static float WorkRatio(BalanceAssets a, bool fullSet, out string parts)
         {
-            var cells = _grid.Cells;
-            var before = new float[cells.Length];
-            var regrowing = new bool[cells.Length];
-            for (int i = 0; i < cells.Length; i++)
+            ToolDefinitionSO m = fullSet ? a.StadiumMower : a.Mower;
+            LinerToolDefinitionSO l = fullSet ? a.LaserLiner : a.Liner;
+            HoseToolDefinitionSO h = fullSet ? a.RainGun : a.Hose;
+            ContractSO contract = fullSet ? a.Contract2 : a.Contract1;
+            float area = a.Stadium.pitchLengthM * a.Stadium.pitchWidthM;
+            float mow = area / (m.mowWidthM * SpeedOf(m.moveSpeedMultiplier)) + a.Stadium.pitchWidthM / m.mowWidthM * TurnSeconds;
+            mow += mow / m.fuelSeconds * (m.refuelSeconds + RefuelWalkM / SpeedOf(m.moveSpeedMultiplier));
+            float evaporation = a.Weather.clear.evaporationPerDay;
+            float lerp = a.Growth.overnightMoistureLerp;
+            float steadyMorning = a.Growth.overnightMoistureTarget - (1f - lerp) * evaporation / lerp;
+            float dose = Mathf.Max(0f, contract.league.moistureTargetMin + WaterMargin + evaporation - steadyMorning);
+            float watered = area;
+            float water = 0f;
+            if (fullSet)
             {
-                before[i] = cells[i].GrassHeightMm;
-                regrowing[i] = cells[i].RegrowthNights > 0;
+                SprinklerDefinitionSO s = a.SprinklerFour;
+                float handling = 2f * s.handlingSeconds + SprinklerWalkM / SprintSpeed;
+                int spots = Mathf.Min(24, Mathf.FloorToInt(s.count * DayLengthSeconds / (dose / s.moisturePerSecond + handling)));
+                water += spots * handling;
+                watered = Mathf.Max(0f, area - spots * area / 24f);
             }
-            DayEndParams growth = _a.Growth.ToParams();
-            growth.PaintFadePerDay = _a.Growth.paintFadePerDay * Mathf.Clamp01(Tools.Liner.paintFadeMultiplier);
-            NightPipeline.Run(cells, _grid.Width, _grid.Height, _a.Growth.ToErosionParams(), growth,
-                (uint)_a.Stadium.initialStateSeed, day);
-            for (int i = 0; i < cells.Length; i++)
-            {
-                if (!_mask[i] || regrowing[i] || before[i] >= growth.MaxGrassHeightMm - 0.5f)
-                {
-                    continue;
-                }
-                float delta = cells[i].GrassHeightMm - before[i];
-                if (_wateredToday[i])
-                {
-                    _growthWateredSum += delta;
-                    _growthWateredCount++;
-                }
-                else
-                {
-                    _growthDrySum += delta;
-                    _growthDryCount++;
-                }
-                if (_mowedDay[i] >= 0 && cells[i].GrassHeightMm > s.IdealHeightMaxMm)
-                {
-                    _dwellNightsSum += day - _mowedDay[i] + 1;
-                    _dwellCount++;
-                    _mowedDay[i] = -1;
-                }
-            }
+            water += watered * dose / DoseRate(h);
+            // Paint that is still fresh enough after a cycle is not painted again.
+            float nights = (100f - contract.league.lineFreshPaintFullCredit) / (a.Growth.paintFadePerDay * l.paintFadeMultiplier);
+            float lines = (a.LineLengthM / SpeedOf(l.moveSpeedMultiplier) + a.LineTransitM / SprintSpeed) / Mathf.Max(1, Mathf.FloorToInt(nights / 3f));
+            float repair = RepairAfterMatch(a, contract, fullSet ? a.WideFork : a.Fork);
+            float work = mow + water + lines + repair;
+            float ratio = work / (3f * DayLengthSeconds);
+            parts = $"{mow:0} | {water:0} | {lines:0} | {repair:0} | {work:0} | **{ratio:0.00}**";
+            return ratio;
         }
-    }
-
-    internal static class BalanceExtensions
-    {
-        public static float MowSpeedOf(this ToolDefinitionSO m) =>
-            BalanceSim.WalkSpeed * (m.moveSpeedMultiplier > 0f ? m.moveSpeedMultiplier : 1f);
     }
 }

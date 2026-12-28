@@ -19,4 +19,4 @@ MonoBehaviour:
   handlingSeconds: 1
   modelPrefab: {fileID: 0}
   unlockTier: 1
-  price: 1200
+  price: 800

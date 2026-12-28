@@ -37,10 +37,11 @@ namespace Greenkeeper.EditorTools
                 m.toolName = "Stadium Reel Mower";
                 m.mowWidthM = 1.2f;
                 m.basketCapacityL = 160f;
-                m.fuelSeconds = 420f;
+                m.fuelSeconds = 300f;
+                m.moveSpeedMultiplier = 1.8f;
                 m.modelPrefab = null; // SM_Mower_Stadium (M.10e)
                 m.unlockTier = 2;
-                m.price = 4500f;
+                m.price = 3200f;
             });
             Create(LaserLinerPath, StadiumSceneBuilder.LinerProDefinitionPath, (LinerToolDefinitionSO l) =>
             {
@@ -49,7 +50,7 @@ namespace Greenkeeper.EditorTools
                 l.guidanceStrength01 = 1f;
                 l.moveSpeedMultiplier = 1.7f;
                 l.unlockTier = 2;
-                l.price = 1800f;
+                l.price = 1500f;
             });
             Create(RainGunPath, StadiumSceneBuilder.HoseProDefinitionPath, (HoseToolDefinitionSO h) =>
             {
@@ -57,27 +58,29 @@ namespace Greenkeeper.EditorTools
                 h.coneRadiusM = 3.5f;
                 h.maxRangeM = 14f;
                 h.unlockTier = 2;
-                h.price = 1600f;
+                h.price = 1400f;
             });
             Create(WideForkPath, StadiumSceneBuilder.RepairDefinitionPath, (RepairToolDefinitionSO f) =>
             {
                 f.toolName = "Wide Fork";
-                f.repairRadiusM = 1.4f;
+                f.repairRadiusM = 1.6f;
+                f.repairRatePerSec = 360f;
+                f.maxRangeM = 4.5f;
                 f.drainRadiusM = 2.6f;
                 f.unlockTier = 1;
-                f.price = 600f;
+                f.price = 400f;
             });
             Create<SprinklerDefinitionSO>(SprinklerPairPath, null, s =>
             {
                 s.count = 2;
                 s.unlockTier = 1;
-                s.price = 1200f;
+                s.price = 800f;
             });
             Create(SprinklerFourPath, SprinklerPairPath, (SprinklerDefinitionSO s) =>
             {
                 s.count = 4;
                 s.unlockTier = 2;
-                s.price = 1500f;
+                s.price = 1200f;
             });
 
             EnsureOffers();
@@ -93,7 +96,7 @@ namespace Greenkeeper.EditorTools
                 return;
             }
             var offers = catalog.offers.Take(3).ToList();
-            offers.Add(Make("Geniş Çatal", "Tek batırışta 0,9 yerine 1,4 m onarır, su birikintisini de daha geniş boşaltır.", WideForkPath, -1));
+            offers.Add(Make("Geniş Çatal", "Tek batırışta 0,9 yerine 1,6 m onarır, su birikintisini de daha geniş boşaltır.", WideForkPath, -1));
             offers.Add(Make("Fıskiye (2 adet)", "Yere koy, çevresini kendi sular. Toplamayı unutma: fazla kalırsa orayı su basar.", SprinklerPairPath, -1));
             offers.Add(Make("Silindirli Stadyum Makinesi", "1,20 m şerit, en net desen, büyük sepet ve depo.", StadiumMowerPath, 0));
             offers.Add(Make("Lazerli Çizgi Arabası", "Çizgiye 10 cm yaklaşınca kendi hizalanır, daha hızlı sürülür.", LaserLinerPath, 1));

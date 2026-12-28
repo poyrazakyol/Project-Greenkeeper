@@ -186,14 +186,13 @@ namespace Greenkeeper.Tests
         public void Tier1_HalfMowed_HeightBelowFullyMowed_AtTheAShare()
         {
             // M.8.5 decision 7 (Poyraz): about half of the pitch in the ideal
-            // window is the T1 "A share" (areaKneeShare 0.5). Before M.8.5 the
-            // σ-based uniformity kept half-mowed ≥ 30 points below fully mowed
-            // (old assert half ≤ full − 30); with the share curve half-mowed sits
-            // at the knee (height 92 vs 100), still clearly below full, never above.
+            // window earns an A. M.10d: tall turf no longer earns band credit, so
+            // the curve starts earlier (knee 0.2, full 0.7); half the pitch is
+            // still an A and still below fully mowed.
             float half = Evaluate(Scenario.HalfMowed, 1).GrassHeight;
             float full = Evaluate(Scenario.Mowed, 1).GrassHeight;
             Assert.That(half, Is.LessThanOrEqualTo(full - 5f));
-            Assert.That(half, Is.GreaterThanOrEqualTo(80f), "half the pitch in the window earns the knee credit");
+            Assert.That(half, Is.GreaterThanOrEqualTo(80f), "half the pitch in the window earns more than the knee credit");
         }
 
         // --- Progress is monotone (Poyraz review): mowing more never lowers the total ---

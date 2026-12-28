@@ -70,7 +70,7 @@ Oyundaki tüm saha parametreleri **IFAB Oyun Kuralları** ve **FIFA Saha Standar
 
 | Kademe | Standart | Yükseklik bandı | Tolerans |
 |---|---|---|---|
-| 1 — Amatör | Yerel lig / kulüp | 25–50 mm | ±10 mm |
+| 1 — Amatör | Yerel lig / kulüp | 25–45 mm *(M.10d; önce 25–50)* | ±5 mm |
 | 2 — 3. Lig | Ulusal federasyon | 20–35 mm | ±5 mm |
 | 3 — 2./1. Lig | FIFA önerilen | 20–30 mm | ±3 mm |
 | 4 — Süper Lig | FIFA Elite | 20–25 mm | ±2 mm |

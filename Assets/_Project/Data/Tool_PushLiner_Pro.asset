@@ -22,4 +22,4 @@ MonoBehaviour:
   moveSpeedMultiplier: 1.3
   modelPrefab: {fileID: 0}
   unlockTier: 1
-  price: 900
+  price: 800

@@ -35,6 +35,8 @@ namespace Greenkeeper.Pitch
         [Tooltip("Health a stressed cell gains per night, up to the target. 0 = off.")]
         [Range(0, 100)] public int healthRecoveryPerNight = 18;
         [Range(0, 100)] public int healthRecoveryTarget = 70;
+        [Tooltip("Light wear (damage below erosionMinDamage) that grows out per night. Divots wait for the fork.")]
+        [Range(0, 30)] public int wearRecoveryPerNight = 4;
 
         [Header("Regrowth after repair (M.6)")]
         [Tooltip("Growth multiplier for cells reseeded by the divot fork while their RegrowthNights counter runs.")]
@@ -69,6 +71,7 @@ namespace Greenkeeper.Pitch
                 RegrowthGrowthMultiplier = regrowthGrowthMultiplier,
                 HealthRecoveryPerNight = healthRecoveryPerNight,
                 HealthRecoveryTarget = healthRecoveryTarget,
+                WearRecoveryPerNight = wearRecoveryPerNight,
                 // Damage that erodes does not heal by itself.
                 HealthRecoveryDamageLimit = erosionMinDamage
             };

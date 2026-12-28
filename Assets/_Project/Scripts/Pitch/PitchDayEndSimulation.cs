@@ -35,6 +35,8 @@ namespace Greenkeeper.Pitch
         /// <summary>M.10d: health a cell gains per night, up to the target. 0 = off.</summary>
         public int HealthRecoveryPerNight;
         public int HealthRecoveryTarget;
+        /// <summary>M.10d: light wear that grows out per night (cells below the limit under this). 0 = off.</summary>
+        public int WearRecoveryPerNight;
         /// <summary>Cells at or above this damage do not recover (the fork heals them).</summary>
         public int HealthRecoveryDamageLimit;
     }
@@ -81,6 +83,11 @@ namespace Greenkeeper.Pitch
                 if (cell.Health < p.HealthRecoveryTarget && cell.Damage < p.HealthRecoveryDamageLimit)
                 {
                     cell.Health = (byte)math.min(p.HealthRecoveryTarget, cell.Health + p.HealthRecoveryPerNight);
+                }
+
+                if (cell.Damage > 0 && cell.Damage < p.HealthRecoveryDamageLimit)
+                {
+                    cell.Damage = (byte)math.max(0, cell.Damage - p.WearRecoveryPerNight);
                 }
 
                 // "Dried" is counted on the DAY-END moisture, i.e. the dry low

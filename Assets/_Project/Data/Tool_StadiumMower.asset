@@ -30,7 +30,7 @@ MonoBehaviour:
   basketCapacityL: 160
   clippingsLPerM2PerMm: 0.0074
   basketEmptySeconds: 2
-  fuelSeconds: 420
+  fuelSeconds: 300
   refuelSeconds: 2
   safeCutFraction: 0.33333334
   stressCutFraction: 0.38
@@ -44,6 +44,6 @@ MonoBehaviour:
   cuttingLoopClip: {fileID: 0}
   basketFullClip: {fileID: 0}
   cutRateFullScaleMmPerSec: 100
-  moveSpeedMultiplier: 1.7
+  moveSpeedMultiplier: 1.8
   unlockTier: 2
-  price: 4500
+  price: 3200

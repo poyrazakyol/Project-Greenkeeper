@@ -18,8 +18,11 @@ MonoBehaviour:
   moistureHighOpt: 75
   maxGrassHeightMm: 60
   growthJitterFraction: 0.25
-  overnightMoistureTarget: 50
-  overnightMoistureLerp: 0.6
+  overnightMoistureTarget: 46
+  overnightMoistureLerp: 0.55
   driedMoistureThreshold: 18
   paintFadePerDay: 6
   regrowthGrowthMultiplier: 1.3
+  healthRecoveryPerNight: 18
+  healthRecoveryTarget: 70
+  wearRecoveryPerNight: 4

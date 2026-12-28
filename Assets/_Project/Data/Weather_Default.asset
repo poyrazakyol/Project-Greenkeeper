@@ -16,7 +16,7 @@ MonoBehaviour:
   maxSameDifficultyInARow: 2
   clear:
     weight: 0.32
-    evaporationPerDay: 14
+    evaporationPerDay: 11
     shadeRelief: 0.35
     rainPerDay: 0
     lowSpotRain: 0
@@ -25,7 +25,7 @@ MonoBehaviour:
     clippingsMultiplier: 1
   cloudy:
     weight: 0.32
-    evaporationPerDay: 9
+    evaporationPerDay: 8
     shadeRelief: 0.1
     rainPerDay: 0
     lowSpotRain: 0
@@ -34,7 +34,7 @@ MonoBehaviour:
     clippingsMultiplier: 1
   hot:
     weight: 0.18
-    evaporationPerDay: 25
+    evaporationPerDay: 18
     shadeRelief: 0.5
     rainPerDay: 0
     lowSpotRain: 0

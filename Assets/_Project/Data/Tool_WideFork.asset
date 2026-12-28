@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: Tool_WideFork
   m_EditorClassIdentifier: Greenkeeper.Tools::Greenkeeper.Tools.RepairToolDefinitionSO
   toolName: Wide Fork
-  maxRangeM: 3.5
-  repairRadiusM: 1.4
-  repairRatePerSec: 180
+  maxRangeM: 4.5
+  repairRadiusM: 1.6
+  repairRatePerSec: 360
   reseedAboveDamage: 50
   regrowHeightMm: 15
   regrowthNights: 4
@@ -29,4 +29,4 @@ MonoBehaviour:
   moveSpeedMultiplier: 1
   modelPrefab: {fileID: 0}
   unlockTier: 1
-  price: 600
+  price: 400

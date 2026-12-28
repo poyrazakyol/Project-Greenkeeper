@@ -28,7 +28,7 @@ MonoBehaviour:
     upgrade: {fileID: 11400000, guid: 4c0f4a565aa2e834792cd303e9de3445, type: 2}
     requiresOffer: -1
   - displayName: "Geni\u015F \xC7atal"
-    description: "Tek bat\u0131r\u0131\u015Fta 0,9 yerine 1,4 m onar\u0131r, su birikintisini
+    description: "Tek bat\u0131r\u0131\u015Fta 0,9 yerine 1,6 m onar\u0131r, su birikintisini
       de daha geni\u015F bo\u015Falt\u0131r."
     upgrade: {fileID: 11400000, guid: 324efec21ea604f439ed2dd9c919f442, type: 2}
     requiresOffer: -1

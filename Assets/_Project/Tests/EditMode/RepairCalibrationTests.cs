@@ -235,6 +235,16 @@ namespace Greenkeeper.Tests
             }
         }
 
+        private static bool[] CellsFrom(PitchGrid grid, bool[] mask, int damage)
+        {
+            var result = new bool[mask.Length];
+            for (int i = 0; i < mask.Length; i++)
+            {
+                result[i] = mask[i] && grid.Cells[i].Damage >= damage;
+            }
+            return result;
+        }
+
         [Test]
         public void UnrepairedPitch_WorsensOvernight_ButOneNightIsNeverF()
         {
@@ -244,11 +254,14 @@ namespace Greenkeeper.Tests
                 bool[] mask = Mask(grid);
                 PlayMatch(grid, mask, 3);
                 float item0 = DamageItem(grid, mask);
-                int damage0 = TotalDamage(grid, mask);
+                // M.10d: light wear grows out by itself; the divots are what neglect lets grow.
+                int divot = _growth.erosionMinDamage;
+                bool[] divots = CellsFrom(grid, mask, divot);
+                int damage0 = TotalDamage(grid, divots);
 
                 ErosionReport night1 = Night(grid, 3);
                 float item1 = DamageItem(grid, mask);
-                int damage1 = TotalDamage(grid, mask);
+                int damage1 = TotalDamage(grid, divots);
                 string line = $"[M.6 calibration] after match: item {item0:0.0}, total damage {damage0}; night 1: item {item1:0.0} ({PitchInspection.GradeFor(item1, _tier1)}), total {damage1}, eroded {night1.ErodedCellCount}, spread {night1.SpreadCellCount}";
                 TestContext.WriteLine(line);
                 Debug.Log(line);

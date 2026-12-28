@@ -20,6 +20,6 @@ MonoBehaviour:
   defaultStepIndex: 1
   coneRadiusM: 2
   maxRangeM: 8
-  moisturePerLiter: 1.4
+  moisturePerLiter: 2.2
   unlockTier: 1
   price: 0

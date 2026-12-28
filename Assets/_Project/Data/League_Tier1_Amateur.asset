@@ -18,9 +18,9 @@ MonoBehaviour:
   grassHeightMaxMm: 45
   grassHeightToleranceMm: 5
   idealHeightMinMm: 25
-  idealHeightMaxMm: 35
+  idealHeightMaxMm: 40
   heightBandWeight: 0.6
-  areaKneeShare: 0.5
+  areaKneeShare: 0.2
   areaKneeCredit: 0.8
   areaFullShare: 0.7
   lineDeviationMaxCm: 5
@@ -31,7 +31,7 @@ MonoBehaviour:
   moistureTargetMax: 85
   moistureTolerance: 15
   damageCellThreshold: 40
-  damagedRatioForZero: 0.15
+  damagedRatioForZero: 0.2
   weightGrassHeight: 0.35
   weightLines: 0.35
   weightMoisture: 0.15

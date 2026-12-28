@@ -298,7 +298,7 @@ public class LeagueStandardSO : ScriptableObject {
 
 | Kademe | `grassHeightMin` | `grassHeightMax` | `toleranceMm` | `lineDeviationMaxCm` | `sampleCount` |
 |---|---|---|---|---|---|
-| 1 Amatör | 25 mm | 50 mm | ±10 mm | 5 cm | 5 |
+| 1 Amatör | 25 mm | 45 mm *(M.10d; önce 50)* | ±5 mm | 5 cm | 5 |
 | 2 3. Lig | 20 mm | 35 mm | ±5 mm | 3 cm | 10 |
 | 3 2./1. Lig | 20 mm | 30 mm | ±3 mm | 2 cm | 15 |
 | 4 Süper Lig | 20 mm | 25 mm | ±2 mm | 1 cm | 20 |

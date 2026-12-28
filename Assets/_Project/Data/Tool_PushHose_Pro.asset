@@ -20,8 +20,8 @@ MonoBehaviour:
   defaultStepIndex: 1
   coneRadiusM: 2.6
   maxRangeM: 10
-  moisturePerLiter: 1.4
+  moisturePerLiter: 2.2
   moveSpeedMultiplier: 1
   modelPrefab: {fileID: 0}
   unlockTier: 1
-  price: 800
+  price: 600
