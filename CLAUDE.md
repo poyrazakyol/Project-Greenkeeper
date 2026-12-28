@@ -20,7 +20,7 @@ Model, materyal, prefab ve arayüz işlerinde `ART_DIRECTION.md` ve `ASSET_LIST.
 ## Mevcut Durum
 
 - **Aktif faz:** MVP — "Döngü kapanışı" (Faz 0 ✅ 2026-06-12: dış test "bırakamadım" kriteri geçti)
-- **Aktif blok:** **M.10 cila** (TDD §12'deki M.9 cilasının yerine; dal `feature/m10-polish`). Alt bloklar: **M.10a görünüm** ✅ 2026-12-24 · **M.10b kontroller, geri bildirim ve iş efektleri** ✅ 2026-12-27 · **M.10c ayarlar** ✅ 2026-12-28 · **M.10d** ilerleme, hava ve olaylar 30 Aralık – 1 Ocak (aktif) · **M.10e** model/ses/müzik 2–4 Ocak. Son kapanan: M.10c ✅ 2026-12-28 (beş sekmeli ayarlar, 720p–4K ekran uyumu; Poyraz editör turu geçti).
+- **Aktif blok:** **M.10 cila** (TDD §12'deki M.9 cilasının yerine; dal `feature/m10-polish`). Alt bloklar: **M.10a görünüm** ✅ 2026-12-24 · **M.10b kontroller, geri bildirim ve iş efektleri** ✅ 2026-12-27 · **M.10c ayarlar** ✅ 2026-12-28 · **M.10d ilerleme, hava ve olaylar** ✅ 2026-12-28 · **M.10e** model/ses/müzik 2–4 Ocak (sırada, Poyraz'ın başlatmasını bekliyor). Son kapanan: M.10d ✅ 2026-12-28 (üçte bir kuralı, 9 yükseltme, fıskiye, hava, yakıt, günlük olaylar, kayıt sürüm 2).
 - **Takvim:** özellik dondurma **4 Ocak 2027**, teslim **11 Ocak 2027** (resmi son gün 20 Ocak 2027; aradaki süre tampon).
 - Blok tanımları: TDD §12. Blok ilerleyişi `Docs/PROGRESS.md` dosyasında takip edilir; bir blok kapanınca orayı güncelle.
 

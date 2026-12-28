@@ -5,7 +5,7 @@
 
 ## Aktif
 
-- **MVP** — **M.10 cila** (dal `feature/m10-polish`), beş alt blok: **M.10a görünüm** ✅ 2026-12-24 · **M.10b kontroller, geri bildirim ve iş efektleri** ✅ 2026-12-27 · **M.10c ayarlar** ✅ 2026-12-28 · **M.10d ilerleme, hava ve olaylar** 30 Aralık – 1 Ocak (**aktif**) · M.10e model/ses/müzik 2–4 Ocak. Özellik dondurma **4 Ocak 2027**, teslim **11 Ocak 2027** (resmi son gün 20 Ocak). TDD §12 M.9 cilasının yerine; TDD metni değişmedi. Son kapanan: **M.10c** ✅ 2026-12-28 (Poyraz editör turu geçti, sorun yok). M.7 M.5b'ye birleştirildi.
+- **MVP** — **M.10 cila** (dal `feature/m10-polish`), beş alt blok: **M.10a görünüm** ✅ 2026-12-24 · **M.10b kontroller, geri bildirim ve iş efektleri** ✅ 2026-12-27 · **M.10c ayarlar** ✅ 2026-12-28 · **M.10d ilerleme, hava ve olaylar** ✅ 2026-12-28 · M.10e model/ses/müzik 2–4 Ocak (sırada; Poyraz'ın başlatmasını bekliyor). Özellik dondurma **4 Ocak 2027**, teslim **11 Ocak 2027** (resmi son gün 20 Ocak). TDD §12 M.9 cilasının yerine; TDD metni değişmedi. Son kapanan: **M.10d** ✅ 2026-12-28 (kapanışı Poyraz onayladı). M.7 M.5b'ye birleştirildi.
 - **Tasarım notu:** Taban aletlerle sahanın tamamına yetişmek kasıtlı olarak imkânsız; ilerleme hissi yükseltmelerden gelir (Poyraz, editör turu 2026-12-21). **Güncelleme 2026-12-28:** tam K2 setiyle bütün işler yetişir; "her iş asla yetişmez" kuralı kalktı (M.10d).
 
 ## Faz 0 Kapanışı — 2026-06-12 ✅
@@ -196,7 +196,7 @@ Faz 0 sorusu "Biçmek keyifli mi?" → **evet.** MVP'ye geçiş Poyraz onayıyla
 
       Köşedeki tek 11,7 ms ölçümü sonraki üç turda tekrarlanmadı. Tek tek kapatınca kazanç (köşe, Yüksek ≈ 3,0 ms): çim −1,3 · render ölçeği %50 −1,3 · SSAO −0,5 · MSAA −0,5 · gölge ≤ 0,1; bloom, vignette ve rüzgâr ölçüm gürültüsünde. Menüdeki etiketler buna göre.
     - Ölçümü tekrarlamak için: development build, yalnız Stadium sahnesi, `Greenkeeper.exe -gkBench <klasör>` (`PerfBenchmark`; tablo + her ayarın resmi, ayarları kaydetmez).
-  - [ ] M.10d — ilerleme, hava ve olaylar (30 Aralık – 1 Ocak). İki bölüm: A = veri modeli, simülasyon ve denge sayıları (`BALANCE.md`), sonra Poyraz onayı; B = oynanış ve görseller.
+  - [x] M.10d — ilerleme, hava ve olaylar ✅ 2026-12-28 (693/693, CLI play turu; kapanışı Poyraz onayladı). İki bölüm: A = veri modeli, simülasyon ve denge sayıları (`BALANCE.md`), sonra Poyraz onayı; B = oynanış ve görseller.
     - [x] Bölüm A: üçte bir kuralı, gün planı / hava / olay / yakıt çekirdekleri, dokuz teklif, üç profilli düzenek ve `BALANCE.md` M.10d bölümü (2026-12-28; EditMode 630/630). Oyunda henüz bağlı değil: hava, yakıt, olaylar, yeni aletler, HUD uyarıları.
     - [x] Poyraz'ın sayı onayı (2026-12-28). Notları: hafif aşınma GDD'de; acemi 2. K2 maçından itibaren en sık C (K2 nem alt sınırı 30); alt sınır testleri; not kurallarının eski/yeni tablosu `BALANCE.md`'de.
     - [x] Bölüm B, ilk yarı (2026-12-28). Ara durağı Poyraz oynadı: yakıt süreleri ve fıskiyelerin akşam toplanması onaylı; dört düzeltme istedi, dördü de bitti:
@@ -228,14 +228,14 @@ Faz 0 sorusu "Biçmek keyifli mi?" → **evet.** MVP'ye geçiş Poyraz onayıyla
 
         Bütün kare 4 ms'nin altında, kare süresi en çok 3,8 ms. Çimin payı köşede ~1,5 ms (K1, çim kapatılınca kalan fark).
       - Bilinen: gölge haritası terfi anında bir kez ~210 ms duraklatır (sözleşme kâğıdı açıkken). Tick editörde hâlâ bütçenin (0,5 ms) üstünde olabiliyor: 0,45–0,9 ms.
-    - [x] Son düzeltmeler (2026-12-28; EditMode 692/692). **M.10d'nin kapanışı Poyraz'ın onayını bekliyor.**
+    - [x] Son düzeltmeler (2026-12-28; EditMode 693/693). Gün sonu kuralı GDD §2.4 ve TDD §8'e eklendi (Poyraz onayı).
       - [x] Erken "Günü Bitir": kalan saatlerin kuruması ve yağmuru denetimden önce işlenir (`PitchController.FinishMoistureDay`), fıskiyeler o saatlerde çalışmaz. Erken bitirmek ile akşama kadar beklemek aynı nemi veriyor: dört havada testli, gerçek oyunda sıcak ve yağmurlu günde fark 0. Hesap editörde 65–340 ms, günde bir kez.
       - [x] Denge düzeneğindeki oyuncular aynı kuraldan geçiyor; 600 sezonluk tablo değişmedi, terfi ölçütleri tutuyor (düzenek günün havasını zaten akşama kadar sayıyordu; oyun şimdi onunla aynı).
       - [x] Birikinti: her çukurda tek parça, yumuşak kenarlı sığ su; çim suyun içinde yatıyor, uzaktan gökyüzünü yansıtıyor. Su yalnız puan düşüren yerde (nem > 85) görünür. Yağmurda 2,3 ms GPU (editör, 1080p, RTX 3070 Laptop).
       - [x] Kesim önerisi rakamlı: "KESİMİ 25 MM'YE İNDİR", "BU KESİM UYGUN"; kesim hedefin altındaysa "… ÇIKAR". Rakam, hedefin ortasından yukarı ilk kademe ve hiçbir zaman güvenli sınırın altında değil.
       - [x] Sabah notu "hücre" yerine sahanın yüzdesini yazar; "divot", "bölge" sayısı ve "debi" de kalktı. Arayüzde iç terim kalmadığını test koruyor.
       - [x] Sezon karnesi ve dükkân listesi eğik kâğıdın çizgisinde kırpılıyor. Gerçek oynanan sezonda notlar puanla tutarlı (100 A+, 89 A, 86 B, 83 B). Puanlar artık aşağı yuvarlanır (74,6 eskiden "75 · C" görünüyordu); derbi günü satırda yazar, çünkü o gün sınırlar 4 puan yüksek.
-      - Hatırlatma: yağmurlu maç gününü erken bitiren oyuncu, yağmur dindikten sonraki birikintiyi boşaltamaz; beklemek için T ile hızlandırabilir.
+      - Hatırlatma: yağmurlu maç gününü erken bitiren oyuncu, yağmur dindikten sonraki birikintiyi boşaltamaz; beklemek için T ile hızlandırabilir. Yağmurlu maç gününün sabah notu bunu kırmızı satırla söyler: "Maçtan önce yağmurun dinmesini bekle, birikintileri çatalla boşalt".
   - [ ] M.10e — model / ses / müzik (2–4 Ocak)
 
 ## Faz 0 Kontrol Listesi
