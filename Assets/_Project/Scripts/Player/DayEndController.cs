@@ -135,6 +135,9 @@ namespace Greenkeeper.Gameplay
 
         /// <summary>
         /// TDD §8 deterministic pipeline, with the M.4 inspection in front:
+        /// -) rest of the day        (M.10d — drying and rain of the hours that
+        ///                            are left; ending early is no way around
+        ///                            the weather. Sprinklers do not run in them)
         /// 0) inspection             (M.4 — reads the DAY-END state, publishes
         ///                            OnInspectionCompleted; the report card
         ///                            holds the morning summary until closed)
@@ -157,6 +160,13 @@ namespace Greenkeeper.Gameplay
             bool matchDay = _match != null && _match.IsMatchDay(endedDay);
             int daysToMatch = _match != null ? _match.DaysUntilNextMatch(endedDay) : -1;
 
+            if (_tools != null)
+            {
+                _tools.ReleaseActiveUse();
+            }
+            _pitch.FinishMoistureDay();
+            _bridge.SyncMoistureNow(_pitch.Grid); // the match photo shows the evening too
+
             // 0) Inspection — BEFORE the night simulation (📌 TDD §8 lists no
             // inspection step). The inspector grades what the player prepared
             // today (TDD §6.1: inspection precedes the match on the same day);
@@ -166,7 +176,6 @@ namespace Greenkeeper.Gameplay
             // and does not resume across the modal card.
             if (_inspection != null && _tools != null)
             {
-                _tools.ReleaseActiveUse();
                 InspectionReport inspected = _inspection.RunInspection(endedDay, _tools.Liner.Strokes, matchDay, daysToMatch);
                 if (matchDay && _season != null)
                 {

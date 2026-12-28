@@ -391,8 +391,11 @@ namespace Greenkeeper.Tests
     ///   mowing is a little faster).
     /// - Water: a moving disc of radius r gives dose d to π r² · flow · mpl / d
     ///   m² per second. Sprinklers stand on a fixed set of spots.
-    /// - The day's weather is applied at day end and water is dosed for it;
-    ///   moisture diffusion is left out (it moves water, it does not add any).
+    /// - The weather runs with the player's hours; water is dosed for the
+    ///   evening. The player ends the day when the work is done, and the hours
+    ///   that are left go through the game's own rule (PitchMoistureSim.
+    ///   FinishDay). Moisture diffusion is left out (it moves water, it does
+    ///   not add any).
     /// </summary>
     internal sealed class SeasonSim : IDisposable
     {
@@ -418,7 +421,12 @@ namespace Greenkeeper.Tests
         private readonly LinerTool _liner;
         private readonly RepairTool _fork;
         private readonly DayMoisture _moisture = new DayMoisture();
+        /// <summary>Change per class from <see cref="_weatherAt"/> to the evening.</summary>
         private readonly int[] _delta = new int[DayMoisture.ClassCount];
+        private readonly int[] _step = new int[DayMoisture.ClassCount];
+        private readonly byte[] _bytes;
+        private readonly byte[] _scratch;
+        private float _weatherAt;
         private readonly EconomyLedger _ledger = new EconomyLedger();
         private readonly FuelTank _tank;
         private readonly uint _seed;
@@ -450,6 +458,8 @@ namespace Greenkeeper.Tests
             _mask = assets.Mask;
             _cellArea = assets.Stadium.cellSizeM * assets.Stadium.cellSizeM;
             _c = new CellState[_grid.CellCount];
+            _bytes = new byte[_grid.CellCount];
+            _scratch = new byte[_grid.CellCount];
             _rows = assets.Rows;
             _mower = assets.Mower;
             _linerDef = assets.Liner;
@@ -515,6 +525,7 @@ namespace Greenkeeper.Tests
                 DayEvents.RaiseHeaps(_grid, DayEvents.MoleHeaps(plan.Seed, PitchHalf, _a.Events), _a.Events);
             }
             _moisture.Configure(weather.ToMoisture());
+            _weatherAt = 0f;
             _moisture.Fill(_delta, 0f, 1f);
             Pull();
 
@@ -538,17 +549,22 @@ namespace Greenkeeper.Tests
                 }
                 if (!NeverWaters)
                 {
+                    PassTime((log.Budget - left) / DayLengthSeconds);
                     log.WaterSeconds = Water(standard, Mathf.Max(0f, left) * _p.WaterShare);
                     left -= log.WaterSeconds;
                 }
                 Mow(standard, untilMatch, left, weather.clippingsMultiplier, ref log);
-                ApplyDayMoisture();
-                log.DrainSeconds = drains ? Drain() : 0f;
+                if (drains)
+                {
+                    PassTime(Mathf.Max(log.Budget / DayLengthSeconds, weather.rainEnd01));
+                    log.DrainSeconds = Drain();
+                }
+                FinishDay();
             }
             else
             {
                 Mow(standard, untilMatch, left, weather.clippingsMultiplier, ref log);
-                ApplyDayMoisture();
+                FinishDay();
             }
             Push();
 
@@ -851,15 +867,45 @@ namespace Greenkeeper.Tests
 
         private int EveningMoisture(int i, int moisture)
         {
-            int cls = _a.Classes[Mathf.Min(1, _contract.Tier - 1)][i];
-            return DayMoisture.Apply((byte)moisture, _delta[cls]);
+            return DayMoisture.Apply((byte)moisture, _delta[Classes[i]]);
         }
 
-        private void ApplyDayMoisture()
+        private byte[] Classes => _a.Classes[Mathf.Min(1, _contract.Tier - 1)];
+
+        /// <summary>The weather up to a time of the day; the hours after it stay in <see cref="_delta"/>.</summary>
+        private void PassTime(float to01)
+        {
+            to01 = Mathf.Clamp(to01, _weatherAt, 1f);
+            ReadMoisture();
+            PitchMoistureSim.ApplyWeather(_bytes, Classes, _step, _moisture, _weatherAt, to01);
+            WriteMoisture();
+            _weatherAt = to01;
+            _moisture.Fill(_delta, to01, 1f);
+        }
+
+        /// <summary>"Günü Bitir": the same step as PitchController.FinishMoistureDay.</summary>
+        private void FinishDay()
+        {
+            ReadMoisture();
+            PitchMoistureSim.FinishDay(_bytes, _scratch, Classes, _step, _moisture, _grid.Width, _grid.Height,
+                _weatherAt, _weatherAt, 0f, 0.25f, DayLengthSeconds, 0f);
+            WriteMoisture();
+            _weatherAt = 1f;
+        }
+
+        private void ReadMoisture()
         {
             for (int i = 0; i < _c.Length; i++)
             {
-                _c[i].Moisture = (byte)EveningMoisture(i, _c[i].Moisture);
+                _bytes[i] = _c[i].Moisture;
+            }
+        }
+
+        private void WriteMoisture()
+        {
+            for (int i = 0; i < _c.Length; i++)
+            {
+                _c[i].Moisture = _bytes[i];
             }
         }
 

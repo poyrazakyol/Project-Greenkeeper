@@ -36,6 +36,7 @@ namespace Greenkeeper.Pitch
         // NativeArray safety checks — see PitchMoistureSim).
         private byte[] _moistureBefore;
         private byte[] _moistureAfter;
+        private byte[] _moistureFinished;
 
         private void Awake()
         {
@@ -43,6 +44,7 @@ namespace Greenkeeper.Pitch
             PitchGridInitializer.Initialize(Grid, _stadium.ToInitParams());
             _moistureBefore = new byte[Grid.CellCount];
             _moistureAfter = new byte[Grid.CellCount];
+            _moistureFinished = new byte[Grid.CellCount];
             _moistureClasses = new byte[Grid.CellCount];
         }
 
@@ -111,6 +113,37 @@ namespace Greenkeeper.Pitch
 
             LastTickMs = _stopwatch.Elapsed.TotalMilliseconds;
             TickCount++;
+        }
+
+        /// <summary>
+        /// The day is over or ended early (M.10d): the drying and the rain of
+        /// the hours that are left happen now, before the inspector looks.
+        /// Sprinklers and the hose do not run in them. Afterwards the day has
+        /// no moisture change left, so a second call does nothing.
+        /// </summary>
+        public void FinishMoistureDay()
+        {
+            SnapshotMoisture();
+            float length = _timeSystem != null ? _timeSystem.DayLengthSeconds : 0f;
+            float now01 = _timeSystem != null ? _timeSystem.DayTime01 : _moistureTime01;
+            System.Array.Copy(_moistureBefore, _moistureFinished, _moistureBefore.Length);
+            PitchMoistureSim.FinishDay(_moistureFinished, _moistureAfter, _moistureClasses, _moistureDelta, _dayMoisture,
+                Grid.Width, Grid.Height, _moistureTime01, now01, _tickTimer, _tickIntervalSeconds, length, _moistureDiffusionRate);
+            _moistureTime01 = 1f;
+            _tickTimer = 0f;
+            if (PitchMoistureSim.ApplyMoisture(Grid.Cells, _moistureBefore, _moistureFinished) > 0)
+            {
+                Grid.MarkMoistureDirty();
+            }
+        }
+
+        private void SnapshotMoisture()
+        {
+            var cells = Grid.Cells;
+            for (int i = 0; i < cells.Length; i++)
+            {
+                _moistureBefore[i] = cells[i].Moisture;
+            }
         }
 
         /// <summary>M.8 save: game seconds to the next tick, and the time of day up to which the weather is applied.</summary>

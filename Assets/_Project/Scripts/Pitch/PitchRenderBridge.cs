@@ -324,6 +324,15 @@ namespace Greenkeeper.Pitch
             SyncMoisture(grid);
         }
 
+        /// <summary>The picture follows the grid at once instead of on the next sync (day end, M.10d).</summary>
+        public void SyncMoistureNow(PitchGrid grid)
+        {
+            if (grid.MoistureDirty)
+            {
+                SyncMoisture(grid);
+            }
+        }
+
         /// <summary>
         /// Re-uploads CPU moisture into RT_GrassState.B only (ColorMask B), so
         /// the mower's fine height in R is preserved. Bulk CopyTo avoids

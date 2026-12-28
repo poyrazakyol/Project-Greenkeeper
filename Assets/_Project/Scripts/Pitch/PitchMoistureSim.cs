@@ -24,22 +24,23 @@ namespace Greenkeeper.Pitch
         /// Stencil pass: <paramref name="destination"/>[i] = blend of
         /// <paramref name="source"/>[i] toward its 4-neighbour average. Both
         /// arrays must be at least width*height long. With rate 0 the source is
-        /// copied through unchanged.
+        /// copied through unchanged. Returns false when no cell changed.
         /// </summary>
-        public static void Diffuse(byte[] source, byte[] destination, int width, int height, float rate)
+        public static bool Diffuse(byte[] source, byte[] destination, int width, int height, float rate)
         {
             int count = width * height;
             float r = math.clamp(rate, 0f, 1f);
             if (r <= 0f)
             {
                 System.Array.Copy(source, destination, count);
-                return;
+                return false;
             }
 
             // Fixed-point rate (1/1024 steps): integer-only inner loop. The
             // editor's Mono JIT does not inline Unity.Mathematics calls, and
             // float round/clamp per cell dominated the stencil cost.
             int rateFixed = (int)(r * 1024f + 0.5f);
+            bool any = false;
 
             for (int y = 0; y < height; y++)
             {
@@ -74,8 +75,68 @@ namespace Greenkeeper.Pitch
                         value = 100;
                     }
                     destination[i] = (byte)value;
+                    any |= value != self;
                 }
             }
+            return any;
+        }
+
+        /// <summary>
+        /// The rest of a day that is ended early (M.10d): drying, rain and
+        /// spread of the remaining hours, tick by tick like the running day,
+        /// so ending early leaves the same moisture as playing on without
+        /// touching the pitch. Watering is the caller's: none happens here.
+        /// </summary>
+        /// <param name="moisture">Moisture per cell, changed in place.</param>
+        /// <param name="scratch">Second buffer of the same length.</param>
+        /// <param name="appliedTo01">Time of day up to which the weather is already in the cells.</param>
+        /// <param name="now01">Time of day at which the day is ended.</param>
+        /// <param name="sinceTickSeconds">Game seconds since the last tick.</param>
+        public static void FinishDay(byte[] moisture, byte[] scratch, byte[] classes, int[] delta, DayMoisture weather,
+            int width, int height, float appliedTo01, float now01, float sinceTickSeconds, float tickSeconds,
+            float daySeconds, float diffusionRate)
+        {
+            float applied = appliedTo01;
+            if (diffusionRate > 0f && tickSeconds > 0f && daySeconds > 0f)
+            {
+                bool settled = false;
+                double first = (double)now01 * daySeconds + tickSeconds - sinceTickSeconds;
+                for (int k = 0; ; k++)
+                {
+                    double at = first + (double)k * tickSeconds;
+                    if (at > daySeconds)
+                    {
+                        break;
+                    }
+                    float time01 = (float)(at / daySeconds);
+                    if (ApplyWeather(moisture, classes, delta, weather, applied, time01))
+                    {
+                        settled = false;
+                    }
+                    applied = time01;
+                    if (!settled)
+                    {
+                        // A field the stencil leaves alone stays so until the weather moves it.
+                        settled = !Diffuse(moisture, scratch, width, height, diffusionRate);
+                        System.Array.Copy(scratch, moisture, width * height);
+                    }
+                }
+            }
+            ApplyWeather(moisture, classes, delta, weather, applied, 1f);
+        }
+
+        /// <summary>Drying and rain between two times of the day; false when nothing changes.</summary>
+        public static bool ApplyWeather(byte[] moisture, byte[] classes, int[] delta, DayMoisture weather, float from01, float to01)
+        {
+            if (!weather.Fill(delta, from01, to01))
+            {
+                return false;
+            }
+            for (int i = 0; i < moisture.Length; i++)
+            {
+                moisture[i] = DayMoisture.Apply(moisture[i], delta[classes[i]]);
+            }
+            return true;
         }
 
         /// <summary>

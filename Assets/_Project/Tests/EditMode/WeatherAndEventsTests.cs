@@ -138,6 +138,90 @@ namespace Greenkeeper.Tests
             Assert.That(sum[DayMoisture.ClassOf(0, 7)], Is.EqualTo(70), "low spots collect more");
         }
 
+        /// <summary>
+        /// Ending the day early is no way around the weather: whoever stops
+        /// after the watering and presses "Günü Bitir" gets the pitch of the
+        /// one who watches the clock until the evening. The running day is the
+        /// tick of PitchController (weather, then spread), the ending its
+        /// FinishMoistureDay.
+        /// </summary>
+        [TestCase(WeatherKind.Clear)]
+        [TestCase(WeatherKind.Cloudy)]
+        [TestCase(WeatherKind.Hot)]
+        [TestCase(WeatherKind.Rain)]
+        public void EndingTheDayEarly_LeavesTheMoistureOfAFullDay(WeatherKind kind)
+        {
+            const float tick = 0.25f, daySeconds = 480f, rate = 0.12f;
+            const int ticks = (int)(daySeconds / tick);
+            var stadium = AssetDatabase.LoadAssetAtPath<StadiumDefinitionSO>(StadiumSceneBuilder.StadiumDefinitionPath);
+            var weather = AssetDatabase.LoadAssetAtPath<WeatherProfileSO>(ProgressionAssetsBuilder.WeatherPath);
+            var day = new DayMoisture();
+            day.Configure(weather.Get(kind).ToMoisture());
+            var delta = new int[DayMoisture.ClassCount];
+            using (PitchGrid grid = PitchGrid.CreateCentered(stadium, Unity.Collections.Allocator.Persistent))
+            {
+                PitchGridInitializer.Initialize(grid, stadium.ToInitParams());
+                int w = grid.Width, h = grid.Height;
+                var classes = new byte[grid.CellCount];
+                var full = new byte[grid.CellCount];
+                var next = new byte[grid.CellCount];
+                for (int i = 0; i < full.Length; i++)
+                {
+                    int x = i % w, y = i / w;
+                    classes[i] = DayMoisture.ClassOf(x * 8 / w, (x / 9 + y / 9) % 11 == 0 ? 7 : 0);
+                    full[i] = grid.Cells[i].Moisture;
+                }
+                // Stops right after the work, at noon, and between two ticks shortly before the evening.
+                int[] stops = { ticks / 10, ticks / 2, ticks * 9 / 10 };
+                var early = new List<byte[]>();
+                float applied = 0f;
+                for (int k = 1; k <= ticks; k++)
+                {
+                    if (k == ticks / 12)
+                    {
+                        // The day's work: one strip watered to the brim, one well.
+                        for (int i = 0; i < full.Length; i++)
+                        {
+                            int y = i / w;
+                            full[i] = (byte)Mathf.Min(100, full[i] + (y > 20 && y < 40 ? 80 : y > 80 && y < 100 ? 30 : 0));
+                        }
+                    }
+                    float time01 = k * tick / daySeconds;
+                    PitchMoistureSim.ApplyWeather(full, classes, delta, day, applied, time01);
+                    applied = time01;
+                    PitchMoistureSim.Diffuse(full, next, w, h, rate);
+                    System.Array.Copy(next, full, full.Length);
+                    int stop = System.Array.IndexOf(stops, k);
+                    if (stop >= 0)
+                    {
+                        var cells = (byte[])full.Clone();
+                        float since = stop * 0.1f; // seconds since the last tick
+                        PitchMoistureSim.FinishDay(cells, new byte[cells.Length], classes, delta, day, w, h,
+                            applied, applied + since / daySeconds, since, tick, daySeconds, rate);
+                        early.Add(cells);
+                    }
+                }
+                Assert.That(early.Count, Is.EqualTo(stops.Length));
+                foreach (byte[] cells in early)
+                {
+                    int worst = 0, total = 0;
+                    for (int i = 0; i < full.Length; i++)
+                    {
+                        int d = Mathf.Abs(cells[i] - full[i]);
+                        worst = Mathf.Max(worst, d);
+                        total += d;
+                    }
+                    // A tick may fall a rounding error before or after a whole unit; never more.
+                    Assert.That(worst, Is.LessThanOrEqualTo(1), kind + " worst cell");
+                    Assert.That(total / (float)full.Length, Is.LessThan(0.02f), kind + " on average");
+                    // Ending twice changes nothing.
+                    var again = (byte[])cells.Clone();
+                    PitchMoistureSim.FinishDay(again, new byte[again.Length], classes, delta, day, w, h, 1f, 1f, 0f, tick, daySeconds, rate);
+                    CollectionAssert.AreEqual(cells, again);
+                }
+            }
+        }
+
         [Test]
         public void HotDay_SunDriesFarMoreThanShade()
         {
