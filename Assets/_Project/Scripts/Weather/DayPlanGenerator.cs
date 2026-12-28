@@ -7,7 +7,8 @@ namespace Greenkeeper.Gameplay
     /// Pure draw of a day's weather and event (GDD §3.2.4 / §3.2.8, M.10d).
     /// Same career seed, contract and previous days = same plan. A day never
     /// carries two difficulties: a derby wins over hard weather, hard weather
-    /// over the small events. Nothing hard on the first days of a career.
+    /// over the small events. Nothing hard on the first days of a career, and
+    /// something for certain on one of the next two.
     /// </summary>
     public static class DayPlanGenerator
     {
@@ -59,6 +60,31 @@ namespace Greenkeeper.Gameplay
                 {
                     return eventful;
                 }
+            }
+            bool lastChance = day == weather.calmDays + weather.firstDifficultyWithinDays;
+            return lastChance && previous.DifficultyCount == 0 && beforeThat.DifficultyCount == 0
+                ? FirstDifficulty(plan, kindRoll, weather.firstRainShare)
+                : plan;
+        }
+
+        /// <summary>
+        /// The days after the calm start were easy too: rain with its own
+        /// share, else hot or an event, equally likely. Reuses a roll of the day, so the number of draws
+        /// stays the same.
+        /// </summary>
+        private static DayPlan FirstDifficulty(DayPlan plan, float kindRoll, float rainShare)
+        {
+            if (kindRoll < rainShare)
+            {
+                plan.Weather = WeatherKind.Rain;
+            }
+            else if (kindRoll < 0.5f * (1f + rainShare))
+            {
+                plan.Weather = WeatherKind.Hot;
+            }
+            else
+            {
+                plan.Event = DayEventKind.Moles;
             }
             return plan;
         }

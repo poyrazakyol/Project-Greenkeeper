@@ -296,7 +296,7 @@ namespace Greenkeeper.UI
                 Fill(_lines, s.Lines);
                 if (_hasConditions)
                 {
-                    Fill(_extraLines, DayConditionsText.MorningLines(_conditions));
+                    Fill(_extraLines, DayConditionsText.MorningLines(_conditions, !_firstDay && _report.NextMatchInDays == 0));
                 }
                 _matchText.text = s.MatchDayNote;
                 _matchNote.style.display = s.MatchDayNote.Length > 0 ? DisplayStyle.Flex : DisplayStyle.None;

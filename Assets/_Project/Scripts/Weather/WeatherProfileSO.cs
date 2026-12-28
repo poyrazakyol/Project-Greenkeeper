@@ -44,6 +44,10 @@ namespace Greenkeeper.Gameplay
     {
         [Tooltip("First days of a career without hard weather or events.")]
         [Min(0)] public int calmDays = 2;
+        [Tooltip("Days after the calm ones by which the first difficulty (hot, rain or event) has come for certain; 0 = left to chance.")]
+        [Min(0)] public int firstDifficultyWithinDays = 2;
+        [Tooltip("Share of rain when that first difficulty has to be forced. Low: rain is free water, and watering should matter before the second match.")]
+        [Range(0f, 1f)] public float firstRainShare = 0.15f;
         [Tooltip("The same difficulty comes at most this many days in a row.")]
         [Range(1, 2)] public int maxSameDifficultyInARow = 2;
 

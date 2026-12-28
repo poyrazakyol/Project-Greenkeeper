@@ -24,8 +24,11 @@ namespace Greenkeeper.UI
             }
         }
 
-        /// <summary>HUD block next to the day: "SICAK".</summary>
-        public static string HudWeather(in DayConditions c) => TrText.Upper(Weather(c.Today.Weather));
+        /// <summary>HUD block next to the day: "BUGÜN AÇIK · YARIN YAĞMUR".</summary>
+        public static string HudWeather(in DayConditions c) =>
+            "BUGÜN " + HudName(c.Today.Weather) + " · YARIN " + HudName(c.Tomorrow.Weather);
+
+        private static string HudName(WeatherKind kind) => kind == WeatherKind.Rain ? "YAĞMUR" : TrText.Upper(Weather(kind));
 
         /// <summary>HUD block of today's event; empty on a day without one.</summary>
         public static string HudEvent(in DayConditions c)
@@ -54,12 +57,16 @@ namespace Greenkeeper.UI
             return along + (place / 3 == 0 ? ", karşı kenar" : ", kulübe kenarı");
         }
 
-        /// <summary>Lines about the new day and its promise for tomorrow; red = the day's difficulty.</summary>
-        public static List<MorningSummaryText.Line> MorningLines(in DayConditions c)
+        /// <summary>
+        /// Lines about the new day and its promise for tomorrow, each with what
+        /// to do about it; red = the day's difficulty.
+        /// </summary>
+        /// <param name="matchToday">The card is written tonight: watering cannot wait for tomorrow's rain.</param>
+        public static List<MorningSummaryText.Line> MorningLines(in DayConditions c, bool matchToday)
         {
             var lines = new List<MorningSummaryText.Line>
             {
-                new MorningSummaryText.Line("Bugün hava " + Weather(c.Today.Weather) + WeatherAdvice(c.Today.Weather),
+                new MorningSummaryText.Line("Bugün hava " + Weather(c.Today.Weather) + ": " + TodayAdvice(c),
                     c.Today.IsHardWeather)
             };
             switch (c.Today.Event)
@@ -76,28 +83,41 @@ namespace Greenkeeper.UI
                     lines.Add(new MorningSummaryText.Line("Gece köstebek gelmiş: toprak yığınlarını çatalla düzelt", true));
                     break;
             }
-            lines.Add(new MorningSummaryText.Line("Yarın hava " + Weather(c.Tomorrow.Weather) + TomorrowEvent(c)));
+            lines.Add(new MorningSummaryText.Line(TomorrowLine(c, matchToday)));
             return lines;
         }
 
-        private static string WeatherAdvice(WeatherKind kind)
+        private static string TodayAdvice(in DayConditions c)
         {
-            switch (kind)
+            switch (c.Today.Weather)
             {
-                case WeatherKind.Hot: return ": güneş alan yerler çabuk kurur, gölgeler nemli kalır";
-                case WeatherKind.Rain: return ": sulama bedava, çukurlara su dolar, sepet çabuk dolar";
-                default: return "";
+                case WeatherKind.Hot: return "önce güneş alan yerleri sula, gölgeler nemli kalır";
+                case WeatherKind.Rain: return "sulama yapma, biçmeye bak. Çukurlarda biriken suyu çatalla boşalt";
+                case WeatherKind.Cloudy: return "çim yavaş kurur, biçmeye öncelik ver";
+                // Tomorrow's line says what to do about the water.
+                default: return c.Tomorrow.Weather == WeatherKind.Rain ? "biçmek için iyi gün" : "biç, kuru yerleri sula";
             }
         }
 
-        private static string TomorrowEvent(in DayConditions c)
+        private static string TomorrowLine(in DayConditions c, bool matchToday)
         {
+            string weather = "Yarın hava " + Weather(c.Tomorrow.Weather);
             switch (c.Tomorrow.Event)
             {
-                case DayEventKind.Derby: return $". Derbi günü, ödeme {Times(c.DerbyPayMultiplier)}";
-                case DayEventKind.YouthTraining: return $". Akşam gençlik antrenmanı ({Place(c.TrainingPlaceTomorrow)})";
-                case DayEventKind.Moles: return ". Çevrede köstebek görüldü";
-                default: return "";
+                case DayEventKind.Derby: return $"{weather}. Derbi günü, ödeme {Times(c.DerbyPayMultiplier)}: eksikleri bugünden kapat";
+                case DayEventKind.YouthTraining: return $"{weather}. Akşam gençlik antrenmanı ({Place(c.TrainingPlaceTomorrow)}): orada çatal gerekecek";
+                case DayEventKind.Moles: return weather + ". Çevrede köstebek görüldü: çatala vakit ayır";
+            }
+            switch (c.Tomorrow.Weather)
+            {
+                case WeatherKind.Rain:
+                    return matchToday
+                        ? "Yarın yağmur var, ama maç bu akşam: sulamayı yağmura bırakma"
+                        : c.Today.Weather == WeatherKind.Rain
+                            ? "Yarın da yağmur var"
+                            : "Yarın yağmur var, bugün sulamana gerek yok";
+                case WeatherKind.Hot: return "Yarın hava sıcak: biçmeyi bugün ilerlet, yarın su ister";
+                default: return weather;
             }
         }
 

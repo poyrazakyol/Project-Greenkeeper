@@ -15,8 +15,9 @@ Kaynak: `SeasonBalanceTests.BalanceReport` ([Explicit], ~4 dk). Üç oyuncu prof
 | **Asıl ölçüt:** stadyum makinesi sezon bitmeden ≥ 2 gün | iyi oyuncu | tohumların %100'ünde (gün 11'de alır, 3 gün kullanır) | ✓ |
 | Teklif sayısı, iyi | 5–6 | 5,9 | ✓ |
 | Teklif sayısı, ortalama | 5–6 | 6,7 | biraz fazla, böyle kalıyor (Poyraz) |
+| İlk zorluk (sıcak, yağmur, olay) | gün 3 ya da 4 | her tohumda (1.000 tohumlu test) | ✓ |
 | Teklif sayısı, acemi | 3–4 | 5,6 | fazla: sezonu 19 gün sürüyor, ucuz teklifleri topluyor; böyle kalıyor (Poyraz) |
-| Acemi, 2. K2 maçından itibaren en sık not | C | 2. maç C %60, 3. maç C %73 | ✓ |
+| Acemi, 2. K2 maçından itibaren en sık not | C | 2. maç C %61, 3. maç C %72 | ✓ |
 | Hiç dokunulmamış saha | iki kademede de F | F (yağmur nemi kusursuz yapsa bile) | ✓ |
 | K1'de yalnız %20 biçilmiş, başka iş yok | C'nin altı | C'nin altında (testli) | ✓ |
 | Alınabilir hedefsiz gün | yok | 0 | ✓ |
@@ -37,9 +38,9 @@ Kaynak: `SeasonBalanceTests.BalanceReport` ([Explicit], ~4 dk). Üç oyuncu prof
 
 | Profil | Terfi g5 / ≤g8 / ≤g14 | En geç | Sezon sonu (ortanca gün) | Teklif | Stadyum mak. ≥ 2 gün | Gelir ₺ | Hedefsiz gün | Dolum / gün | Sepet + yakıt payı |
 |---|---|---|---|---|---|---|---|---|---|
-| Acemi | %0 / %33 / %95 | 17 | 19 | 5,6 (4–7) | %1 | 6907 | 0 | 0,46 | %3,7 |
-| Ortalama | %25 / %98 / %100 | 11 | 16 | 6,7 (6–8) | %64 | 11643 | 0 | 0,76 | %4,1 |
-| İyi | %100 / %100 / %100 | 5 | 13 | 5,9 (4–7) | %100 | 11813 | 0 | 0,97 | %3,8 |
+| Acemi | %0 / %35 / %95 | 17 | 19 | 5,6 (4–8) | %1 | 6941 | 0 | 0,46 | %3,7 |
+| Ortalama | %25 / %98 / %100 | 11 | 16 | 6,7 (6–8) | %65 | 11644 | 0 | 0,76 | %4,1 |
+| İyi | %100 / %100 / %100 | 5 | 13 | 5,9 (4–7) | %100 | 11817 | 0 | 0,97 | %3,8 |
 
 ## Hangi teklif kaçıncı gün
 
@@ -49,13 +50,13 @@ Ortanca gün, parantezde en erken – en geç, sonra o teklifi sezonda alan tohu
 |---|---|---|---|---|
 | Geniş Biçme Makinesi | 1400 | gün 12 (9–18), %100 | gün 9 (6–12), %100 | gün 6 (6–6), %100 |
 | Çizgi Arabası Pro | 800 | gün 11 (9–15), %100 | gün 11 (8–14), %100 | gün 8 (8–11), %77 |
-| Yüksek Basınçlı Hortum | 600 | gün 6 (6–9), %100 | gün 11 (6–11), %100 | gün 8 (8–11), %89 |
+| Yüksek Basınçlı Hortum | 600 | gün 6 (6–9), %100 | gün 11 (6–11), %100 | gün 8 (8–11), %90 |
 | Geniş Çatal | 400 | gün 3 (3–6), %100 | gün 3 (3–8), %100 | gün 3 (3–3), %100 |
-| Fıskiye (2 adet) | 800 | gün 14 (11–20), %92 | gün 6 (3–9), %100 | gün 8 (8–11), %90 |
+| Fıskiye (2 adet) | 800 | gün 14 (11–20), %91 | gün 6 (3–9), %100 | gün 8 (8–11), %89 |
 | Silindirli Stadyum Makinesi | 3200 | gün 20 (20–20), %0 | gün 14 (11–17), %64 | gün 11 (11–11), %100 |
-| Lazerli Çizgi Arabası | 1500 | – | gün 14 (14–14), %7 | – |
+| Lazerli Çizgi Arabası | 1500 | gün 23 (23–23), %0 | gün 14 (14–14), %7 | – |
 | Yağmurlama Tabancası | 1400 | gün 17 (14–23), %42 | gün 14 (11–17), %27 | – |
-| Fıskiye (2 adet daha) | 1200 | gün 20 (14–23), %22 | gün 11 (11–14), %74 | gün 11 (11–11), %30 |
+| Fıskiye (2 adet daha) | 1200 | gün 20 (14–23), %22 | gün 11 (11–14), %73 | gün 11 (11–11), %30 |
 
 Dokuz teklifin toplamı 11.300 ₺. İyi oyuncu sezonu ~4.500 ₺ ve alınacak birkaç teklifle bitirir, para sonda da işe yarar.
 
@@ -71,21 +72,21 @@ Aynı günde K1 ve K2 karışık görünen satırlar, tohumların bir kısmını
 | 2 | K1 · C %99 D %1 | **64** | 59 – 69 | 23 | 99 | 45 | 98 | %0 | 500 |
 | 3 | – | – | – | – | – | – | – | %4 | 100 |
 | 4 | – | – | – | – | – | – | – | %3 | 100 |
-| 5 | K1 · B %42 C %58 | **71** | 60 – 82 | 43 | 100 | 52 | 91 | %2 | 600 |
+| 5 | K1 · B %43 C %57 | **71** | 60 – 82 | 43 | 100 | 53 | 91 | %2 | 600 |
 | 6 | – | – | – | – | – | – | – | %3 | 0 |
 | 7 | – | – | – | – | – | – | – | %3 | 0 |
-| 8 | K1 · A %11 B %60 C %28 | **80** | 65 – 90 | 67 | 100 | 57 | 88 | %2 | 1000 |
+| 8 | K1 · A %11 B %61 C %27 | **80** | 65 – 90 | 67 | 100 | 57 | 88 | %2 | 1000 |
 | 9 | – | – | – | – | – | – | – | %5 | 200 |
-| 10 | K2 · C %43 D %56 | **58** | 47 – 72 | 33 | 80 | 49 | 65 | %2 | 500 |
-| 11 | K1 · A %40 B %52 C %7 | **84** | 73 – 93 | 77 | 100 | 64 | 89 | %3 | 1200 |
+| 10 | K2 · C %43 D %56 | **58** | 47 – 72 | 33 | 80 | 45 | 65 | %2 | 500 |
+| 11 | K1 · A %40 B %51 C %8 | **83** | 73 – 93 | 77 | 100 | 64 | 88 | %3 | 1200 |
 | 12 | – | – | – | – | – | – | – | %6 | 400 |
-| 13 | K2 · B %0 C %47 D %51 | **61** | 47 – 76 | 43 | 81 | 46 | 57 | %2 | 900 |
-| 14 | K1 · A %42 B %57 | **84** | 76 – 93 | 84 | 100 | 55 | 84 | %5 | 900 |
+| 13 | K2 · B %0 C %48 D %50 | **61** | 46 – 76 | 43 | 81 | 46 | 57 | %2 | 900 |
+| 14 | K1 · A %41 B %58 | **84** | 76 – 93 | 84 | 100 | 55 | 84 | %5 | 850 |
 | 15 | – | – | – | – | – | – | – | %6 | 500 |
-| 16 | K2 · B %4 C %62 D %32 | **66** | 52 – 82 | 54 | 80 | 48 | 51 | %3 | 1750 |
+| 16 | K2 · B %5 C %63 D %30 | **66** | 49 – 82 | 55 | 80 | 48 | 51 | %3 | 1800 |
 | 17 | – | – | – | – | – | – | – | %7 | 600 |
 | 18 | – | – | – | – | – | – | – | %7 | 500 |
-| 19 | K2 · B %6 C %71 D %21 | **67** | 55 – 81 | 64 | 80 | 47 | 48 | %3 | 2000 |
+| 19 | K2 · B %7 C %72 D %19 | **67** | 55 – 81 | 64 | 80 | 47 | 48 | %3 | 2000 |
 
 #### Ortalama
 
@@ -95,18 +96,18 @@ Aynı günde K1 ve K2 karışık görünen satırlar, tohumların bir kısmını
 | 2 | K1 · B %25 C %75 | **73** | 68 – 77 | 36 | 100 | 67 | 96 | %4 | 500 |
 | 3 | – | – | – | – | – | – | – | %5 | 100 |
 | 4 | – | – | – | – | – | – | – | %5 | 100 |
-| 5 | K1 · A %42 B %55 C %2 | **86** | 73 – 92 | 78 | 100 | 80 | 87 | %6 | 1200 |
+| 5 | K1 · A %43 B %54 C %2 | **86** | 73 – 92 | 78 | 100 | 79 | 87 | %6 | 1200 |
 | 6 | – | – | – | – | – | – | – | %4 | 300 |
 | 7 | – | – | – | – | – | – | – | %2 | 550 |
-| 8 | K1 · A %76 B %24 | **91** | 79 – 94 | 83 | 100 | 83 | 95 | %6 | 1550 |
+| 8 | K1 · A %75 B %24 | **91** | 79 – 94 | 83 | 100 | 83 | 95 | %6 | 1550 |
 | 9 | – | – | – | – | – | – | – | %5 | 400 |
-| 10 | K2 · A %1 B %80 C %18 | **82** | 68 – 90 | 64 | 100 | 80 | 63 | %7 | 2725 |
+| 10 | K2 · A %1 B %79 C %18 | **82** | 68 – 90 | 64 | 100 | 80 | 63 | %7 | 2650 |
 | 11 | – | – | – | – | – | – | – | %10 | 250 |
 | 12 | – | – | – | – | – | – | – | %6 | 250 |
-| 13 | K2 · A %28 B %71 C %1 | **88** | 70 – 94 | 85 | 100 | 89 | 52 | %11 | 3838 |
+| 13 | K2 · A %28 B %70 C %1 | **88** | 70 – 94 | 85 | 100 | 89 | 52 | %11 | 3675 |
 | 14 | – | – | – | – | – | – | – | %13 | 850 |
 | 15 | – | – | – | – | – | – | – | %11 | 850 |
-| 16 | K2 · A %48 B %51 | **91** | 80 – 94 | 92 | 100 | 92 | 47 | %16 | 4225 |
+| 16 | K2 · A %48 B %52 | **91** | 80 – 94 | 92 | 100 | 93 | 47 | %16 | 4225 |
 
 #### İyi
 
@@ -116,7 +117,7 @@ Aynı günde K1 ve K2 karışık görünen satırlar, tohumların bir kısmını
 | 2 | K1 · B %100 | **80** | 76 – 84 | 43 | 100 | 97 | 100 | %7 | 1000 |
 | 3 | – | – | – | – | – | – | – | %6 | 600 |
 | 4 | – | – | – | – | – | – | – | %11 | 600 |
-| 5 | K1 · A %74 B %26 | **91** | 76 – 94 | 78 | 100 | 100 | 100 | %8 | 1850 |
+| 5 | K1 · A %72 B %27 | **91** | 76 – 94 | 78 | 100 | 100 | 100 | %8 | 1850 |
 | 6 | – | – | – | – | – | – | – | %5 | 450 |
 | 7 | K2 · B %58 C %41 | **77** | 62 – 85 | 41 | 100 | 93 | 100 | %11 | 2950 |
 | 8 | – | – | – | – | – | – | – | %11 | 750 |
@@ -124,7 +125,7 @@ Aynı günde K1 ve K2 karışık görünen satırlar, tohumların bir kısmını
 | 10 | K2 · A %44 B %56 | **90** | 76 – 94 | 72 | 100 | 100 | 100 | %6 | 4588 |
 | 11 | – | – | – | – | – | – | – | %20 | 350 |
 | 12 | – | – | – | – | – | – | – | %22 | 350 |
-| 13 | K2 · A+ %20 A %67 B %13 | **94** | 82 – 97 | 83 | 100 | 100 | 100 | %12 | 4475 |
+| 13 | K2 · A+ %20 A %67 B %12 | **94** | 82 – 97 | 83 | 100 | 100 | 100 | %12 | 4475 |
 
 ## Terfiden sonraki maçlar
 
@@ -132,9 +133,9 @@ Ortanca toplam not ve harf dağılımı.
 
 | Profil | 1. K2 maçı | 2. K2 maçı | 3. K2 maçı |
 |---|---|---|---|
-| Acemi | 60 · B %1 C %49 D %50 | 65 · B %2 C %60 D %37 | 68 · B %9 C %73 D %18 |
+| Acemi | 60 · B %1 C %50 D %49 | 65 · B %2 C %61 D %36 | 68 · B %10 C %72 D %17 |
 | Ortalama | 77 · B %66 C %33 | 88 · A %20 B %79 C %1 | 91 · A %47 B %52 |
-| İyi | 77 · B %58 C %41 | 90 · A %44 B %56 | 94 · A+ %20 A %67 B %13 |
+| İyi | 77 · B %58 C %41 | 90 · A %44 B %56 | 94 · A+ %20 A %67 B %12 |
 
 İlk K2 maçı acemiye zor gelir, sonra düzelir. Bunu tek bir ayar sağladı: K2 nem alt sınırı 35 → 30. Önceki ölçümde acemi 2. K2 maçında da çoğunlukla D alıyordu (C %36, D %61). Nem kesintisini küçültmek tek başına yetmedi.
 
@@ -142,7 +143,7 @@ Ortanca toplam not ve harf dağılımı.
 
 | Profil | Ortalama terfi günü, sakin | havalı ve olaylı | Fark (gün) | Geç kalan tohum |
 |---|---|---|---|---|
-| Acemi | 11,21 | 11,12 | -0,09 | %28 |
+| Acemi | 11,21 | 11,08 | -0,14 | %28 |
 | Ortalama | 7,70 | 7,33 | -0,38 | %8 |
 | İyi | 5,00 | 5,00 | +0,00 | %0 |
 
@@ -152,9 +153,9 @@ Ortalamada gecikme yok, çünkü yağmur bedava sulamadır. Son sütun, sakin se
 
 | Hiç sulamazsa | Terfi g5 / ≤g8 / ≤g14 | Nem notu 1. / 2. / 3. / 4. / 5. maç (ortanca) | Toplam |
 |---|---|---|---|
-| Acemi, sular | %0 / %33 / %95 | 45 / 52 / 57 / 59 / 50 | 64 / 71 / 80 / 79 / 66 |
-| Acemi, sulamaz | %0 / %36 / %99 | 45 / 46 / 58 / 54 / 54 | 64 / 71 / 81 / 78 / 66 |
-| Ortalama, sular | %25 / %98 / %100 | 67 / 80 / 82 / 80 / 89 | 73 / 86 / 89 / 82 / 88 |
+| Acemi, sular | %0 / %35 / %95 | 45 / 53 / 57 / 56 / 51 | 64 / 71 / 80 / 79 / 67 |
+| Acemi, sulamaz | %0 / %37 / %99 | 45 / 46 / 58 / 54 / 54 | 64 / 71 / 81 / 77 / 66 |
+| Ortalama, sular | %25 / %98 / %100 | 67 / 79 / 82 / 80 / 89 | 73 / 86 / 89 / 82 / 88 |
 | Ortalama, sulamaz | %23 / %100 / %100 | 45 / 46 / 55 / 42 / 53 | 72 / 83 / 84 / 76 / 83 |
 | İyi, sular | %100 / %100 / %100 | 97 / 100 / 93 / 100 / 100 | 80 / 91 / 77 / 90 / 94 |
 | İyi, sulamaz | %100 / %100 / %100 | 45 / 46 / 35 / 42 / 54 | 79 / 86 / 74 / 83 / 87 |
@@ -189,7 +190,7 @@ Bir maç döngüsü (3 gün, 1.440 s), kayıpsız oynayışla. Onarım, düzenek
 | Varsayılan kesim boyu (iki itme makinesi) | 25 mm | 40 mm | İlk gün 58 mm'lik çimde de üçte bir kuralına uysun |
 | Fiyatlar ₺ | 2.500 / 1.500 / 1.000 | tablo yukarıda | Geliri artırmadan 5–6 teklif |
 
-Hava olasılıkları: açık ve bulutlu 0,32, sıcak ve yağmur 0,18; sakin günde olay şansı 0,40. Derbi: not eşikleri +4, ödeme ×1,6. Maç ücretleri değişmedi (1.000 / 2.500 ₺).
+Hava olasılıkları: açık ve bulutlu 0,32, sıcak ve yağmur 0,18; sakin günde olay şansı 0,40. 3. gün de sakin geçerse 4. güne bir zorluk konur (yağmur %15, sıcak ve köstebek kalanı yarı yarıya). Yağmurun payı bilerek düşük: üçte bir olduğunda tohumların yarısından fazlasında 2. maça kadar yağmur yağıyor ve sulamak bir şey kazandırmıyordu. Derbi: not eşikleri +4, ödeme ×1,6. Maç ücretleri değişmedi (1.000 / 2.500 ₺).
 
 ## Not kuralları: eski ve yeni
 

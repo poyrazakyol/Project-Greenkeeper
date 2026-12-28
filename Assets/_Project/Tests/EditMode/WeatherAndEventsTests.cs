@@ -94,6 +94,24 @@ namespace Greenkeeper.Tests
         }
 
         [Test]
+        public void ThousandCareers_FirstDifficultyComesOnDayThreeOrFour()
+        {
+            var kinds = new int[3];
+            int onDayThree = 0;
+            for (uint seed = 1; seed <= 1000; seed++)
+            {
+                List<DayPlan> plans = Career(seed, 4);
+                Assert.That(plans[2].DifficultyCount + plans[3].DifficultyCount, Is.GreaterThan(0), $"seed {seed}: {plans[2]}, {plans[3]}");
+                bool third = plans[2].DifficultyCount > 0;
+                onDayThree += third ? 1 : 0;
+                DayPlan first = third ? plans[2] : plans[3];
+                kinds[first.Weather == WeatherKind.Hot ? 0 : first.Weather == WeatherKind.Rain ? 1 : 2]++;
+            }
+            TestContext.WriteLine($"day 3 in {onDayThree / 10f} %; hot {kinds[0]}, rain {kinds[1]}, event {kinds[2]}");
+            foreach (int n in kinds) Assert.That(n, Is.GreaterThan(150), "every kind can be the first");
+        }
+
+        [Test]
         public void Plan_IsDeterministic_AndCareersDiffer()
         {
             CollectionAssert.AreEqual(Career(42), Career(42));

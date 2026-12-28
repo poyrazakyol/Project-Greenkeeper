@@ -296,7 +296,8 @@ Hava durumu kendi başına bir görev üretmez; mevcut tüm sistemleri büker:
 - Hava kayıt başına tohumlu ve deterministiktir. Sabah notu bugünü ve yarını yazar; yazılan tahmin değişmez.
 - Yağmur: bedava sulama; ıslak çimde sepet daha çabuk dolar, maç hasarı artar, sahanın çukur yerlerinde su birikir. Yağmur işi yasaklamaz; boyanın yağmurda silinmesi MVP'de yoktur.
 - Sıcak: güneş gören yer hızlı kurur, ağaç ve tribün gölgesi nemli kalır.
-- İlk iki gün hava zorluğu yoktur.
+- İlk iki gün hava zorluğu yoktur. 3. ya da 4. günde ilk zorluk (sıcak, yağmur veya bir olay) mutlaka gelir.
+- Sabah notu havanın yanında ne yapılacağını da söyler ("Yarın yağmur var, bugün sulamana gerek yok").
 
 *Tam vizyon:*
 

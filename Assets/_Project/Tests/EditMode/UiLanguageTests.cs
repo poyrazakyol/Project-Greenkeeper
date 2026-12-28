@@ -250,22 +250,47 @@ namespace Greenkeeper.Tests
                 Tomorrow = new DayPlan { Day = 7, Event = DayEventKind.Derby },
                 TrainingPlaceToday = -1, TrainingPlaceTomorrow = -1, GradeOffset = 0f, PayMultiplier = 1f, DerbyPayMultiplier = 1.6f
             };
-            Assert.That(DayConditionsText.HudWeather(c), Is.EqualTo("SICAK"));
+            Assert.That(DayConditionsText.HudWeather(c), Is.EqualTo("BUGÜN SICAK · YARIN AÇIK"));
             Assert.That(DayConditionsText.HudEvent(c), Is.Empty);
-            List<MorningSummaryText.Line> lines = DayConditionsText.MorningLines(c);
+            List<MorningSummaryText.Line> lines = DayConditionsText.MorningLines(c, false);
             Assert.That(lines.Count, Is.EqualTo(2));
             Assert.That(lines[0].Red, Is.True, "a hard day");
-            Assert.That(lines[1].Text, Is.EqualTo("Yarın hava açık. Derbi günü, ödeme 1,6 katı"));
+            Assert.That(lines[1].Text, Is.EqualTo("Yarın hava açık. Derbi günü, ödeme 1,6 katı: eksikleri bugünden kapat"));
 
             c.Today = c.Tomorrow;
             c.GradeOffset = 4f;
             c.PayMultiplier = 1.6f;
             c.Tomorrow = new DayPlan { Day = 8, Event = DayEventKind.YouthTraining };
             c.TrainingPlaceTomorrow = 1;
-            lines = DayConditionsText.MorningLines(c);
+            lines = DayConditionsText.MorningLines(c, true);
             Assert.That(DayConditionsText.HudEvent(c), Is.EqualTo("DERBİ"));
             Assert.That(lines[1].Text, Is.EqualTo("Bugün derbi: denetim 4 puan daha sert, ödeme 1,6 katı"));
             Assert.That(lines[2].Text, Does.Contain("orta saha, karşı kenar"));
+        }
+
+        [Test]
+        public void WeatherAdvice_ChangesThePlanOfTheDay()
+        {
+            var c = new DayConditions { Today = new DayPlan { Day = 3 }, Tomorrow = new DayPlan { Day = 4, Weather = WeatherKind.Rain } };
+            Assert.That(DayConditionsText.HudWeather(c), Is.EqualTo("BUGÜN AÇIK · YARIN YAĞMUR"));
+            Assert.That(DayConditionsText.MorningLines(c, false)[0].Text, Is.EqualTo("Bugün hava açık: biçmek için iyi gün"));
+            Assert.That(DayConditionsText.MorningLines(c, false)[1].Text, Is.EqualTo("Yarın yağmur var, bugün sulamana gerek yok"));
+            Assert.That(DayConditionsText.MorningLines(c, true)[1].Text, Does.Contain("maç bu akşam"), "the rain comes too late for this match");
+            c.Today = c.Tomorrow;
+            c.Tomorrow = new DayPlan { Day = 5, Weather = WeatherKind.Hot };
+            Assert.That(DayConditionsText.MorningLines(c, false)[0].Text, Does.StartWith("Bugün hava yağmurlu: sulama yapma"));
+            Assert.That(DayConditionsText.MorningLines(c, false)[1].Text, Does.StartWith("Yarın hava sıcak: biçmeyi bugün ilerlet"));
+        }
+
+        [Test]
+        public void FirstMorning_TellsTheMatchAndTheCuttingRule()
+        {
+            MorningSummaryText.Summary s = MorningSummaryText.FirstDay(1, 1);
+            Assert.That(s.Title, Is.EqualTo("GÜN 1"));
+            Assert.That(s.Lines.Select(l => l.Text), Is.EqualTo(new[]
+            {
+                "İlk maç: yarın", "Çimin üçte birinden fazlasını tek seferde kesme, yoksa sararır."
+            }));
         }
 
         /// <summary>The place names in the note are where the zone really is (shed: +X goal, +Z touchline).</summary>
