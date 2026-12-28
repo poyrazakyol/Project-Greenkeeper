@@ -1,7 +1,9 @@
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Greenkeeper.Core;
 using Greenkeeper.EditorTools;
+using Greenkeeper.Gameplay;
 using Greenkeeper.UI;
 using NUnit.Framework;
 using UnityEditor;
@@ -237,6 +239,50 @@ namespace Greenkeeper.Tests
             Assert.That(texts[3], Is.EqualTo("TERFİ: Kuzeyliman Belediyespor (Kademe 2) teklif gönderdi"));
             Assert.That(s.Lines[3].Red, Is.True, "promotion: red ink");
             Assert.That(texts.Last(), Is.EqualTo("Maç: 2 gün sonra"));
+        }
+
+        [Test]
+        public void DayConditions_HudAndMorningNote()
+        {
+            var c = new DayConditions
+            {
+                Today = new DayPlan { Day = 6, Weather = WeatherKind.Hot },
+                Tomorrow = new DayPlan { Day = 7, Event = DayEventKind.Derby },
+                TrainingPlaceToday = -1, TrainingPlaceTomorrow = -1, GradeOffset = 0f, PayMultiplier = 1f, DerbyPayMultiplier = 1.6f
+            };
+            Assert.That(DayConditionsText.HudWeather(c), Is.EqualTo("SICAK"));
+            Assert.That(DayConditionsText.HudEvent(c), Is.Empty);
+            List<MorningSummaryText.Line> lines = DayConditionsText.MorningLines(c);
+            Assert.That(lines.Count, Is.EqualTo(2));
+            Assert.That(lines[0].Red, Is.True, "a hard day");
+            Assert.That(lines[1].Text, Is.EqualTo("Yarın hava açık. Derbi günü, ödeme 1,6 katı"));
+
+            c.Today = c.Tomorrow;
+            c.GradeOffset = 4f;
+            c.PayMultiplier = 1.6f;
+            c.Tomorrow = new DayPlan { Day = 8, Event = DayEventKind.YouthTraining };
+            c.TrainingPlaceTomorrow = 1;
+            lines = DayConditionsText.MorningLines(c);
+            Assert.That(DayConditionsText.HudEvent(c), Is.EqualTo("DERBİ"));
+            Assert.That(lines[1].Text, Is.EqualTo("Bugün derbi: denetim 4 puan daha sert, ödeme 1,6 katı"));
+            Assert.That(lines[2].Text, Does.Contain("orta saha, karşı kenar"));
+        }
+
+        /// <summary>The place names in the note are where the zone really is (shed: +X goal, +Z touchline).</summary>
+        [Test]
+        public void TrainingPlace_NamesMatchTheZone()
+        {
+            var events = ScriptableObject.CreateInstance<DayEventProfileSO>();
+            var half = new Vector2(52.5f, 34f);
+            for (uint seed = 1; seed < 40; seed++)
+            {
+                Rect zone = DayEvents.TrainingZone(seed, half, events, out int place);
+                string name = DayConditionsText.Place(place);
+                Assert.That(name.Contains("kulübeye uzak kale"), Is.EqualTo(zone.center.x < -5f), name);
+                Assert.That(name.Contains("kulübe tarafındaki kale"), Is.EqualTo(zone.center.x > 5f), name);
+                Assert.That(name.Contains("karşı kenar"), Is.EqualTo(zone.center.y < 0f), name);
+            }
+            UnityEngine.Object.DestroyImmediate(events);
         }
 
         [Test]

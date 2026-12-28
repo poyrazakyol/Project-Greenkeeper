@@ -231,6 +231,34 @@ namespace Greenkeeper.Tests
         }
 
         [Test]
+        public void Heap_SinksWithTheDamage_AndIsGoneWhenRepaired()
+        {
+            using (PitchGrid grid = PitchGrid.CreateCentered(_stadium, Allocator.Persistent))
+            {
+                var heap = new Vector2(10.2f, -4.1f);
+                var buffer = new List<Vector2Int>();
+                DayEvents.RaiseHeaps(grid, new[] { heap }, _events);
+                Assert.That(DayEvents.HeapLeft01(grid, heap, _events, buffer), Is.EqualTo(1f));
+                Assert.That(DayEvents.HeapLeft01(grid, new Vector2(-10f, 4f), _events, buffer), Is.Zero);
+                foreach (int damage in new[] { 40, _events.heapGoneBelowDamage - 1 })
+                {
+                    var cells = grid.Cells;
+                    for (int i = 0; i < cells.Length; i++)
+                    {
+                        CellState c = cells[i];
+                        c.Damage = (byte)Mathf.Min(c.Damage, damage);
+                        cells[i] = c;
+                    }
+                    float left = DayEvents.HeapLeft01(grid, heap, _events, buffer);
+                    Assert.That(left, damage == 40 ? Is.InRange(0.4f, 0.7f) : Is.EqualTo(0f));
+                }
+                DayEvents.RaiseHeaps(grid, new[] { heap }, _events);
+                DayEvents.LevelHeaps(grid, new[] { heap }, _events);
+                Assert.That(DayEvents.HeapLeft01(grid, heap, _events, buffer), Is.Zero);
+            }
+        }
+
+        [Test]
         public void YouthTraining_WearsOnlyItsZone_AndLessThanAMatch()
         {
             var profile = AssetDatabase.LoadAssetAtPath<MatchDamageProfileSO>(StadiumSceneBuilder.MatchDamageProfilePath);

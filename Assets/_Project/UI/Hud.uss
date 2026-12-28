@@ -190,11 +190,36 @@
     background-color: rgba(20, 40, 28, 0.72);
 }
 
-/* Room for one more state next to the day (filled in a later block). */
+/* Weather and today's event (M.10d), stacked beside the day. */
 .hud-status-slot {
     height: 78px;
     margin-left: 14px;
-    display: none;
+    align-items: flex-start;
+    justify-content: center;
+}
+
+.hud-weather,
+.hud-day-event {
+    -unity-font-definition: url("Fonts/FA_BarlowCondensed-Bold.asset");
+    -unity-text-align: middle-left;
+    height: 37px;
+    margin: 0;
+    padding: 0 14px;
+    font-size: 26px;
+    letter-spacing: 1px;
+    color: var(--gk-offwhite);
+    background-color: var(--gk-green-900);
+    white-space: nowrap;
+}
+
+.hud-weather--hard {
+    color: var(--gk-orange-soft);
+}
+
+.hud-day-event {
+    margin-top: 4px;
+    color: var(--gk-green-900);
+    background-color: var(--gk-orange);
 }
 
 .hud-day-phase--dusk {

@@ -125,7 +125,7 @@ namespace Greenkeeper.Tests
                     linerId = "Tool_PushLiner",
                     hoseId = "Tool_PushHose_Pro",
                     repairId = "Tool_DivotFork",
-                    selectedTool = 3,
+                    selectedTool = 4,
                     mowerHeightStep = 1,
                     basketFillL = HardFloats[2],
                     hosePressureStep = 2,
@@ -140,7 +140,18 @@ namespace Greenkeeper.Tests
                         baldRatio = HardFloats[1]
                     },
                     tickTimer = HardFloats[2],
-                    evaporationDebt = HardFloats[4],
+                    moistureTime01 = HardFloats[4],
+                    careerSeed = 4000000007u,
+                    today = new SaveDayPlanDto { day = 4, weather = (int)WeatherKind.Rain, dayEvent = 0, seed = 3999999979u },
+                    tomorrow = new SaveDayPlanDto { day = 5, weather = 0, dayEvent = (int)DayEventKind.Derby, seed = 17u },
+                    moleHeaps = new List<SavePointDto> { new SavePointDto { x = HardFloats[8], z = HardFloats[10] } },
+                    fuelSeconds = HardFloats[1],
+                    sprinklerId = "Sprinkler_Pair",
+                    sprinklers = new List<SavePointDto>
+                    {
+                        new SavePointDto { x = HardFloats[0], z = HardFloats[2] }, new SavePointDto { x = -12.5f, z = 7f }
+                    },
+                    sprinklerDebt = HardFloats[11],
                     repairReferenceBaldCells = 57,
                     mowCelebrationFired = true,
                     season = new SaveSeasonDto
@@ -197,7 +208,7 @@ namespace Greenkeeper.Tests
             KnownAssetIds = new HashSet<string>
             {
                 "Contract_Tier1_Amateur", "Contract_Tier2_ThirdLeague", "Tool_PushMower_Pro", "Tool_PushLiner",
-                "Tool_PushHose_Pro", "Tool_DivotFork"
+                "Tool_PushHose_Pro", "Tool_DivotFork", "Sprinkler_Pair"
             }
         };
 
@@ -235,7 +246,16 @@ namespace Greenkeeper.Tests
                     AssertFloatExact(va.y, vb.y, name + ".y");
                     AssertFloatExact(va.z, vb.z, name + ".z");
                 }
-                else if (a is SaveMatchReportDto)
+                else if (a is List<SavePointDto> pa)
+                {
+                    var pb = (List<SavePointDto>)b;
+                    Assert.That(pb.Count, Is.EqualTo(pa.Count), name);
+                    for (int i = 0; i < pa.Count; i++)
+                    {
+                        AssertFieldsBitEqual(pa[i], pb[i], $"{name}[{i}]");
+                    }
+                }
+                else if (a is SaveMatchReportDto || a is SaveDayPlanDto)
                 {
                     AssertFieldsBitEqual(a, b, name);
                 }
@@ -432,6 +452,18 @@ namespace Greenkeeper.Tests
             SaveGame badDay = SampleGame(9);
             badDay.State.day = 0;
             Assert.That(Decode(Encode(badDay), Compat(), out _), Is.EqualTo(SaveLoadError.InvalidData));
+
+            SaveGame badWeather = SampleGame(9);
+            badWeather.State.tomorrow.weather = 9;
+            Assert.That(Decode(Encode(badWeather), Compat(), out _), Is.EqualTo(SaveLoadError.InvalidData));
+
+            SaveGame noKit = SampleGame(9); // holds the sprinkler (slot 5) without owning one
+            noKit.State.sprinklerId = "";
+            Assert.That(Decode(Encode(noKit), Compat(), out _), Is.EqualTo(SaveLoadError.InvalidData));
+
+            SaveGame unknownKit = SampleGame(9);
+            unknownKit.State.sprinklerId = "Sprinkler_Other";
+            Assert.That(Decode(Encode(unknownKit), Compat(), out _), Is.EqualTo(SaveLoadError.InvalidData));
         }
 
         [Test]

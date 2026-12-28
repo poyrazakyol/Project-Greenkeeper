@@ -18,7 +18,10 @@
                     <ui:VisualElement name="day-sep" class="hud-day-sep" picking-mode="Ignore" />
                     <ui:Label name="match-line" text="" class="hud-match" picking-mode="Ignore" />
                 </gk:SlantBlock>
-                <ui:VisualElement name="status-slot" class="hud-status-slot" picking-mode="Ignore" />
+                <ui:VisualElement name="status-slot" class="hud-status-slot" picking-mode="Ignore">
+                    <ui:Label name="day-weather" text="AÇIK" class="hud-weather" picking-mode="Ignore" />
+                    <ui:Label name="day-event" text="" class="hud-day-event" picking-mode="Ignore" />
+                </ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement name="day-bar" class="hud-day-bar" picking-mode="Ignore">
                 <ui:VisualElement name="day-bar-fill" class="hud-day-bar-fill" picking-mode="Ignore" />

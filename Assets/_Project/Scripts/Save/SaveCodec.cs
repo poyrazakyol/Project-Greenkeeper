@@ -19,10 +19,13 @@ namespace Greenkeeper.Gameplay
     /// </summary>
     public static class SaveCodec
     {
-        public const int CurrentFormatVersion = 1;
+        public const int CurrentFormatVersion = 2;
 
-        /// <summary>Format upgrade chain (TDD §9). Empty at v1; each step lifts one version.</summary>
-        public static readonly ISaveMigration[] Migrations = new ISaveMigration[0];
+        /// <summary>Format upgrade chain (TDD §9); each step lifts one version.</summary>
+        public static readonly ISaveMigration[] Migrations = { new SaveMigrationV1() };
+
+        /// <summary>More sprinklers or heaps than any game can have = damaged data.</summary>
+        private const int MaxPoints = 256;
 
         public const string MetaId = "META";
         public const string StateId = "STAT";
@@ -81,8 +84,10 @@ namespace Greenkeeper.Gameplay
             {
                 return SaveLoadError.InvalidData;
             }
-            if (meta == null || state == null || state.day < 1 || state.selectedTool < 0 || state.selectedTool > 3 ||
-                !SeasonValid(state.season))
+            if (meta == null || state == null || state.day < 1 || state.selectedTool < 0 || state.selectedTool > 4 ||
+                (state.selectedTool == 4 && string.IsNullOrEmpty(state.sprinklerId)) ||
+                !SeasonValid(state.season) || !PlanValid(state.today) || !PlanValid(state.tomorrow) ||
+                !PointsValid(state.moleHeaps) || !PointsValid(state.sprinklers))
             {
                 return SaveLoadError.InvalidData;
             }
@@ -111,6 +116,7 @@ namespace Greenkeeper.Gameplay
                 }
                 if (!Known(compat, state.mowerId) || !Known(compat, state.linerId) || !Known(compat, state.hoseId) ||
                     !Known(compat, state.repairId) ||
+                    (!string.IsNullOrEmpty(state.sprinklerId) && !Known(compat, state.sprinklerId)) ||
                     (state.hasContract && !Known(compat, state.contractId)) ||
                     (!string.IsNullOrEmpty(state.queuedContractId) && !Known(compat, state.queuedContractId)))
                 {
@@ -190,6 +196,25 @@ namespace Greenkeeper.Gameplay
 
         private static bool Known(SaveCompatibility compat, string id) =>
             !string.IsNullOrEmpty(id) && compat.KnownAssetIds != null && compat.KnownAssetIds.Contains(id);
+
+        private static bool PlanValid(in SaveDayPlanDto plan) =>
+            plan.day >= 0 && Enum.IsDefined(typeof(WeatherKind), plan.weather) && Enum.IsDefined(typeof(DayEventKind), plan.dayEvent);
+
+        private static bool PointsValid(List<SavePointDto> points)
+        {
+            if (points == null)
+            {
+                return true;
+            }
+            foreach (SavePointDto p in points)
+            {
+                if (float.IsNaN(p.x) || float.IsInfinity(p.x) || float.IsNaN(p.z) || float.IsInfinity(p.z))
+                {
+                    return false;
+                }
+            }
+            return points.Count <= MaxPoints;
+        }
 
         /// <summary>M.8.5b season block: a known version and grades inside the enum (absent block = version 0, valid).</summary>
         private static bool SeasonValid(in SaveSeasonDto season)

@@ -31,3 +31,6 @@ MonoBehaviour:
   repairTools:
   - {fileID: 11400000, guid: baac94d08636d0c42852faf1766bb9b9, type: 2}
   - {fileID: 11400000, guid: 324efec21ea604f439ed2dd9c919f442, type: 2}
+  sprinklers:
+  - {fileID: 11400000, guid: cc4719ca9702ed34f85a6db10b38ea29, type: 2}
+  - {fileID: 11400000, guid: 3c9f072096cdcab4ba5a2e0a29048b93, type: 2}

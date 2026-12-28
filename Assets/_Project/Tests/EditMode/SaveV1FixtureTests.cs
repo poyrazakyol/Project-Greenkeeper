@@ -59,5 +59,37 @@ namespace Greenkeeper.Tests
             Assert.That(game.Strokes[0].Points.Count, Is.EqualTo(60));
             Assert.That(game.Gpu, Is.Not.Null);
         }
+
+        /// <summary>1 → 2: a seed of its own, a calm rest of the day, a full tank, an empty pitch.</summary>
+        [TestCase("SaveV1_NewCareer")]
+        [TestCase("SaveV1_Season")]
+        public void Migration_AddsTheNewFields_TheSameWayEveryTime(string name)
+        {
+            SaveStateDto s = Load(name).State;
+            Assert.That(s.careerSeed, Is.Not.Zero);
+            Assert.That(Load(name).State.careerSeed, Is.EqualTo(s.careerSeed), "same file, same forecast");
+            Assert.That(s.today.day, Is.Zero, "drawn on load");
+            Assert.That(s.tomorrow.day, Is.Zero, "drawn on load");
+            Assert.That(s.moistureTime01, Is.EqualTo(s.time01), "the morning is not dried twice");
+            Assert.That(s.fuelSeconds, Is.EqualTo(SaveStateDto.FullTank));
+            Assert.That(s.sprinklerId, Is.Empty);
+            Assert.That(s.sprinklers, Is.Empty);
+            Assert.That(s.moleHeaps, Is.Empty);
+        }
+
+        [Test]
+        public void TwoCareers_GetDifferentSeeds() =>
+            Assert.That(Load("SaveV1_NewCareer").State.careerSeed, Is.Not.EqualTo(Load("SaveV1_Season").State.careerSeed));
+
+        [Test]
+        public void DamagedV1File_IsRefused_NotMigrated()
+        {
+            byte[] bytes = File.ReadAllBytes(Path.GetFullPath(Folder + "SaveV1_Season.bytes"));
+            var cut = new byte[bytes.Length / 2];
+            System.Array.Copy(bytes, cut, cut.Length);
+            Assert.That(SaveContainer.TryParse(cut, out _), Is.EqualTo(SaveLoadError.Corrupt));
+            bytes[bytes.Length / 2] ^= 0x5A;
+            Assert.That(SaveContainer.TryParse(bytes, out _), Is.EqualTo(SaveLoadError.Corrupt));
+        }
     }
 }

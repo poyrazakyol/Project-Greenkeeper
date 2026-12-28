@@ -16,9 +16,6 @@ namespace Greenkeeper.Pitch
         [SerializeField] private TimeSystem _timeSystem;
         [SerializeField] private float _tickIntervalSeconds = 0.25f;
 
-        [Tooltip("Moisture units (0-100 scale) evaporated over one whole day. Placeholder rate; becomes weather-driven data in Phase 2. Spread over the day as perDay / TimeSystem.DayLengthSeconds per game second (M.8.5a), so the daily total does not depend on the day length; runs on ScaledDeltaTime and stops when the day ends.")]
-        [SerializeField] private float _moistureEvaporationPerDay = 18f;
-
         [Tooltip("In-day moisture diffusion strength per tick (TDD §3.4 irrigation spread). 0 disables it.")]
         [Range(0f, 1f)]
         [SerializeField] private float _moistureDiffusionRate = 0.12f;
@@ -30,7 +27,11 @@ namespace Greenkeeper.Pitch
 
         private readonly Stopwatch _stopwatch = new Stopwatch();
         private float _tickTimer;
-        private float _evaporationDebt;
+        // Weather of the day (M.10d): set by the day plan host; no change without it.
+        private readonly DayMoisture _dayMoisture = new DayMoisture();
+        private readonly int[] _moistureDelta = new int[DayMoisture.ClassCount];
+        private byte[] _moistureClasses;
+        private float _moistureTime01;
         // Managed double buffer for the diffusion stencil (no per-access
         // NativeArray safety checks — see PitchMoistureSim).
         private byte[] _moistureBefore;
@@ -42,21 +43,24 @@ namespace Greenkeeper.Pitch
             PitchGridInitializer.Initialize(Grid, _stadium.ToInitParams());
             _moistureBefore = new byte[Grid.CellCount];
             _moistureAfter = new byte[Grid.CellCount];
+            _moistureClasses = new byte[Grid.CellCount];
         }
 
         /// <summary>
-        /// Game-second evaporation rate: the per-day total spread over the day
-        /// length (M.8.5a; 18 / 180 s = 0.1/s before, 18 / 480 s = 0.0375/s now).
-        /// Without a time service the legacy 180 s day is assumed.
+        /// Today's evaporation and rain (M.10d). Daily totals, spread over the
+        /// time of day, so they do not depend on the day length. A change in
+        /// the middle of a day (debug) counts from now on.
         /// </summary>
-        public float EvaporationPerGameSecond =>
-            PerSecondFromPerDay(_moistureEvaporationPerDay, _timeSystem != null ? _timeSystem.DayLengthSeconds : 180f);
+        public void SetDayMoisture(in DayMoistureParams p) => _dayMoisture.Configure(p);
 
-        /// <summary>Pure conversion of a per-day amount into a per-game-second rate.</summary>
-        public static float PerSecondFromPerDay(float perDay, float dayLengthSeconds)
-        {
-            return dayLengthSeconds > 0f ? Mathf.Max(0f, perDay) / dayLengthSeconds : 0f;
-        }
+        /// <summary>Shade and drainage class of every cell (PitchClimateMap).</summary>
+        public void SetMoistureClasses(byte[] classes) => _moistureClasses = classes;
+
+        /// <summary>New morning: nothing of the day's moisture change has happened yet.</summary>
+        public void BeginMoistureDay() => _moistureTime01 = 0f;
+
+        /// <summary>Share of today's rain that has fallen (debug view).</summary>
+        public float RainFallen01 => _dayMoisture.RainFallen01(_moistureTime01);
 
         private void Update()
         {
@@ -70,24 +74,25 @@ namespace Greenkeeper.Pitch
 
         private void RunTick()
         {
-            // Moisture is byte-quantized; accumulate fractional evaporation and
-            // apply only whole units so slow rates do not round up to 1/tick.
-            _evaporationDebt += EvaporationPerGameSecond * _tickIntervalSeconds;
-            int moistureLoss = (int)_evaporationDebt;
-            _evaporationDebt -= moistureLoss;
-
-            var tickParams = new PitchTickParams { MoistureLoss = moistureLoss };
-
             _stopwatch.Restart();
+            // Whole moisture units per cell class since the last tick; most
+            // ticks change nothing, then the pass only takes the snapshot.
+            float time01 = _timeSystem != null ? _timeSystem.DayTime01 : _moistureTime01;
+            bool weatherMoved = _dayMoisture.Fill(_moistureDelta, _moistureTime01, time01);
+            _moistureTime01 = time01;
             var cells = Grid.Cells;
             bool diffuse = _moistureDiffusionRate > 0f;
             for (int i = 0; i < cells.Length; i++)
             {
-                CellState next = PitchTick.Step(cells[i], tickParams);
-                cells[i] = next;
+                CellState cell = cells[i];
+                if (weatherMoved)
+                {
+                    cell = PitchTick.Step(cell, _moistureDelta[_moistureClasses[i]]);
+                    cells[i] = cell;
+                }
                 // Snapshot for the diffusion stencil, folded into this pass so
                 // it costs no extra NativeArray access.
-                _moistureBefore[i] = next.Moisture;
+                _moistureBefore[i] = cell.Moisture;
             }
             int diffusedCells = 0;
             if (diffuse)
@@ -98,7 +103,7 @@ namespace Greenkeeper.Pitch
                 diffusedCells = PitchMoistureSim.ApplyMoisture(cells, _moistureBefore, _moistureAfter);
             }
             // TDD §3.4: flag the visual tint refresh only when moisture moved.
-            if (moistureLoss > 0 || diffusedCells > 0)
+            if (weatherMoved || diffusedCells > 0)
             {
                 Grid.MarkMoistureDirty();
             }
@@ -108,15 +113,15 @@ namespace Greenkeeper.Pitch
             TickCount++;
         }
 
-        /// <summary>M.8 save: in-day tick accumulators (game seconds to next tick, fractional evaporation).</summary>
+        /// <summary>M.8 save: game seconds to the next tick, and the time of day up to which the weather is applied.</summary>
         public float TickTimer => _tickTimer;
-        public float EvaporationDebt => _evaporationDebt;
+        public float MoistureTime01 => _moistureTime01;
 
         /// <summary>M.8 load: resumes the in-day tick exactly where the save left it.</summary>
-        public void RestoreTickState(float tickTimer, float evaporationDebt)
+        public void RestoreTickState(float tickTimer, float moistureTime01)
         {
             _tickTimer = Mathf.Max(0f, tickTimer);
-            _evaporationDebt = Mathf.Max(0f, evaporationDebt);
+            _moistureTime01 = Mathf.Clamp01(moistureTime01);
         }
 
         private void OnDestroy()

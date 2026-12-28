@@ -29,7 +29,10 @@ namespace Greenkeeper.Gameplay
         [SerializeField] private GradeEventChannelSO _reportChannel;
         [Tooltip("M.5a: the accepted contract picks the league standard by tier.")]
         [SerializeField] private ContractEventChannelSO _contractAcceptedChannel;
+        [Tooltip("M.10d: a derby raises every grade threshold for the day.")]
+        [SerializeField] private DayConditionsEventChannelSO _dayConditionsChannel;
 
+        private float _gradeOffset;
         private bool[] _pitchMask;
         private string _clubName = "";
         private IdealLine[] _ideal;
@@ -40,6 +43,9 @@ namespace Greenkeeper.Gameplay
             _leagues != null && _leagues.Length > 0
                 ? _leagues[Mathf.Clamp(_activeLeagueIndex, 0, _leagues.Length - 1)]
                 : null;
+
+        /// <summary>The active league's standard with today's extra strictness; the card and the HUD both use it.</summary>
+        public InspectionStandard ActiveStandard => ActiveLeague.ToStandard().WithGradeOffset(_gradeOffset);
 
         public double LastEvaluationMs { get; private set; }
         public InspectionScores LastScores { get; private set; }
@@ -52,6 +58,10 @@ namespace Greenkeeper.Gameplay
             {
                 _contractAcceptedChannel.Subscribe(OnContractAccepted);
             }
+            if (_dayConditionsChannel != null)
+            {
+                _dayConditionsChannel.Subscribe(OnDayConditions);
+            }
         }
 
         private void OnDisable()
@@ -60,7 +70,13 @@ namespace Greenkeeper.Gameplay
             {
                 _contractAcceptedChannel.Unsubscribe(OnContractAccepted);
             }
+            if (_dayConditionsChannel != null)
+            {
+                _dayConditionsChannel.Unsubscribe(OnDayConditions);
+            }
         }
+
+        private void OnDayConditions(DayConditions conditions) => _gradeOffset = conditions.GradeOffset;
 
         private void OnContractAccepted(ContractInfo contract)
         {
@@ -92,7 +108,7 @@ namespace Greenkeeper.Gameplay
         public InspectionScores Evaluate(IReadOnlyList<LineStroke> strokes)
         {
             EnsureCaches();
-            InspectionStandard standard = ActiveLeague.ToStandard();
+            InspectionStandard standard = ActiveStandard;
             var watch = Stopwatch.StartNew();
             InspectionScores scores = PitchInspection.Evaluate(
                 _pitch.Grid, _pitchMask, strokes, _ideal, _lineLayout.ToScoreParams(), standard, _coveredBuffer);
@@ -113,7 +129,7 @@ namespace Greenkeeper.Gameplay
             InspectionScores scores = Evaluate(strokes);
             LeagueStandardSO league = ActiveLeague;
             InspectionReport report = InspectionFeedback.BuildReport(
-                scores, league.ToStandard(), day, league.leagueName, league.tier,
+                scores, ActiveStandard, day, league.leagueName, league.tier,
                 DisplayNames(), Pools());
             report.IsMatchDay = isMatchDay;
             report.DaysUntilNextMatch = daysUntilNextMatch;
@@ -134,7 +150,7 @@ namespace Greenkeeper.Gameplay
         public AreaMeasure MeasureItem(InspectionItemKind kind, IReadOnlyList<LineStroke> strokes)
         {
             EnsureCaches();
-            InspectionStandard standard = ActiveLeague.ToStandard();
+            InspectionStandard standard = ActiveStandard;
             switch (kind)
             {
                 case InspectionItemKind.GrassHeight:

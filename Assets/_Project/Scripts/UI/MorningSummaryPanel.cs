@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Greenkeeper.Core;
 using Greenkeeper.Core.Events;
 using UnityEngine;
@@ -31,6 +32,8 @@ namespace Greenkeeper.UI
         [SerializeField] private MatchFinishedEventChannelSO _matchFinishedChannel;
         [Tooltip("M.5b: match income + promotion. Optional.")]
         [SerializeField] private EconomyEventChannelSO _economyChannel;
+        [Tooltip("M.10d: today's weather and event, tomorrow's forecast.")]
+        [SerializeField] private DayConditionsEventChannelSO _dayConditionsChannel;
         [SerializeField] private PanelKeyRouter _keys;
 
         // Second note's delay plus the USS transition (.note, 0.25 s).
@@ -43,6 +46,8 @@ namespace Greenkeeper.UI
         private bool _hasMatch;
         private EconomyDelta _income;
         private bool _hasIncome;
+        private DayConditions _conditions;
+        private bool _hasConditions;
         private bool _visible;
         private bool _modalOpen;
         private VisualElement _root;
@@ -52,6 +57,7 @@ namespace Greenkeeper.UI
         private Label _matchText;
         private Label _footer;
         private VisualElement _lines;
+        private VisualElement _extraLines;
         private bool _shown;
 
         /// <summary>The note is on screen (CLI verification).</summary>
@@ -75,6 +81,10 @@ namespace Greenkeeper.UI
             {
                 _economyChannel.Subscribe(OnEconomyChanged);
             }
+            if (_dayConditionsChannel != null)
+            {
+                _dayConditionsChannel.Subscribe(OnDayConditions);
+            }
         }
 
         private void OnDisable()
@@ -94,6 +104,10 @@ namespace Greenkeeper.UI
             if (_economyChannel != null)
             {
                 _economyChannel.Unsubscribe(OnEconomyChanged);
+            }
+            if (_dayConditionsChannel != null)
+            {
+                _dayConditionsChannel.Unsubscribe(OnDayConditions);
             }
             _root = null;
         }
@@ -129,6 +143,13 @@ namespace Greenkeeper.UI
                 _hasIncome = true;
                 Render();
             }
+        }
+
+        private void OnDayConditions(DayConditions conditions)
+        {
+            _conditions = conditions;
+            _hasConditions = true;
+            Render();
         }
 
         private void OnUiModalChanged(bool open)
@@ -182,6 +203,7 @@ namespace Greenkeeper.UI
             _matchText = root.Q<Label>("match-note-text");
             _footer = root.Q<Label>("summary-footer");
             _lines = root.Q<VisualElement>("summary-lines");
+            _extraLines = root.Q<VisualElement>("extra-lines");
             _panel = new PanelEntry("morning")
             {
                 Root = root,
@@ -193,6 +215,18 @@ namespace Greenkeeper.UI
                 EscapeFinishesAnimation = true,
             };
             return true;
+        }
+
+        private static void Fill(VisualElement parent, List<MorningSummaryText.Line> lines)
+        {
+            parent.Clear();
+            foreach (MorningSummaryText.Line line in lines)
+            {
+                var label = new Label(line.Text);
+                label.AddToClassList("morning-line");
+                label.EnableInClassList("ink--red", line.Red);
+                parent.Add(label);
+            }
         }
 
         /// <summary>
@@ -211,13 +245,10 @@ namespace Greenkeeper.UI
                 MorningSummaryText.Summary s = MorningSummaryText.Build(_report, _hasMatch, _match, _hasIncome, _income);
                 _title.text = s.Title;
                 _footer.text = s.Footer;
-                _lines.Clear();
-                foreach (MorningSummaryText.Line line in s.Lines)
+                Fill(_lines, s.Lines);
+                if (_hasConditions)
                 {
-                    var label = new Label(line.Text);
-                    label.AddToClassList("morning-line");
-                    label.EnableInClassList("ink--red", line.Red);
-                    _lines.Add(label);
+                    Fill(_extraLines, DayConditionsText.MorningLines(_conditions));
                 }
                 _matchText.text = s.MatchDayNote;
                 _matchNote.style.display = s.MatchDayNote.Length > 0 ? DisplayStyle.Flex : DisplayStyle.None;

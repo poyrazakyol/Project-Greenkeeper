@@ -27,6 +27,8 @@ namespace Greenkeeper.UI
         [SerializeField] private RepairProgressEventChannelSO _repairProgressChannel;
         [Tooltip("M.8.5a: day indicator (day, match countdown, day bar, dusk warning).")]
         [SerializeField] private DayStatusEventChannelSO _dayStatusChannel;
+        [Tooltip("M.10d: today's weather and event.")]
+        [SerializeField] private DayConditionsEventChannelSO _dayConditionsChannel;
         [Tooltip("M.8.5a: mower cut height while the mower is selected.")]
         [SerializeField] private MowerCutEventChannelSO _mowerCutChannel;
         [Tooltip("M.10b: aimed spot, target window and whole-pitch share of the held tool.")]
@@ -82,6 +84,10 @@ namespace Greenkeeper.UI
         private bool _hasReadout;
         private float _repairDoneHideTime = -1f;
         private Label _dayLine;
+        private Label _dayWeather;
+        private Label _dayEvent;
+        private DayConditions _conditions;
+        private bool _hasConditions;
         private Label _matchLine;
         private VisualElement _daySep;
         private Label _dayPhase;
@@ -118,6 +124,7 @@ namespace Greenkeeper.UI
         public bool RepairShown => _repairBox != null && _repairBox.ClassListContains("hud-repair-box--shown");
         public bool RepairDoneShown => _repairDone != null && _repairDone.ClassListContains("hud-repair-done--shown");
         public string DayText => _dayLine != null && _hasDay ? DayIndicatorText.DayLine(_day) : "";
+        public string ConditionsText => _dayWeather != null ? _dayWeather.text + " | " + _dayEvent.text : "";
         public string PhaseText => _dayPhase != null ? _dayPhase.text : "";
         public string BasketText => _basketText != null ? _basketText.text : "";
         public bool DayBarDusk => _dayBarFill != null && _dayBarFill.ClassListContains("hud-day-bar-fill--dusk");
@@ -144,6 +151,10 @@ namespace Greenkeeper.UI
             if (_dayStatusChannel != null)
             {
                 _dayStatusChannel.Subscribe(OnDayStatus);
+            }
+            if (_dayConditionsChannel != null)
+            {
+                _dayConditionsChannel.Subscribe(OnDayConditions);
             }
             if (_mowerCutChannel != null)
             {
@@ -189,6 +200,10 @@ namespace Greenkeeper.UI
             {
                 _dayStatusChannel.Unsubscribe(OnDayStatus);
             }
+            if (_dayConditionsChannel != null)
+            {
+                _dayConditionsChannel.Unsubscribe(OnDayConditions);
+            }
             if (_mowerCutChannel != null)
             {
                 _mowerCutChannel.Unsubscribe(OnMowerCut);
@@ -223,6 +238,7 @@ namespace Greenkeeper.UI
             Refresh();
             RefreshCut();
             RefreshReadout();
+            RefreshConditions();
             if (_hasDay)
             {
                 OnDayStatus(_day);
@@ -270,6 +286,8 @@ namespace Greenkeeper.UI
             _legendHigh = root.Q<Label>("legend-high");
             _dayLine = root.Q<Label>("day-line");
             _matchLine = root.Q<Label>("match-line");
+            _dayWeather = root.Q<Label>("day-weather");
+            _dayEvent = root.Q<Label>("day-event");
             _daySep = root.Q<VisualElement>("day-sep");
             _dayPhase = root.Q<Label>("day-phase");
             _daySpeed = root.Q<Label>("day-speed");
@@ -432,6 +450,26 @@ namespace Greenkeeper.UI
                 _duskBannerHideTime = -1f;
                 SetDuskShown(false);
             }
+        }
+
+        private void OnDayConditions(DayConditions conditions)
+        {
+            _conditions = conditions;
+            _hasConditions = true;
+            RefreshConditions();
+        }
+
+        private void RefreshConditions()
+        {
+            if (!_hasConditions || !Bind())
+            {
+                return;
+            }
+            _dayWeather.text = DayConditionsText.HudWeather(_conditions);
+            _dayWeather.EnableInClassList("hud-weather--hard", _conditions.Today.IsHardWeather);
+            string dayEvent = DayConditionsText.HudEvent(_conditions);
+            _dayEvent.text = dayEvent;
+            _dayEvent.style.display = dayEvent.Length > 0 ? DisplayStyle.Flex : DisplayStyle.None;
         }
 
         private void OnMowerCut(MowerCutInfo info)

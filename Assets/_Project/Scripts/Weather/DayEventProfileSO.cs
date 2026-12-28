@@ -32,6 +32,8 @@ namespace Greenkeeper.Gameplay
         [Min(1)] public int heapsMax = 8;
         [Min(0.1f)] public float heapRadiusM = 0.6f;
         [Range(1, 100)] public int heapDamage = 75;
+        [Tooltip("The heap is gone once no cell under it has this much damage left.")]
+        [Range(1, 100)] public int heapGoneBelowDamage = 20;
         [Min(1f)] public float heapSpacingM = 9f;
         [Tooltip("Heaps keep this distance from the lines (m).")]
         [Min(0f)] public float heapEdgeM = 3f;

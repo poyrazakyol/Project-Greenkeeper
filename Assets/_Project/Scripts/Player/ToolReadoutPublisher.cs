@@ -76,7 +76,7 @@ namespace Greenkeeper.Gameplay
 
         private ToolReadout Build()
         {
-            InspectionStandard s = _inspection.ActiveLeague.ToStandard();
+            InspectionStandard s = _inspection.ActiveStandard;
             var readout = new ToolReadout
             {
                 Tool = (HeldTool)_tools.CurrentToolIndex,

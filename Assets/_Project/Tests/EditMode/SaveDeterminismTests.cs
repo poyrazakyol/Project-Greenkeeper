@@ -289,6 +289,128 @@ namespace Greenkeeper.Tests
             }
         }
 
+        // ---------------- weather and events (M.10d) ----------------
+
+        private sealed class WeatherCareer
+        {
+            public PitchGrid Grid;
+            public uint Seed;
+            public DayPlan Today;
+            public DayPlan Tomorrow;
+            public float MoistureTime01;
+            public readonly List<string> Log = new List<string>();
+        }
+
+        /// <summary>Ticks of the running day up to <paramref name="until01"/>, like PitchController does it.</summary>
+        private void RunWeather(WeatherCareer c, float until01, WeatherProfileSO weather)
+        {
+            var moisture = new DayMoisture();
+            moisture.Configure(weather.Get(c.Today.Weather).ToMoisture());
+            var delta = new int[DayMoisture.ClassCount];
+            var cells = c.Grid.Cells;
+            while (c.MoistureTime01 < until01)
+            {
+                float next = Mathf.Min(until01, c.MoistureTime01 + 0.013f);
+                if (moisture.Fill(delta, c.MoistureTime01, next))
+                {
+                    for (int i = 0; i < cells.Length; i++)
+                    {
+                        cells[i] = PitchTick.Step(cells[i], delta[i % DayMoisture.ClassCount]);
+                    }
+                }
+                c.MoistureTime01 = next;
+            }
+        }
+
+        private void EndWeatherDay(WeatherCareer c, WeatherProfileSO weather, DayEventProfileSO events)
+        {
+            RunWeather(c, 1f, weather);
+            c.Log.Add(c.Today.ToString() + c.Today.Seed);
+            NightPipeline.Run(c.Grid.Cells, c.Grid.Width, c.Grid.Height, _growth.ToErosionParams(), _growth.ToParams(),
+                (uint)_stadium.initialStateSeed, c.Today.Day);
+            DayPlan yesterday = c.Today;
+            c.Today = c.Tomorrow;
+            c.Tomorrow = DayPlanGenerator.Generate(c.Seed, c.Today.Day + 1, _contract.ToInfo(1), c.Today, yesterday, weather, events);
+            c.MoistureTime01 = 0f;
+            if (c.Today.Event == DayEventKind.Moles)
+            {
+                DayEvents.RaiseHeaps(c.Grid, DayEvents.MoleHeaps(c.Today.Seed, new Vector2(52.5f, 34f), events), events);
+            }
+        }
+
+        private WeatherCareer NewWeatherCareer(uint seed, WeatherProfileSO weather, DayEventProfileSO events)
+        {
+            var c = new WeatherCareer { Grid = PitchGrid.CreateCentered(_stadium, Allocator.Persistent), Seed = seed };
+            PitchGridInitializer.Initialize(c.Grid, _stadium.ToInitParams());
+            c.Today = DayPlanGenerator.Generate(seed, 1, _contract.ToInfo(1), default, default, weather, events);
+            c.Tomorrow = DayPlanGenerator.Generate(seed, 2, _contract.ToInfo(1), c.Today, default, weather, events);
+            return c;
+        }
+
+        [Test]
+        public void SaveInTheMiddleOfAWeatherDay_ContinuesWithTheSamePitchAndForecast()
+        {
+            var weather = AssetDatabase.LoadAssetAtPath<WeatherProfileSO>(ProgressionAssetsBuilder.WeatherPath);
+            var events = AssetDatabase.LoadAssetAtPath<DayEventProfileSO>(ProgressionAssetsBuilder.EventsPath);
+            const int saveDay = 5, lastDay = 10;
+            WeatherCareer straight = NewWeatherCareer(20261228u, weather, events);
+            WeatherCareer saved = NewWeatherCareer(20261228u, weather, events);
+            WeatherCareer resumed = null;
+            try
+            {
+                while (straight.Today.Day < lastDay)
+                {
+                    // The stop at noon changes no tick boundary's total.
+                    RunWeather(straight, straight.Today.Day == saveDay ? 0.41f : 0f, weather);
+                    EndWeatherDay(straight, weather, events);
+                }
+
+                while (saved.Today.Day < saveDay)
+                {
+                    EndWeatherDay(saved, weather, events);
+                }
+                RunWeather(saved, 0.41f, weather);
+                var game = new SaveGame
+                {
+                    Meta = new SaveMetaDto { day = saveDay, stadiumId = _stadium.name },
+                    State = new SaveStateDto
+                    {
+                        day = saveDay, careerSeed = saved.Seed, moistureTime01 = saved.MoistureTime01,
+                        today = SaveDayPlanDto.From(saved.Today), tomorrow = SaveDayPlanDto.From(saved.Tomorrow)
+                    },
+                    GridWidth = saved.Grid.Width, GridHeight = saved.Grid.Height, CellSize = saved.Grid.CellSize,
+                    Cells = saved.Grid.Cells.ToArray(), Strokes = new List<LineStroke>()
+                };
+                var outcome = new SaveOutcome();
+                Assert.That(SaveContainer.TryParse(SaveCodec.Encode(game, ref outcome).ToBytes(), out SaveContainer container),
+                    Is.EqualTo(SaveLoadError.None));
+                Assert.That(SaveCodec.TryDecode(container, null, out SaveGame loaded), Is.EqualTo(SaveLoadError.None));
+
+                resumed = new WeatherCareer
+                {
+                    Grid = PitchGrid.CreateCentered(_stadium, Allocator.Persistent), Seed = loaded.State.careerSeed,
+                    Today = loaded.State.today.ToPlan(), Tomorrow = loaded.State.tomorrow.ToPlan(),
+                    MoistureTime01 = loaded.State.moistureTime01
+                };
+                resumed.Grid.Cells.CopyFrom(loaded.Cells);
+                while (resumed.Today.Day < lastDay)
+                {
+                    EndWeatherDay(resumed, weather, events);
+                }
+
+                CollectionAssert.AreEqual(straight.Log.Skip(saveDay - 1), resumed.Log, "days");
+                Assert.That(resumed.Tomorrow, Is.EqualTo(straight.Tomorrow));
+                Assert.That(PitchGridSerializer.FieldBytes(resumed.Grid.Cells.ToArray()),
+                    Is.EqualTo(PitchGridSerializer.FieldBytes(straight.Grid.Cells.ToArray())), "Grid bytes diverged.");
+            }
+            finally
+            {
+                straight.Grid.Dispose();
+                saved.Grid.Dispose();
+                resumed?.Grid.Dispose();
+            }
+        }
+
         [Test]
         public void NightPipeline_IsDeterministic_AndMatchesTheSeparateSteps()
         {

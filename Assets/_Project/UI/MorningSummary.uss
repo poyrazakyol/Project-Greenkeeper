@@ -40,9 +40,11 @@
     margin-bottom: 14px;
 }
 
-/* Room for further lines under the summary (filled in a later block). */
+/* The new day (M.10d): weather, event, tomorrow's forecast. */
 .morning-extra {
-    display: none;
+    padding-top: 8px;
+    border-top-width: 2px;
+    border-color: var(--gk-ink-black);
 }
 
 .morning-line {

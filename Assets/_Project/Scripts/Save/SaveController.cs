@@ -42,6 +42,8 @@ namespace Greenkeeper.Gameplay
         [SerializeField] private MouseLook _look;
         [SerializeField] private RepairProgressTracker _repairTracker;
         [SerializeField] private MowCompletionCelebration _celebration;
+        [Tooltip("M.10d: career seed, day plans, mole heaps.")]
+        [SerializeField] private DayPlanController _dayPlans;
         [SerializeField] private SaveRequestEventChannelSO _saveRequestedChannel;
         [SerializeField] private SaveCompletedEventChannelSO _saveCompletedChannel;
 
@@ -269,7 +271,14 @@ namespace Greenkeeper.Gameplay
                 lastMatch = SaveMatchReportDto.From(_match.LastReport),
 
                 tickTimer = _pitch.TickTimer,
-                evaporationDebt = _pitch.EvaporationDebt,
+                moistureTime01 = _pitch.MoistureTime01,
+                careerSeed = _dayPlans.CareerSeed,
+                today = SaveDayPlanDto.From(_dayPlans.Today),
+                tomorrow = SaveDayPlanDto.From(_dayPlans.Tomorrow),
+                moleHeaps = SavePointDto.From(_dayPlans.MoleHeaps),
+                fuelSeconds = SaveStateDto.FullTank,
+                sprinklerId = "",
+                sprinklers = new List<SavePointDto>(),
                 // A day-end save is the next morning: the HUD takes a fresh
                 // repair baseline and the completion sting re-arms then.
                 repairReferenceBaldCells = dayEnd || _repairTracker == null ? -1 : _repairTracker.ReferenceBaldCells,
@@ -382,7 +391,7 @@ namespace Greenkeeper.Gameplay
             NativeArray<CellState>.Copy(game.Cells, _pitch.Grid.Cells);
             _pitch.Grid.MarkMoistureDirty();
             _pitch.Grid.MarkDamageDirty();
-            _pitch.RestoreTickState(s.tickTimer, s.evaporationDebt);
+            _pitch.RestoreTickState(s.tickTimer, s.moistureTime01);
 
             _timeSystem.Restore(s.day, s.time01, s.timeScaleIndex);
 
@@ -391,6 +400,8 @@ namespace Greenkeeper.Gameplay
                 _contracts.Restore(_registry.FindContract(s.contractId), s.contractStartDay, s.contractIsPromotion,
                     _registry.FindContract(s.queuedContractId), s.queuedIsPromotion);
             }
+            // After the contract: a forecast that is missing is drawn with its calendar.
+            _dayPlans.Restore(s.careerSeed, s.today.ToPlan(), s.tomorrow.ToPlan(), SavePointDto.ToPoints(s.moleHeaps));
             _economy.Restore(s.balance, s.streak, s.ownedMask, s.promotionQueued);
             ApplySeason(s); // after the contract: a legacy season reads the calendar
             _match.Restore(s.hasPlayedMatch, s.lastMatch.ToReport());

@@ -26,6 +26,8 @@ namespace Greenkeeper.Gameplay
         [SerializeField] private ToolUpgradeEventChannelSO _toolUpgradedChannel;
         [Tooltip("M.8.5b: the season log records each settled match (same Economy subsystem). Optional.")]
         [SerializeField] private SeasonController _season;
+        [Tooltip("M.10d: a derby pays more.")]
+        [SerializeField] private DayConditionsEventChannelSO _dayConditionsChannel;
 
         private readonly EconomyLedger _ledger = new EconomyLedger();
         private InspectionReport _lastReport;
@@ -33,6 +35,7 @@ namespace Greenkeeper.Gameplay
         private bool _refreshPending;
         private ContractInfo _contractInfo;
         private bool _promotionQueued;
+        private float _payMultiplier = 1f;
 
         public EconomyLedger Ledger => _ledger;
         public ShopCatalogSO Catalog => _catalog;
@@ -54,6 +57,10 @@ namespace Greenkeeper.Gameplay
             {
                 _purchaseRequestedChannel.Subscribe(OnPurchaseRequested);
             }
+            if (_dayConditionsChannel != null)
+            {
+                _dayConditionsChannel.Subscribe(OnDayConditions);
+            }
         }
 
         private void OnDisable()
@@ -70,7 +77,13 @@ namespace Greenkeeper.Gameplay
             {
                 _purchaseRequestedChannel.Unsubscribe(OnPurchaseRequested);
             }
+            if (_dayConditionsChannel != null)
+            {
+                _dayConditionsChannel.Unsubscribe(OnDayConditions);
+            }
         }
+
+        private void OnDayConditions(DayConditions conditions) => _payMultiplier = conditions.PayMultiplier;
 
         private void Start()
         {
@@ -115,8 +128,10 @@ namespace Greenkeeper.Gameplay
                 return;
             }
 
+            // Still the ended day's conditions: the next day is announced after the rollover.
+            int fee = Mathf.RoundToInt(contract.baseMatchFee * _payMultiplier);
             MatchSettlement s = _ledger.SettleMatch(
-                _lastReport.Grade, contract.baseMatchFee, contract.gradeMultipliers,
+                _lastReport.Grade, fee, contract.gradeMultipliers,
                 contract.promotionMinGrade, contract.promotionMatchesRequired, contract.nextContract != null);
 
             if (s.PromotionEarned)
@@ -129,7 +144,7 @@ namespace Greenkeeper.Gameplay
             }
 
             EconomyDelta delta = Snapshot(EconomyChangeReason.MatchIncome, s.Income, endedDay);
-            delta.IncomeBaseFee = contract.baseMatchFee;
+            delta.IncomeBaseFee = fee;
             delta.IncomeMultiplier = s.Multiplier;
             delta.IncomeGrade = _lastReport.Grade;
             delta.PromotionEarned = s.PromotionEarned;

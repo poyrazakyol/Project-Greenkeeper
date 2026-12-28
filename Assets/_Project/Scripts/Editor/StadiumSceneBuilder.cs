@@ -93,6 +93,7 @@ namespace Greenkeeper.EditorTools
 
         // Balance + day indicator (M.8.5a). Public: asset tests load the same paths.
         public const string DayStatusChannelPath = ChannelsDir + "/OnDayStatus.asset";
+        public const string DayConditionsChannelPath = ChannelsDir + "/OnDayConditions.asset"; // M.10d
         public const string MowerCutChannelPath = ChannelsDir + "/OnMowerCutChanged.asset";
         public const string ToolReadoutChannelPath = ChannelsDir + "/OnToolReadout.asset"; // M.10b
         public const string PitchViewChannelPath = ChannelsDir + "/OnPitchView.asset"; // M.10b
@@ -191,6 +192,7 @@ namespace Greenkeeper.EditorTools
             EnsureRepairPolishAssets();
             ProgressionAssetsBuilder.Ensure();
             CreateIfMissing<DayStatusEventChannelSO>(DayStatusChannelPath);
+            CreateIfMissing<DayConditionsEventChannelSO>(DayConditionsChannelPath);
             CreateIfMissing<MowerCutEventChannelSO>(MowerCutChannelPath);
             CreateIfMissing<ToolReadoutEventChannelSO>(ToolReadoutChannelPath);
             CreateIfMissing<BoolEventChannelSO>(PitchViewChannelPath);
@@ -537,6 +539,11 @@ namespace Greenkeeper.EditorTools
             {
                 LoadRequired<RepairToolDefinitionSO>(RepairDefinitionPath),
                 LoadRequired<RepairToolDefinitionSO>(ProgressionAssetsBuilder.WideForkPath)
+            };
+            registry.sprinklers = new[]
+            {
+                LoadRequired<SprinklerDefinitionSO>(ProgressionAssetsBuilder.SprinklerPairPath),
+                LoadRequired<SprinklerDefinitionSO>(ProgressionAssetsBuilder.SprinklerFourPath)
             };
             EditorUtility.SetDirty(registry);
             AssetDatabase.SaveAssets();
@@ -1457,6 +1464,33 @@ namespace Greenkeeper.EditorTools
             SetReference(inspectionHud, "_bridge", renderBridge);
             SetReference(inspectionHud, "_timeSystem", timeSystem);
 
+            // Day plans (M.10d): weather and small events, announced on one channel.
+            var dayConditions = LoadRequired<DayConditionsEventChannelSO>(DayConditionsChannelPath);
+            var dayEvents = LoadRequired<DayEventProfileSO>(ProgressionAssetsBuilder.EventsPath);
+            DayEventProps dayProps = new GameObject("DayEventProps").AddComponent<DayEventProps>();
+            SetReference(dayProps, "_pitch", pitchController);
+            SetReference(dayProps, "_events", dayEvents);
+            SetReference(dayProps, "_conditionsChannel", dayConditions);
+            SetReference(dayProps, "_heapPrefab", LoadRequired<GameObject>(StadiumPropBuilder.MoleHeapPath));
+            SetReference(dayProps, "_conePrefab", LoadRequired<GameObject>(StadiumPropBuilder.ConePath));
+            DayPlanController dayPlans = new GameObject("DayPlanController").AddComponent<DayPlanController>();
+            SetReference(dayPlans, "_timeSystem", timeSystem);
+            SetReference(dayPlans, "_pitch", pitchController);
+            SetReference(dayPlans, "_weather", LoadRequired<WeatherProfileSO>(ProgressionAssetsBuilder.WeatherPath));
+            SetReference(dayPlans, "_events", dayEvents);
+            SetReference(dayPlans, "_matchDamage", LoadRequired<MatchDamageProfileSO>(MatchDamageProfilePath));
+            SetReference(dayPlans, "_environment", LoadRequired<StadiumEnvironmentSO>(StadiumPropBuilder.EnvironmentPath));
+            SetReference(dayPlans, "_look", LoadRequired<LookProfileSO>(LookAssetBuilder.ProfilePath));
+            SetReference(dayPlans, "_props", dayProps);
+            SetReference(dayPlans, "_contractAcceptedChannel", contractAccepted);
+            SetReference(dayPlans, "_conditionsChannel", dayConditions);
+            SetReference(dayEndController, "_dayPlans", dayPlans);
+            SetReference(inspection, "_dayConditionsChannel", dayConditions);
+            SetReference(summaryPanel, "_dayConditionsChannel", dayConditions);
+            LookDebugPanel debugPanel = GameObject.Find("Debug_LookPanel").GetComponent<LookDebugPanel>();
+            SetReference(debugPanel, "_dayPlans", dayPlans);
+            SetReference(debugPanel, "_pitch", pitchController);
+
             TimeHud timeHud = new GameObject("Debug_TimeHud").AddComponent<TimeHud>();
             SetReference(timeHud, "_timeSystem", timeSystem);
 
@@ -1474,6 +1508,7 @@ namespace Greenkeeper.EditorTools
             SetReference(economy, "_economyChannel", economyChannel);
             SetReference(economy, "_purchaseRequestedChannel", purchaseRequested);
             SetReference(economy, "_toolUpgradedChannel", toolUpgraded);
+            SetReference(economy, "_dayConditionsChannel", dayConditions);
             SetReference(dayEndController, "_economy", economy);
 
             // Season end (M.8.5b): log + card announcement; the economy records matches.
@@ -1514,6 +1549,7 @@ namespace Greenkeeper.EditorTools
             // Day indicator + cut line (M.8.5a).
             SetReference(hud, "_dayStatusChannel",
                 AssetDatabase.LoadAssetAtPath<DayStatusEventChannelSO>(DayStatusChannelPath));
+            SetReference(hud, "_dayConditionsChannel", dayConditions);
             SetReference(hud, "_mowerCutChannel",
                 AssetDatabase.LoadAssetAtPath<MowerCutEventChannelSO>(MowerCutChannelPath));
             SetReference(hud, "_endDayHoldChannel",
@@ -1570,6 +1606,7 @@ namespace Greenkeeper.EditorTools
             SetReference(save, "_look", player.GetComponent<MouseLook>());
             SetReference(save, "_repairTracker", repairTracker);
             SetReference(save, "_celebration", celebration);
+            SetReference(save, "_dayPlans", dayPlans);
             SetReference(save, "_saveRequestedChannel",
                 AssetDatabase.LoadAssetAtPath<SaveRequestEventChannelSO>(SaveRequestedChannelPath));
             SetReference(save, "_saveCompletedChannel",

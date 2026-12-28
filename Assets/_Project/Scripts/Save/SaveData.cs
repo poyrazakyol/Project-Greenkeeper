@@ -103,13 +103,84 @@ namespace Greenkeeper.Gameplay
 
         // In-day continuity
         public float tickTimer;
-        public float evaporationDebt;
+        /// <summary>v2: time of day up to which the weather has changed the moisture (v1 kept a fractional debt).</summary>
+        public float moistureTime01;
         /// <summary>Repair HUD baseline; −1 = take a fresh one (day-end saves).</summary>
         public int repairReferenceBaldCells;
         public bool mowCelebrationFired;
 
+        // Day plans (v2, M.10d). Plan day 0 = none: drawn on load.
+        public uint careerSeed;
+        public SaveDayPlanDto today;
+        public SaveDayPlanDto tomorrow;
+        /// <summary>Mole heaps still standing.</summary>
+        public List<SavePointDto> moleHeaps;
+
+        // Fuel and sprinklers (v2, M.10d)
+        /// <summary><see cref="FullTank"/> = full, whatever the tank size.</summary>
+        public float fuelSeconds;
+        /// <summary>Owned sprinkler kit; empty = none.</summary>
+        public string sprinklerId;
+        /// <summary>Sprinklers standing on the pitch.</summary>
+        public List<SavePointDto> sprinklers;
+        /// <summary>Water not yet handed out in whole moisture units.</summary>
+        public float sprinklerDebt;
+
+        public const float FullTank = -1f;
+
         // Season (M.8.5b). Absent in older saves → version 0 = legacy.
         public SaveSeasonDto season;
+    }
+
+    /// <summary>One day plan (v2, M.10d), mirrored from the Core struct.</summary>
+    [Serializable]
+    public struct SaveDayPlanDto
+    {
+        public int day;
+        public int weather;
+        public int dayEvent;
+        public uint seed;
+
+        public static SaveDayPlanDto From(DayPlan p) => new SaveDayPlanDto
+        {
+            day = p.Day, weather = (int)p.Weather, dayEvent = (int)p.Event, seed = p.Seed
+        };
+
+        public DayPlan ToPlan() => new DayPlan
+        {
+            Day = day, Weather = (WeatherKind)weather, Event = (DayEventKind)dayEvent, Seed = seed
+        };
+    }
+
+    /// <summary>A place on the ground (v2, M.10d).</summary>
+    [Serializable]
+    public struct SavePointDto
+    {
+        public float x;
+        public float z;
+
+        public static List<SavePointDto> From(IReadOnlyList<Vector2> points)
+        {
+            var list = new List<SavePointDto>(points.Count);
+            for (int i = 0; i < points.Count; i++)
+            {
+                list.Add(new SavePointDto { x = points[i].x, z = points[i].y });
+            }
+            return list;
+        }
+
+        public static List<Vector2> ToPoints(List<SavePointDto> points)
+        {
+            var list = new List<Vector2>();
+            if (points != null)
+            {
+                foreach (SavePointDto p in points)
+                {
+                    list.Add(new Vector2(p.x, p.z));
+                }
+            }
+            return list;
+        }
     }
 
     /// <summary>One season-log match (M.8.5b), mirrored from the Core struct.</summary>

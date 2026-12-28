@@ -77,7 +77,7 @@ namespace Greenkeeper.Gameplay
                 : target;
             if (_blend > 0f)
             {
-                Vector4 view = Limits((HeldTool)_tool, _inspection.ActiveLeague.ToStandard(),
+                Vector4 view = Limits((HeldTool)_tool, _inspection.ActiveStandard,
                     _tools.Repair.RepairDefinition.reseedAboveDamage);
                 view.y = _blend;
                 Shader.SetGlobalVector(ViewId, view);

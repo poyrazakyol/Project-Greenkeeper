@@ -132,10 +132,20 @@ namespace Greenkeeper.Tests
         [Test]
         public void Evaporation_PerDayTotal_IndependentOfDayLength()
         {
-            // 0.1/s × 180 s (M.8) == 18/day == 0.0375/s × 480 s (M.8.5a).
-            Assert.That(PitchController.PerSecondFromPerDay(18f, 180f) * 180f, Is.EqualTo(18f).Within(1e-4f));
-            Assert.That(PitchController.PerSecondFromPerDay(18f, 480f), Is.EqualTo(0.0375f).Within(1e-6f));
-            Assert.That(PitchController.PerSecondFromPerDay(18f, 0f), Is.EqualTo(0f));
+            // M.10d: the change follows the time of day (0–1), whatever the tick count.
+            var moisture = new DayMoisture();
+            moisture.Configure(new DayMoistureParams { EvaporationPerDay = 18f });
+            var delta = new int[DayMoisture.ClassCount];
+            foreach (int ticks in new[] { 720, 1920 })
+            {
+                int total = 0;
+                for (int t = 0; t < ticks; t++)
+                {
+                    moisture.Fill(delta, t / (float)ticks, (t + 1) / (float)ticks);
+                    total += delta[0];
+                }
+                Assert.That(total, Is.EqualTo(-18), ticks + " ticks");
+            }
         }
 
         // ---------------------------------------------------------- HUD texts

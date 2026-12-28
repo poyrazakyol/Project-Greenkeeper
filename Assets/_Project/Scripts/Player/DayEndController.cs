@@ -27,6 +27,8 @@ namespace Greenkeeper.Gameplay
         [SerializeField] private MatchController _match;
         [Tooltip("Pipeline step 2 (M.5b): match income + promotion.")]
         [SerializeField] private EconomyController _economy;
+        [Tooltip("M.10d: day plans (evening training, next morning's weather and event).")]
+        [SerializeField] private DayPlanController _dayPlans;
         [Tooltip("Pipeline step 3 (M.8): day-end autosave.")]
         [SerializeField] private SaveController _save;
         [Tooltip("M.8.5a: day status for the player HUD day indicator (day, time of day, match countdown, dusk warning).")]
@@ -136,10 +138,12 @@ namespace Greenkeeper.Gameplay
         ///                            holds the morning summary until closed)
         /// 0b) match                 (M.5a — match days only: seeded damage on
         ///                            the CPU grid, OnMatchFinished)
+        /// 0c) youth training        (M.10d — wears its zone, never on a match day)
         /// 1) night simulation       (M.6: neglect erosion, then growth —
         ///                            pure core in NightPipeline)
         /// 2) economy day end        (M.5b — match income + promotion streak)
-        /// -) day rollover + visual refresh (SeedFromGrid, paint fade)
+        /// -) day rollover, next day's plan (M.10d: weather, mole heaps) +
+        ///    visual refresh (SeedFromGrid, paint fade)
         /// 3) autosave               (M.8 — 📌 after the rollover: the slot
         ///                            holds the next morning)
         /// 4) OnDayEnded publish
@@ -174,6 +178,12 @@ namespace Greenkeeper.Gameplay
                 _match.PlayMatch(endedDay);
             }
 
+            // 0c) The day's small event, if it is a training.
+            if (_dayPlans != null)
+            {
+                _dayPlans.RunEvening(matchDay);
+            }
+
             // 1) Night simulation (pure core shared with the save determinism
             // test): seed ties to the stadium seed and the day, so the same
             // save state always produces the same night (TDD §3.4).
@@ -205,6 +215,10 @@ namespace Greenkeeper.Gameplay
             // survive light growth like a real lawn.
             _timeSystem.AdvanceToNextMorning();
             _timeSystem.Paused = true; // 5) the summary panel unpauses on dismiss
+            if (_dayPlans != null)
+            {
+                _dayPlans.BeginDay(); // before the re-seed: heaps damage the grid
+            }
             _bridge.SeedFromGrid(_pitch.Grid);
             // Visual paint fade mirrors the CPU PaintCoverage fade rate
             // (PitchDayEndSimulation) so painted lines dim overnight at the

@@ -20,6 +20,7 @@ namespace Greenkeeper.Gameplay
         public LinerToolDefinitionSO[] liners;
         public HoseToolDefinitionSO[] hoses;
         public RepairToolDefinitionSO[] repairTools;
+        public SprinklerDefinitionSO[] sprinklers;
 
         public static string IdOf(Object asset) => asset != null ? asset.name : "";
 
@@ -28,6 +29,7 @@ namespace Greenkeeper.Gameplay
         public LinerToolDefinitionSO FindLiner(string id) => Find(liners, id);
         public HoseToolDefinitionSO FindHose(string id) => Find(hoses, id);
         public RepairToolDefinitionSO FindRepair(string id) => Find(repairTools, id);
+        public SprinklerDefinitionSO FindSprinkler(string id) => Find(sprinklers, id);
 
         /// <summary>
         /// Main-thread snapshot of what this build can load — the codec
@@ -42,6 +44,7 @@ namespace Greenkeeper.Gameplay
             AddIds(ids, liners);
             AddIds(ids, hoses);
             AddIds(ids, repairTools);
+            AddIds(ids, sprinklers);
             return new SaveCompatibility
             {
                 StadiumId = IdOf(stadium),

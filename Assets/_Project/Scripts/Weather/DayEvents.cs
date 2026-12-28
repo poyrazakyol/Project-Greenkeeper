@@ -66,6 +66,15 @@ namespace Greenkeeper.Gameplay
         /// <summary>Raises the heaps: the turf under each is damaged; the fork is the cure.</summary>
         public static void RaiseHeaps(PitchGrid grid, IReadOnlyList<Vector2> heaps, DayEventProfileSO p)
         {
+            SetHeapDamage(grid, heaps, p, raise: true);
+        }
+
+        /// <summary>Debug: takes heaps and their damage away again.</summary>
+        public static void LevelHeaps(PitchGrid grid, IReadOnlyList<Vector2> heaps, DayEventProfileSO p) =>
+            SetHeapDamage(grid, heaps, p, raise: false);
+
+        private static void SetHeapDamage(PitchGrid grid, IReadOnlyList<Vector2> heaps, DayEventProfileSO p, bool raise)
+        {
             var buffer = new List<Vector2Int>();
             var cells = grid.Cells;
             foreach (Vector2 h in heaps)
@@ -76,11 +85,25 @@ namespace Greenkeeper.Gameplay
                 {
                     int i = grid.IndexOf(c.x, c.y);
                     CellState cell = cells[i];
-                    cell.Damage = (byte)math.max((int)cell.Damage, p.heapDamage);
+                    cell.Damage = raise ? (byte)math.max((int)cell.Damage, p.heapDamage) : (byte)0;
                     cells[i] = cell;
                 }
             }
             grid.MarkDamageDirty();
+        }
+
+        /// <summary>How much of a heap still stands, 0–1: the worst damage under it, 0 once it is as good as repaired.</summary>
+        public static float HeapLeft01(PitchGrid grid, Vector2 heap, DayEventProfileSO p, List<Vector2Int> buffer)
+        {
+            var centre = new Vector3(heap.x, 0f, heap.y);
+            Tools.CapsuleCells.Collect(grid, centre, centre, p.heapRadiusM, buffer);
+            var cells = grid.Cells;
+            int worst = 0;
+            for (int k = 0; k < buffer.Count; k++)
+            {
+                worst = math.max(worst, (int)cells[grid.IndexOf(buffer[k].x, buffer[k].y)].Damage);
+            }
+            return worst < p.heapGoneBelowDamage ? 0f : math.saturate(worst / (float)p.heapDamage);
         }
 
         // ------------------------------------------------------------ derby
