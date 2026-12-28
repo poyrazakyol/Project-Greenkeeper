@@ -211,11 +211,24 @@ Faz 0 sorusu "Biçmek keyifli mi?" → **evet.** MVP'ye geçiş Poyraz onayıyla
       - [x] Aletler: geniş çatal, lazerli araba (10 cm içinde ideal çizgiye oturur), stadyum makinesi ve fıskiye (5. alet; akşam kendiliğinden toplanır). Stadyum makinesi ve fıskiye modeli yer tutucu.
       - Ölçüm (editör, RTX 3070 Laptop): tick 0,44–0,76 ms (bütçe 0,5; eskiden beri aşık), gölge ve çukur haritası sahne açılışında bir kez ~210 ms. GPU ve yedi çözünürlük ölçümü ikinci yarıda.
       - Bilinen: 22 Aralık kaydında oyuncu y −15.652'de kayıtlı; açılışta bir kez `[SafetyNet]` uyarısı çıkar ve oyuncu başlangıç noktasına döner.
-    - [ ] Bölüm B, ikinci yarı:
+    - [ ] Bölüm B, ikinci yarı: kod ve kendi turu bitti (2026-12-28; EditMode 674/674). **Poyraz'ın editör turu bekleniyor.**
       - [x] Yağmur, kapalı ve sıcak gökyüzü; ıslak parlayan çim, birikintide halkalar. Yağmur günün belli saatinde diner, ıslaklık akşama kadar kurur.
       - [x] Terfide ve kayıttan açılışta K2 stadyum seti ve gölge haritası gelir. Sezon karnesinde ilk ve son maçın kuşbakışı fotoğrafı (960 px JPG, 36–72 KB; kayıtta isteğe bağlı `PHOT` bölümü, okunamayan fotoğraf kaydı bozmaz).
       - [x] **Hata:** %125 arayüzde bazı çözünürlüklerde kâğıt paneller sonsuz yerleşim döngüsüne giriyordu (konsolda 100 kez "Layout update is struggling"); düzeldi, testi var.
-      - [ ] Ses yuvaları, yedi çözünürlük, performans, tam tur.
+      - [x] Ses yuvaları: `SFX_Refuel`, `SFX_Sprinkler_Loop`, `AMB_Rain_Loop` (.wav ya da .ogg). Dosya `Audio/` klasörüne konup sahne kurucusu çalıştırılınca bağlanır; geçici dosyalarla denendi, dosya yokken sessiz ve hatasız.
+      - [x] HUD (en uzun metinlerle), dükkân ve sezon karnesi yedi çözünürlükte, %100 ve %125 arayüzde taşmıyor.
+      - [x] Tam tur: Boot → Yeni Oyun → fıskiye → Kaydet ve Ana Menü → Devam Et → maç → yeni gün; F9'dan sonra K2 seti ve fotoğraflar yerinde; gerçek v1 kaydı açılıyor.
+      - GPU ortanca, 1920×1080, Yüksek, development build, VSync kapalı, RTX 3070 Laptop (hedef GTX 1660'ı temsil etmez), 2 tur:
+
+        | Durum | Orta saha | Köşe | Yakın çim |
+        |---|---|---|---|
+        | K2, açık | 3,3 ms | 3,2 ms | 2,6 ms |
+        | K2, yağmur | 3,3 ms | 3,2 ms | 2,6 ms |
+        | K2, yağmur, 4 fıskiye | 3,4 ms | 3,3 ms | 2,6 ms |
+
+        Bütün kare 4 ms'nin altında, kare süresi en çok 3,8 ms. Çimin payı köşede ~1,5 ms (K1, çim kapatılınca kalan fark).
+      - Bilinen: gölge haritası terfi anında bir kez ~210 ms duraklatır (sözleşme kâğıdı açıkken). Tick editörde hâlâ bütçenin (0,5 ms) üstünde olabiliyor: 0,45–0,9 ms.
+      - Karar bekliyor: "Günü Bitir" erken basılınca kalan saatlerin kuruması ve yağmuru sayılmıyor (`IDEAS.md`).
   - [ ] M.10e — model / ses / müzik (2–4 Ocak)
 
 ## Faz 0 Kontrol Listesi
