@@ -90,7 +90,7 @@ namespace Greenkeeper.Tests
 
         private float DamageItem(PitchGrid grid, bool[] mask)
         {
-            float ratio = PitchInspection.MeasureDamagedRatio(grid.Cells, mask, _tier1.DamageCellThreshold);
+            float ratio = PitchInspection.MeasureDamagedRatio(grid.Cells, mask, _tier1);
             return PitchInspection.DamageScore(ratio, _tier1);
         }
 

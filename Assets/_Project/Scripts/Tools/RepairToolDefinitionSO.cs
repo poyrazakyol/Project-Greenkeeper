@@ -30,6 +30,16 @@ namespace Greenkeeper.Tools
         [Tooltip("When repair brings a cell to damage 0 its health is lifted to at least this (stadium start value 70): neglect's scar heals with the repair.")]
         [Range(0, 100)] public int healthFloorOnRepair = 70;
 
+        [Header("Draining standing water (GDD §3.1.4, M.10d)")]
+        [Tooltip("Moisture above which a cell is under water; the same limit as the puddle picture (GrassRender puddleThreshold).")]
+        [Range(0, 100)] public int drainAboveMoisture = 85;
+        [Tooltip("Moisture a cell keeps once its standing water is gone.")]
+        [Range(0, 100)] public int drainToMoisture = 72;
+        [Tooltip("Standing water (moisture units above the limit) removed per second while held.")]
+        [Min(0f)] public float drainRatePerSec = 25f;
+        [Tooltip("Radius of the drained disc (m); wider than the repair disc, spiking an area is quick work.")]
+        [Min(0.05f)] public float drainRadiusM = 1.8f;
+
         [Header("Feel (empty clips = procedural placeholders)")]
         public AudioClip pokeClip;
         public AudioClip completeClip;

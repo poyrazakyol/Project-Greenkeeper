@@ -5,7 +5,7 @@ namespace Greenkeeper.Tools
     /// <summary>
     /// Tool stats (TDD §5.3, Phase 0 family). New equipment = new asset, code
     /// unchanged: higher-tier mowers reuse MowerTool behavior with different
-    /// stats. Scalping thresholds live here by decision (F0.5 plan): they sit
+    /// stats. The one-third rule's values live here by decision (F0.5 plan): they sit
     /// in the tool design space (blade quality) and TDD §5.3 defines no
     /// separate turf-rules SO family.
     /// </summary>
@@ -26,9 +26,10 @@ namespace Greenkeeper.Tools
         [Min(0f)] public float visualStampRimM = 0.06f;
         [Tooltip("Cut center distance in front of the player (push mower deck offset).")]
         public float mowForwardOffsetM = 0.7f;
-        [Tooltip("Cut height steps in mm. Includes the scalping zone (<15 mm) on purpose — wrong settings must be reachable (GDD §3.1.1).")]
+        [Tooltip("Cut height steps in mm. Includes heights that stress long grass on purpose — wrong settings must be reachable (GDD §3.1.1).")]
         public float[] cutHeightStepsMm = { 10f, 15f, 20f, 25f, 30f, 35f, 40f, 45f };
-        public int defaultStepIndex = 3; // 25 mm
+        [Tooltip("Must be safe on the tallest starting grass (one-third rule): 40 mm for 58 mm blades.")]
+        public int defaultStepIndex = 6; // 40 mm
 
         [Header("Basket")]
         public float basketCapacityL = 50f;
@@ -37,10 +38,19 @@ namespace Greenkeeper.Tools
         [Tooltip("Seconds the empty interaction must be held (tempo-break micro task).")]
         public float basketEmptySeconds = 2f;
 
-        [Header("Scalping rule (GDD §3.1.1 / TDD §4.2)")]
-        public float scalpingHeightThresholdMm = 15f;
-        public float scalpingCutThresholdMm = 20f;
-        [Range(0, 100)] public int scalpingHealthDamage = 15;
+        [Header("One-third rule (GDD §3.1.1 / TDD §4.2, M.10d)")]
+        [Tooltip("Share of the tallest blade the HUD still calls safe.")]
+        [Range(0.05f, 0.95f)] public float safeCutFraction = 1f / 3f;
+        [Tooltip("Share of the blade from which a cell is stressed. Looser than the safe share: a player who follows the HUD never pays.")]
+        [Range(0.05f, 0.95f)] public float stressCutFraction = 0.38f;
+        [Tooltip("Share at which the health loss is full.")]
+        [Range(0.05f, 1f)] public float stressFullFraction = 0.6f;
+        [Range(0, 100)] public int stressMinHealthLoss = 12;
+        [Range(0, 100)] public int stressMaxHealthLoss = 35;
+        [Tooltip("Cutting alone never takes health below this; with the nightly recovery the turf is back in 1-2 nights.")]
+        [Range(0, 100)] public int stressHealthFloor = 35;
+        [Tooltip("Radius (m) around the deck and the aim point the safe limit looks at.")]
+        [Min(0.5f)] public float safeCutScanRadiusM = 2.5f;
 
         [Header("Progress")]
         [Tooltip("Height band tolerance for the completion counter (± mm). Superseded by LeagueStandardSO at MVP (M.4).")]
@@ -60,5 +70,18 @@ namespace Greenkeeper.Tools
         [Header("Progression (M.5b shop: price in ₺, tier that unlocks it)")]
         public int unlockTier = 1;
         public float price = 0f;
+
+        public CutStressParams ToCutStress()
+        {
+            return new CutStressParams
+            {
+                SafeFraction = safeCutFraction,
+                StressFraction = stressCutFraction,
+                FullFraction = stressFullFraction,
+                MinHealthLoss = stressMinHealthLoss,
+                MaxHealthLoss = stressMaxHealthLoss,
+                HealthFloor = stressHealthFloor
+            };
+        }
     }
 }

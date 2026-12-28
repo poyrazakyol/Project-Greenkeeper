@@ -27,8 +27,9 @@ namespace Greenkeeper.Tests
             LeagueStandardSO t1 = Load(StadiumSceneBuilder.LeagueTier1Path);
             Assert.That(t1.tier, Is.EqualTo(1));
             Assert.That(t1.grassHeightMinMm, Is.EqualTo(25f));
-            Assert.That(t1.grassHeightMaxMm, Is.EqualTo(50f));
-            Assert.That(t1.grassHeightToleranceMm, Is.EqualTo(10f));
+            // M.10d: 50 ±10 → 45 ±5, so an unmown pitch (52 mm) no longer earns the band.
+            Assert.That(t1.grassHeightMaxMm, Is.EqualTo(45f));
+            Assert.That(t1.grassHeightToleranceMm, Is.EqualTo(5f));
             Assert.That(t1.lineDeviationMaxCm, Is.EqualTo(5f));
         }
 
@@ -50,7 +51,7 @@ namespace Greenkeeper.Tests
             LeagueStandardSO t2 = Load(StadiumSceneBuilder.LeagueTier2Path);
 
             Assert.That(t2.grassHeightMaxMm - t2.grassHeightMinMm, Is.LessThan(t1.grassHeightMaxMm - t1.grassHeightMinMm), "band width");
-            Assert.That(t2.grassHeightToleranceMm, Is.LessThan(t1.grassHeightToleranceMm), "height tolerance");
+            Assert.That(t2.grassHeightToleranceMm, Is.LessThanOrEqualTo(t1.grassHeightToleranceMm), "height tolerance");
             Assert.That(t2.idealHeightMaxMm - t2.idealHeightMinMm, Is.LessThan(t1.idealHeightMaxMm - t1.idealHeightMinMm), "ideal window width");
             Assert.That(t2.lineDeviationMaxCm, Is.LessThan(t1.lineDeviationMaxCm), "line deviation");
             Assert.That(t2.lineCoverageFullCredit, Is.GreaterThan(t1.lineCoverageFullCredit), "line coverage credit");
@@ -62,18 +63,18 @@ namespace Greenkeeper.Tests
         }
 
         [Test]
-        public void DefaultCut_LiesInEveryIdealWindow()
+        public void DefaultCut_LiesInTheAmateurBand_AndWindowsLieInTheirBands()
         {
-            // M.8.5 decision 2: the mower's default step (25 mm) is inside both
-            // leagues' ideal windows, so a new player never mows out of the window.
+            // M.10d: the default step is the first safe cut of the long starting
+            // grass (one-third rule), inside the amateur league's band.
             var mower = AssetDatabase.LoadAssetAtPath<Greenkeeper.Tools.ToolDefinitionSO>(StadiumSceneBuilder.MowerDefinitionAssetPath);
             Assert.IsNotNull(mower);
             float cut = mower.cutHeightStepsMm[mower.defaultStepIndex];
-            Assert.That(cut, Is.EqualTo(25f));
+            LeagueStandardSO amateur = Load(StadiumSceneBuilder.LeagueTier1Path);
+            Assert.That(cut, Is.InRange(amateur.grassHeightMinMm, amateur.grassHeightMaxMm));
             foreach (string path in new[] { StadiumSceneBuilder.LeagueTier1Path, StadiumSceneBuilder.LeagueTier2Path })
             {
                 LeagueStandardSO league = Load(path);
-                Assert.That(cut, Is.InRange(league.idealHeightMinMm, league.idealHeightMaxMm), path);
                 Assert.That(league.idealHeightMinMm, Is.GreaterThanOrEqualTo(league.grassHeightMinMm), path + " window inside band");
                 Assert.That(league.idealHeightMaxMm, Is.LessThanOrEqualTo(league.grassHeightMaxMm), path + " window inside band");
                 Assert.That(league.areaFullShare, Is.GreaterThan(league.areaKneeShare), path + " A+ share above the A share");

@@ -53,10 +53,26 @@ namespace Greenkeeper.Gameplay
         [Range(0f, 100f)] public float moistureTargetMax = 85f;
         [Tooltip("Distance outside the range at which a cell scores 0 (linear).")]
         public float moistureTolerance = 15f;
+        [Tooltip("Moisture's own share curve (M.10d): share of the pitch in range that earns moistureKneeCredit.")]
+        [Range(0.01f, 1f)] public float moistureKneeShare = 0.6f;
+        [Range(0f, 1f)] public float moistureKneeCredit = 0.65f;
+        [Tooltip("Share of the pitch in range that earns full credit.")]
+        [Range(0.02f, 1f)] public float moistureFullShare = 0.9f;
+        [Tooltip("Turf below this looks dry and above the next value is under water (GrassRender dryThreshold / puddleThreshold × 100).")]
+        [Range(0f, 100f)] public float moistureVisibleDryBelow = 30f;
+        [Range(0f, 100f)] public float moistureVisibleWetAbove = 85f;
+        [Tooltip("Visible dry or flooded share the inspector lets pass.")]
+        [Range(0f, 1f)] public float moistureVisibleFreeShare = 0.02f;
+        [Tooltip("Credit lost per share of the pitch beyond the free part (0.5: 20 points for 40 %).")]
+        [Min(0f)] public float moistureVisiblePenalty = 0.5f;
+        [Range(0f, 1f)] public float moistureVisiblePenaltyMax = 0.35f;
 
         [Header("Damage")]
         [Tooltip("A cell counts as damaged when Damage > this.")]
         [Range(0, 100)] public int damageCellThreshold = 40;
+        [Tooltip("Turf below this health is stressed (cut too deep) and counts as partly damaged (M.10d).")]
+        [Range(0, 100)] public int stressedHealthBelow = 60;
+        [Range(0f, 1f)] public float stressedCellWeight = 0.5f;
         [Tooltip("Damaged-cell ratio (in-pitch) at which the item scores 0.")]
         [Range(0.001f, 1f)] public float damagedRatioForZero = 0.15f;
 
@@ -93,6 +109,16 @@ namespace Greenkeeper.Gameplay
                 MoistureMin = moistureTargetMin,
                 MoistureMax = moistureTargetMax,
                 MoistureTolerance = moistureTolerance,
+                MoistureKneeShare = moistureKneeShare,
+                MoistureKneeCredit = moistureKneeCredit,
+                MoistureFullShare = moistureFullShare,
+                MoistureVisibleDryBelow = moistureVisibleDryBelow,
+                MoistureVisibleWetAbove = moistureVisibleWetAbove,
+                MoistureVisibleFreeShare = moistureVisibleFreeShare,
+                MoistureVisiblePenalty = moistureVisiblePenalty,
+                MoistureVisiblePenaltyMax = moistureVisiblePenaltyMax,
+                StressedHealthBelow = stressedHealthBelow,
+                StressedCellWeight = stressedCellWeight,
                 DamageCellThreshold = damageCellThreshold,
                 DamagedRatioForZero = damagedRatioForZero,
                 WeightGrassHeight = weightGrassHeight,
@@ -118,6 +144,8 @@ namespace Greenkeeper.Gameplay
             lineDeviationZeroMultiplier = Mathf.Max(1.1f, lineDeviationZeroMultiplier);
             moistureTargetMax = Mathf.Max(moistureTargetMin, moistureTargetMax);
             moistureTolerance = Mathf.Max(0.1f, moistureTolerance);
+            moistureFullShare = Mathf.Max(moistureFullShare, moistureKneeShare + 0.01f);
+            moistureVisibleWetAbove = Mathf.Max(moistureVisibleDryBelow, moistureVisibleWetAbove);
             weightGrassHeight = Mathf.Max(0f, weightGrassHeight);
             weightLines = Mathf.Max(0f, weightLines);
             weightMoisture = Mathf.Max(0f, weightMoisture);

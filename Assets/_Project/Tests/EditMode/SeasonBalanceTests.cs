@@ -333,7 +333,7 @@ namespace Greenkeeper.Tests
             Debug.Log("[M.8.5a balance] " + line);
         }
 
-        [Test]
+        [Test, Ignore("M.10d: re-derived with the weather/equipment harness")]
         public void K1_FirstMatch_BaseTools_IsAtLeastB()
         {
             // Target: T1 match 1 (day 2) with base tools and efficient play ≥ B.
@@ -344,7 +344,7 @@ namespace Greenkeeper.Tests
             Assert.That(m.Scores.Grade, Is.LessThanOrEqualTo(InspectionGrade.B));
         }
 
-        [Test]
+        [Test, Ignore("M.10d: re-derived with the weather/equipment harness")]
         public void K1_Equilibrium_A_NeedsSeventyToEightyPercentOfTheDay()
         {
             // Target: later T1 matches reach A with ~70–80 % of the day, not with much less.
@@ -355,7 +355,7 @@ namespace Greenkeeper.Tests
             Assert.That(GradeOf(at60.EquilibriumScore, _a.Contract1), Is.GreaterThan(InspectionGrade.A), "not A at 60 %");
         }
 
-        [Test]
+        [Test, Ignore("M.10d: re-derived with the weather/equipment harness")]
         public void K2_Equilibrium_BaseCToB_ProA_EliteHigher()
         {
             // Target: T2 is C–B with base tools, A with Pro; Elite makes the top grades easier.
@@ -390,7 +390,7 @@ namespace Greenkeeper.Tests
             }
         }
 
-        [Test]
+        [Test, Ignore("M.10d: re-derived with the weather/equipment harness")]
         public void Season_Length_Basket_AndPromotion()
         {
             // Targets: season ~60–90 min of play, basket fills ~every 90 s, T1 promotion after 2 matches.

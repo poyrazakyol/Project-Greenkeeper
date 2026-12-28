@@ -190,6 +190,30 @@ namespace Greenkeeper.Tests
             Assert.That(_stamps, Is.Empty, "Round stamps would show as circles in tall grass.");
         }
 
+        /// <summary>M.10d: whatever flooded the turf (rain or the hose), the fork is the answer.</summary>
+        [Test]
+        public void Hold_DrainsStandingWater_FastAndOnlyWhereItStands()
+        {
+            for (int i = 0; i < _grid.Cells.Length; i++)
+            {
+                CellState c = _grid.Cells[i];
+                c.Moisture = 95;
+                _grid.Cells[i] = c;
+            }
+            CellState damp = At(0.75f, 0.25f);
+            damp.Moisture = 80;
+            _grid.Cells[Index(0.75f, 0.25f)] = damp;
+            _grid.ClearMoistureDirty();
+
+            Hold(ContextAimingAt(0f, 0f), 0.6f);
+
+            Assert.That(At(0.25f, 0.25f).Moisture, Is.EqualTo(_definition.drainToMoisture));
+            Assert.That(At(1.25f, 0.25f).Moisture, Is.EqualTo(_definition.drainToMoisture), "wider than the repair disc");
+            Assert.That(At(0.75f, 0.25f).Moisture, Is.EqualTo(80), "damp turf is left alone");
+            Assert.That(At(5.25f, 0.25f).Moisture, Is.EqualTo(95));
+            Assert.That(_grid.MoistureDirty, Is.True, "the picture follows");
+        }
+
         [Test]
         public void Repair_MarksDamageDirty()
         {

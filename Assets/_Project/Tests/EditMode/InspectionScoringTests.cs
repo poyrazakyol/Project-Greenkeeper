@@ -173,20 +173,55 @@ namespace Greenkeeper.Tests
         public void Moisture_InRange_Is100_OutsideFallsOff()
         {
             InspectionTestUtil.FillAll(_grid, 25f, 50);
-            Assert.That(PitchInspection.MeasureMoisture(_grid.Cells, _mask, _s), Is.EqualTo(1f));
+            Assert.That(PitchInspection.MeasureMoisture(_grid.Cells, _mask, _s, out _), Is.EqualTo(1f));
 
             InspectionTestUtil.FillAll(_grid, 25f, 70); // 10 over max, tolerance 20
-            Assert.That(PitchInspection.MeasureMoisture(_grid.Cells, _mask, _s), Is.EqualTo(0.5f).Within(1e-5f));
+            Assert.That(PitchInspection.MeasureMoisture(_grid.Cells, _mask, _s, out _), Is.EqualTo(0.5f).Within(1e-5f));
 
             InspectionTestUtil.FillAll(_grid, 25f, 95); // puddle territory
-            Assert.That(PitchInspection.MeasureMoisture(_grid.Cells, _mask, _s), Is.EqualTo(0f));
+            Assert.That(PitchInspection.MeasureMoisture(_grid.Cells, _mask, _s, out _), Is.EqualTo(0f));
+        }
+
+        [Test]
+        public void MoistureCredit_VisibleDryOrFloodedTurf_CostsBeyondTheFreeShare()
+        {
+            InspectionStandard s = _s;
+            s.MoistureKneeShare = 0.6f;
+            s.MoistureKneeCredit = 0.6f;
+            s.MoistureFullShare = 0.9f;
+            s.MoistureVisibleFreeShare = 0.02f;
+            s.MoistureVisiblePenalty = 0.5f;
+            s.MoistureVisiblePenaltyMax = 0.35f;
+            Assert.That(s.MoistureCredit(0.9f, 0f), Is.EqualTo(1f));
+            Assert.That(s.MoistureCredit(0.95f, 0.02f), Is.EqualTo(1f), "a few spots pass");
+            Assert.That(s.MoistureCredit(0.95f, 0.12f), Is.EqualTo(0.95f).Within(1e-5f));
+            Assert.That(s.MoistureCredit(0.6f, 1f), Is.EqualTo(0.25f).Within(1e-5f), "penalty is capped");
+            Assert.That(s.MoistureCredit(0f, 1f), Is.EqualTo(0f));
+        }
+
+        [Test]
+        public void MeasureMoisture_CountsVisiblyDryAndFloodedCells()
+        {
+            InspectionStandard s = _s;
+            s.MoistureVisibleDryBelow = 30f;
+            s.MoistureVisibleWetAbove = 85f;
+            byte[] values = { 29, 30, 85, 86 };
+            var cells = _grid.Cells;
+            for (int i = 0; i < cells.Length; i++)
+            {
+                CellState c = cells[i];
+                c.Moisture = values[i % 4];
+                cells[i] = c;
+            }
+            PitchInspection.MeasureMoisture(cells, _mask, s, out float visible);
+            Assert.That(visible, Is.EqualTo(0.5f).Within(0.02f));
         }
 
         [Test]
         public void Damage_RatioAboveThreshold_ScalesToZero()
         {
             InspectionTestUtil.FillAll(_grid, 25f, 50, damage: 0);
-            Assert.That(PitchInspection.MeasureDamagedRatio(_grid.Cells, _mask, _s.DamageCellThreshold), Is.EqualTo(0f));
+            Assert.That(PitchInspection.MeasureDamagedRatio(_grid.Cells, _mask, _s), Is.EqualTo(0f));
             Assert.That(PitchInspection.DamageScore(0f, _s), Is.EqualTo(100f));
 
             // 25 of 100 cells damaged at exactly the threshold do NOT count; above it they do.
@@ -197,14 +232,14 @@ namespace Greenkeeper.Tests
                 c.Damage = (byte)_s.DamageCellThreshold;
                 cells[i] = c;
             }
-            Assert.That(PitchInspection.MeasureDamagedRatio(_grid.Cells, _mask, _s.DamageCellThreshold), Is.EqualTo(0f));
+            Assert.That(PitchInspection.MeasureDamagedRatio(_grid.Cells, _mask, _s), Is.EqualTo(0f));
             for (int i = 0; i < 25; i++)
             {
                 CellState c = cells[i];
                 c.Damage = 90;
                 cells[i] = c;
             }
-            float ratio = PitchInspection.MeasureDamagedRatio(_grid.Cells, _mask, _s.DamageCellThreshold);
+            float ratio = PitchInspection.MeasureDamagedRatio(_grid.Cells, _mask, _s);
             Assert.That(ratio, Is.EqualTo(0.25f).Within(1e-5f));
             Assert.That(PitchInspection.DamageScore(ratio, _s), Is.EqualTo(50f).Within(1e-3f), "Zero at 0.5 ratio.");
         }

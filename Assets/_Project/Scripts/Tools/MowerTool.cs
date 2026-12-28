@@ -8,7 +8,7 @@ namespace Greenkeeper.Tools
     /// <summary>
     /// Push mower (TDD §4.2). Each held frame sweeps a capsule from the
     /// previous to the current deck position and writes both layers from that
-    /// one stroke: CPU cells via MowSweep (height, pattern dir, scalping) and
+    /// one stroke: CPU cells via MowSweep (height, pattern dir, cut stress) and
     /// GPU stamps (height to RT_GrassState.R with Min blend so the stamp can
     /// only shorten; direction to RT_Pattern.RG). Clippings fill the basket;
     /// a full basket stops cutting until emptied (hold-interact micro task —
@@ -194,9 +194,7 @@ namespace Greenkeeper.Tools
             {
                 CutHeightMm = CurrentCutHeightMm,
                 MoveDir = moveDir,
-                ScalpingHeightThresholdMm = Definition.scalpingHeightThresholdMm,
-                ScalpingCutThresholdMm = Definition.scalpingCutThresholdMm,
-                ScalpingHealthDamage = (byte)Definition.scalpingHealthDamage
+                Stress = Definition.ToCutStress()
             };
 
             // CPU layer: the simulation/scoring authority.

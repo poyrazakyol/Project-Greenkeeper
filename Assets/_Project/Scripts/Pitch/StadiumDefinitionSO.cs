@@ -28,6 +28,9 @@ namespace Greenkeeper.Pitch
         [Range(0, 100)] public int initialMoisture = 50;
         [Tooltip("Per-cell random moisture variation (± units) around the flat base.")]
         public float initialMoistureJitter = 3f;
+        [Tooltip("Broad damp and dry areas of the starting pitch (± units, M.10d).")]
+        [Min(0f)] public float initialMoisturePatch = 10f;
+        [Min(1f)] public float initialMoisturePatchSizeM = 14f;
         public float grassHeightJitterMm = 6f;
         public int initialStateSeed = 1337;
 
@@ -49,6 +52,8 @@ namespace Greenkeeper.Pitch
                 BaseMoisture = (byte)initialMoisture,
                 GrassHeightJitterMm = grassHeightJitterMm,
                 MoistureJitter = initialMoistureJitter,
+                MoisturePatchAmplitude = initialMoisturePatch,
+                MoisturePatchSizeM = initialMoisturePatchSizeM,
                 Seed = (uint)initialStateSeed
             };
         }

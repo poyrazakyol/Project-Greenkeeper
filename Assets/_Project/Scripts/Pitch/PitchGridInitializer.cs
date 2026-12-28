@@ -13,15 +13,17 @@ namespace Greenkeeper.Pitch
         public byte BaseMoisture;
         public float GrassHeightJitterMm;
         public float MoistureJitter;
+        /// <summary>Broad damp and dry areas on top of the base (± units, M.10d). 0 = flat.</summary>
+        public float MoisturePatchAmplitude;
+        public float MoisturePatchSizeM;
         public uint Seed;
     }
 
     /// <summary>
     /// Deterministic initial fill: base values + seeded jitter. Same seed and
     /// params always produce the identical grid (save/load and test guarantee).
-    /// Moisture is flat around the base (the overnight equilibrium) with small
-    /// per-cell jitter — no spatial gradient, so no part of the pitch reads
-    /// wet or dry before the player touches it.
+    /// Moisture varies in broad patches around the base (M.10d: watering is a
+    /// decision about where), plus a small per-cell jitter.
     /// </summary>
     public static class PitchGridInitializer
     {
@@ -36,7 +38,11 @@ namespace Greenkeeper.Pitch
                     float heightMm = math.max(0f, p.BaseGrassHeightMm + jitter);
 
                     float moistureJitter = random.NextFloat(-p.MoistureJitter, p.MoistureJitter);
-                    int moisture = (int)math.clamp(math.round(p.BaseMoisture + moistureJitter), 0f, 100f);
+                    float patch = p.MoisturePatchAmplitude > 0f && p.MoisturePatchSizeM > 0f
+                        ? p.MoisturePatchAmplitude * ValueNoise.Signed(x * grid.CellSize / p.MoisturePatchSizeM,
+                            y * grid.CellSize / p.MoisturePatchSizeM, p.Seed)
+                        : 0f;
+                    int moisture = (int)math.clamp(math.round(p.BaseMoisture + patch + moistureJitter), 0f, 100f);
 
                     grid.Cells[grid.IndexOf(x, y)] = new CellState
                     {

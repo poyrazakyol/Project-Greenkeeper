@@ -86,8 +86,7 @@ namespace Greenkeeper.Tests
                 if (scenario == Scenario.MowedLinedWatered)
                 {
                     InspectionTestUtil.PaintAll(liner, grid, _ideal, 0.05f);
-                    // Moisture: the stadium start state (50 ± 3) is inside
-                    // both tiers' target ranges — asserted below, not assumed.
+                    Water(grid, 50);
                 }
 
                 bool[] mask = PitchInspection.BuildPitchMask(grid, _stadium.pitchLengthM, _stadium.pitchWidthM);
@@ -125,6 +124,18 @@ namespace Greenkeeper.Tests
             }
         }
 
+        /// <summary>An evenly watered pitch: inside both tiers' target ranges (asserted below).</summary>
+        private static void Water(PitchGrid grid, byte moisture)
+        {
+            var cells = grid.Cells;
+            for (int i = 0; i < cells.Length; i++)
+            {
+                CellState c = cells[i];
+                c.Moisture = moisture;
+                cells[i] = c;
+            }
+        }
+
         /// <summary>Sets every cell in columns [0, columns) to the cut height (what the mower writes).</summary>
         private static void Mow(PitchGrid grid, int columns)
         {
@@ -146,10 +157,15 @@ namespace Greenkeeper.Tests
 
         // --- Tier 1 scenarios ---
 
-        [Test]
-        public void Tier1_Untouched_IsDOrWorse()
+        /// <summary>M.10d: a pitch nobody touched fails, on the grass item and in total.</summary>
+        [TestCase(1)]
+        [TestCase(2)]
+        public void Untouched_Fails(int tier)
         {
-            Assert.That(Evaluate(Scenario.Untouched, 1).Grade, Is.GreaterThanOrEqualTo(InspectionGrade.D));
+            InspectionScores s = Evaluate(Scenario.Untouched, tier);
+            InspectionStandard std = League(tier).ToStandard();
+            Assert.That(PitchInspection.GradeFor(s.GrassHeight, std), Is.EqualTo(InspectionGrade.F), $"grass {s.GrassHeight:0.0}");
+            Assert.That(s.Grade, Is.EqualTo(InspectionGrade.F), $"total {s.Total:0.0}");
         }
 
         [Test]

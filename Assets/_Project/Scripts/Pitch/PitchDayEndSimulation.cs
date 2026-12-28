@@ -32,6 +32,11 @@ namespace Greenkeeper.Pitch
         /// the divot fork). Values below 1 (incl. the struct default 0) mean 1.
         /// </summary>
         public float RegrowthGrowthMultiplier;
+        /// <summary>M.10d: health a cell gains per night, up to the target. 0 = off.</summary>
+        public int HealthRecoveryPerNight;
+        public int HealthRecoveryTarget;
+        /// <summary>Cells at or above this damage do not recover (the fork heals them).</summary>
+        public int HealthRecoveryDamageLimit;
     }
 
     /// <summary>
@@ -70,6 +75,13 @@ namespace Greenkeeper.Pitch
                 float newHeight = math.min(p.MaxGrassHeightMm, oldHeight + growthMm);
                 cell.GrassHeightMm = (half)newHeight;
                 totalGrowthMm += newHeight - oldHeight;
+
+                // Recovery (M.10d): turf stressed by a deep cut comes back on
+                // its own; heavily damaged turf waits for the fork.
+                if (cell.Health < p.HealthRecoveryTarget && cell.Damage < p.HealthRecoveryDamageLimit)
+                {
+                    cell.Health = (byte)math.min(p.HealthRecoveryTarget, cell.Health + p.HealthRecoveryPerNight);
+                }
 
                 // "Dried" is counted on the DAY-END moisture, i.e. the dry low
                 // point reached during the day, BEFORE the overnight dew lifts

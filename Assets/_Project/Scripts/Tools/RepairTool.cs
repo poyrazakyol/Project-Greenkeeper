@@ -72,6 +72,27 @@ namespace Greenkeeper.Tools
             result.Cell = cell;
             return result;
         }
+
+        /// <summary>
+        /// Spiking a flooded cell lets the water out (M.10d): moisture above
+        /// the limit goes down, and once the standing water is gone the soil is
+        /// left at the target. Damp turf is not touched. Returns the units removed.
+        /// </summary>
+        public static int Drain(ref CellState cell, int amount, int aboveMoisture, int toMoisture)
+        {
+            if (cell.Moisture <= aboveMoisture || amount <= 0)
+            {
+                return 0;
+            }
+            int after = cell.Moisture - amount;
+            if (after <= aboveMoisture)
+            {
+                after = math.min(toMoisture, aboveMoisture);
+            }
+            int removed = cell.Moisture - after;
+            cell.Moisture = (byte)after;
+            return removed;
+        }
     }
 
     /// <summary>
@@ -101,6 +122,9 @@ namespace Greenkeeper.Tools
 
         /// <summary>Held, aimed, and damage went down this frame (feel/audio signal).</summary>
         public bool RepairedThisFrame { get; private set; }
+        /// <summary>Held, aimed, and standing water went down this frame (M.10d).</summary>
+        public bool DrainedThisFrame { get; private set; }
+        public int AimCellMoisture { get; private set; }
         /// <summary>The aim cell reached 0 this frame ("done" cue).</summary>
         public bool AimCellCompletedThisFrame { get; private set; }
         /// <summary>Trigger held with a valid aim (fork in the ground), whether or not anything is left to repair.</summary>
@@ -111,6 +135,7 @@ namespace Greenkeeper.Tools
 
         private readonly List<Vector2Int> _cellBuffer = new List<Vector2Int>(32);
         private float _repairDebt;
+        private float _drainDebt;
         private bool _lastStepRepaired;
 
         public RepairTool(RepairToolDefinitionSO definition)
@@ -121,6 +146,7 @@ namespace Greenkeeper.Tools
         public void OnEquip(ToolContext ctx)
         {
             _repairDebt = 0f;
+            _drainDebt = 0f;
             UpdateAim(ctx);
         }
 
@@ -130,9 +156,11 @@ namespace Greenkeeper.Tools
             RepairedThisFrame = false;
             AimCellCompletedThisFrame = false;
             IsRepairing = HasAim;
+            DrainedThisFrame = false;
             if (!HasAim)
             {
                 _repairDebt = 0f;
+                _drainDebt = 0f;
                 _lastStepRepaired = false;
                 SmoothedRepairRate01 = Mathf.Lerp(SmoothedRepairRate01, 0f, Mathf.Clamp01(dt / 0.2f));
                 return;
@@ -148,6 +176,14 @@ namespace Greenkeeper.Tools
                 _lastStepRepaired = RepairDisc(ctx, AimPoint, amount) > 0;
             }
             RepairedThisFrame = _lastStepRepaired;
+
+            _drainDebt += RepairDefinition.drainRatePerSec * dt;
+            int drain = (int)_drainDebt;
+            _drainDebt -= drain;
+            if (drain > 0)
+            {
+                DrainedThisFrame = DrainDisc(ctx.Grid, AimPoint, drain) > 0;
+            }
 
             float target = _lastStepRepaired ? 1f : 0f;
             SmoothedRepairRate01 = Mathf.Lerp(SmoothedRepairRate01, target, Mathf.Clamp01(dt / 0.2f));
@@ -167,6 +203,8 @@ namespace Greenkeeper.Tools
         private void ResetUse()
         {
             _repairDebt = 0f;
+            _drainDebt = 0f;
+            DrainedThisFrame = false;
             _lastStepRepaired = false;
             IsRepairing = false;
             RepairedThisFrame = false;
@@ -196,6 +234,7 @@ namespace Greenkeeper.Tools
             CellState cell = grid.Cells[grid.IndexOf(x, y)];
             AimCellDamage = cell.Damage;
             AimCellHealth = cell.Health;
+            AimCellMoisture = cell.Moisture;
             AimCellHeightMm = cell.GrassHeightMm;
         }
 
@@ -214,6 +253,30 @@ namespace Greenkeeper.Tools
             }
             hit = ray.origin + ray.direction * t;
             return true;
+        }
+
+        /// <summary>Lets the water out of the flooded cells around the fork; returns the moisture removed.</summary>
+        private int DrainDisc(PitchGrid grid, Vector3 center, int amount)
+        {
+            CapsuleCells.Collect(grid, center, center, RepairDefinition.drainRadiusM, _cellBuffer);
+            var cells = grid.Cells;
+            int total = 0;
+            for (int i = 0; i < _cellBuffer.Count; i++)
+            {
+                int index = grid.IndexOf(_cellBuffer[i].x, _cellBuffer[i].y);
+                CellState cell = cells[index];
+                int removed = RepairBrush.Drain(ref cell, amount, RepairDefinition.drainAboveMoisture, RepairDefinition.drainToMoisture);
+                if (removed > 0)
+                {
+                    cells[index] = cell;
+                    total += removed;
+                }
+            }
+            if (total > 0)
+            {
+                grid.MarkMoistureDirty();
+            }
+            return total;
         }
 
         /// <summary>Applies one repair step to the disc; returns the total damage removed.</summary>

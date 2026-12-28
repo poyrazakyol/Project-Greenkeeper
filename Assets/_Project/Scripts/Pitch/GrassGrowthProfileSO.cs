@@ -31,6 +31,11 @@ namespace Greenkeeper.Pitch
         [Tooltip("PaintCoverage units (0-100) lost per night. The liner writes paint from M.2 on.")]
         public float paintFadePerDay = 6f;
 
+        [Header("Nightly recovery (M.10d)")]
+        [Tooltip("Health a stressed cell gains per night, up to the target. 0 = off.")]
+        [Range(0, 100)] public int healthRecoveryPerNight = 18;
+        [Range(0, 100)] public int healthRecoveryTarget = 70;
+
         [Header("Regrowth after repair (M.6)")]
         [Tooltip("Growth multiplier for cells reseeded by the divot fork while their RegrowthNights counter runs.")]
         public float regrowthGrowthMultiplier = 4f;
@@ -61,7 +66,11 @@ namespace Greenkeeper.Pitch
                 OvernightMoistureLerp = overnightMoistureLerp,
                 DriedMoistureThreshold = driedMoistureThreshold,
                 PaintFadePerDay = paintFadePerDay,
-                RegrowthGrowthMultiplier = regrowthGrowthMultiplier
+                RegrowthGrowthMultiplier = regrowthGrowthMultiplier,
+                HealthRecoveryPerNight = healthRecoveryPerNight,
+                HealthRecoveryTarget = healthRecoveryTarget,
+                // Damage that erodes does not heal by itself.
+                HealthRecoveryDamageLimit = erosionMinDamage
             };
         }
 

@@ -25,7 +25,7 @@ MonoBehaviour:
   - 35
   - 40
   - 45
-  defaultStepIndex: 3
+  defaultStepIndex: 6
   basketCapacityL: 50
   clippingsLPerM2PerMm: 0.0074
   basketEmptySeconds: 2

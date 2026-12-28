@@ -45,10 +45,39 @@ namespace Greenkeeper.Gameplay
         public float MoistureMax;
         /// <summary>Distance outside the target range at which a cell scores 0.</summary>
         public float MoistureTolerance;
+        /// <summary>Moisture's own share curve (M.10d): share → credit. Full share 0 = the area curve above.</summary>
+        public float MoistureKneeShare;
+        public float MoistureKneeCredit;
+        public float MoistureFullShare;
+        /// <summary>Turf the player sees as dry (below) or under water (above); the limits of the ground shader.</summary>
+        public float MoistureVisibleDryBelow;
+        public float MoistureVisibleWetAbove;
+        /// <summary>Visible dry / flooded share that costs nothing.</summary>
+        public float MoistureVisibleFreeShare;
+        /// <summary>Credit lost per unit of visible share beyond the free part, up to MoistureVisiblePenaltyMax. 0 = off.</summary>
+        public float MoistureVisiblePenalty;
+        public float MoistureVisiblePenaltyMax;
+
+        public float MoistureCredit(float shareInRange, float visibleShare)
+        {
+            float credit = MoistureFullShare > 0f
+                ? ShareCurve.Evaluate(shareInRange, MoistureKneeShare, MoistureKneeCredit, MoistureFullShare)
+                : AreaCredit(shareInRange);
+            float over = visibleShare - MoistureVisibleFreeShare;
+            if (over > 0f && MoistureVisiblePenalty > 0f)
+            {
+                credit -= System.Math.Min(MoistureVisiblePenaltyMax, over * MoistureVisiblePenalty);
+            }
+            return credit < 0f ? 0f : credit;
+        }
 
         // --- Damage ---
         /// <summary>A cell counts as damaged when Damage &gt; this.</summary>
         public int DamageCellThreshold;
+        /// <summary>Turf below this health is stressed (cut too deep, M.10d) and counts as partly damaged. 0 = off.</summary>
+        public int StressedHealthBelow;
+        /// <summary>What a stressed cell counts as, next to 1 for a damaged one.</summary>
+        public float StressedCellWeight;
         /// <summary>Damaged-cell ratio at which the item scores 0.</summary>
         public float DamagedRatioForZero;
 
@@ -64,6 +93,18 @@ namespace Greenkeeper.Gameplay
         public float GradeB;
         public float GradeC;
         public float GradeD;
+
+        /// <summary>The same league with every grade harder to reach by <paramref name="points"/> (derby, M.10d).</summary>
+        public InspectionStandard WithGradeOffset(float points)
+        {
+            InspectionStandard s = this;
+            s.GradeAPlus += points;
+            s.GradeA += points;
+            s.GradeB += points;
+            s.GradeC += points;
+            s.GradeD += points;
+            return s;
+        }
 
         public float Weight(InspectionItemKind kind)
         {

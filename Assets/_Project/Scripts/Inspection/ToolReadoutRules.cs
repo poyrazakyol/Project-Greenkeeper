@@ -45,13 +45,13 @@ namespace Greenkeeper.Gameplay
 
         public static AreaMeasure Moisture(NativeArray<CellState> cells, bool[] mask, in InspectionStandard s)
         {
-            float share = PitchInspection.MeasureMoisture(cells, mask, s);
-            return new AreaMeasure { Share01 = share, CardScore = 100f * s.AreaCredit(share) };
+            float share = PitchInspection.MeasureMoisture(cells, mask, s, out float visible);
+            return new AreaMeasure { Share01 = share, CardScore = 100f * s.MoistureCredit(share, visible) };
         }
 
         public static AreaMeasure Damage(NativeArray<CellState> cells, bool[] mask, in InspectionStandard s)
         {
-            float damaged = PitchInspection.MeasureDamagedRatio(cells, mask, s.DamageCellThreshold);
+            float damaged = PitchInspection.MeasureDamagedRatio(cells, mask, s);
             return new AreaMeasure { Share01 = 1f - damaged, CardScore = PitchInspection.DamageScore(damaged, s) };
         }
 

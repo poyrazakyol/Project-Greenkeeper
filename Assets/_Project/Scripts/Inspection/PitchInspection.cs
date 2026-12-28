@@ -47,7 +47,9 @@ namespace Greenkeeper.Gameplay
         public LineBreakdown Line;
         /// <summary>Moisture share: mean per-cell range score, 0–1.</summary>
         public float MoistureInRange01;
-        /// <summary>M.8.5a: moisture share through the area curve, 0–1.</summary>
+        /// <summary>M.10d: share of the pitch that looks dry or stands under water, 0–1.</summary>
+        public float MoistureVisible01;
+        /// <summary>Moisture share through its curve minus the visible dry / flooded part, 0–1.</summary>
         public float MoistureCredit01;
         public float DamagedRatio;
 
@@ -119,11 +121,11 @@ namespace Greenkeeper.Gameplay
             scores.Line = LineBreakdownFor(lineReport.OverallCoverage, lineReport.OverallAvgDeviationCm, meanPaint, s);
             scores.Lines = 100f * scores.Line.Coverage01 * scores.Line.Smoothness01 * scores.Line.Freshness01;
 
-            scores.MoistureInRange01 = MeasureMoisture(cells, pitchMask, s);
-            scores.MoistureCredit01 = s.AreaCredit(scores.MoistureInRange01);
+            scores.MoistureInRange01 = MeasureMoisture(cells, pitchMask, s, out scores.MoistureVisible01);
+            scores.MoistureCredit01 = s.MoistureCredit(scores.MoistureInRange01, scores.MoistureVisible01);
             scores.Moisture = 100f * scores.MoistureCredit01;
 
-            scores.DamagedRatio = MeasureDamagedRatio(cells, pitchMask, s.DamageCellThreshold);
+            scores.DamagedRatio = MeasureDamagedRatio(cells, pitchMask, s);
             scores.Damage = DamageScore(scores.DamagedRatio, s);
 
             scores.Total = Combine(scores, s);
@@ -240,25 +242,40 @@ namespace Greenkeeper.Gameplay
         // Moisture / damage
         // ---------------------------------------------------------------
 
-        public static float MeasureMoisture(NativeArray<CellState> cells, bool[] mask, in InspectionStandard s)
+        /// <summary>
+        /// Mean per-cell range score; <paramref name="visibleShare"/> is the
+        /// share of the pitch a visitor sees as dry or under water (M.10d).
+        /// </summary>
+        public static float MeasureMoisture(NativeArray<CellState> cells, bool[] mask, in InspectionStandard s,
+            out float visibleShare)
         {
             double sum = 0.0;
+            int visible = 0;
             int count = 0;
+            float wetAbove = s.MoistureVisibleWetAbove > 0f ? s.MoistureVisibleWetAbove : 100f;
             for (int i = 0; i < cells.Length; i++)
             {
                 if (!mask[i])
                 {
                     continue;
                 }
-                sum += RangeCellScore(cells[i].Moisture, s.MoistureMin, s.MoistureMax, s.MoistureTolerance);
+                int m = cells[i].Moisture;
+                sum += RangeCellScore(m, s.MoistureMin, s.MoistureMax, s.MoistureTolerance);
+                if (m < s.MoistureVisibleDryBelow || m > wetAbove)
+                {
+                    visible++;
+                }
                 count++;
             }
+            visibleShare = count > 0 ? visible / (float)count : 0f;
             return count > 0 ? (float)(sum / count) : 0f;
         }
 
-        public static float MeasureDamagedRatio(NativeArray<CellState> cells, bool[] mask, int damageThreshold)
+        /// <summary>Damaged share of the pitch; turf stressed by a deep cut counts in part (M.10d).</summary>
+        public static float MeasureDamagedRatio(NativeArray<CellState> cells, bool[] mask, in InspectionStandard s)
         {
             int damaged = 0;
+            int stressed = 0;
             int count = 0;
             for (int i = 0; i < cells.Length; i++)
             {
@@ -266,13 +283,18 @@ namespace Greenkeeper.Gameplay
                 {
                     continue;
                 }
-                if (cells[i].Damage > damageThreshold)
+                CellState cell = cells[i];
+                if (cell.Damage > s.DamageCellThreshold)
                 {
                     damaged++;
                 }
+                else if (cell.Health < s.StressedHealthBelow)
+                {
+                    stressed++;
+                }
                 count++;
             }
-            return count > 0 ? damaged / (float)count : 0f;
+            return count > 0 ? (damaged + stressed * s.StressedCellWeight) / count : 0f;
         }
 
         public static float DamageScore(float damagedRatio, in InspectionStandard s)

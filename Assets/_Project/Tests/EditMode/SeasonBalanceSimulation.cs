@@ -780,7 +780,7 @@ namespace Greenkeeper.Tests
             // One step below the window still inside the band: grows into the window before the match.
             for (int k = steps.Length - 1; k >= 0; k--)
             {
-                if (steps[k] < inWindow && steps[k] >= s.HeightMinMm && steps[k] >= Tools.Mower.scalpingHeightThresholdMm)
+                if (steps[k] < inWindow && steps[k] >= s.HeightMinMm)
                 {
                     return steps[k];
                 }
@@ -818,9 +818,7 @@ namespace Greenkeeper.Tests
             {
                 CutHeightMm = cut,
                 MoveDir = Vector2.right,
-                ScalpingHeightThresholdMm = m.scalpingHeightThresholdMm,
-                ScalpingCutThresholdMm = m.scalpingCutThresholdMm,
-                ScalpingHealthDamage = (byte)m.scalpingHealthDamage
+                Stress = m.ToCutStress()
             };
             float spent = 0f;
             foreach ((float _, int r) in order)

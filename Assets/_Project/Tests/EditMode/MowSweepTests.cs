@@ -8,37 +8,45 @@ namespace Greenkeeper.Tests
 {
     /// <summary>
     /// Pure mowing core (TDD §4.2): the per-cell cut rule including the
-    /// scalping boundary matrix (GDD §3.1.1). Capsule cell selection moved to
+    /// one-third rule (GDD §3.1.1, M.10d). Capsule cell selection moved to
     /// CapsuleCellsTests at M.2.
     /// </summary>
     public class MowSweepTests
     {
+        private static CutStressParams Stress() => new CutStressParams
+        {
+            SafeFraction = 1f / 3f,
+            StressFraction = 0.38f,
+            FullFraction = 0.6f,
+            MinHealthLoss = 12,
+            MaxHealthLoss = 35,
+            HealthFloor = 35
+        };
+
         private static MowCutParams DefaultParams(float cutHeightMm)
         {
             return new MowCutParams
             {
                 CutHeightMm = cutHeightMm,
                 MoveDir = new Vector2(0f, 1f),
-                ScalpingHeightThresholdMm = 15f,
-                ScalpingCutThresholdMm = 20f,
-                ScalpingHealthDamage = 15
+                Stress = Stress()
             };
         }
 
         [Test]
         public void ApplyCut_TallerGrass_CutsToSettingAndWritesPattern()
         {
-            var cell = new CellState { GrassHeightMm = (half)45f, Health = 70 };
+            var cell = new CellState { GrassHeightMm = (half)36f, Health = 70 };
             var p = DefaultParams(25f);
             p.MoveDir = new Vector2(0.6f, 0.8f);
 
             MowCutResult result = MowSweep.ApplyCut(cell, p);
 
             Assert.That((float)result.Cell.GrassHeightMm, Is.EqualTo(25f).Within(0.05f));
-            Assert.That(result.CutMm, Is.EqualTo(20f).Within(0.05f));
+            Assert.That(result.CutMm, Is.EqualTo(11f).Within(0.05f));
             Assert.That((float)result.Cell.PatternDirX, Is.EqualTo(0.6f).Within(0.001f));
             Assert.That((float)result.Cell.PatternDirY, Is.EqualTo(0.8f).Within(0.001f));
-            Assert.That(result.Cell.Health, Is.EqualTo(70), "25 mm setting must not scalp.");
+            Assert.That(result.Cell.Health, Is.EqualTo(70), "less than a third is off: no stress");
         }
 
         [Test]
@@ -54,30 +62,39 @@ namespace Greenkeeper.Tests
                 "Pattern is laid only where blades are cut.");
         }
 
-        // Scalping boundary matrix: setting < 15 AND cut >= 20 in one pass.
-        [TestCase(10f, 30f, true)]    // setting < 15, cut 20  -> scalped
-        [TestCase(10f, 29.5f, false)] // setting < 15, cut 19.5 -> safe
-        [TestCase(15f, 40f, false)]   // setting at threshold   -> safe
-        [TestCase(14.5f, 34.5f, true)] // 14.5 setting, cut 20  -> scalped
-        public void ApplyCut_ScalpingRule_BoundaryMatrix(float settingMm, float grassMm, bool expectScalped)
+        // One pass may take a third; the turf suffers above 38 %.
+        [TestCase(45f, 30f, 70)]   // exactly a third
+        [TestCase(50f, 31.5f, 70)] // 37 %: over the HUD's limit, still covered
+        [TestCase(50f, 30.5f, 57)] // 39 %: just over
+        [TestCase(50f, 20f, 35)]   // 60 %: full loss
+        [TestCase(50f, 10f, 35)]   // 80 %: no worse than full
+        [TestCase(20f, 25f, 70)]   // nothing cut
+        public void ApplyCut_OneThirdRule_CostsHealthByExcess(float grassMm, float settingMm, int expectedHealth)
         {
             var cell = new CellState { GrassHeightMm = (half)grassMm, Health = 70 };
 
             MowCutResult result = MowSweep.ApplyCut(cell, DefaultParams(settingMm));
 
-            Assert.That(result.Scalped, Is.EqualTo(expectScalped));
-            Assert.That(result.Cell.Health, Is.EqualTo(expectScalped ? 55 : 70));
+            Assert.That(result.Cell.Health, Is.EqualTo(expectedHealth).Within(1));
+            Assert.That(result.Stressed, Is.EqualTo(expectedHealth < 70));
         }
 
         [Test]
-        public void ApplyCut_ScalpingDamage_ClampsHealthAtZero()
+        public void ApplyCut_StressStopsAtTheFloor_AndNeverHeals()
         {
-            var cell = new CellState { GrassHeightMm = (half)40f, Health = 10 };
+            MowCutResult low = MowSweep.ApplyCut(new CellState { GrassHeightMm = (half)50f, Health = 40 }, DefaultParams(10f));
+            Assert.That(low.Cell.Health, Is.EqualTo(35), "floor");
+            MowCutResult below = MowSweep.ApplyCut(new CellState { GrassHeightMm = (half)50f, Health = 10 }, DefaultParams(10f));
+            Assert.That(below.Cell.Health, Is.EqualTo(10), "already below the floor (neglect): unchanged");
+        }
 
-            MowCutResult result = MowSweep.ApplyCut(cell, DefaultParams(10f));
-
-            Assert.That(result.Scalped, Is.True);
-            Assert.That(result.Cell.Health, Is.EqualTo(0));
+        [Test]
+        public void ApplyCut_HighThenLow_OnTheSameDay_IsFree()
+        {
+            MowCutResult first = MowSweep.ApplyCut(new CellState { GrassHeightMm = (half)58f, Health = 70 }, DefaultParams(40f));
+            MowCutResult second = MowSweep.ApplyCut(first.Cell, DefaultParams(30f));
+            Assert.That(second.Cell.Health, Is.EqualTo(70));
+            Assert.That((float)second.Cell.GrassHeightMm, Is.EqualTo(30f).Within(0.05f));
         }
     }
 }

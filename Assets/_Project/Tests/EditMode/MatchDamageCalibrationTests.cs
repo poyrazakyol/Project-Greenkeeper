@@ -67,7 +67,7 @@ namespace Greenkeeper.Tests
                 MatchDamageGenerator.Apply(grid, mask, _profile.ToParams(_stadium),
                     MatchDamageGenerator.MatchSeed((uint)_stadium.initialStateSeed, day));
             }
-            return PitchInspection.MeasureDamagedRatio(grid.Cells, mask, _tier1.DamageCellThreshold);
+            return PitchInspection.MeasureDamagedRatio(grid.Cells, mask, _tier1);
         }
 
         private float TotalWithOtherItemsPerfect(float damageScore)

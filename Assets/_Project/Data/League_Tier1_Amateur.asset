@@ -15,8 +15,8 @@ MonoBehaviour:
   leagueName: "Amat\xF6r Lig"
   tier: 1
   grassHeightMinMm: 25
-  grassHeightMaxMm: 50
-  grassHeightToleranceMm: 10
+  grassHeightMaxMm: 45
+  grassHeightToleranceMm: 5
   idealHeightMinMm: 25
   idealHeightMaxMm: 35
   heightBandWeight: 0.6
