@@ -7,6 +7,8 @@ using System.Linq;
 using System.Text;
 using Greenkeeper.Core;
 using Greenkeeper.Core.Events;
+using Greenkeeper.Gameplay;
+using Greenkeeper.Tools;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -16,7 +18,8 @@ namespace Greenkeeper.Debugging
     /// GPU cost of the graphics settings (M.10c). Development build only,
     /// started from the command line: "-gkBench &lt;folder&gt;". Runs the three
     /// presets over fixed camera points and then every option on its own
-    /// against "Yüksek", writes bench.csv and one picture per setup (a shader
+    /// against "Yüksek", then the heaviest day of M.10d (second stadium, rain,
+    /// four sprinklers), writes bench.csv and one picture per setup (a shader
     /// stripped from the build shows there), and quits. Settings go through
     /// the channel only, so nothing is saved.
     /// </summary>
@@ -99,7 +102,43 @@ namespace Greenkeeper.Debugging
                 channel.Raise(limits.WithGraphics(basis, values));
                 yield return Measure(name, true);
             }
+            yield return HeaviestDay(channel, limits.WithPreset(basis, GraphicsPreset.High));
             Application.Quit();
+        }
+
+        private IEnumerator HeaviestDay(SettingsEventChannelSO channel, GameSettings high)
+        {
+            channel.Raise(high);
+            var plans = FindAnyObjectByType<DayPlanController>();
+            SprinklerTool sprinkler = FindAnyObjectByType<ToolController>().Sprinkler;
+            FindAnyObjectByType<StadiumEnvironment>().SetTier(2);
+            FindAnyObjectByType<TimeSystem>().Paused = false; // sprinklers run on game time
+            for (int round = 1; round <= 2; round++)
+            {
+                plans.DebugSetWeather(WeatherKind.Clear);
+                yield return new WaitForSecondsRealtime(3f); // the sky fades over
+                yield return AllPoints("K2acik" + round, round == 1);
+                plans.DebugSetWeather(WeatherKind.Rain);
+                yield return new WaitForSecondsRealtime(3f);
+                yield return AllPoints("K2yagmur" + round, round == 1);
+                sprinkler.SetKit(Resources.FindObjectsOfTypeAll<SprinklerDefinitionSO>().OrderByDescending(k => k.count).First());
+                sprinkler.Set.Restore(new[]
+                {
+                    new Vector2(12f, 0f), new Vector2(-38f, -20f), new Vector2(6f, 10f), new Vector2(25f, 6f)
+                }, 0f);
+                yield return new WaitForSecondsRealtime(2f);
+                yield return AllPoints("K2yagmurFiskiye" + round, round == 1);
+                sprinkler.Set.Clear();
+            }
+        }
+
+        private IEnumerator AllPoints(string setup, bool picture)
+        {
+            for (_point = 0; _point < Points.Length; _point++)
+            {
+                yield return Measure(setup, picture);
+            }
+            _point = 0; // LateUpdate holds the camera between the setups too
         }
 
         private static IEnumerable<(string, GraphicsValues)> Options(GraphicsValues high)

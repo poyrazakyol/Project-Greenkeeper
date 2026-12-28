@@ -64,7 +64,7 @@ namespace Greenkeeper.Gameplay
             }
             bool running = gameSeconds > 0f;
             Light sun = RenderSettings.sun;
-            float light = sun != null ? Mathf.Clamp(0.35f + sun.intensity * 0.5f, 0.35f, 1f) : 1f;
+            float light = sun != null ? Mathf.Clamp(0.6f + sun.intensity * 0.4f, 0.6f, 1f) : 1f;
             foreach (View view in _views)
             {
                 view.Sound.Set(running ? 1f : 0f);
