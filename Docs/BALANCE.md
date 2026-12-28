@@ -6,6 +6,8 @@
 
 Kaynak: `SeasonBalanceTests.BalanceReport` ([Explicit], ~4 dk). Üç oyuncu profili × 200 hava tohumu. Gerçek asset'ler ve gerçek saf çekirdekler kullanılır; yalnız oyuncu modeldir. Tablolar test çıktısından olduğu gibi aktarılır.
 
+**Erken biten gün (2026-12-28):** Oyuncular işleri bitince günü bitirir; kalan saatlerin kuruması ve yağmuru oyundakiyle aynı fonksiyondan (`PitchMoistureSim.FinishDay`) geçer, fıskiyeler o saatlerde sulamaz. Rapor yeniden koşuldu: bütün sayılar aynı kaldı, çünkü düzenek günün havasını zaten sonuna kadar sayıyordu.
+
 ## Ölçütler
 
 | Ölçüt | Hedef | Sonuç | |
