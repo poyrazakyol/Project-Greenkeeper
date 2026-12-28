@@ -205,7 +205,7 @@ namespace Greenkeeper.Tests
             var report = new DayReport
             {
                 Day = 4, AverageGrowthMm = 2f, DriedCellCount = 0, AverageMoistureDelta = -1f,
-                NextMatchInDays = 0, MatchPlayed = false, ErodedCellCount = 3, ErosionSpreadCellCount = 2,
+                NextMatchInDays = 0, MatchPlayed = false, ErodedCellCount = 2500, ErosionSpreadCellCount = 90, CellCount = 29680,
             };
             MorningSummaryText.Summary s = MorningSummaryText.Build(report, false, default, false, default);
             Assert.That(s.Title, Is.EqualTo("GÜN 4 BİTTİ"));
@@ -213,10 +213,10 @@ namespace Greenkeeper.Tests
             Assert.That(s.MatchDayNote, Is.EqualTo(MorningSummaryText.MatchDayWarning));
             string[] texts = s.Lines.Select(l => l.Text).ToArray();
             Assert.That(texts.Length, Is.EqualTo(4));
-            StringAssert.StartsWith("Gece: çim ortalama +", texts[0]);
-            Assert.That(texts[1], Is.EqualTo("Kuruyan bölge yok"));
-            StringAssert.StartsWith("Nem değişimi: ", texts[2]);
-            Assert.That(texts[3], Is.EqualTo("Onarılmayan hasar büyüdü: 5 hücre"));
+            StringAssert.StartsWith("Gece: çim 2,0 mm uzadı", texts[0]);
+            Assert.That(texts[1], Is.EqualTo("Kuruyan yer yok"));
+            Assert.That(texts[2], Is.EqualTo("Gece zemin nemi 1 puan azaldı"));
+            Assert.That(texts[3], Is.EqualTo("Onarılmayan hasar büyüdü: sahanın %9'u"));
             Assert.That(s.Lines[3].Red, Is.True, "erosion: red ink");
             Assert.That(s.Lines.Take(3).Any(l => l.Red), Is.False);
 
@@ -233,12 +233,76 @@ namespace Greenkeeper.Tests
             s = MorningSummaryText.Build(report, true, match, true, income);
             Assert.That(s.MatchDayNote, Is.EqualTo(""));
             texts = s.Lines.Select(l => l.Text).ToArray();
-            StringAssert.StartsWith("Maç oynandı: 12 divot", texts[0]);
+            Assert.That(texts[0], Is.EqualTo("Maçta 12 yerde çim söküldü, sahanın %5'i kel"));
             Assert.That(texts[1], Is.EqualTo("Islak zemin hasarı artırdı."));
             StringAssert.StartsWith("Maç geliri ", texts[2]);
             Assert.That(texts[3], Is.EqualTo("TERFİ: Kuzeyliman Belediyespor (Kademe 2) teklif gönderdi"));
             Assert.That(s.Lines[3].Red, Is.True, "promotion: red ink");
             Assert.That(texts.Last(), Is.EqualTo("Maç: 2 gün sonra"));
+        }
+
+        [TestCase(0.001f, "%1'den azı")]
+        [TestCase(0.02f, "%2'si")]
+        [TestCase(0.03f, "%3'ü")]
+        [TestCase(0.16f, "%16'sı")]
+        [TestCase(0.09f, "%9'u")]
+        [TestCase(0.1f, "%10'u")]
+        [TestCase(0.2f, "%20'si")]
+        [TestCase(0.4f, "%40'ı")]
+        [TestCase(0.7f, "%70'i")]
+        [TestCase(1f, "%100'ü")]
+        public void ShareOf_HasTheRightSuffix(float share, string expected) => Assert.That(TrText.ShareOf(share), Is.EqualTo(expected));
+
+        /// <summary>Words of the code that say nothing to a player: grid cells, strokes, ticks.</summary>
+        [Test]
+        public void PlayerTexts_HaveNoInternalTerms()
+        {
+            var internalTerm = new System.Text.RegularExpressions.Regex(
+                @"\b(hücre\w*|grid|ızgara\w*|stroke\w*|tick\w*|debi\w*|drenaj\w*|cell\w*)\b",
+                System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+            var texts = new List<(string text, string path)>();
+            foreach (string path in Directory.GetFiles("Assets/_Project/UI", "*.uxml"))
+            {
+                foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(
+                             File.ReadAllText(path), "(?:text|label)=\"([^\"]*)\""))
+                {
+                    texts.Add((m.Groups[1].Value, path));
+                }
+            }
+            foreach (string path in Directory.GetFiles("Assets/_Project/Scripts/UI", "*.cs"))
+            {
+                foreach (string line in File.ReadAllLines(path).Where(l => !l.TrimStart().StartsWith("//") && !l.Contains("Tooltip")))
+                {
+                    foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(
+                                 line, "\"((?:[^\"\\\\]|\\\\.)*)\""))
+                    {
+                        // Only what is printed: names in {braces} are code.
+                        string text = System.Text.RegularExpressions.Regex.Replace(m.Groups[1].Value, @"\{[^}]*\}", "");
+                        if (text.Any(c => c > 127) || text.Contains(' '))
+                        {
+                            texts.Add((text, path));
+                        }
+                    }
+                }
+            }
+            foreach (string guid in AssetDatabase.FindAssets("t:ShopCatalogSO t:InspectionItemSO t:LeagueStandardSO t:ContractSO",
+                         new[] { "Assets/_Project/Data" }))
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                var so = new SerializedObject(AssetDatabase.LoadMainAssetAtPath(path));
+                for (SerializedProperty p = so.GetIterator(); p.Next(true);)
+                {
+                    if (p.propertyType == SerializedPropertyType.String && p.name != "m_EditorClassIdentifier")
+                    {
+                        texts.Add((p.stringValue, path));
+                    }
+                }
+            }
+            Assert.That(texts.Count, Is.GreaterThan(200), "the search found the texts");
+            foreach ((string text, string path) in texts)
+            {
+                Assert.That(internalTerm.IsMatch(text), Is.False, $"{path}: \"{text}\"");
+            }
         }
 
         [Test]

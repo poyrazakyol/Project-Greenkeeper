@@ -23,8 +23,7 @@ MonoBehaviour:
     upgrade: {fileID: 11400000, guid: b1df87f344885934f85efa8f009a0392, type: 2}
     requiresOffer: -1
   - displayName: "Y\xFCksek Bas\u0131n\xE7l\u0131 Hortum"
-    description: "2,6 m yar\u0131\xE7apl\u0131 sulama, 10 m menzil, daha y\xFCksek
-      debi."
+    description: "2,6 m yar\u0131\xE7apl\u0131 sulama, 10 m menzil, daha bol su."
     upgrade: {fileID: 11400000, guid: 4c0f4a565aa2e834792cd303e9de3445, type: 2}
     requiresOffer: -1
   - displayName: "Geni\u015F \xC7atal"

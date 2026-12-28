@@ -13,6 +13,8 @@ namespace Greenkeeper.Core
 
         public float AverageGrowthMm;
         public int DriedCellCount;
+        /// <summary>All cells, so the counts can be told as a share of the pitch.</summary>
+        public int CellCount;
         public float AverageMoistureDelta;
 
         /// <summary>

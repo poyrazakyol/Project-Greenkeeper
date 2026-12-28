@@ -37,6 +37,7 @@ namespace Greenkeeper.Pitch
             ErosionReport eroded = PitchNeglectErosion.Apply(cells, width, height, erosion, daySeed ^ ErosionSeedSalt);
             DayReport report = PitchDayEndSimulation.Run(cells, growth, daySeed);
             report.Day = endedDay;
+            report.CellCount = cells.Length;
             report.ErodedCellCount = eroded.ErodedCellCount;
             report.ErosionSpreadCellCount = eroded.SpreadCellCount;
             return report;

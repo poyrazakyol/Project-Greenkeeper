@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Globalization;
 using Greenkeeper.Core;
 
 namespace Greenkeeper.UI
@@ -46,7 +47,7 @@ namespace Greenkeeper.UI
             bool matchLines = report.MatchPlayed && hasMatch && match.Day == report.Day;
             if (matchLines)
             {
-                s.Lines.Add(new Line($"Maç oynandı: {match.DivotCount} divot, sahanın %{match.BaldRatio * 100f:0.0}'i kel"));
+                s.Lines.Add(new Line($"Maçta {match.DivotCount} yerde çim söküldü, sahanın {TrText.ShareOf(match.BaldRatio)} kel"));
                 string reason = MatchReason(match);
                 if (reason.Length > 0)
                 {
@@ -64,14 +65,14 @@ namespace Greenkeeper.UI
                 }
             }
 
-            s.Lines.Add(new Line($"Gece: çim ortalama +{report.AverageGrowthMm:F1} mm uzadı"));
-            s.Lines.Add(new Line(report.DriedCellCount > 0 ? $"{report.DriedCellCount} bölge kurudu" : "Kuruyan bölge yok"));
-            s.Lines.Add(new Line($"Nem değişimi: {report.AverageMoistureDelta:+0.0;-0.0} (ortalama)"));
+            s.Lines.Add(new Line($"Gece: çim {report.AverageGrowthMm.ToString("0.0", Turkish)} mm uzadı"));
+            s.Lines.Add(new Line(report.DriedCellCount > 0 ? $"Sahanın {Share(report.DriedCellCount, report)} kurudu" : "Kuruyan yer yok"));
+            s.Lines.Add(new Line(MoistureNight(report.AverageMoistureDelta)));
             int eroded = report.ErodedCellCount + report.ErosionSpreadCellCount;
             if (eroded > 0)
             {
                 // M.6: neglect is visible on the card — a nudge to repair, not a penalty line.
-                s.Lines.Add(new Line($"Onarılmayan hasar büyüdü: {eroded} hücre", red: true));
+                s.Lines.Add(new Line($"Onarılmayan hasar büyüdü: sahanın {Share(eroded, report)}", red: true));
             }
 
             if (report.NextMatchInDays == 0)
@@ -83,6 +84,17 @@ namespace Greenkeeper.UI
                 s.Lines.Add(new Line(report.NextMatchInDays == 1 ? "Maç: yarın" : $"Maç: {report.NextMatchInDays} gün sonra"));
             }
             return s;
+        }
+
+        private static readonly CultureInfo Turkish = CultureInfo.GetCultureInfo("tr-TR");
+
+        private static string Share(int cells, in DayReport report) =>
+            TrText.ShareOf(report.CellCount > 0 ? cells / (float)report.CellCount : 0f);
+
+        private static string MoistureNight(float delta)
+        {
+            int points = (int)System.Math.Round(System.Math.Abs(delta), System.MidpointRounding.AwayFromZero);
+            return points == 0 ? "Gece zemin nemi değişmedi" : $"Gece zemin nemi {points} puan {(delta > 0f ? "arttı" : "azaldı")}";
         }
 
         /// <summary>One-third rule, told once at the start of a career.</summary>
