@@ -364,6 +364,7 @@ Maç günü deadline → Oyuncu "Denetimi Başlat" → Denetçi NPC saha turu (s
 - `TimeSystem` (Core): gün fazları (Sabah → Öğle → Akşam), hızlandırma (1×/4×/12×), **"Günü Bitir"** eylemi (yatak/ofis etkileşimi).
 - Takvim: `SeasonCalendarSO` — maç günleri sabit işaretli; maç günü `OnMatchDayStarted` ile gerçek-zamanlı geri sayım moduna girer (hızlandırma kilitlenir — P3 baskısı).
 - Gün-sonu pipeline sırası (deterministik): `1) Pitch gün-sonu simülasyonu → 2) Ekonomi gün sonu (sarf düşümleri) → 3) Autosave → 4) DayEnded yayını → 5) Sabah özeti UI`.
+- **Günün kalanı (M.10d):** pipeline'dan ve denetimden önce `PitchController.FinishMoistureDay`, kalan tick'lerin buharlaşmasını, yağmurunu ve nem yayılımını tek seferde uygular (saf çekirdek: `PitchMoistureSim.FinishDay`; denge düzeneği de aynısını kullanır). Hortum ve fıskiye bu sürede su vermez.
 - **Gün planı (M.10d):** `DayPlan` = hava + en fazla bir olay. Kariyer tohumu, gün ve sözleşmeden saf C# ile üretilir; öncelik derbi > sıcak / yağmur > gençlik antrenmanı / köstebek. Bugün ve yarın önceden üretilir ve kaydedilir. Gençlik antrenmanı gece simülasyonundan önce, köstebek yeni sabahta uygulanır.
 - **Buharlaşma (M.10d):** hava × gölge sınıfı. Hücreler sekiz gölge sınıfına bir kez ayrılır; tick sınıf başına tamsayı kayıp uygular.
 

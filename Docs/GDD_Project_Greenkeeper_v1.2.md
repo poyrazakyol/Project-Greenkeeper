@@ -138,6 +138,7 @@ Mikro döngünün kutsal kuralı (P1): **uygulama ile görsel sonuç arasında g
 - **Hızlandırılabilir gün + manuel "Günü Bitir"** modeli (Stardew Valley benzeri).
 - Gün içinde zaman, oyuncu çalışırken doğal hızda akar; oyuncu isterse zamanı hızlandırabilir (örn. sulamanın etkisini beklerken).
 - Günün işi bittiğinde oyuncu **"Günü Bitir"** eylemini manuel tetikler → gece geçişi sırasında gecikmeli sistemler işler: çim büyümesi, gübre etkisi ilerlemesi, tohum filizlenmesi, nem buharlaşması, boya solması.
+- **Erken biten gün (M.10d):** Gün erken bitirilirse kalan saatlerin kuruması ve yağmuru denetimden önce işlenir; fıskiyeler o saatlerde çalışmış sayılmaz. Aynı iş, gün ne zaman bitirilirse bitirilsin aynı nemi verir.
 - **Gerekçe:** Gübrenin gecikmeli etkisi, çim büyümesi ve hava takvimi gibi sistemlerin tamamı "gün" birimine ihtiyaç duyar; manuel gün bitirme oyuncuya baskısız tamamlama hissi verir (P2 — bakım meditatiftir), maç günü ise takvimde sabit durduğu için deadline baskısı korunur (P3).
 - Maç günü **gerçek zamanlı geri sayım** içerir (saat: maç başlamadan denetim tamamlanmalı). Sezon günlerinde sayaç yoktur.
 
