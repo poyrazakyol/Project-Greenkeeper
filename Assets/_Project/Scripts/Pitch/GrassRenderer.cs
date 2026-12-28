@@ -123,7 +123,9 @@ namespace Greenkeeper.Pitch
 
             // Moisture dose visuals (M.3): shared by blades and ground so the
             // wet look / dry tint read consistently across the LOD bands.
-            Shader.SetGlobalFloat("_PuddleThreshold", _settings.puddleThreshold);
+            Shader.SetGlobalVector("_PuddleShape", new Vector4(
+                _settings.puddleThreshold, Mathf.Max(0.005f, _settings.puddleShore), _settings.puddleOutline,
+                1f / Mathf.Max(0.05f, _settings.puddleNoiseScaleM)));
             Shader.SetGlobalFloat("_DryThreshold", _settings.dryThreshold);
             Shader.SetGlobalColor("_MoistureDryColor", _settings.moistureDryColor);
             // Re-laid turf (M.6): where it lies comes from FreshTurfMap.
@@ -147,9 +149,6 @@ namespace Greenkeeper.Pitch
             Shader.SetGlobalFloat("_PuddleReflection", _settings.puddleReflection);
             Shader.SetGlobalFloat("_PuddleRipple", _settings.puddleRipple);
             Shader.SetGlobalFloat("_PuddleNoiseScale", Mathf.Max(0.05f, _settings.puddleNoiseScaleM));
-            Shader.SetGlobalFloat("_PuddleCoverageAtThreshold", _settings.puddleCoverageAtThreshold);
-            Shader.SetGlobalFloat("_PuddleCoverageAtFull", _settings.puddleCoverageAtFull);
-            Shader.SetGlobalFloat("_PuddleCoverageExponent", _settings.puddleCoverageExponent);
         }
 
         private void Update()

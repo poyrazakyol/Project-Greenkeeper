@@ -56,18 +56,17 @@ MonoBehaviour:
   wetSaturation: 0.35
   wetGloss: 0.5
   wetSheenPower: 6
-  puddleWaterColor: {r: 0.014, g: 0.017, b: 0.012, a: 1}
-  puddleOpacity: 0.85
+  puddleWaterColor: {r: 0.045, g: 0.06, b: 0.04, a: 1}
+  puddleOpacity: 0.6
   puddleTreeColor: {r: 0.02, g: 0.034, b: 0.014, a: 1}
-  puddleReflectionMax: 0.3
+  puddleReflectionMax: 0.55
   puddleReflection: 1
-  puddleSpecular: 1.2
+  puddleSpecular: 0.5
   puddleGlintPower: 140
   puddleRipple: 0.2
-  puddleNoiseScaleM: 0.9
-  puddleCoverageAtThreshold: 0.12
-  puddleCoverageAtFull: 0.95
-  puddleCoverageExponent: 1.5
+  puddleNoiseScaleM: 1.4
+  puddleShore: 0.06
+  puddleOutline: 0.03
   bendAmount01: 0.6
   bendNormalWeight: 0.6
   bladeSpecStrength: 0.5

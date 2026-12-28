@@ -57,7 +57,6 @@ Shader "Greenkeeper/PitchGround"
             half _GroundBendNormalWeight;
             half _GroundStripeAlbedoGain;
             // Moisture dose visuals (M.3, shared globals).
-            half _PuddleThreshold;
             half _DryThreshold;
             half4 _MoistureDryColor;
             // Fresh turf (M.6, globals from GrassRenderer): x = full height01,
@@ -78,9 +77,6 @@ Shader "Greenkeeper/PitchGround"
             half _PuddleReflection;
             half _PuddleRipple;
             float _PuddleNoiseScale;
-            half _PuddleCoverageAtThreshold;
-            half _PuddleCoverageAtFull;
-            half _PuddleCoverageExponent;
 
             half4 _DamageColor;
 
@@ -182,27 +178,10 @@ Shader "Greenkeeper/PitchGround"
                 half dry = 1.0 - smoothstep(_DryThreshold * 0.5, _DryThreshold, moisture);
                 albedo = lerp(albedo, _MoistureDryColor.rgb, dry * 0.7);
 
-                // Standing water (moisture > puddle threshold): the covered
-                // fraction follows the SO coverage curve — scattered patches at
-                // the threshold, a near-continuous sheet toward 100 — and the
-                // noise decides where inside the area the water sits.
-                half overflow01 = saturate((moisture - _PuddleThreshold) / max(1.0 - _PuddleThreshold, 0.001));
-                half coverage = lerp(_PuddleCoverageAtThreshold, _PuddleCoverageAtFull,
-                    pow(overflow01, _PuddleCoverageExponent));
-                // Approximate inverse of the noise distribution: covered
-                // fraction -> noise cutoff (noise mostly spans ~0.15-0.85).
-                half cutoff = lerp(0.85, 0.15, coverage);
-                half presence = smoothstep(_PuddleThreshold, _PuddleThreshold + 0.02, moisture);
-                float2 noisePos = input.positionWS.xz / _PuddleNoiseScale;
-                half noise = GkNoise(noisePos) * 0.65 + GkNoise(noisePos * 2.3 + 17.0) * 0.35;
-                half puddle = smoothstep(cutoff, cutoff + 0.06, noise) * presence;
-                // The water deepens toward the middle, so it has no even fill.
-                half depth = smoothstep(cutoff, cutoff + 0.30, noise);
-
-                // Soaked rim just outside each patch: darker wet soil, so the
-                // water edge reads as a waterline instead of a cut-out.
-                half rim = saturate(smoothstep(cutoff - 0.15, cutoff, noise) * presence - puddle);
-                albedo *= lerp(1.0, 0.7, rim);
+                // Standing water: one shallow sheet per flooded area, deeper
+                // toward the middle (same shape as the flattened blades).
+                half depth = GkPuddle(moisture, xz);
+                half puddle = smoothstep(0.0, 0.45, depth);
 
                 // Far-LOD stripes (F0.6/TDD §3.3): beyond the blade bands the
                 // stripes are read from this texture pass. Same bent-normal
@@ -245,17 +224,19 @@ Shader "Greenkeeper/PitchGround"
                     lit = GkRainFilm(lit, normalWS, viewDirWS);
                 }
 
-                // Water surface: soaked, dark ground under a thin film. The body
-                // is the ground seen through the water, pulled toward the dark
-                // mud tone with depth. The film mirrors the scene without a
-                // probe: the tree line low over the horizon (so far puddles
-                // stay dark), above it the sky of the hour with soft clouds.
-                // Fresnel, capped, keeps it a hint; sun glints sit on crests.
+                // Water surface: the soaked turf shows through a thin sheet, a
+                // little murkier with depth. The film mirrors the scene
+                // without a probe: a narrow tree line over the horizon, above
+                // it the sky of the hour with soft clouds. Fresnel, capped,
+                // makes it lighter from afar; sun glints sit on crests.
                 float2 ripplePos = input.positionWS.xz / max(_PuddleNoiseScale * 0.35, 0.05);
                 float t = _Time.y;
                 float rippleA = GkNoise(ripplePos + float2(t * 0.35, 0.0));
                 float rippleB = GkNoise(ripplePos * 1.3 + float2(31.0, t * 0.3));
                 float2 slope = (float2(rippleA, rippleB) - 0.5) * _PuddleRipple;
+                // At a low angle the mirror would flip between trees and sky
+                // with every ripple and break the sheet into dark patches.
+                slope *= smoothstep(0.03, 0.35, viewDirWS.y);
                 if (_GkWeather.y > 0.001 && puddle > 0.01)
                 {
                     float ringFade = saturate(1.5 - length(fwidth(input.positionWS.xz)) * 12.0);
@@ -266,17 +247,17 @@ Shader "Greenkeeper/PitchGround"
 
                 half waterLambert = saturate(dot(waterN, mainLight.direction)) * 0.5 + 0.5;
                 half3 deep = _PuddleWaterColor.rgb * (mainLight.color * waterLambert * shadow + SampleSH(waterN));
-                half3 body = lerp(lit * 0.55, deep, _PuddleOpacity * (0.45 + 0.55 * depth));
+                half3 body = lerp(lit * 0.75, deep, _PuddleOpacity * depth);
                 half fresnel = 0.02 + 0.98 * pow(1.0 - saturate(dot(waterN, viewDirWS)), 5.0);
                 fresnel = min(fresnel * _PuddleReflection, _PuddleReflectionMax);
                 float3 mirrored = reflect(-viewDirWS, waterN);
                 half up = saturate(mirrored.y);
                 half3 sky = lerp(_GkSkyHorizon.rgb, _GkSkyTop.rgb, saturate(up * 2.2));
                 half cloud = GkNoise(mirrored.xz / (up + 0.25) * 2.4 + 9.0);
-                sky *= 0.62 + 0.55 * smoothstep(0.35, 0.75, cloud);
+                sky *= 0.78 + 0.35 * smoothstep(0.35, 0.75, cloud);
                 half3 trees = _PuddleTreeColor.rgb * (mainLight.color + ambient);
-                sky = lerp(trees, sky, smoothstep(0.10, 0.26, up + (cloud - 0.5) * 0.08));
-                half glint = pow(saturate(dot(waterN, halfDir)), _PuddleGlintPower) * _PuddleSpecular * crest;
+                sky = lerp(lerp(sky, trees, 0.4), sky, smoothstep(0.03, 0.12, up));
+                half glint = pow(saturate(dot(waterN, halfDir)), _PuddleGlintPower) * _PuddleSpecular * crest * (1.0 - _GkWeather.x);
                 half3 waterLit = lerp(body, sky, fresnel)
                     + mainLight.color * glint * shadow;
                 lit = lerp(lit, waterLit, puddle);

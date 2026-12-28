@@ -187,6 +187,19 @@ Shader "Greenkeeper/GrassBlade"
                     }
                 }
 
+                // Under standing water: the blades lie flat and thin out toward
+                // the middle, a few tips break the surface near the shore.
+                half water = GkPuddle(state.b, rootXz);
+                if (water > 0.0)
+                {
+                    bladeHeight *= 1.0 - 0.75 * water;
+                    if (hTone < water * 1.6)
+                    {
+                        bladeHeight = 0.0;
+                        bladeWidth = 0.0;
+                    }
+                }
+
                 float sinR, cosR;
                 sincos(hRot * 6.2831853, sinR, cosR);
                 float2 widthDirXz = float2(cosR, sinR);

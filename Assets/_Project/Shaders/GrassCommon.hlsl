@@ -86,6 +86,25 @@ float GkNoise(float2 p)
     return lerp(lerp(a, b, u.x), lerp(c, d, u.x), u.y);
 }
 
+// Standing water: x: moisture where it starts, y: moisture over which it gets
+// its full depth, z: how far the outline is eaten in, w: 1 / outline scale (m).
+float4 _PuddleShape;
+
+// 0 dry … 1 full depth, one connected sheet per flooded area with a soft
+// shore. Never above 0 below the threshold, so the picture is the scored
+// state. The same value flattens the blades (GrassBlade) and draws the water
+// (PitchGround).
+half GkPuddle(half moisture, float2 xz)
+{
+    float over = moisture - _PuddleShape.x;
+    if (over <= 0.0)
+    {
+        return 0.0;
+    }
+    float outline = GkNoise(xz * _PuddleShape.w) * 0.7 + GkNoise(xz * _PuddleShape.w * 2.6 + 17.0) * 0.3;
+    return smoothstep(0.0, 1.0, (over - outline * _PuddleShape.z) / _PuddleShape.y);
+}
+
 // Re-laid turf (FreshTurfMap, uploaded by PitchRenderBridge).
 // R: re-laid, G: regrowth nights left / 16, B: own height01 (pitch view).
 TEXTURE2D(_FreshTurfTex);

@@ -105,32 +105,28 @@ namespace Greenkeeper.Pitch
         [Tooltip("Broadness of the wet sheen lobe (lower = wider, visible at more angles).")]
         [Range(1f, 32f)] public float wetSheenPower = 6f;
 
-        [Tooltip("Soaked mud under the water, the tone the body fades toward with depth. Linear value: shader globals are not converted.")]
-        public Color puddleWaterColor = new Color(0.014f, 0.017f, 0.012f);
+        [Tooltip("Murky water over soaked turf, the tone the body fades toward with depth. Linear value: shader globals are not converted.")]
+        public Color puddleWaterColor = new Color(0.045f, 0.06f, 0.04f);
         [Tooltip("How much the water body hides the soaked ground beneath: 0 = clear shallow water, 1 = opaque dark water.")]
-        [Range(0f, 1f)] public float puddleOpacity = 0.85f;
-        [Tooltip("Tree line mirrored at grazing angles; keeps far puddles dark. The sky above it comes from the look of the hour.")]
+        [Range(0f, 1f)] public float puddleOpacity = 0.6f;
+        [Tooltip("Tree line mirrored just over the horizon. The sky above it comes from the look of the hour.")]
         public Color puddleTreeColor = new Color(0.02f, 0.034f, 0.014f);
         [Tooltip("Upper limit of the reflection: water stays a hint of sky, never a grey sheet.")]
-        [Range(0f, 1f)] public float puddleReflectionMax = 0.3f;
+        [Range(0f, 1f)] public float puddleReflectionMax = 0.55f;
         [Tooltip("Sky reflection strength (multiplies the fresnel term).")]
         [Range(0f, 2f)] public float puddleReflection = 1f;
         [Tooltip("Sun glint strength — glints appear only on ripple crests.")]
-        [Range(0f, 4f)] public float puddleSpecular = 1.2f;
+        [Range(0f, 4f)] public float puddleSpecular = 0.5f;
         [Tooltip("Sun glint tightness (higher = smaller sparkle points).")]
         [Range(4f, 256f)] public float puddleGlintPower = 140f;
         [Tooltip("Surface ripple: how much noise tilts the water normal (varies glints/reflection).")]
         [Range(0f, 1f)] public float puddleRipple = 0.2f;
-        [Tooltip("Size of the water patch noise in meters (patches, not a disc).")]
-        public float puddleNoiseScaleM = 0.9f;
-
-        [Header("Puddle coverage curve (moisture → fraction of area under water)")]
-        [Tooltip("Approximate covered fraction right at the puddle threshold (scattered patches).")]
-        [Range(0f, 1f)] public float puddleCoverageAtThreshold = 0.12f;
-        [Tooltip("Approximate covered fraction at moisture 100 (near-continuous sheet).")]
-        [Range(0f, 1f)] public float puddleCoverageAtFull = 0.95f;
-        [Tooltip("Curve shape between the two: 1 = linear, >1 = water spreads late, <1 = spreads early.")]
-        [Range(0.25f, 4f)] public float puddleCoverageExponent = 1.5f;
+        [Tooltip("Size of the bays in the shore line, in meters.")]
+        public float puddleNoiseScaleM = 1.4f;
+        [Tooltip("Moisture above the threshold over which the water gets its full depth: larger = softer shore.")]
+        [Range(0.005f, 0.15f)] public float puddleShore = 0.06f;
+        [Tooltip("How far (in moisture) the shore line wanders into the flooded area. 0 = the bare outline of the moisture field.")]
+        [Range(0f, 0.1f)] public float puddleOutline = 0.03f;
 
         [Header("Pattern / stripes (F0.6 — the signature visual, GDD §3.1.2)")]
         [Tooltip("Blade tip offset along the mow direction, as a fraction of blade height.")]
