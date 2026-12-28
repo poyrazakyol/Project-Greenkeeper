@@ -686,7 +686,7 @@ namespace Greenkeeper.Gameplay
         /// <summary>Sprinkler carried low in front; null without a kit.</summary>
         private Transform BuildSprinklerVisual() =>
             Sprinkler.Owned && Sprinkler.Kit.modelPrefab != null
-                ? WithoutShadow(InstantiateVisual(Sprinkler.Kit.modelPrefab, "SprinklerVisual", new Vector3(0.28f, 0.92f, 0.7f)))
+                ? WithoutShadow(InstantiateVisual(Sprinkler.Kit.modelPrefab, "SprinklerVisual", new Vector3(0.46f, 0.72f, 0.85f)))
                 : null;
 
         /// <summary>

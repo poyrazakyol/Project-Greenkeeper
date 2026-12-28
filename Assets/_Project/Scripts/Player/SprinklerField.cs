@@ -22,7 +22,7 @@ namespace Greenkeeper.Gameplay
         [SerializeField] private Material _waterMaterial;
         [SerializeField, Min(0f)] private float _headDegPerSecond = 55f;
         [Tooltip("Drops per second and jet at full effects.")]
-        [SerializeField, Min(0f)] private float _dropsPerSecond = 90f;
+        [SerializeField, Min(0f)] private float _dropsPerSecond = 160f;
 
         private sealed class View
         {
@@ -68,7 +68,7 @@ namespace Greenkeeper.Gameplay
                     var emission = jet.emission;
                     emission.rateOverTime = running ? _dropsPerSecond * _workFx.Amount : 0f;
                     var main = jet.main;
-                    main.startColor = new Color(0.82f * light, 0.9f * light, 0.95f * light, 0.5f);
+                    main.startColor = new Color(0.82f * light, 0.9f * light, 0.95f * light, 0.8f);
                 }
             }
         }
@@ -113,9 +113,9 @@ namespace Greenkeeper.Gameplay
             main.simulationSpace = ParticleSystemSimulationSpace.World;
             main.startSpeed = new ParticleSystem.MinMaxCurve(speed * 0.45f, speed);
             main.startLifetime = 2f * speed * Mathf.Sin(JetAngleDeg * Mathf.Deg2Rad) / 9.81f;
-            main.startSize = new ParticleSystem.MinMaxCurve(0.025f, 0.055f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.045f, 0.1f);
             main.gravityModifier = 1f;
-            main.maxParticles = 250;
+            main.maxParticles = 450;
             var shape = ps.shape;
             shape.shapeType = ParticleSystemShapeType.Cone;
             shape.angle = 3f;

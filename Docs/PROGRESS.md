@@ -164,9 +164,9 @@ Faz 0 sorusu "Biçmek keyifli mi?" → **evet.** MVP'ye geçiş Poyraz onayıyla
     |---|---|---|---|
     | WASD, fare, Shift | Yürü, bak, koş | Tab (basılı) | Sahayı alete göre renklendir |
     | Sol tık | Aleti kullan | K (1 sn basılı) | Günü bitir / denetim ve maç |
-    | 1–4, Q | Alet seç / sıradaki | R (1 sn basılı) | Başlangıç noktasına dön |
+    | 1–5, Q | Alet seç / sıradaki (5 = fıskiye, dükkândan alınca) | R (1 sn basılı) | Başlangıç noktasına dön |
     | Tekerlek | Kesim boyu / hortum basıncı | T | Zaman hızı |
-    | E (basılı) | Sepeti boşalt | B | Dükkânı aç / kapat |
+    | E (basılı) | Sepeti boşalt; kulübede depoyu doldur; fıskiyeyi topla | B | Dükkânı aç / kapat |
     | Esc | Üstteki paneli kapat / duraklat | Enter, oklar, Tab | Panelde ana buton, gezinme |
 
     | Debug tuşu (yalnız editör / Development Build) | Eylem | Debug tuşu | Eylem |
@@ -174,7 +174,7 @@ Faz 0 sorusu "Biçmek keyifli mi?" → **evet.** MVP'ye geçiş Poyraz onayıyla
     | F1 / F2 / F4 | Izgara / performans / RT görüntüleyici | I / O | Denetim önizleme / lig |
     | F5, G | LOD tonu, çim aç-kapa | U / M | Test hasarı / maç oynat |
     | F6 | Debug kutularını gizle | L / C / H | Çizgi skoru / kaydı sil / rehber |
-    | F7, Home, End, PgUp/PgDn, Num1–8 | Görünüm paneli | P / J / N | +1.000 ₺ / terfi / sezonu bitir |
+    | F7, Home, End, PgUp/PgDn, Num1–8, Num9 / Num0 | Görünüm paneli, hava / olay | P / J / N | +1.000 ₺ / terfi / sezonu bitir |
     | F8 / F9 / F10 | Kaydet / kaydet + yükle / RT CRC | | |
 
   - [x] M.10c — ayarlar ✅ 2026-12-28 (598/598, CLI play turu, release build; Poyraz editör turu geçti, sorun yok)
@@ -199,7 +199,14 @@ Faz 0 sorusu "Biçmek keyifli mi?" → **evet.** MVP'ye geçiş Poyraz onayıyla
   - [ ] M.10d — ilerleme, hava ve olaylar (30 Aralık – 1 Ocak). İki bölüm: A = veri modeli, simülasyon ve denge sayıları (`BALANCE.md`), sonra Poyraz onayı; B = oynanış ve görseller.
     - [x] Bölüm A: üçte bir kuralı, gün planı / hava / olay / yakıt çekirdekleri, dokuz teklif, üç profilli düzenek ve `BALANCE.md` M.10d bölümü (2026-12-28; EditMode 630/630). Oyunda henüz bağlı değil: hava, yakıt, olaylar, yeni aletler, HUD uyarıları.
     - [x] Poyraz'ın sayı onayı (2026-12-28). Notları: hafif aşınma GDD'de; acemi 2. K2 maçından itibaren en sık C (K2 nem alt sınırı 30); alt sınır testleri; not kurallarının eski/yeni tablosu `BALANCE.md`'de.
-    - [ ] Bölüm B, ilk yarı (kayıt sürüm 2, hava ve olay bağlantısı, yakıt, HUD, aletler, dükkân); sonunda **ara durak**: Poyraz oynar ve onaylar
+    - [ ] Bölüm B, ilk yarı: kod ve kendi Play turu bitti (2026-12-28; EditMode 658/658). **Ara durak: Poyraz'ın editör turu ve onayı bekleniyor.**
+      - [x] Kayıt sürüm 2 ve 1 → 2 geçişi: tohum, bugünün ve yarının planı, depo, fıskiyeler, köstebek yığınları. Gerçek bir v1 kaydı (22 Aralık) "Devam Et" ile açıldı.
+      - [x] Hava ve olaylar oyunda; sabah notunda bugün ve yarın, HUD'da hava ve olay etiketi. F7 açıkken Num9 hava, Num0 olay.
+      - [x] Yakıt: 90 / 130 / 300 sn, üçü de `Fuel_Default.asset`'te; uyarı 30 sn kala; bitince yalnız bıçak durur; dolum kulübenin önünde (E, 2 sn).
+      - [x] HUD: güvenli alt sınır ve "çok derin" uyarısı, depo çubuğu, fıskiye sayısı.
+      - [x] Aletler: geniş çatal, lazerli araba (10 cm içinde ideal çizgiye oturur), stadyum makinesi ve fıskiye (5. alet; akşam kendiliğinden toplanır). Stadyum makinesi ve fıskiye modeli yer tutucu.
+      - Ölçüm (editör, RTX 3070 Laptop): tick 0,44–0,76 ms (bütçe 0,5; eskiden beri aşık), gölge ve çukur haritası sahne açılışında bir kez ~210 ms. GPU ve yedi çözünürlük ölçümü ikinci yarıda.
+      - Bilinen: 22 Aralık kaydında oyuncu y −15.652'de kayıtlı; açılışta bir kez `[SafetyNet]` uyarısı çıkar ve oyuncu başlangıç noktasına döner.
     - [ ] Bölüm B, ikinci yarı (yağmur görseli, K2 seti ve sezon fotoğrafları, ses yuvaları, yedi çözünürlük, performans)
   - [ ] M.10e — model / ses / müzik (2–4 Ocak)
 
