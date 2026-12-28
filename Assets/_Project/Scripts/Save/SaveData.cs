@@ -245,6 +245,8 @@ namespace Greenkeeper.Gameplay
         public List<LineStroke> Strokes;
         /// <summary>Saved GPU layers; null if the section is absent (grid rebuild only).</summary>
         public PitchGpuSnapshot Gpu;
+        /// <summary>Season card pictures (M.10d): none, one (a single match so far) or first and last.</summary>
+        public List<SeasonPhoto> Photos;
 
         // Load diagnostics (SaveHud)
         public bool FromBackup;

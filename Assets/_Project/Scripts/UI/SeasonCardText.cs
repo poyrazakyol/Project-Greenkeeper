@@ -43,6 +43,23 @@ namespace Greenkeeper.UI
         public static string MatchScore(in SeasonMatchEntry m) => $"{m.Score:0}";
         public static string MatchIncome(in SeasonMatchEntry m) => Money.FormatSigned(m.Income);
 
+        /// <summary>Under a picture: "İLK MAÇ · GÜN 2 · 64 C"; score and grade only if the match is on the card.</summary>
+        public static string PhotoCaption(bool first, in SeasonPhoto photo, in SeasonSummary s)
+        {
+            string line = $"{(first ? "İLK MAÇ" : "SON MAÇ")} · GÜN {photo.Day}";
+            if (s.Matches != null)
+            {
+                foreach (SeasonMatchEntry m in s.Matches)
+                {
+                    if (m.Day == photo.Day)
+                    {
+                        return $"{line} · {m.Score:0} {InspectionGradeText.ToLabel(m.Grade)}";
+                    }
+                }
+            }
+            return line;
+        }
+
         public static string TotalIncome(in SeasonSummary s) => $"Toplam maç geliri: {Money.Format(s.TotalIncome)}";
 
         public const string PartialNote = "Kayıt bu sürümden eski: önceki maçlar bu karneye girmedi.";

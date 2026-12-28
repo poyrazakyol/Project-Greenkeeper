@@ -22,10 +22,41 @@ namespace Greenkeeper.Gameplay
         [Tooltip("Raised by the season screen when it closes (payload: leaving to the main menu).")]
         [SerializeField] private BoolEventChannelSO _screenClosedChannel;
 
+        [Tooltip("M.10d: pictures of the first and the last match. Optional.")]
+        [SerializeField] private PitchPhotographer _photographer;
+
         private readonly SeasonLedger _ledger = new SeasonLedger();
         private bool _announced;
 
         public SeasonLedger Ledger => _ledger;
+        public SeasonPhoto FirstPhoto { get; private set; }
+        public SeasonPhoto LastPhoto { get; private set; }
+
+        /// <summary>Match inspection (day-end pipeline): the pitch as the inspector sees it, until the season is over.</summary>
+        public void TakeMatchPhoto(int day, int tier)
+        {
+            if (_photographer == null || _ledger.Completed)
+            {
+                return;
+            }
+            var photo = new SeasonPhoto { Day = day, Tier = tier, Jpg = _photographer.Shoot() };
+            if (photo.IsEmpty)
+            {
+                return;
+            }
+            if (FirstPhoto.IsEmpty)
+            {
+                FirstPhoto = photo;
+            }
+            LastPhoto = photo;
+        }
+
+        /// <summary>M.8 load.</summary>
+        public void RestorePhotos(SeasonPhoto first, SeasonPhoto last)
+        {
+            FirstPhoto = first;
+            LastPhoto = last;
+        }
 
         private void OnEnable()
         {
@@ -126,7 +157,9 @@ namespace Greenkeeper.Gameplay
                 SeasonGrade = matches.Length > 0 ? seasonGrade : InspectionGrade.F,
                 BestGrade = _ledger.BestGrade,
                 TotalIncome = _ledger.TotalIncome,
-                PartialLog = _ledger.PartialLog
+                PartialLog = _ledger.PartialLog,
+                FirstPhoto = FirstPhoto,
+                LastPhoto = LastPhoto
             };
         }
 

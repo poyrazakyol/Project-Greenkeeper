@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using Greenkeeper.Core;
+using Greenkeeper.Core.Events;
 using Greenkeeper.Pitch;
 using UnityEngine;
 
@@ -9,8 +11,8 @@ namespace Greenkeeper.Gameplay
     /// definition, like <see cref="PitchBoundary"/>. Goals and flags are
     /// shared; the rest comes as one set per tier, built when first shown.
     /// Visual only: no colliders, so the mowable area and the walkable margin
-    /// are unchanged. Tier 1 shows until M.10d drives <see cref="SetTier"/>
-    /// from the career; the debug panel [F7] can switch it.
+    /// are unchanged. The accepted contract picks the set (M.10d), at the
+    /// promotion and on load alike; the debug panel [F7] can switch it.
     /// </summary>
     public sealed class StadiumEnvironment : MonoBehaviour
     {
@@ -18,6 +20,7 @@ namespace Greenkeeper.Gameplay
 
         [SerializeField] private StadiumDefinitionSO _stadium;
         [SerializeField] private StadiumEnvironmentSO _environment;
+        [SerializeField] private ContractEventChannelSO _contractAcceptedChannel;
 
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         private static readonly int EmissionColorId = Shader.PropertyToID("_EmissionColor");
@@ -38,6 +41,30 @@ namespace Greenkeeper.Gameplay
             }
             Build("Shared", StadiumLayout.Shared(PitchHalf));
             SetTier(1);
+        }
+
+        private void OnEnable()
+        {
+            if (_contractAcceptedChannel != null)
+            {
+                _contractAcceptedChannel.Subscribe(OnContractAccepted);
+            }
+        }
+
+        private void OnDisable()
+        {
+            if (_contractAcceptedChannel != null)
+            {
+                _contractAcceptedChannel.Unsubscribe(OnContractAccepted);
+            }
+        }
+
+        private void OnContractAccepted(ContractInfo contract)
+        {
+            if (_stadium != null && _environment != null)
+            {
+                SetTier(contract.Tier);
+            }
         }
 
         private Vector2 PitchHalf => new Vector2(_stadium.pitchLengthM * 0.5f, _stadium.pitchWidthM * 0.5f);

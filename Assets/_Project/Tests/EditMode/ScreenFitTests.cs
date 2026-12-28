@@ -19,6 +19,14 @@ namespace Greenkeeper.Tests
         }
 
         [Test]
+        public void RoundingSteps_DoNotMoveThePaperAgain()
+        {
+            Assert.That(ScreenFit.Settled(float.NaN, 0f), Is.False, "first layout always applies");
+            Assert.That(ScreenFit.Settled(120f, 121f), Is.True, "one unit of rounding");
+            Assert.That(ScreenFit.Settled(120f, 122f), Is.False, "a real change");
+        }
+
+        [Test]
         public void Buttons_StandBesideTheDocument_OnEveryScreenWidth()
         {
             foreach (float screen in new[] { 1536f, 1920f, 2048f, 2580f }) // 1536: the 16:9 screen at 125 % UI size

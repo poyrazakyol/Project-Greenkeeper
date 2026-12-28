@@ -1541,6 +1541,11 @@ namespace Greenkeeper.EditorTools
             SetReference(season, "_completedChannel", seasonCompleted);
             SetReference(season, "_screenClosedChannel", seasonClosed);
             SetReference(economy, "_season", season);
+            PitchPhotographer photographer = season.gameObject.AddComponent<PitchPhotographer>();
+            SetReference(photographer, "_stadium", LoadRequired<StadiumDefinitionSO>(StadiumDefinitionPath));
+            SetReference(photographer, "_look", lookController);
+            SetReference(season, "_photographer", photographer);
+            SetReference(dayEndController, "_season", season);
 
             var shopGo = new GameObject("UI_Shop");
             UIDocument shopDocument = CreateDocument(shopGo, ShopUxmlPath, 10);
@@ -1711,6 +1716,8 @@ namespace Greenkeeper.EditorTools
             StadiumEnvironment environment = new GameObject("StadiumEnvironment").AddComponent<StadiumEnvironment>();
             SetReference(environment, "_stadium", stadium);
             SetReference(environment, "_environment", LoadRequired<StadiumEnvironmentSO>(StadiumPropBuilder.EnvironmentPath));
+
+            SetReference(environment, "_contractAcceptedChannel", LoadRequired<ContractEventChannelSO>(ContractAcceptedChannelPath));
 
             LookController look = new GameObject("Look").AddComponent<LookController>();
             Volume volume = look.gameObject.AddComponent<Volume>();

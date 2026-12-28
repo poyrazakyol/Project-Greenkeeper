@@ -199,6 +199,45 @@ namespace Greenkeeper.Tests
             return parse != SaveLoadError.None ? parse : SaveCodec.TryDecode(container, compat, out game);
         }
 
+        /// <summary>M.10d: pictures survive, saves without them open, unreadable ones never cost the save.</summary>
+        [Test]
+        public void SeasonPhotos_AreOptional_AndNeverCostTheSave()
+        {
+            byte[] Jpg(int seed, int size)
+            {
+                var bytes = new byte[size];
+                new System.Random(seed).NextBytes(bytes);
+                bytes[0] = 0xFF;
+                bytes[1] = 0xD8;
+                return bytes;
+            }
+            SaveGame Decode(SaveGame source, Action<SaveContainer> damage = null)
+            {
+                var outcome = new SaveOutcome();
+                SaveContainer container = SaveCodec.Encode(source, ref outcome);
+                damage?.Invoke(container);
+                Assert.That(SaveCodec.TryDecode(container, Compat(), out SaveGame loaded), Is.EqualTo(SaveLoadError.None));
+                return loaded;
+            }
+
+            SaveGame game = SampleGame(5, withGpu: false);
+            Assert.That(Decode(game).Photos, Is.Empty, "no pictures yet");
+            game.Photos = new List<SeasonPhoto>
+            {
+                new SeasonPhoto { Day = 2, Tier = 1, Jpg = Jpg(1, 60000) }, new SeasonPhoto { Day = 13, Tier = 2, Jpg = Jpg(2, 71234) }
+            };
+            List<SeasonPhoto> photos = Decode(game).Photos;
+            Assert.That(photos.Select(p => (p.Day, p.Tier)), Is.EqualTo(new[] { (2, 1), (13, 2) }));
+            Assert.That(photos[0].Jpg, Is.EqualTo(game.Photos[0].Jpg));
+            Assert.That(photos[1].Jpg, Is.EqualTo(game.Photos[1].Jpg));
+
+            byte[] good = SeasonPhotoCodec.Encode(game.Photos);
+            foreach (byte[] bad in new[] { new byte[0], new byte[] { 9, 1 }, good.Take(good.Length - 100).ToArray(), good.Take(30).ToArray() })
+            {
+                Assert.That(Decode(game, c => c.Set(SaveCodec.PhotosId, bad)).Photos, Is.Empty, $"{bad.Length} bytes");
+            }
+        }
+
         private static SaveCompatibility Compat() => new SaveCompatibility
         {
             StadiumId = "Stadium_Default",

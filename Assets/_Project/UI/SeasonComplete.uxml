@@ -29,6 +29,16 @@
                             <ui:Label name="season-grade" text="A" class="stamp-grade" />
                         </gk:StampElement>
                     </ui:VisualElement>
+                    <ui:VisualElement name="photos" class="season-photos" picking-mode="Ignore">
+                        <ui:VisualElement name="photo-first" class="season-photo season-photo--first">
+                            <ui:VisualElement name="picture" class="season-picture" />
+                            <ui:Label name="caption" text="İLK MAÇ" class="season-caption" />
+                        </ui:VisualElement>
+                        <ui:VisualElement name="photo-last" class="season-photo season-photo--last">
+                            <ui:VisualElement name="picture" class="season-picture" />
+                            <ui:Label name="caption" text="SON MAÇ" class="season-caption" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
                     <ui:VisualElement class="table-head season-head">
                         <ui:Label text="MAÇ" class="field-caps season-col-day" />
                         <ui:Label text="KADEME" class="field-caps season-col-tier" />

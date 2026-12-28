@@ -211,7 +211,11 @@ Faz 0 sorusu "Biçmek keyifli mi?" → **evet.** MVP'ye geçiş Poyraz onayıyla
       - [x] Aletler: geniş çatal, lazerli araba (10 cm içinde ideal çizgiye oturur), stadyum makinesi ve fıskiye (5. alet; akşam kendiliğinden toplanır). Stadyum makinesi ve fıskiye modeli yer tutucu.
       - Ölçüm (editör, RTX 3070 Laptop): tick 0,44–0,76 ms (bütçe 0,5; eskiden beri aşık), gölge ve çukur haritası sahne açılışında bir kez ~210 ms. GPU ve yedi çözünürlük ölçümü ikinci yarıda.
       - Bilinen: 22 Aralık kaydında oyuncu y −15.652'de kayıtlı; açılışta bir kez `[SafetyNet]` uyarısı çıkar ve oyuncu başlangıç noktasına döner.
-    - [ ] Bölüm B, ikinci yarı (yağmur görseli, K2 seti ve sezon fotoğrafları, ses yuvaları, yedi çözünürlük, performans)
+    - [ ] Bölüm B, ikinci yarı:
+      - [x] Yağmur, kapalı ve sıcak gökyüzü; ıslak parlayan çim, birikintide halkalar. Yağmur günün belli saatinde diner, ıslaklık akşama kadar kurur.
+      - [x] Terfide ve kayıttan açılışta K2 stadyum seti ve gölge haritası gelir. Sezon karnesinde ilk ve son maçın kuşbakışı fotoğrafı (960 px JPG, 36–72 KB; kayıtta isteğe bağlı `PHOT` bölümü, okunamayan fotoğraf kaydı bozmaz).
+      - [x] **Hata:** %125 arayüzde bazı çözünürlüklerde kâğıt paneller sonsuz yerleşim döngüsüne giriyordu (konsolda 100 kez "Layout update is struggling"); düzeldi, testi var.
+      - [ ] Ses yuvaları, yedi çözünürlük, performans, tam tur.
   - [ ] M.10e — model / ses / müzik (2–4 Ocak)
 
 ## Faz 0 Kontrol Listesi

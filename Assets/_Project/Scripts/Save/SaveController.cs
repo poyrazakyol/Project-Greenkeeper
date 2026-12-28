@@ -313,8 +313,23 @@ namespace Greenkeeper.Gameplay
                 CellSize = grid.CellSize,
                 Cells = grid.Cells.ToArray(),
                 Strokes = CopyStrokes(_tools.Liner.Strokes),
-                Gpu = _bridge.CaptureSnapshot()
+                Gpu = _bridge.CaptureSnapshot(),
+                Photos = CapturePhotos()
             };
+        }
+
+        private List<SeasonPhoto> CapturePhotos()
+        {
+            var photos = new List<SeasonPhoto>(2);
+            if (_season != null && !_season.FirstPhoto.IsEmpty)
+            {
+                photos.Add(_season.FirstPhoto);
+                if (_season.LastPhoto.Day != _season.FirstPhoto.Day)
+                {
+                    photos.Add(_season.LastPhoto);
+                }
+            }
+            return photos;
         }
 
         private SaveSeasonDto CaptureSeason()
@@ -406,6 +421,10 @@ namespace Greenkeeper.Gameplay
             _dayPlans.Restore(s.careerSeed, s.today.ToPlan(), s.tomorrow.ToPlan(), SavePointDto.ToPoints(s.moleHeaps));
             _economy.Restore(s.balance, s.streak, s.ownedMask, s.promotionQueued);
             ApplySeason(s); // after the contract: a legacy season reads the calendar
+            if (_season != null && game.Photos != null && game.Photos.Count > 0)
+            {
+                _season.RestorePhotos(game.Photos[0], game.Photos[game.Photos.Count - 1]);
+            }
             _match.Restore(s.hasPlayedMatch, s.lastMatch.ToReport());
 
             _tools.RestoreState(_registry.FindMower(s.mowerId), _registry.FindLiner(s.linerId),

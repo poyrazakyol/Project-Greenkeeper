@@ -58,6 +58,50 @@
     flex-shrink: 0;
 }
 
+/* With the two pictures on the paper the list keeps four rows. */
+.season-scroll--short {
+    max-height: 188px;
+}
+
+/* First and last match from above, printed photos on the form (M.10d). */
+.season-photos {
+    flex-direction: row;
+    justify-content: center;
+    margin-bottom: 8px;
+    flex-shrink: 0;
+}
+
+.season-photo {
+    width: 380px;
+    padding: 10px 10px 4px 10px;
+    margin: 0 10px;
+    background-color: rgb(252, 251, 247);
+    border-width: 1px;
+    border-color: var(--gk-paper-line);
+}
+
+.season-photo--first {
+    rotate: -1.2deg;
+}
+
+.season-photo--last {
+    rotate: 0.9deg;
+}
+
+/* 111 x 74 m, the photographer's frame. */
+.season-picture {
+    height: 239px;
+    -unity-background-scale-mode: scale-and-crop;
+}
+
+.season-caption {
+    -unity-font-definition: url("Fonts/FA_BarlowCondensed-ExtraBold.asset");
+    font-size: 22px;
+    letter-spacing: 1px;
+    color: var(--gk-ink-black);
+    -unity-text-align: middle-center;
+}
+
 /* Inside the ScrollView nothing may stick out of a row: the scroll size
    is the content's bounding box, overflow included (a stray scroller). */
 .season-row .ink-cover {

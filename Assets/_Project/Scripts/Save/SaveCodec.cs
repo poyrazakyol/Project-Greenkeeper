@@ -12,7 +12,8 @@ namespace Greenkeeper.Gameplay
     /// <summary>
     /// SaveGame ↔ save container (M.8). Sections: META and STAT (JSON, TDD
     /// §9 meta/state), PTCH (pitch.bin, planar RLE), STRK (lossless stroke
-    /// record), GPU0 (RT layers, optional). Holds no Unity objects, so both
+    /// record), GPU0 (RT layers, optional), PHOT (season pictures, optional,
+    /// M.10d). Holds no Unity objects, so both
     /// directions run on worker threads (JsonUtility is thread-safe for
     /// plain classes). Decoding validates everything before returning, so an
     /// accepted SaveGame can be applied without further failure paths.
@@ -32,6 +33,7 @@ namespace Greenkeeper.Gameplay
         public const string PitchId = "PTCH";
         public const string StrokesId = "STRK";
         public const string GpuId = "GPU0";
+        public const string PhotosId = "PHOT";
 
         /// <summary>Encodes a captured game. Fills the size fields of <paramref name="outcome"/>.</summary>
         public static SaveContainer Encode(SaveGame game, ref SaveOutcome outcome)
@@ -56,6 +58,10 @@ namespace Greenkeeper.Gameplay
                 container.Set(GpuId, gpu);
                 outcome.GpuBytes = gpu.Length;
                 outcome.IncludedGrassDetail = game.Gpu.Get(GpuLayer.GrassHeight) != null;
+            }
+            if (game.Photos != null && game.Photos.Count > 0)
+            {
+                container.Set(PhotosId, SeasonPhotoCodec.Encode(game.Photos));
             }
             return container;
         }
@@ -133,7 +139,10 @@ namespace Greenkeeper.Gameplay
                 CellSize = cellSize,
                 Cells = cells,
                 Strokes = strokes,
-                Gpu = gpu
+                Gpu = gpu,
+                Photos = container.TryGet(PhotosId, out byte[] photoBytes)
+                    ? SeasonPhotoCodec.Decode(photoBytes)
+                    : new List<SeasonPhoto>()
             };
             return SaveLoadError.None;
         }

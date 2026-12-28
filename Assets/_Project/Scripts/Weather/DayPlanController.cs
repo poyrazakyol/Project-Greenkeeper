@@ -33,6 +33,10 @@ namespace Greenkeeper.Gameplay
 
         private ContractInfo _contract;
         private bool _started;
+        private int _shadeTier;
+
+        /// <summary>Tier whose trees and stands cast the shade (verification drivers).</summary>
+        public int ShadeTier => _shadeTier;
 
         public uint CareerSeed { get; private set; }
         public DayPlan Today { get; private set; }
@@ -58,16 +62,34 @@ namespace Greenkeeper.Gameplay
             }
         }
 
-        private void OnContractAccepted(ContractInfo contract) => _contract = contract;
-
-        private void Start()
+        private void OnContractAccepted(ContractInfo contract)
         {
-            // The first tier's surroundings; the second set follows with the promotion (M.10d step 14).
-            List<StadiumProp> props = StadiumLayout.Tier(PitchHalf, _pitch.Stadium.boundaryMarginM, _environment.TierLayout(1),
+            _contract = contract;
+            if (_shadeTier != 0)
+            {
+                BuildClimate(); // promotion; before Start the contract is only noted
+            }
+        }
+
+        /// <summary>Shade of the surroundings that stand there now; the low spots stay where they are.</summary>
+        private void BuildClimate()
+        {
+            int tier = Mathf.Clamp(_contract.Tier, 1, 2);
+            if (tier == _shadeTier)
+            {
+                return;
+            }
+            _shadeTier = tier;
+            List<StadiumProp> props = StadiumLayout.Tier(PitchHalf, _pitch.Stadium.boundaryMarginM, _environment.TierLayout(tier),
                 _environment.sizes, _environment.seed);
             float[] low = PitchClimateMap.BuildLowSpots(_pitch.Grid, PitchHalf, _weather, (uint)_pitch.Stadium.initialStateSeed);
             _pitch.SetMoistureClasses(PitchClimateMap.BuildClasses(_pitch.Grid,
                 PitchClimateMap.CastersOf(props, _environment.sizes), _look, low));
+        }
+
+        private void Start()
+        {
+            BuildClimate();
             if (!_started)
             {
                 Restore((uint)System.Guid.NewGuid().GetHashCode(), default, default, null);

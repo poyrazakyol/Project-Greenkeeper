@@ -132,6 +132,10 @@ namespace Greenkeeper.Tests
             Assert.That(SeasonCardText.MatchDay(s.Matches[0]), Is.EqualTo("Gün 2"));
             Assert.That(SeasonCardText.MatchTier(s.Matches[0]), Is.EqualTo("K1"));
 
+            Assert.That(SeasonCardText.PhotoCaption(true, new SeasonPhoto { Day = 2 }, s),
+                Is.EqualTo($"İLK MAÇ · GÜN 2 · {s.Matches[0].Score:0} {InspectionGradeText.ToLabel(s.Matches[0].Grade)}"));
+            Assert.That(SeasonCardText.PhotoCaption(false, new SeasonPhoto { Day = 99 }, s), Is.EqualTo("SON MAÇ · GÜN 99"));
+
             var empty = new SeasonSummary { LastDay = 13, PromotionDay = -1, Matches = new SeasonMatchEntry[0] };
             Assert.That(SeasonCardText.Grade(empty), Is.EqualTo("—"));
             Assert.That(SeasonCardText.Score(empty), Is.EqualTo("— / 100"));

@@ -36,5 +36,8 @@ namespace Greenkeeper.Core
         public int TotalIncome;
         /// <summary>The save predates the season log: earlier matches are missing from the card.</summary>
         public bool PartialLog;
+        /// <summary>The pitch at the first and the last match (M.10d); empty if none was taken.</summary>
+        public SeasonPhoto FirstPhoto;
+        public SeasonPhoto LastPhoto;
     }
 }

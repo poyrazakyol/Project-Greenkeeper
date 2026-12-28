@@ -44,6 +44,9 @@ namespace Greenkeeper.UI
         private Label _score;
         private Label _stats;
         private VisualElement _matches;
+        private VisualElement _photos;
+        private VisualElement _scroll;
+        private readonly List<Texture2D> _pictures = new List<Texture2D>();
         private Label _income;
         private Label _partial;
         private Label _message;
@@ -118,6 +121,8 @@ namespace Greenkeeper.UI
             _score = root.Q<Label>("season-score");
             _stats = root.Q<Label>("season-stats");
             _matches = root.Q<VisualElement>("matches");
+            _photos = root.Q<VisualElement>("photos");
+            _scroll = root.Q<VisualElement>("matches-scroll");
             _income = root.Q<Label>("season-income");
             _partial = root.Q<Label>("partial-note");
             _message = root.Q<Label>("message");
@@ -179,6 +184,7 @@ namespace Greenkeeper.UI
             _stats.text = SeasonCardText.Stats(summary);
             _income.text = SeasonCardText.TotalIncome(summary);
             SetShown(_partial, summary.PartialLog);
+            ShowPhotos(summary);
             _message.text = "";
 
             _inkLines.Clear();
@@ -216,6 +222,51 @@ namespace Greenkeeper.UI
                 _uiModalChannel.Raise(true);
             }
         }
+
+        /// <summary>The pitch at the first and the last match, side by side (M.10d). One match so far shows one.</summary>
+        private void ShowPhotos(in SeasonSummary summary)
+        {
+            ReleasePhotos();
+            bool two = !summary.FirstPhoto.IsEmpty && summary.FirstPhoto.Day != summary.LastPhoto.Day;
+            bool any = ShowPhoto("photo-last", !summary.LastPhoto.IsEmpty, false, summary.LastPhoto, summary);
+            ShowPhoto("photo-first", any && two, true, summary.FirstPhoto, summary);
+            SetShown(_photos, any);
+            _scroll?.EnableInClassList("season-scroll--short", any);
+        }
+
+        private bool ShowPhoto(string card, bool wanted, bool first, in SeasonPhoto photo, in SeasonSummary summary)
+        {
+            VisualElement element = _photos?.Q<VisualElement>(card);
+            Texture2D picture = null;
+            if (wanted && element != null)
+            {
+                picture = new Texture2D(2, 2, TextureFormat.RGB24, true) { hideFlags = HideFlags.DontSave };
+                if (picture.LoadImage(photo.Jpg, true))
+                {
+                    _pictures.Add(picture);
+                    element.Q<VisualElement>("picture").style.backgroundImage = picture;
+                    element.Q<Label>("caption").text = SeasonCardText.PhotoCaption(first, photo, summary);
+                }
+                else
+                {
+                    Destroy(picture);
+                    picture = null;
+                }
+            }
+            SetShown(element, picture != null);
+            return picture != null;
+        }
+
+        private void ReleasePhotos()
+        {
+            foreach (Texture2D picture in _pictures)
+            {
+                Destroy(picture);
+            }
+            _pictures.Clear();
+        }
+
+        private void OnDestroy() => ReleasePhotos();
 
         private void Continue()
         {

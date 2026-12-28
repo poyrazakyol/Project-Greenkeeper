@@ -256,6 +256,31 @@ namespace Greenkeeper.Gameplay
             }
         }
 
+        /// <summary>Runs one render in clear noon light and puts the light of now back (season photos).</summary>
+        public void InNoonLight(System.Action render)
+        {
+            float time = Time01;
+            WeatherLook weather = _weather;
+            float reflection = _reflectionTime01;
+            Vector4 film = Shader.GetGlobalVector(WeatherId);
+            _weather = WeatherLook.Clear;
+            _reflectionTime01 = 0.5f; // the props' reflection may stay as it is
+            Shader.SetGlobalVector(WeatherId, Vector4.zero);
+            Apply(0.5f);
+            try
+            {
+                render();
+            }
+            finally
+            {
+                _weather = weather;
+                _reflectionTime01 = time;
+                Shader.SetGlobalVector(WeatherId, film);
+                Apply(time);
+                _reflectionTime01 = reflection;
+            }
+        }
+
         private LookKey KeyNow() => _weather.Over(_profile.Evaluate(Time01), _profile.overcastGrey);
 
         private void ApplyGrade(in LookKey key)

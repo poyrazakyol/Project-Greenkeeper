@@ -19,9 +19,15 @@ namespace Greenkeeper.UI
         /// <param name="reserved">Height that must stay free above and below together.</param>
         public static void Keep(VisualElement content, VisualElement screen, float reserved)
         {
+            float current = 0f;
             void Apply(GeometryChangedEvent _)
             {
                 float scale = ScaleFor(content.layout.height, screen.layout.height - reserved);
+                if (Settled(current * 1000f, scale * 1000f))
+                {
+                    return;
+                }
+                current = scale;
                 content.style.scale = new Scale(new Vector3(scale, scale, 1f));
             }
             content.RegisterCallback<GeometryChangedEvent>(Apply);
@@ -34,6 +40,7 @@ namespace Greenkeeper.UI
         /// </summary>
         public static void PlaceBeside(VisualElement document, VisualElement screen, VisualElement buttons)
         {
+            var set = new Vector3(float.NaN, float.NaN, float.NaN);
             void Apply(GeometryChangedEvent _)
             {
                 float scale = document.resolvedStyle.scale.value.x;
@@ -44,15 +51,28 @@ namespace Greenkeeper.UI
                     return; // not laid out yet
                 }
                 (float shift, float right) = Beside(width, buttonWidth, screen.layout.width);
-                screen.style.paddingRight = 2f * shift; // centred: half of it moves
-                buttons.style.right = right;
                 float lowerEdge = document.layout.center.y + document.layout.height * scale * 0.5f;
-                buttons.style.bottom = Mathf.Max(Edge, screen.layout.height - lowerEdge);
+                var wanted = new Vector3(2f * shift, right, Mathf.Max(Edge, screen.layout.height - lowerEdge));
+                if (Settled(set.x, wanted.x) && Settled(set.y, wanted.y) && Settled(set.z, wanted.z))
+                {
+                    return;
+                }
+                set = wanted;
+                screen.style.paddingRight = wanted.x; // centred: half of it moves
+                buttons.style.right = wanted.y;
+                buttons.style.bottom = wanted.z;
             }
             document.RegisterCallback<GeometryChangedEvent>(Apply);
             screen.RegisterCallback<GeometryChangedEvent>(Apply);
             buttons.RegisterCallback<GeometryChangedEvent>(Apply);
         }
+
+        /// <summary>
+        /// Moving a document by a fraction rounds its size to the next pixel,
+        /// which asks for a new move, and so on without end. A step this small
+        /// is not worth a new layout.
+        /// </summary>
+        public static bool Settled(float set, float wanted) => Mathf.Abs(set - wanted) < 1.5f; // false for NaN (never set)
 
         private const float ButtonGap = 28f;
         private const float Edge = 32f;

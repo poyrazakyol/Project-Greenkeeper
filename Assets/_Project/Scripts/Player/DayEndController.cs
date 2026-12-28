@@ -29,6 +29,8 @@ namespace Greenkeeper.Gameplay
         [SerializeField] private EconomyController _economy;
         [Tooltip("M.10d: day plans (evening training, next morning's weather and event).")]
         [SerializeField] private DayPlanController _dayPlans;
+        [Tooltip("M.10d: takes the season card's pictures at the match inspection.")]
+        [SerializeField] private SeasonController _season;
         [Tooltip("Pipeline step 3 (M.8): day-end autosave.")]
         [SerializeField] private SaveController _save;
         [Tooltip("M.8.5a: day status for the player HUD day indicator (day, time of day, match countdown, dusk warning).")]
@@ -165,7 +167,11 @@ namespace Greenkeeper.Gameplay
             if (_inspection != null && _tools != null)
             {
                 _tools.ReleaseActiveUse();
-                _inspection.RunInspection(endedDay, _tools.Liner.Strokes, matchDay, daysToMatch);
+                InspectionReport inspected = _inspection.RunInspection(endedDay, _tools.Liner.Strokes, matchDay, daysToMatch);
+                if (matchDay && _season != null)
+                {
+                    _season.TakeMatchPhoto(endedDay, inspected.Tier);
+                }
             }
 
             // 0b) Match (📌 TDD §8 lists no match step). Played AFTER the
