@@ -395,6 +395,17 @@ namespace Greenkeeper.Tests
         }
 
         [Test]
+        public void Shop_BuyableFirst_OwnedLast()
+        {
+            int[] order = ShopScreen.Order(new[]
+            {
+                PurchaseResult.AlreadyOwned, PurchaseResult.Locked, PurchaseResult.InsufficientFunds, PurchaseResult.Ok,
+                PurchaseResult.NeedsPrevious, PurchaseResult.Ok, PurchaseResult.AlreadyOwned
+            });
+            Assert.That(order, Is.EqualTo(new[] { 3, 5, 2, 4, 1, 0, 6 }));
+        }
+
+        [Test]
         public void MorningSummary_IsATapedNote()
         {
             VisualElement root = Clone(StadiumSceneBuilder.MorningSummaryUxmlPath);

@@ -681,7 +681,8 @@ Label {
     transition-duration: 0s;
 }
 
-/* Buttons outside the paper, bottom right (karne-pano.png). */
+/* Buttons outside the paper, beside its lower edge (karne-pano.png);
+   ScreenFit.PlaceBeside sets right and bottom. */
 .doc-buttons {
     position: absolute;
     right: 96px;

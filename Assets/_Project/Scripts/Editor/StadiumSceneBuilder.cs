@@ -1562,6 +1562,8 @@ namespace Greenkeeper.EditorTools
             SetReference(hud, "_document", hudDocument);
             SetReference(hud, "_economyChannel", economyChannel);
             SetReference(hud, "_contractAcceptedChannel", contractAccepted);
+            SetReference(hud, "_timeSystem", timeSystem);
+            SetReference(hud, "_uiModalChannel", uiModalChannel);
 
             // Player-facing repair progress (M.6 polish).
             var repairProgressChannel =

@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using Greenkeeper.Core;
 using Greenkeeper.Core.Events;
 using Greenkeeper.Gameplay;
@@ -231,46 +233,78 @@ namespace Greenkeeper.UI
             {
                 return;
             }
+            Vector2 scroll = _offerList.scrollOffset;
             _offerList.contentContainer.Clear();
             if (_catalog == null)
             {
                 return;
             }
-            for (int i = 0; i < _catalog.Count; i++)
+            var states = new PurchaseResult[_catalog.Count];
+            for (int i = 0; i < states.Length; i++)
             {
-                _offerList.contentContainer.Add(BuildRow(i, tier));
+                states[i] = StateOf(i, tier);
             }
+            foreach (int i in Order(states))
+            {
+                _offerList.contentContainer.Add(states[i] == PurchaseResult.AlreadyOwned ? BuildOwnedRow(i) : BuildRow(i, states[i]));
+            }
+            // A purchase rebuilds the rows; the list stays where it was.
+            _offerList.schedule.Execute(() => _offerList.scrollOffset = scroll);
         }
 
-        private VisualElement BuildRow(int index, int tier)
+        private PurchaseResult StateOf(int index, int tier)
+        {
+            ShopCatalogSO.Offer offer = _catalog.Get(index);
+            bool owned = index < 31 && (_economy.OwnedMask & (1 << index)) != 0;
+            int requires = offer.requiresOffer;
+            bool previousOwned = requires < 0 || (_economy.OwnedMask & (1 << requires)) != 0;
+            return ShopRules.Evaluate(_economy.Balance, ShopCatalogSO.PriceOf(offer.upgrade),
+                ShopCatalogSO.UnlockTierOf(offer.upgrade), tier, owned, offer.upgrade != null, previousOwned);
+        }
+
+        /// <summary>
+        /// Rows from top to bottom: what can be bought now, what only lacks the
+        /// money, what needs something else first, and what is owned.
+        /// </summary>
+        public static int[] Order(IReadOnlyList<PurchaseResult> states)
+        {
+            int Rank(PurchaseResult s) => s == PurchaseResult.Ok ? 0
+                : s == PurchaseResult.InsufficientFunds ? 1
+                : s == PurchaseResult.NeedsPrevious ? 2
+                : s == PurchaseResult.AlreadyOwned ? 4 : 3;
+            return Enumerable.Range(0, states.Count).OrderBy(i => Rank(states[i])).ToArray(); // stable: catalog order inside a group
+        }
+
+        /// <summary>One short line: the name and its stamp.</summary>
+        private VisualElement BuildOwnedRow(int index)
+        {
+            var row = new VisualElement();
+            row.AddToClassList("offer-row");
+            row.AddToClassList("offer-row--owned");
+            var name = new Label(_catalog.Get(index).displayName);
+            name.AddToClassList("offer-name");
+            row.Add(name);
+            var stamp = new Label("ALINDI");
+            stamp.AddToClassList("stamp-box");
+            stamp.AddToClassList("offer-owned");
+            row.Add(stamp);
+            return row;
+        }
+
+        private VisualElement BuildRow(int index, PurchaseResult state)
         {
             ShopCatalogSO.Offer offer = _catalog.Get(index);
             int price = ShopCatalogSO.PriceOf(offer.upgrade);
             int unlockTier = ShopCatalogSO.UnlockTierOf(offer.upgrade);
-            bool owned = index < 31 && (_economy.OwnedMask & (1 << index)) != 0;
-            int requires = offer.requiresOffer;
-            bool previousOwned = requires < 0 || (_economy.OwnedMask & (1 << requires)) != 0;
-            PurchaseResult state = ShopRules.Evaluate(
-                _economy.Balance, price, unlockTier, tier, owned, offer.upgrade != null, previousOwned);
 
             var row = new VisualElement();
             row.AddToClassList("offer-row");
 
             var text = new VisualElement();
             text.AddToClassList("offer-text");
-            var nameRow = new VisualElement();
-            nameRow.AddToClassList("offer-name-row");
             var name = new Label(offer.displayName);
             name.AddToClassList("offer-name");
-            nameRow.Add(name);
-            if (owned)
-            {
-                var ownedStamp = new Label("ALINDI");
-                ownedStamp.AddToClassList("stamp-box");
-                ownedStamp.AddToClassList("offer-owned");
-                nameRow.Add(ownedStamp);
-            }
-            text.Add(nameRow);
+            text.Add(name);
             var desc = new Label(offer.description);
             desc.AddToClassList("offer-desc");
             text.Add(desc);
@@ -282,11 +316,11 @@ namespace Greenkeeper.UI
             var status = new Label(StatusText(state, unlockTier));
             status.AddToClassList("ink");
             status.AddToClassList("offer-status");
-            status.AddToClassList(state == PurchaseResult.Ok || state == PurchaseResult.AlreadyOwned
+            status.AddToClassList(state == PurchaseResult.Ok
                 ? "grade--good"
                 : state == PurchaseResult.InsufficientFunds ? "grade--warn" : "offer-status--locked");
             row.Add(status);
-            var buy = new Button(() => RequestPurchase(index)) { text = owned ? "SAHİPSİN" : "SATIN AL", name = $"buy-{index}" };
+            var buy = new Button(() => RequestPurchase(index)) { text = "SATIN AL", name = $"buy-{index}" };
             buy.AddToClassList("offer-buy");
             buy.SetEnabled(state == PurchaseResult.Ok);
             row.Add(buy);
@@ -306,7 +340,6 @@ namespace Greenkeeper.UI
             switch (state)
             {
                 case PurchaseResult.Ok: return "Alınabilir";
-                case PurchaseResult.AlreadyOwned: return "Sahip";
                 case PurchaseResult.Locked: return $"Kilitli · Kademe {unlockTier}";
                 case PurchaseResult.InsufficientFunds: return "Yetersiz bakiye";
                 case PurchaseResult.NeedsPrevious: return "Önce alt modeli";

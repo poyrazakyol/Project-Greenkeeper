@@ -19,12 +19,24 @@ namespace Greenkeeper.Tests
         }
 
         [Test]
-        public void DocumentMovesAwayFromItsButtons_ButNeverOffScreen()
+        public void Buttons_StandBesideTheDocument_OnEveryScreenWidth()
         {
-            Assert.That(ScreenFit.ShiftFor(1000f, 1920f, 1424f), Is.EqualTo(0f), "1080p, normal size: as designed");
-            Assert.That(ScreenFit.ShiftFor(860f, 1536f, 1040f), Is.EqualTo(158f).Within(0.01f));
-            Assert.That(ScreenFit.ShiftFor(1400f, 1536f, 1040f), Is.EqualTo(68f).Within(0.01f), "stops at the left edge");
-            Assert.That(ScreenFit.ShiftFor(float.NaN, 1536f, 1040f), Is.EqualTo(0f));
+            foreach (float screen in new[] { 1536f, 1920f, 2048f, 2580f }) // 1536: the 16:9 screen at 125 % UI size
+            {
+                foreach ((float width, float button) in new[] { (1000f, 330f), (880f, 330f), (860f, 330f), (1000f, 400f) })
+                {
+                    (float shift, float right) = ScreenFit.Beside(width, button, screen);
+                    float left = (screen - width) * 0.5f - shift;
+                    float gap = screen - right - button - (left + width);
+                    Assert.That(left, Is.GreaterThanOrEqualTo(32f - 0.01f), $"{width} on {screen}: left edge");
+                    Assert.That(right, Is.GreaterThanOrEqualTo(32f - 0.01f), $"{width} on {screen}: right edge");
+                    Assert.That(gap, Is.EqualTo(28f).Within(0.01f), $"{width} on {screen}: beside the paper");
+                }
+            }
+            Assert.That(ScreenFit.Beside(1000f, 330f, 1920f).shift, Is.EqualTo(0f), "1080p: the paper stays in the middle");
+            (float most, float edge) = ScreenFit.Beside(1400f, 330f, 1536f);
+            Assert.That(most, Is.EqualTo(36f).Within(0.01f), "too wide: never off the screen");
+            Assert.That(edge, Is.EqualTo(32f));
         }
 
         [Test]

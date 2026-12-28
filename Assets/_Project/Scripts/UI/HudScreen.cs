@@ -16,7 +16,8 @@ namespace Greenkeeper.UI
     /// day / match countdown top left with a day bar and a time-of-day phase
     /// (no clock), the selected tool's block bottom left (cut height, ideal
     /// window, basket fill), money bottom right; the dusk warning is a taped
-    /// note. Verification texts keep their M.8.5a wording (DayLine, CutLine).
+    /// note. Hidden while the game stands still: papers, menus and the night
+    /// cover it (M.10d). Verification texts keep their M.8.5a wording (DayLine, CutLine).
     /// </summary>
     public sealed class HudScreen : MonoBehaviour
     {
@@ -43,6 +44,9 @@ namespace Greenkeeper.UI
         [SerializeField] private SettingsEventChannelSO _settingsChannel;
         [Tooltip("M.10c: key names come from the bindings.")]
         [SerializeField] private InputActionAsset _actions;
+        [Header("Hidden behind open panels (M.10d)")]
+        [SerializeField] private TimeSystem _timeSystem;
+        [SerializeField] private BoolEventChannelSO _uiModalChannel;
         [Tooltip("Seconds the taped note (dusk, first worn turf) stays visible.")]
         [SerializeField] private float _duskBannerSeconds = 6f;
         [Tooltip("Seconds the balance change stays visible.")]
@@ -50,6 +54,7 @@ namespace Greenkeeper.UI
         [Tooltip("Seconds \"Saha onarıldı!\" stays visible after the last bald spot is repaired.")]
         [SerializeField] private float _repairDoneSeconds = 4f;
 
+        private VisualElement _root;
         private bool _showHints = true;
         private VisualElement _endDay;
         private VisualElement _hintRow;
@@ -191,6 +196,10 @@ namespace Greenkeeper.UI
             {
                 _settingsChannel.Subscribe(OnSettings);
             }
+            if (_uiModalChannel != null)
+            {
+                _uiModalChannel.Subscribe(OnUiModal);
+            }
         }
 
         private void OnDisable()
@@ -239,6 +248,10 @@ namespace Greenkeeper.UI
             {
                 _settingsChannel.Unsubscribe(OnSettings);
             }
+            if (_uiModalChannel != null)
+            {
+                _uiModalChannel.Unsubscribe(OnUiModal);
+            }
             _balance = null;
         }
 
@@ -271,6 +284,7 @@ namespace Greenkeeper.UI
             {
                 return false;
             }
+            _root = root;
             _balance = root.Q<Label>("balance");
             _change = root.Q<Label>("change");
             _contract = root.Q<Label>("contract");
@@ -636,8 +650,33 @@ namespace Greenkeeper.UI
         private float IdealMin => _hasContract ? _contractInfo.IdealCutMinMm : 0f;
         private float IdealMax => _hasContract ? _contractInfo.IdealCutMaxMm : 0f;
 
+        // One paper may follow another a frame later (contract, first morning note).
+        private const float ReturnDelaySeconds = 0.1f;
+        private float _runningSince = -1f;
+        private bool _modalOpen;
+
+        private void OnUiModal(bool open) => _modalOpen = open;
+
+        /// <summary>Hidden behind an open panel (verification drivers).</summary>
+        public bool HiddenByPanel => _root != null && _root.style.display == DisplayStyle.None;
+
+        private void HideBehindPanels()
+        {
+            if (_timeSystem == null || !Bind())
+            {
+                return;
+            }
+            _runningSince = _timeSystem.Paused || _modalOpen ? -1f : _runningSince < 0f ? Time.unscaledTime : _runningSince;
+            bool shown = _runningSince >= 0f && Time.unscaledTime - _runningSince >= ReturnDelaySeconds;
+            if (shown == HiddenByPanel)
+            {
+                _root.style.display = shown ? DisplayStyle.Flex : DisplayStyle.None;
+            }
+        }
+
         private void Update()
         {
+            HideBehindPanels();
             if (_change != null && _change.text.Length > 0 && Time.unscaledTime >= _changeHideTime)
             {
                 _change.text = "";

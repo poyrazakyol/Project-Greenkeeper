@@ -63,7 +63,7 @@ namespace Greenkeeper.UI
                 VisualElement buttons = root.Q<VisualElement>("buttons");
                 if (buttons != null)
                 {
-                    ScreenFit.KeepClear(sheet, root, buttons);
+                    ScreenFit.PlaceBeside(sheet, root, buttons);
                 }
             }
         }

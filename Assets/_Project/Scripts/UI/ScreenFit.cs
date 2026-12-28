@@ -29,28 +29,40 @@ namespace Greenkeeper.UI
         }
 
         /// <summary>
-        /// Moves a centred document left when the buttons beside it would lie
-        /// on it. Up to <see cref="DesignOverlap"/> they may, as designed.
+        /// Puts the buttons beside a centred document, level with its lower
+        /// edge (M.10d). The document moves left when there is no room for them.
         /// </summary>
-        public static void KeepClear(VisualElement document, VisualElement screen, VisualElement buttons)
+        public static void PlaceBeside(VisualElement document, VisualElement screen, VisualElement buttons)
         {
             void Apply(GeometryChangedEvent _)
             {
-                float width = document.layout.width * document.resolvedStyle.scale.value.x;
-                screen.style.paddingRight = 2f * ShiftFor(width, screen.layout.width, buttons.layout.xMin); // centred: half of it moves
+                float scale = document.resolvedStyle.scale.value.x;
+                float width = document.layout.width * scale;
+                float buttonWidth = buttons.layout.width;
+                if (!(width > 0f && buttonWidth > 0f && screen.layout.width > 0f))
+                {
+                    return; // not laid out yet
+                }
+                (float shift, float right) = Beside(width, buttonWidth, screen.layout.width);
+                screen.style.paddingRight = 2f * shift; // centred: half of it moves
+                buttons.style.right = right;
+                float lowerEdge = document.layout.center.y + document.layout.height * scale * 0.5f;
+                buttons.style.bottom = Mathf.Max(Edge, screen.layout.height - lowerEdge);
             }
             document.RegisterCallback<GeometryChangedEvent>(Apply);
             screen.RegisterCallback<GeometryChangedEvent>(Apply);
             buttons.RegisterCallback<GeometryChangedEvent>(Apply);
         }
 
-        private const float DesignOverlap = 40f;
+        private const float ButtonGap = 28f;
+        private const float Edge = 32f;
 
-        public static float ShiftFor(float width, float screenWidth, float buttonsLeft)
+        /// <summary>How far the document moves left, and the buttons' distance from the right edge.</summary>
+        public static (float shift, float right) Beside(float width, float buttonWidth, float screenWidth)
         {
-            float overlap = (screenWidth + width) * 0.5f - buttonsLeft;
             float room = (screenWidth - width) * 0.5f;
-            return overlap > DesignOverlap ? Mathf.Min(overlap, room) : 0f; // false for NaN
+            float shift = Mathf.Clamp(ButtonGap + buttonWidth + Edge - room, 0f, Mathf.Max(0f, room - Edge));
+            return (shift, Mathf.Max(Edge, room + shift - ButtonGap - buttonWidth));
         }
 
         public static float ScaleFor(float height, float available) =>
