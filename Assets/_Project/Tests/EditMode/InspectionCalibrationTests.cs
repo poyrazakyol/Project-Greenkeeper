@@ -107,16 +107,25 @@ namespace Greenkeeper.Tests
         }
 
         /// <summary>Total for a pitch whose first <paramref name="fraction"/> of columns is mowed (no lines).</summary>
-        private static float TotalForMowedFraction(float fraction, int tier)
+        private static float TotalForMowedFraction(float fraction, int tier) => EvaluateMowedShare(fraction, tier, 0).Total;
+
+        /// <summary>The same with every score; <paramref name="moisture"/> 0 keeps the start state's own moisture.</summary>
+        private static InspectionScores EvaluateMowedShare(float fraction, int tier, byte moisture)
         {
             PitchGrid grid = PitchGrid.CreateCentered(_stadium, Allocator.Persistent);
             try
             {
                 PitchGridInitializer.Initialize(grid, _stadium.ToInitParams());
-                Mow(grid, Mathf.RoundToInt(grid.Width * fraction));
+                bool[] pitch = PitchInspection.BuildPitchMask(grid, _stadium.pitchLengthM, _stadium.pitchWidthM);
+                int firstColumn = System.Array.IndexOf(pitch, true) % grid.Width;
+                Mow(grid, fraction <= 0f ? 0 : firstColumn + Mathf.RoundToInt((grid.Width - 2 * firstColumn) * fraction));
+                if (moisture > 0)
+                {
+                    Water(grid, moisture);
+                }
                 bool[] mask = PitchInspection.BuildPitchMask(grid, _stadium.pitchLengthM, _stadium.pitchWidthM);
                 return PitchInspection.Evaluate(grid, mask, new List<LineStroke>(), _ideal,
-                    _layout.ToScoreParams(), League(tier).ToStandard()).Total;
+                    _layout.ToScoreParams(), League(tier).ToStandard());
             }
             finally
             {
@@ -166,6 +175,29 @@ namespace Greenkeeper.Tests
             InspectionStandard std = League(tier).ToStandard();
             Assert.That(PitchInspection.GradeFor(s.GrassHeight, std), Is.EqualTo(InspectionGrade.F), $"grass {s.GrassHeight:0.0}");
             Assert.That(s.Grade, Is.EqualTo(InspectionGrade.F), $"total {s.Total:0.0}");
+        }
+
+        /// <summary>
+        /// The same with the best luck: rain put every cell in range and the
+        /// night left no damage. Nobody passes on the weather alone.
+        /// </summary>
+        [TestCase(1)]
+        [TestCase(2)]
+        public void Untouched_AfterPerfectRain_StillFails(int tier)
+        {
+            InspectionScores s = EvaluateMowedShare(0f, tier, 50);
+            Assert.That(s.Moisture, Is.EqualTo(100f).Within(1e-3f), "Precondition: moisture in range.");
+            Assert.That(s.Grade, Is.EqualTo(InspectionGrade.F), $"T{tier} total {s.Total:0.0}");
+        }
+
+        /// <summary>M.10d floor of the gentler area curve: one fifth of the pitch mowed and nothing else is not a C.</summary>
+        [TestCase((byte)0)]  // as the season starts
+        [TestCase((byte)50)] // after perfect rain
+        public void Tier1_OneFifthMowed_NothingElse_IsBelowC(byte moisture)
+        {
+            InspectionScores s = EvaluateMowedShare(0.2f, 1, moisture);
+            TestContext.WriteLine($"20 % mowed: total {s.Total:0.0}, grass {s.GrassHeight:0.0}, moisture {s.Moisture:0.0}, damage {s.Damage:0.0}");
+            Assert.That(s.Grade, Is.GreaterThan(InspectionGrade.C), $"total {s.Total:0.0}");
         }
 
         [Test]

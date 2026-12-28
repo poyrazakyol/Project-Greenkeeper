@@ -198,8 +198,9 @@ Faz 0 sorusu "Biçmek keyifli mi?" → **evet.** MVP'ye geçiş Poyraz onayıyla
     - Ölçümü tekrarlamak için: development build, yalnız Stadium sahnesi, `Greenkeeper.exe -gkBench <klasör>` (`PerfBenchmark`; tablo + her ayarın resmi, ayarları kaydetmez).
   - [ ] M.10d — ilerleme, hava ve olaylar (30 Aralık – 1 Ocak). İki bölüm: A = veri modeli, simülasyon ve denge sayıları (`BALANCE.md`), sonra Poyraz onayı; B = oynanış ve görseller.
     - [x] Bölüm A: üçte bir kuralı, gün planı / hava / olay / yakıt çekirdekleri, dokuz teklif, üç profilli düzenek ve `BALANCE.md` M.10d bölümü (2026-12-28; EditMode 630/630). Oyunda henüz bağlı değil: hava, yakıt, olaylar, yeni aletler, HUD uyarıları.
-    - [ ] Poyraz'ın sayı onayı (Bölüm B bundan sonra)
-    - [ ] Bölüm B: kayıt sürüm 2, oynanış, görseller
+    - [x] Poyraz'ın sayı onayı (2026-12-28). Notları: hafif aşınma GDD'de; acemi 2. K2 maçından itibaren en sık C (K2 nem alt sınırı 30); alt sınır testleri; not kurallarının eski/yeni tablosu `BALANCE.md`'de.
+    - [ ] Bölüm B, ilk yarı (kayıt sürüm 2, hava ve olay bağlantısı, yakıt, HUD, aletler, dükkân); sonunda **ara durak**: Poyraz oynar ve onaylar
+    - [ ] Bölüm B, ikinci yarı (yağmur görseli, K2 seti ve sezon fotoğrafları, ses yuvaları, yedi çözünürlük, performans)
   - [ ] M.10e — model / ses / müzik (2–4 Ocak)
 
 ## Faz 0 Kontrol Listesi

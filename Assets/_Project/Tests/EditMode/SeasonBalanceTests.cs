@@ -77,6 +77,21 @@ namespace Greenkeeper.Tests
             }
         }
 
+        /// <summary>The first match after the promotion may be a shock; from the second on a novice mostly gets a C.</summary>
+        [Test]
+        public void Novice_DoesNotGetStuckInTheSecondTier()
+        {
+            SeasonRun[] novice = Play(_a, PlayerProfile.Novice(), 40);
+            TestContext.WriteLine(TierTwoGrades("Acemi", novice));
+            for (int k = 1; k <= 2; k++)
+            {
+                InspectionScores[] m = TierTwoMatch(novice, k);
+                Assert.That(m.Length, Is.GreaterThan(20), $"second-tier match {k + 1} is played");
+                InspectionGrade usual = m.GroupBy(x => x.Grade).OrderByDescending(g => g.Count()).First().Key;
+                Assert.That(usual, Is.EqualTo(InspectionGrade.C), $"second-tier match {k + 1}");
+            }
+        }
+
         [Test]
         public void Work_DoesNotFitAtFirst_AndFitsWithTheFullSet()
         {
@@ -146,6 +161,26 @@ namespace Greenkeeper.Tests
                 + $" | {runs.Average(r => r.Days.Sum(d => d.Income)):0} | {days.Count(d => !d.HasGoal)}"
                 + $" | {days.Average(d => d.Refuels):0.00} | %{100.0 * days.Sum(d => (double)d.BasketSeconds + d.FuelSeconds) / work:0.0}";
         }
+
+        /// <summary>Grades of the 1st, 2nd … match after the promotion, best first.</summary>
+        private static string TierTwoGrades(string name, SeasonRun[] runs)
+        {
+            var sb = new StringBuilder($"| {name} |");
+            for (int k = 0; k < 3; k++)
+            {
+                InspectionScores[] m = TierTwoMatch(runs, k);
+                sb.Append(m.Length == 0 ? " – |" : $" {Median(m.Select(x => (double)x.Total)):0} · "
+                    + string.Join(" ", m.GroupBy(x => x.Grade).OrderBy(g => g.Key).Select(g => $"{Grade(g.Key)} %{100 * g.Count() / m.Length}")) + " |");
+            }
+            return sb.ToString();
+        }
+
+        /// <summary>Scores of every season's k-th match in the second tier.</summary>
+        private static InspectionScores[] TierTwoMatch(SeasonRun[] runs, int k) =>
+            runs.Select(r => r.Days.Where(d => d.IsMatch && d.Tier == 2).Skip(k).Take(1).ToArray())
+                .Where(d => d.Length == 1).Select(d => d[0].Scores).ToArray();
+
+        private const string TierTwoHead = "| Profil | 1. K2 maçı | 2. K2 maçı | 3. K2 maçı |\n|---|---|---|---|";
 
         private static string TimeSplit(string name, SeasonRun[] runs)
         {
@@ -236,6 +271,10 @@ namespace Greenkeeper.Tests
             sb.AppendLine().AppendLine(OfferTable(_a, sets));
             foreach (var s in sets) sb.AppendLine($"#### {s.Name}").AppendLine().AppendLine(DayTable(s.runs));
 
+            sb.AppendLine(TierTwoHead);
+            foreach (var s in sets) sb.AppendLine(TierTwoGrades(s.Name, s.runs));
+            sb.AppendLine();
+
             sb.AppendLine("| Profil | Ortalama terfi günü, sakin | havalı ve olaylı | Fark (gün) | Geç kalan tohum |").AppendLine("|---|---|---|---|---|");
             foreach (var s in sets)
             {
@@ -276,10 +315,11 @@ namespace Greenkeeper.Tests
                     SeasonSim.WorkRatio(a, false, out string first);
                     SeasonSim.WorkRatio(a, true, out string full);
                     sb.AppendLine($"iş/süre: {first} → {full}");
+                    foreach (var s in sets) sb.AppendLine(TierTwoGrades(s.Name, s.runs));
                     foreach (var s in sets) sb.AppendLine(TimeSplit(s.Name, s.runs));
-                    sb.Append(DryTable(a, sets, seeds));
                     if (part.Length > 3)
                     {
+                        sb.Append(DryTable(a, sets, seeds));
                         sb.AppendLine(OfferTable(a, sets));
                         foreach (var s in sets) sb.AppendLine(s.Name).AppendLine(DayTable(s.runs));
                     }

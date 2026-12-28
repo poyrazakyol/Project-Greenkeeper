@@ -251,6 +251,7 @@ Saha, hücre bazlı bir durum haritası üzerinde yaşar. Her hücre şu değerl
 
 - Maç, sahaya **gerçekçi dağılımlı hasar** bırakır: kaleci sahaları ve orta saha en yoğun, kanatlar orta, korner bölgeleri hafif. Yağmurlu maç hasarı belirgin artırır (çamur deryası → ekstra iş, ekstra ücret).
 - Onarım türleri: divot doldurma (tek tek, elle — tatmin edici mikro-etkileşim), kum/toprak serme, **çim ekimi** (kel noktalara tohum → günler içinde büyür, P2 gecikmeli ödül), çim rulosu yama (hızlı ama pahalı).
+- **Hafif aşınma kendiliğinden iyileşir** *(M.10d)*: hasarı 30'un altındaki çim gecede 4 puan toparlar. Divot ve ağır hasar iyileşmez, çatalı bekler.
 - **İhmal birikir:** Onarılmayan hasar çim sağlığını düşürür, bir sonraki maçta hasar daha hızlı büyür. Saha oyuncuyla *ilişki* kurar; level değildir.
 - **Duygusal tasarım:** Oyuncu maçı tribünden/saha kenarından izleyebilir (kısaltılmış sahne). Kendi işlediği desenin üstünde gol sevinci yaşanır; ardından "şimdi bunu ben temizleyeceğim" gerilimi. Bu sahne hem ödül hem döngünün duygusal yakıtıdır.
 

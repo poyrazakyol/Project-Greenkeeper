@@ -27,7 +27,7 @@ MonoBehaviour:
   lineDeviationZeroMultiplier: 4
   lineCoverageFullCredit: 0.95
   lineFreshPaintFullCredit: 80
-  moistureTargetMin: 35
+  moistureTargetMin: 30
   moistureTargetMax: 75
   moistureTolerance: 10
   damageCellThreshold: 30
