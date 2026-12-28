@@ -66,9 +66,15 @@ namespace Greenkeeper.UI
         {
             var lines = new List<MorningSummaryText.Line>
             {
-                new MorningSummaryText.Line("Bugün hava " + Weather(c.Today.Weather) + ": " + TodayAdvice(c),
+                new MorningSummaryText.Line("Bugün hava " + Weather(c.Today.Weather) + ": " + TodayAdvice(c, matchToday),
                     c.Today.IsHardWeather)
             };
+            if (matchToday && c.Today.Weather == WeatherKind.Rain)
+            {
+                // Ending the day early lets the rest of the rain fall, and the
+                // water it leaves can no longer be forked away.
+                lines.Add(new MorningSummaryText.Line("Maçtan önce yağmurun dinmesini bekle, birikintileri çatalla boşalt", true));
+            }
             switch (c.Today.Event)
             {
                 case DayEventKind.Derby:
@@ -87,12 +93,15 @@ namespace Greenkeeper.UI
             return lines;
         }
 
-        private static string TodayAdvice(in DayConditions c)
+        private static string TodayAdvice(in DayConditions c, bool matchToday)
         {
             switch (c.Today.Weather)
             {
                 case WeatherKind.Hot: return "önce güneş alan yerleri sula, gölgeler nemli kalır";
-                case WeatherKind.Rain: return "sulama yapma, biçmeye bak. Çukurlarda biriken suyu çatalla boşalt";
+                case WeatherKind.Rain:
+                    return matchToday
+                        ? "sulama yapma, biçmeye bak" // the match line speaks of the puddles
+                        : "sulama yapma, biçmeye bak. Çukurlarda biriken suyu çatalla boşalt";
                 case WeatherKind.Cloudy: return "çim yavaş kurur, biçmeye öncelik ver";
                 // Tomorrow's line says what to do about the water.
                 default: return c.Tomorrow.Weather == WeatherKind.Rain ? "biçmek için iyi gün" : "biç, kuru yerleri sula";

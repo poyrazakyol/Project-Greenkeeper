@@ -306,6 +306,36 @@ namespace Greenkeeper.Tests
         }
 
         [Test]
+        public void RainyMatchDay_TellsToWaitForTheRainToStop()
+        {
+            const string warning = "Maçtan önce yağmurun dinmesini bekle, birikintileri çatalla boşalt";
+            foreach (WeatherKind weather in System.Enum.GetValues(typeof(WeatherKind)))
+            {
+                foreach (bool matchToday in new[] { false, true })
+                {
+                    var c = new DayConditions
+                    {
+                        Today = new DayPlan { Day = 7, Weather = weather },
+                        Tomorrow = new DayPlan { Day = 8 },
+                        TrainingPlaceToday = -1, TrainingPlaceTomorrow = -1, PayMultiplier = 1f, DerbyPayMultiplier = 1.6f
+                    };
+                    List<MorningSummaryText.Line> lines = DayConditionsText.MorningLines(c, matchToday);
+                    int at = lines.FindIndex(l => l.Text == warning);
+                    bool expected = matchToday && weather == WeatherKind.Rain;
+                    Assert.That(at, Is.EqualTo(expected ? 1 : -1), $"{weather}, match today: {matchToday}");
+                    if (weather == WeatherKind.Rain)
+                    {
+                        Assert.That(lines.FindAll(l => l.Text.Contains("çatalla")).Count, Is.EqualTo(1), "the fork is named once");
+                    }
+                    if (expected)
+                    {
+                        Assert.That(lines[at].Red, Is.True);
+                    }
+                }
+            }
+        }
+
+        [Test]
         public void DayConditions_HudAndMorningNote()
         {
             var c = new DayConditions
