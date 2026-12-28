@@ -134,6 +134,7 @@ namespace Greenkeeper.Gameplay
             report.IsMatchDay = isMatchDay;
             report.DaysUntilNextMatch = daysUntilNextMatch;
             report.ClubName = _clubName;
+            report.GradeOffset = _gradeOffset;
             LastReport = report;
             HasReport = true;
             if (_reportChannel != null)

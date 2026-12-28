@@ -450,6 +450,14 @@ Label {
 }
 
 /* Printed table heading row (report card, season card). */
+/* Lists on the tilted board: a square cut would follow the screen, not the
+   paper, and rows would show above the head line. A corner radius makes the
+   panel cut along the element itself. */
+.paper .unity-scroll-view__content-viewport {
+    border-radius: 1px;
+    overflow: hidden;
+}
+
 .table-head {
     flex-direction: row;
     align-items: flex-end;

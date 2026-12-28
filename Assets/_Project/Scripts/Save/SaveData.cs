@@ -194,6 +194,8 @@ namespace Greenkeeper.Gameplay
         public float score;
         public int grade;
         public int income;
+        /// <summary>M.10d; older entries read false.</summary>
+        public bool derby;
 
         public static SaveSeasonMatchDto From(SeasonMatchEntry m) => new SaveSeasonMatchDto
         {
@@ -201,7 +203,8 @@ namespace Greenkeeper.Gameplay
             tier = m.Tier,
             score = m.Score,
             grade = (int)m.Grade,
-            income = m.Income
+            income = m.Income,
+            derby = m.Derby
         };
 
         public SeasonMatchEntry ToEntry() => new SeasonMatchEntry
@@ -210,7 +213,8 @@ namespace Greenkeeper.Gameplay
             Tier = tier,
             Score = score,
             Grade = (InspectionGrade)grade,
-            Income = income
+            Income = income,
+            Derby = derby
         };
     }
 

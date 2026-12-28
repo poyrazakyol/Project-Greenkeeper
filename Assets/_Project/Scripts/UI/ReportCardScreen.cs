@@ -330,7 +330,7 @@ namespace Greenkeeper.UI
 
             ink = new VisualElement();
             ink.AddToClassList("row");
-            var score = new Label($"{item.Score:0}");
+            var score = new Label(InspectionGradeText.Points(item.Score).ToString());
             score.AddToClassList("ink");
             score.AddToClassList("item-score");
             SetGradeClass(score, item.Grade);

@@ -17,7 +17,7 @@ namespace Greenkeeper.UI
 
         /// <summary>Season score under the big letter: "87 / 100", "— / 100" with no match.</summary>
         public static string Score(in SeasonSummary s) =>
-            s.Matches != null && s.Matches.Length > 0 ? $"{s.AverageScore:0} / 100" : "— / 100";
+            s.Matches != null && s.Matches.Length > 0 ? $"{InspectionGradeText.Points(s.AverageScore)} / 100" : "— / 100";
 
         public static string Grade(in SeasonSummary s) =>
             s.Matches != null && s.Matches.Length > 0 ? InspectionGradeText.ToLabel(s.SeasonGrade) : "—";
@@ -38,9 +38,9 @@ namespace Greenkeeper.UI
             return line;
         }
 
-        public static string MatchDay(in SeasonMatchEntry m) => $"Gün {m.Day}";
+        public static string MatchDay(in SeasonMatchEntry m) => m.Derby ? $"Gün {m.Day} · derbi" : $"Gün {m.Day}";
         public static string MatchTier(in SeasonMatchEntry m) => $"K{m.Tier}";
-        public static string MatchScore(in SeasonMatchEntry m) => $"{m.Score:0}";
+        public static string MatchScore(in SeasonMatchEntry m) => InspectionGradeText.Points(m.Score).ToString();
         public static string MatchIncome(in SeasonMatchEntry m) => Money.FormatSigned(m.Income);
 
         /// <summary>Under a picture: "İLK MAÇ · GÜN 2 · 64 C"; score and grade only if the match is on the card.</summary>
@@ -53,7 +53,7 @@ namespace Greenkeeper.UI
                 {
                     if (m.Day == photo.Day)
                     {
-                        return $"{line} · {m.Score:0} {InspectionGradeText.ToLabel(m.Grade)}";
+                        return $"{line} · {InspectionGradeText.Points(m.Score)} {InspectionGradeText.ToLabel(m.Grade)}";
                     }
                 }
             }

@@ -133,13 +133,38 @@ namespace Greenkeeper.Tests
             Assert.That(SeasonCardText.MatchTier(s.Matches[0]), Is.EqualTo("K1"));
 
             Assert.That(SeasonCardText.PhotoCaption(true, new SeasonPhoto { Day = 2 }, s),
-                Is.EqualTo($"İLK MAÇ · GÜN 2 · {s.Matches[0].Score:0} {InspectionGradeText.ToLabel(s.Matches[0].Grade)}"));
+                Is.EqualTo($"İLK MAÇ · GÜN 2 · 87 {InspectionGradeText.ToLabel(s.Matches[0].Grade)}"));
             Assert.That(SeasonCardText.PhotoCaption(false, new SeasonPhoto { Day = 99 }, s), Is.EqualTo("SON MAÇ · GÜN 99"));
+
+            SeasonMatchEntry derby = Match(8, 2, 78.9f, InspectionGrade.C, 2000);
+            derby.Derby = true;
+            Assert.That(SeasonCardText.MatchDay(derby), Is.EqualTo("Gün 8 · derbi"), "why 78 is a C that day");
+            Assert.That(SeasonCardText.MatchScore(derby), Is.EqualTo("78"));
 
             var empty = new SeasonSummary { LastDay = 13, PromotionDay = -1, Matches = new SeasonMatchEntry[0] };
             Assert.That(SeasonCardText.Grade(empty), Is.EqualTo("—"));
             Assert.That(SeasonCardText.Score(empty), Is.EqualTo("— / 100"));
             Assert.That(SeasonCardText.Stats(empty), Is.EqualTo("0 maç · 13 gün"));
+        }
+
+        /// <summary>No printed number may sit on the other side of a letter limit than its letter.</summary>
+        [Test]
+        public void PrintedPoints_AlwaysMatchTheLetter()
+        {
+            foreach (string path in new[] { StadiumSceneBuilder.LeagueTier1Path, StadiumSceneBuilder.LeagueTier2Path })
+            {
+                InspectionStandard s = AssetDatabase.LoadAssetAtPath<LeagueStandardSO>(path).ToStandard();
+                foreach (InspectionStandard day in new[] { s, s.WithGradeOffset(4f) })
+                {
+                    for (int k = 0; k <= 10000; k++)
+                    {
+                        float score = k * 0.01f;
+                        Assert.That(PitchInspection.GradeFor(InspectionGradeText.Points(score), day),
+                            Is.EqualTo(PitchInspection.GradeFor(score, day)), score.ToString("0.00"));
+                    }
+                }
+            }
+            Assert.That(InspectionGradeText.Points(99.99999f), Is.EqualTo(100), "a perfect pitch is not 99");
         }
 
         [TestCase(InspectionGrade.APlus, GradeStyle.Good)]

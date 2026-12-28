@@ -102,7 +102,8 @@ namespace Greenkeeper.Gameplay
                 Tier = report.Tier,
                 Score = report.TotalScore,
                 Grade = report.Grade,
-                Income = income
+                Income = income,
+                Derby = report.GradeOffset > 0f
             });
             if (promotionEarned)
             {

@@ -161,7 +161,7 @@ namespace Greenkeeper.Tests
                         {
                             new SaveSeasonMatchDto { day = 2, tier = 1, score = HardFloats[1], grade = 2, income = 1000 },
                             new SaveSeasonMatchDto { day = 5, tier = 1, score = HardFloats[11], grade = 1, income = 1250 },
-                            new SaveSeasonMatchDto { day = 7, tier = 2, score = HardFloats[8], grade = 3, income = 1250 }
+                            new SaveSeasonMatchDto { day = 7, tier = 2, score = HardFloats[8], grade = 3, income = 1250, derby = true }
                         },
                         promotionDay = 5,
                         completed = true,

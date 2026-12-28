@@ -20,6 +20,6 @@ namespace Greenkeeper.UI
         }
 
         /// <summary>"89 / 100" on the stamp's lower arc.</summary>
-        public static string Score(float score) => $"{score:0} / 100";
+        public static string Score(float score) => $"{InspectionGradeText.Points(score)} / 100";
     }
 }

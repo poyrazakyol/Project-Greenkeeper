@@ -10,6 +10,8 @@ namespace Greenkeeper.Core
         public InspectionGrade Grade;
         /// <summary>Match income paid that day (₺).</summary>
         public int Income;
+        /// <summary>Derby (M.10d): the letter limits were higher that day.</summary>
+        public bool Derby;
     }
 
     /// <summary>

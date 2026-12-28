@@ -119,7 +119,7 @@
 
 .season-col-day,
 .season-day {
-    width: 150px;
+    width: 180px;
 }
 
 .season-col-tier,
