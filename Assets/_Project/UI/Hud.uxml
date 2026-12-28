@@ -69,6 +69,14 @@
                         <ui:Label name="hose-flow" text="5 L/SN" class="hud-repair" picking-mode="Ignore" />
                     </ui:VisualElement>
                 </ui:VisualElement>
+                <ui:VisualElement name="sprinkler-box" class="hud-tool-box" picking-mode="Ignore">
+                    <ui:VisualElement class="hud-basket-row" picking-mode="Ignore">
+                        <ui:Label name="sprinkler-count" text="ELDE 2 · YERDE 0" class="hud-repair hud-sprinkler-count" picking-mode="Ignore" />
+                        <ui:VisualElement class="hud-basket-bar" picking-mode="Ignore">
+                            <ui:VisualElement name="sprinkler-fill" class="hud-basket-fill" picking-mode="Ignore" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:VisualElement>
                 <ui:VisualElement name="repair-box" class="hud-repair-box" picking-mode="Ignore">
                     <ui:VisualElement class="hud-cut-row" picking-mode="Ignore">
                         <ui:Label name="repair-progress" text="" class="hud-repair" picking-mode="Ignore" />

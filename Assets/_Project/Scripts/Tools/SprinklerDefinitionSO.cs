@@ -21,8 +21,15 @@ namespace Greenkeeper.Tools
         [Tooltip("Seconds to put one down or pick it up.")]
         [Min(0f)] public float handlingSeconds = 1f;
 
+        [Tooltip("Farthest aimed spot (m).")]
+        [Min(0.5f)] public float placeRangeM = 4f;
+        [Tooltip("How near the player must stand to pick one up (m).")]
+        [Min(0.5f)] public float pickUpReachM = 2.5f;
+        [Tooltip("Least distance between two sprinklers (m).")]
+        [Min(0f)] public float minSpacingM = 1f;
+
         [Header("Visual")]
-        [Tooltip("SM_Sprinkler. Empty = placeholder.")]
+        [Tooltip("Model; a child named Head turns.")]
         public GameObject modelPrefab;
 
         [Header("Progression (price in ₺, tier that unlocks it)")]

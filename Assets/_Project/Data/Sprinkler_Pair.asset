@@ -17,6 +17,9 @@ MonoBehaviour:
   radiusM: 11
   moisturePerSecond: 0.22
   handlingSeconds: 1
-  modelPrefab: {fileID: 0}
+  placeRangeM: 4
+  pickUpReachM: 2.5
+  minSpacingM: 1
+  modelPrefab: {fileID: 7874041399819120224, guid: 337b2b05944baa04c80f3be2b481c815, type: 3}
   unlockTier: 1
   price: 800

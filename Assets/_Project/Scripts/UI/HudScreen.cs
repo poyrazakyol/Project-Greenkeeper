@@ -66,6 +66,9 @@ namespace Greenkeeper.UI
         private VisualElement _hoseBox;
         private VisualElement _pressureSteps;
         private Label _hoseFlow;
+        private VisualElement _sprinklerBox;
+        private Label _sprinklerCount;
+        private VisualElement _sprinklerFill;
         private VisualElement _aimRow;
         private Label _aimValue;
         private Label _aimState;
@@ -279,6 +282,9 @@ namespace Greenkeeper.UI
             _hoseBox = root.Q<VisualElement>("hose-box");
             _pressureSteps = root.Q<VisualElement>("pressure-steps");
             _hoseFlow = root.Q<Label>("hose-flow");
+            _sprinklerBox = root.Q<VisualElement>("sprinkler-box");
+            _sprinklerCount = root.Q<Label>("sprinkler-count");
+            _sprinklerFill = root.Q<VisualElement>("sprinkler-fill");
             _aimRow = root.Q<VisualElement>("aim-row");
             _aimValue = root.Q<Label>("aim-value");
             _aimState = root.Q<Label>("aim-state");
@@ -405,8 +411,9 @@ namespace Greenkeeper.UI
         /// <summary>Key name of a hint, or empty while hints are off.</summary>
         private string HintKey(string action) => _showHints ? Key(action) : "";
 
-        private string ToolHint() =>
-            ToolReadoutText.Hint(_readout.Tool, _cut.BasketFull, Key("Interact"), Key("HeightAdjust"),
+        private string ToolHint() => _readout.Tool == HeldTool.Sprinkler
+            ? ToolReadoutText.SprinklerHint(_readout, Key("Interact"), Key("UseTool"))
+            : ToolReadoutText.Hint(_readout.Tool, _cut.BasketFull, Key("Interact"), Key("HeightAdjust"),
                 _cut.CanRefuel);
 
         private void OnEndDayHold(float progress01)
@@ -565,6 +572,9 @@ namespace Greenkeeper.UI
             }
             _toolTab.text = ToolReadoutText.Tab(_readout.Tool, HintKey("ToolSlot" + ((int)_readout.Tool + 1)));
             _hoseBox.EnableInClassList("hud-tool-box--shown", _readout.Tool == HeldTool.Hose);
+            _sprinklerBox.EnableInClassList("hud-tool-box--shown", _readout.Tool == HeldTool.Sprinkler);
+            _sprinklerCount.text = ToolReadoutText.Sprinklers(_readout);
+            _sprinklerFill.style.width = Length.Percent(_readout.HandlingPercent);
             _aimRow.style.display = _readout.Tool == HeldTool.Liner ? DisplayStyle.None : DisplayStyle.Flex;
             _aimValue.text = ToolReadoutText.Aim(_readout);
             _aimValue.EnableInClassList("hud-aim--none", _readout.Aim == AimState.None);

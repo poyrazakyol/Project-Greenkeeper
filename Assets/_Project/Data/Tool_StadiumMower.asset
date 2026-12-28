@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Tool_StadiumMower
   m_EditorClassIdentifier: Greenkeeper.Tools::Greenkeeper.Tools.ToolDefinitionSO
   toolName: Stadium Reel Mower
-  modelPrefab: {fileID: 0}
+  modelPrefab: {fileID: 7173107103177193496, guid: 1ead7fac43e962f4c99461506a7e2487, type: 3}
   mowWidthM: 1.2
   visualStampRimM: 0.06
   mowForwardOffsetM: 0.7

@@ -226,7 +226,7 @@ namespace Greenkeeper.UI
         {
             int tier = Mathf.Max(1, _economy.Tier);
             _balance.text = Money.Format(_economy.Balance);
-            _subtitle.text = $"Her alet için tek yükseltme · Kademe {tier}";
+            _subtitle.text = $"Kademe {tier} · Üst modeller sırayla açılır";
             if (_offerList == null)
             {
                 return;
@@ -324,6 +324,7 @@ namespace Greenkeeper.UI
                 case PurchaseResult.InsufficientFunds: return $"Bakiye yetmiyor: {name}";
                 case PurchaseResult.AlreadyOwned: return $"Zaten sahipsin: {name}";
                 case PurchaseResult.Locked: return $"Henüz kilitli: {name}";
+                case PurchaseResult.NeedsPrevious: return $"Önce alt modeli gerekiyor: {name}";
                 default: return "";
             }
         }

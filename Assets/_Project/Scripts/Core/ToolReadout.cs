@@ -5,7 +5,9 @@ namespace Greenkeeper.Core
         Mower = 0,
         Liner = 1,
         Hose = 2,
-        Fork = 3
+        Fork = 3,
+        /// <summary>M.10d; only once a kit is bought.</summary>
+        Sprinkler = 4
     }
 
     public enum AimState
@@ -41,6 +43,13 @@ namespace Greenkeeper.Core
         public float FlowLPerSec;
         public int PressureStep;
         public int PressureSteps;
+        /// <summary>Sprinkler: how many are carried and how many stand on the pitch.</summary>
+        public int InHand;
+        public int Placed;
+        /// <summary>Sprinkler: one stands within reach.</summary>
+        public bool CanPickUp;
+        /// <summary>Sprinkler: 0–100 while one is put down or picked up.</summary>
+        public int HandlingPercent;
         /// <summary>Mower: lowest cut that is safe for the tallest grass around the deck and the aim (one-third rule); 0 = no grass there.</summary>
         public int SafeCutMm;
         /// <summary>Mower: the chosen cut is below that and would stress the turf.</summary>
@@ -50,6 +59,7 @@ namespace Greenkeeper.Core
             Tool == o.Tool && Aim == o.Aim && AimValue == o.AimValue && TargetMin == o.TargetMin &&
             TargetMax == o.TargetMax && CardScore == o.CardScore && CardGrade == o.CardGrade &&
             FlowLPerSec == o.FlowLPerSec && PressureStep == o.PressureStep && PressureSteps == o.PressureSteps &&
+            InHand == o.InHand && Placed == o.Placed && CanPickUp == o.CanPickUp && HandlingPercent == o.HandlingPercent &&
             SafeCutMm == o.SafeCutMm && CutTooDeep == o.CutTooDeep;
 
         public override bool Equals(object obj) => obj is ToolReadout o && Equals(o);

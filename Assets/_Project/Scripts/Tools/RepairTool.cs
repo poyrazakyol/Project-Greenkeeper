@@ -143,6 +143,15 @@ namespace Greenkeeper.Tools
             RepairDefinition = definition;
         }
 
+        /// <summary>Swaps the stats in place (shop upgrade, M.10d); listeners keep this instance.</summary>
+        public void SetDefinition(RepairToolDefinitionSO definition)
+        {
+            if (definition != null)
+            {
+                RepairDefinition = definition;
+            }
+        }
+
         public void OnEquip(ToolContext ctx)
         {
             _repairDebt = 0f;

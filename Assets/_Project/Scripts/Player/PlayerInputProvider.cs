@@ -32,7 +32,7 @@ namespace Greenkeeper.Gameplay
         public InputAction Respawn { get; private set; }
         /// <summary>M.10b: hold to colour the pitch for the held tool (Tab).</summary>
         public InputAction Tablet { get; private set; }
-        /// <summary>M.6: direct tool selection, 1–4 (Mower, Liner, Hose, Repair); Q still cycles.</summary>
+        /// <summary>M.6: direct tool selection, 1–5 (Mower, Liner, Hose, Repair, Sprinkler); Q still cycles.</summary>
         public InputAction[] ToolSlots { get; private set; }
 
         /// <summary>True while a modal screen suspends player input.</summary>
@@ -59,7 +59,8 @@ namespace Greenkeeper.Gameplay
                 _playerMap.FindAction("ToolSlot1", throwIfNotFound: true),
                 _playerMap.FindAction("ToolSlot2", throwIfNotFound: true),
                 _playerMap.FindAction("ToolSlot3", throwIfNotFound: true),
-                _playerMap.FindAction("ToolSlot4", throwIfNotFound: true)
+                _playerMap.FindAction("ToolSlot4", throwIfNotFound: true),
+                _playerMap.FindAction("ToolSlot5", throwIfNotFound: true)
             };
         }
 

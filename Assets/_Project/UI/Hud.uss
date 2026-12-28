@@ -349,6 +349,10 @@
     white-space: nowrap;
 }
 
+.hud-sprinkler-count {
+    margin-right: 16px;
+}
+
 .hud-safe-cut {
     -unity-text-align: middle-left;
 }

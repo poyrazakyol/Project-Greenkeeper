@@ -20,7 +20,8 @@ namespace Greenkeeper.UI
             switch (r.Tool)
             {
                 case HeldTool.Mower: return "BOY " + Int(r.AimValue) + " MM";
-                case HeldTool.Hose: return "NEM " + Int(r.AimValue);
+                case HeldTool.Hose:
+                case HeldTool.Sprinkler: return "NEM " + Int(r.AimValue);
                 default: return "HASAR " + Int(r.AimValue);
             }
         }
@@ -41,7 +42,7 @@ namespace Greenkeeper.UI
                 return "İDEAL";
             }
             bool low = r.Aim == AimState.Low;
-            return r.Tool == HeldTool.Hose ? (low ? "KURU" : "FAZLA") : (low ? "KISA" : "UZUN");
+            return r.Tool != HeldTool.Mower ? (low ? "KURU" : "FAZLA") : (low ? "KISA" : "UZUN");
         }
 
         /// <summary>"HEDEF 30–85"; empty for the liner and the fork.</summary>
@@ -57,7 +58,8 @@ namespace Greenkeeper.UI
             switch (tool)
             {
                 case HeldTool.Mower: return "ÇİM";
-                case HeldTool.Hose: return "NEM";
+                case HeldTool.Hose:
+                case HeldTool.Sprinkler: return "NEM";
                 case HeldTool.Fork: return "HASAR";
                 default: return "ÇİZGİ";
             }
@@ -71,6 +73,7 @@ namespace Greenkeeper.UI
                 case HeldTool.Mower: return WithKeyAfter("BİÇME MAKİNESİ", key);
                 case HeldTool.Liner: return WithKeyAfter("ÇİZGİ ARABASI", key);
                 case HeldTool.Hose: return WithKeyAfter("HORTUM", key);
+                case HeldTool.Sprinkler: return WithKeyAfter("FISKİYE", key);
                 default: return WithKeyAfter("DİVOT ÇATALI", key);
             }
         }
@@ -96,6 +99,13 @@ namespace Greenkeeper.UI
         public static string FuelNote(in MowerCutInfo c) =>
             !c.HasFuel ? "" : c.FuelEmpty ? "YAKIT BİTTİ · KULÜBEDE DOLDUR" : c.FuelLow ? "YAKIT AZ · KULÜBEDE DOLDUR" : "";
 
+        /// <summary>"ELDE 1 · YERDE 1".</summary>
+        public static string Sprinklers(in ToolReadout r) => "ELDE " + Int(r.InHand) + " · YERDE " + Int(r.Placed);
+
+        /// <summary>Standing beside one the interact key comes first.</summary>
+        public static string SprinklerHint(in ToolReadout r, string interactKey, string useKey) =>
+            r.CanPickUp ? interactKey + " · TOPLA (BASILI TUT)" : r.InHand > 0 ? useKey + " · YERE KOY (BASILI TUT)" : "";
+
         /// <summary>Tool keys; the shed and a full basket ask for the interact key first.</summary>
         public static string Hint(HeldTool tool, bool basketFull, string interactKey, string wheelKey, bool canRefuel = false)
         {
@@ -117,7 +127,8 @@ namespace Greenkeeper.UI
             switch (tool)
             {
                 case HeldTool.Mower: return "KISA";
-                case HeldTool.Hose: return "KURU";
+                case HeldTool.Hose:
+                case HeldTool.Sprinkler: return "KURU";
                 case HeldTool.Fork: return "HASARLI";
                 default: return "EKSİK ÇİZGİ";
             }
@@ -129,7 +140,8 @@ namespace Greenkeeper.UI
             switch (tool)
             {
                 case HeldTool.Mower: return "UZUN";
-                case HeldTool.Hose: return "FAZLA";
+                case HeldTool.Hose:
+                case HeldTool.Sprinkler: return "FAZLA";
                 case HeldTool.Fork: return "KEL";
                 default: return "";
             }

@@ -205,7 +205,7 @@ namespace Greenkeeper.Gameplay
                 _painting = false;
                 return;
             }
-            Vector3 cart = transform.position + transform.forward * liner.LinerDefinition.forwardOffsetM;
+            Vector3 cart = liner.PaintPoint;
             float minMove = _settings.wetPaintMinMoveM;
             if (!_painting)
             {

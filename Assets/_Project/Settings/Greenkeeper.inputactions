@@ -132,6 +132,15 @@
                     "initialStateCheck": false
                 },
                 {
+                    "name": "ToolSlot5",
+                    "type": "Button",
+                    "id": "f01a0000-0000-4000-8000-000000000070",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
                     "name": "Respawn",
                     "type": "Button",
                     "id": "f01a0000-0000-4000-8000-000000000061",
@@ -359,6 +368,17 @@
                     "processors": "",
                     "groups": "",
                     "action": "ToolSlot4",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "f01a0000-0000-4000-8000-000000000071",
+                    "path": "<Keyboard>/5",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "ToolSlot5",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },

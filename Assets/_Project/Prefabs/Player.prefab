@@ -192,6 +192,7 @@ MonoBehaviour:
   _fuelTanks: {fileID: 11400000, guid: 8ae57acde54242543a786158b510b0fc, type: 2}
   _dayConditionsChannel: {fileID: 11400000, guid: 273710d71961de34dbd3afe60d4baab1, type: 2}
   _fuelPoint: {fileID: 0}
+  _lineLayout: {fileID: 11400000, guid: 0ffe74d990dd1804fa06b13989dee41b, type: 2}
   _stadium: {fileID: 11400000, guid: fbec7f18e7de35047ae8f4949f33d00e, type: 2}
   _goalMaxSideM: 0.7
   _goalMaxBackM: 0.8

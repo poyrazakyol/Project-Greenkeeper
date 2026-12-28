@@ -87,7 +87,7 @@ namespace Greenkeeper.Gameplay
             {
                 Shader.SetGlobalVector(ViewId, Vector4.zero);
             }
-            PushHoseRing((HeldTool)tool == HeldTool.Hose && !_input.ModalOpen);
+            PushWaterRing((HeldTool)tool);
         }
 
         /// <summary>x: shader mode (HeldTool order); z, w: the limits in RT_GrassState units.</summary>
@@ -99,6 +99,7 @@ namespace Greenkeeper.Gameplay
                     return new Vector4(0f, 0f, GrassStateEncoding.HeightTo01(s.IdealHeightMinMm),
                         GrassStateEncoding.HeightTo01(s.IdealHeightMaxMm));
                 case HeldTool.Hose:
+                case HeldTool.Sprinkler:
                     return new Vector4(2f, 0f, s.MoistureMin / 100f, s.MoistureMax / 100f);
                 case HeldTool.Fork:
                     return new Vector4(3f, 0f, s.DamageCellThreshold / 100f, baldAboveDamage / 100f);
@@ -107,8 +108,13 @@ namespace Greenkeeper.Gameplay
             }
         }
 
-        private void PushHoseRing(bool held)
+        /// <summary>Circle the hose or the next sprinkler would water around the aimed spot.</summary>
+        private void PushWaterRing(HeldTool tool)
         {
+            bool hose = tool == HeldTool.Hose;
+            bool held = !_input.ModalOpen && (hose || (tool == HeldTool.Sprinkler && _tools.Sprinkler.InHand > 0));
+            float range = hose ? _tools.Hose.HoseDefinition.maxRangeM : held ? _tools.Sprinkler.Kit.placeRangeM : 0f;
+            float radius = hose ? _tools.Hose.HoseDefinition.coneRadiusM : held ? _tools.Sprinkler.Kit.radiusM : 0f;
             if (_camera == null)
             {
                 _camera = Camera.main;
@@ -116,11 +122,10 @@ namespace Greenkeeper.Gameplay
             Vector4 ring = Vector4.zero;
             if (held && _camera != null)
             {
-                HoseToolDefinitionSO hose = _tools.Hose.HoseDefinition;
                 var ray = new Ray(_camera.transform.position, _camera.transform.forward);
-                if (RepairTool.TryGroundHit(ray, hose.maxRangeM, out Vector3 hit))
+                if (RepairTool.TryGroundHit(ray, range, out Vector3 hit))
                 {
-                    ring = new Vector4(hit.x, hit.z, hose.coneRadiusM, _hoseRingStrength);
+                    ring = new Vector4(hit.x, hit.z, radius, _hoseRingStrength);
                 }
             }
             Shader.SetGlobalVector(RingId, ring);

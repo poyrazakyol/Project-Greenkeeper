@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.IO;
 using Greenkeeper.Gameplay;
 using Greenkeeper.Pitch;
+using Greenkeeper.Tools;
 using UnityEditor;
 using UnityEngine;
 
@@ -29,6 +30,9 @@ namespace Greenkeeper.EditorTools
 
         public const string MoleHeapPath = PrefabsDir + "/PF_MoleHeap.prefab"; // M.10d
         public const string ConePath = PrefabsDir + "/PF_TrainingCone.prefab";
+        /// <summary>Tool placeholders until M.10e; an existing prefab is never overwritten.</summary>
+        public const string StadiumMowerPath = "Assets/_Project/Prefabs/PF_Mower_Stadium.prefab";
+        public const string SprinklerPath = "Assets/_Project/Prefabs/PF_Sprinkler.prefab";
         public const string FuelPointPath = PrefabsDir + "/PF_FuelPoint.prefab";
 
         public static readonly string[] PlaceholderNames = { "SM_ToolShed", "SM_Dugout", "SM_Stand_Small", "SM_Tree_A" };
@@ -71,9 +75,65 @@ namespace Greenkeeper.EditorTools
             SavePrefab("PF_MoleHeap", SaveMesh("SM_MoleHeap", MoleHeap()), true);
             SavePrefab("PF_TrainingCone", SaveMesh("SM_TrainingCone", TrainingCone()), true);
             SavePrefab("PF_FuelPoint", SaveMesh("SM_FuelPoint", FuelPoint()), true);
+            EnsureToolPlaceholders();
             EditorUtility.SetDirty(environment);
             AssetDatabase.SaveAssets();
             return environment;
+        }
+
+        private static void EnsureToolPlaceholders()
+        {
+            GameObject mower = SaveToolPlaceholder(StadiumMowerPath, "SM_Mower_Stadium", StadiumMower(), null, Vector3.zero);
+            var mowerData = AssetDatabase.LoadAssetAtPath<ToolDefinitionSO>(ProgressionAssetsBuilder.StadiumMowerPath);
+            if (mowerData.modelPrefab == null)
+            {
+                mowerData.modelPrefab = mower;
+                EditorUtility.SetDirty(mowerData);
+            }
+            GameObject sprinkler = SaveToolPlaceholder(SprinklerPath, "SM_Sprinkler", SprinklerBody(), SprinklerHead(),
+                new Vector3(0f, 0.42f, 0f));
+            foreach (string path in new[] { ProgressionAssetsBuilder.SprinklerPairPath, ProgressionAssetsBuilder.SprinklerFourPath })
+            {
+                var kit = AssetDatabase.LoadAssetAtPath<SprinklerDefinitionSO>(path);
+                if (kit.modelPrefab == null)
+                {
+                    kit.modelPrefab = sprinkler;
+                    EditorUtility.SetDirty(kit);
+                }
+            }
+        }
+
+        /// <summary>Body mesh on the root, an optional turning part as child "Head".</summary>
+        private static GameObject SaveToolPlaceholder(string path, string meshName, Shape body, Shape head, Vector3 headAt)
+        {
+            var existing = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (existing != null)
+            {
+                return existing;
+            }
+            var root = new GameObject(Path.GetFileNameWithoutExtension(path));
+            try
+            {
+                Attach(root, SaveMesh(meshName, body));
+                if (head != null)
+                {
+                    var part = new GameObject("Head");
+                    part.transform.SetParent(root.transform, false);
+                    part.transform.localPosition = headAt;
+                    Attach(part, SaveMesh(meshName + "_Head", head));
+                }
+                return PrefabUtility.SaveAsPrefabAsset(root, path);
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void Attach(GameObject go, (Mesh mesh, Material[] materials) part)
+        {
+            go.AddComponent<MeshFilter>().sharedMesh = part.mesh;
+            go.AddComponent<MeshRenderer>().sharedMaterials = part.materials;
         }
 
         // ---------------------------------------------------------------- props
@@ -257,6 +317,76 @@ namespace Greenkeeper.EditorTools
             s.Tube(_cone, new Vector3(0f, 0.03f, 0f), new Vector3(0f, 0.2f, 0f), 0.11f, 16, 0.068f);
             s.Tube(_white, new Vector3(0f, 0.2f, 0f), new Vector3(0f, 0.3f, 0f), 0.069f, 16, 0.044f);
             s.Tube(_cone, new Vector3(0f, 0.3f, 0f), new Vector3(0f, 0.4f, 0f), 0.044f, 16, 0.02f);
+            return s;
+        }
+
+        /// <summary>
+        /// Reel mower, 1.2 m cut. The root is the cut anchor; the body stands
+        /// 0.54 m ahead of it like the other mowers, so the handle is in view
+        /// (ART_DIRECTION §4).
+        /// </summary>
+        private static Shape StadiumMower()
+        {
+            var s = new Shape();
+            const float z = 0.54f, side = 0.62f;
+            Vector3 At(float x, float y, float dz) => new Vector3(x, y, z + dz);
+            foreach (float x in new[] { -side, side })
+            {
+                s.Box(_roof, At(x, 0.23f, 0.02f), new Vector3(0.04f, 0.3f, 0.72f));
+            }
+            s.Tube(_steel, At(-0.6f, 0.15f, -0.24f), At(0.6f, 0.15f, -0.24f), 0.15f, 22);      // drive roller: the stripes
+            s.Tube(_steel, At(-0.6f, 0.055f, 0.33f), At(0.6f, 0.055f, 0.33f), 0.05f, 14);
+            s.Tube(_dark, At(-0.6f, 0.13f, 0.12f), At(0.6f, 0.13f, 0.12f), 0.05f, 10);
+            for (int i = 0; i < 8; i++)
+            {
+                Quaternion q = Quaternion.Euler(i * 45f, 0f, 0f);
+                s.Box(_steel, At(0f, 0.13f, 0.12f) + q * new Vector3(0f, 0.085f, 0f), new Vector3(1.18f, 0.07f, 0.012f), q);
+            }
+            s.Box(_roof, At(0f, 0.37f, -0.12f), new Vector3(1.26f, 0.06f, 0.42f));
+            s.Box(_roof, At(0f, 0.31f, 0.55f), new Vector3(1.16f, 0.34f, 0.04f));               // grass box in front
+            s.Box(_roof, At(0f, 0.15f, 0.42f), new Vector3(1.16f, 0.03f, 0.3f));
+            foreach (float x in new[] { -0.57f, 0.57f })
+            {
+                s.Box(_roof, At(x, 0.31f, 0.42f), new Vector3(0.03f, 0.34f, 0.3f));
+            }
+            s.Box(_dark, At(0.05f, 0.52f, -0.12f), new Vector3(0.42f, 0.26f, 0.34f));            // engine and tank
+            s.Tube(_steel, At(0.3f, 0.5f, -0.05f), At(0.42f, 0.5f, 0.02f), 0.04f, 10);
+            s.Box(_fuel, At(-0.3f, 0.5f, -0.12f), new Vector3(0.22f, 0.2f, 0.3f));
+            foreach (float x in new[] { -0.34f, 0.34f })
+            {
+                s.Tube(_steel, At(x, 0.4f, -0.28f), At(x, 1.02f, -0.62f), 0.018f, 10);
+            }
+            s.Tube(_steel, At(-0.42f, 1.02f, -0.62f), At(0.42f, 1.02f, -0.62f), 0.018f, 10);
+            foreach (float x in new[] { -1f, 1f })
+            {
+                s.Tube(_dark, At(x * 0.28f, 1.02f, -0.62f), At(x * 0.43f, 1.02f, -0.62f), 0.026f, 10);
+            }
+            s.Box(_dark, At(0f, 1.0f, -0.6f), new Vector3(0.2f, 0.09f, 0.06f));
+            return s;
+        }
+
+        /// <summary>Tripod with a riser and a hose coupling, 0.42 m high; the turning arm is its own part.</summary>
+        private static Shape SprinklerBody()
+        {
+            var s = new Shape();
+            for (int i = 0; i < 3; i++)
+            {
+                Vector3 foot = Quaternion.Euler(0f, i * 120f, 0f) * new Vector3(0f, 0.01f, 0.26f);
+                s.Tube(_steel, foot, new Vector3(0f, 0.27f, 0f), 0.012f, 8);
+                s.Box(_dark, foot, new Vector3(0.05f, 0.02f, 0.05f));
+            }
+            s.Tube(_roof, new Vector3(0f, 0.18f, 0f), new Vector3(0f, 0.41f, 0f), 0.024f, 12);
+            s.Tube(_fuel, new Vector3(0f, 0.2f, 0f), new Vector3(0.1f, 0.17f, 0f), 0.018f, 10);
+            return s;
+        }
+
+        private static Shape SprinklerHead()
+        {
+            var s = new Shape();
+            s.Tube(_dark, new Vector3(0f, -0.02f, 0f), new Vector3(0f, 0.045f, 0f), 0.034f, 12);
+            Vector3 up = Quaternion.Euler(-35f, 0f, 0f) * new Vector3(0f, 0f, 0.17f);
+            s.Tube(_fuel, Vector3.zero, up, 0.015f, 10, 0.009f);
+            s.Tube(_fuel, Vector3.zero, new Vector3(-up.x, up.y * 0.7f, -up.z * 0.7f), 0.013f, 10, 0.008f);
             return s;
         }
 

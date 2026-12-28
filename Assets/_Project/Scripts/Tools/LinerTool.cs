@@ -24,6 +24,12 @@ namespace Greenkeeper.Tools
         /// <summary>True while a line is being drawn (feel layer, M.10b).</summary>
         public bool IsPainting => _currentStroke != null;
 
+        /// <summary>Ideal lines the laser cart settles on (M.10d); null = no help whatever the definition says.</summary>
+        public IdealLine[] Guide { get; set; }
+
+        /// <summary>Where the paint lands this frame (feel layer: the wet shine follows it).</summary>
+        public Vector3 PaintPoint { get; private set; }
+
         private readonly List<LineStroke> _strokes = new List<LineStroke>();
         private readonly List<Vector2Int> _cellBuffer = new List<Vector2Int>(64);
         private LineStroke _currentStroke;
@@ -55,7 +61,8 @@ namespace Greenkeeper.Tools
 
         public void OnUseHeld(ToolContext ctx, float dt)
         {
-            Vector3 cart = CartPosition(ctx);
+            Vector3 cart = SnapToGuide(CartPosition(ctx), Guide, LinerDefinition.snapToGuideM);
+            PaintPoint = cart;
             if (!_hasPreviousPosition)
             {
                 _previousPosition = cart;
@@ -116,6 +123,37 @@ namespace Greenkeeper.Tools
             var forwardXz = new Vector3(ctx.PlayerForward.x, 0f, ctx.PlayerForward.z);
             forwardXz = forwardXz.sqrMagnitude < 1e-6f ? Vector3.forward : forwardXz.normalized;
             return ctx.PlayerPosition + forwardXz * LinerDefinition.forwardOffsetM;
+        }
+
+        /// <summary>Nearest point of the ideal lines within reach, else the position itself. Pure.</summary>
+        public static Vector3 SnapToGuide(Vector3 position, IdealLine[] guide, float reachM)
+        {
+            if (guide == null || reachM <= 0f)
+            {
+                return position;
+            }
+            var p = new Vector2(position.x, position.z);
+            Vector2 best = p;
+            float bestSqr = reachM * reachM;
+            foreach (IdealLine line in guide)
+            {
+                Vector2[] points = line.Polyline;
+                for (int i = 1; i < points.Length; i++)
+                {
+                    Vector2 a = points[i - 1];
+                    Vector2 ab = points[i] - a;
+                    float lengthSqr = ab.sqrMagnitude;
+                    float t = lengthSqr > 0f ? Mathf.Clamp01(Vector2.Dot(p - a, ab) / lengthSqr) : 0f;
+                    Vector2 on = a + ab * t;
+                    float sqr = (on - p).sqrMagnitude;
+                    if (sqr < bestSqr)
+                    {
+                        bestSqr = sqr;
+                        best = on;
+                    }
+                }
+            }
+            return new Vector3(best.x, position.y, best.y);
         }
 
         private void PaintCells(in ToolContext ctx, Vector3 from, Vector3 to)

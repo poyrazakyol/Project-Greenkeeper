@@ -277,8 +277,9 @@ namespace Greenkeeper.Gameplay
                 tomorrow = SaveDayPlanDto.From(_dayPlans.Tomorrow),
                 moleHeaps = SavePointDto.From(_dayPlans.MoleHeaps),
                 fuelSeconds = _tools.Fuel.Seconds,
-                sprinklerId = "",
-                sprinklers = new List<SavePointDto>(),
+                sprinklerId = SaveRegistrySO.IdOf(_tools.Sprinkler.Kit),
+                sprinklers = SavePointDto.From(_tools.Sprinkler.Set.Placed),
+                sprinklerDebt = _tools.Sprinkler.Set.Debt,
                 // A day-end save is the next morning: the HUD takes a fresh
                 // repair baseline and the completion sting re-arms then.
                 repairReferenceBaldCells = dayEnd || _repairTracker == null ? -1 : _repairTracker.ReferenceBaldCells,
@@ -408,7 +409,8 @@ namespace Greenkeeper.Gameplay
 
             _tools.RestoreState(_registry.FindMower(s.mowerId), _registry.FindLiner(s.linerId),
                 _registry.FindHose(s.hoseId), _registry.FindRepair(s.repairId), s.selectedTool,
-                s.mowerHeightStep, s.basketFillL, s.fuelSeconds, s.hosePressureStep, game.Strokes);
+                s.mowerHeightStep, s.basketFillL, s.fuelSeconds, s.hosePressureStep, game.Strokes,
+                _registry.FindSprinkler(s.sprinklerId), SavePointDto.ToPoints(s.sprinklers), s.sprinklerDebt);
 
             _player.Teleport(s.playerPosition, s.playerYawDeg);
             if (_look != null)

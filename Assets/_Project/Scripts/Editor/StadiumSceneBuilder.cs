@@ -984,6 +984,7 @@ namespace Greenkeeper.EditorTools
         {
             EnsureContactShadow(MowerPrefabPath, 0.54f, new Vector2(0.42f, 0.64f));
             EnsureContactShadow(MowerProPrefabPath, 0.54f, new Vector2(0.48f, 0.64f)); // variant: overrides the width
+            EnsureContactShadow(StadiumPropBuilder.StadiumMowerPath, 0.54f, new Vector2(0.64f, 0.6f));
             EnsureContactShadow(PrefabsDir + "/PF_LineMarker.prefab", 0.21f, new Vector2(0.44f, 0.62f));
         }
 
@@ -1150,6 +1151,7 @@ namespace Greenkeeper.EditorTools
                 SetReference(toolController, "_fuelTanks", LoadRequired<FuelTanksSO>(ProgressionAssetsBuilder.FuelPath));
                 SetReference(toolController, "_dayConditionsChannel",
                     LoadRequired<DayConditionsEventChannelSO>(DayConditionsChannelPath));
+                SetReference(toolController, "_lineLayout", LoadRequired<LineLayoutSO>(LineLayoutPath)); // laser liner
                 // Cut line (M.8.5a): an asset channel, so it lives in the prefab.
                 SetReference(toolController, "_mowerCutChannel",
                     AssetDatabase.LoadAssetAtPath<MowerCutEventChannelSO>(MowerCutChannelPath));
@@ -1329,6 +1331,12 @@ namespace Greenkeeper.EditorTools
             fuelPoint.transform.position = StadiumLayout.FuelPoint(
                 new Vector2(fuelStadium.pitchLengthM, fuelStadium.pitchWidthM) * 0.5f, fuelStadium.boundaryMarginM);
             SetReference(toolController, "_fuelPoint", fuelPoint.transform);
+            SprinklerField sprinklers = new GameObject("SprinklerField").AddComponent<SprinklerField>();
+            SetReference(sprinklers, "_tools", toolController);
+            SetReference(sprinklers, "_pitch", pitchController);
+            SetReference(sprinklers, "_timeSystem", timeSystem);
+            SetReference(sprinklers, "_workFx", player.GetComponent<WorkFx>());
+            SetReference(sprinklers, "_waterMaterial", LoadRequired<Material>(WaterFxMaterialPath));
             SetReference(player.GetComponent<WorkFx>(), "_bridge", renderBridge); // wet paint (M.10b)
             SetReference(lookController, "_workFx", player.GetComponent<WorkFx>());
 

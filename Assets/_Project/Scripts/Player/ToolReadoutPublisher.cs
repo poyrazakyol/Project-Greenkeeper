@@ -69,7 +69,8 @@ namespace Greenkeeper.Gameplay
             switch (tool)
             {
                 case HeldTool.Mower: return InspectionItemKind.GrassHeight;
-                case HeldTool.Hose: return InspectionItemKind.Moisture;
+                case HeldTool.Hose:
+                case HeldTool.Sprinkler: return InspectionItemKind.Moisture;
                 case HeldTool.Fork: return InspectionItemKind.Damage;
                 default: return InspectionItemKind.Lines;
             }
@@ -107,6 +108,21 @@ namespace Greenkeeper.Gameplay
                     readout.PressureStep = hose.PressureStepIndex + 1;
                     readout.PressureSteps = hose.HoseDefinition.pressureStepsLPerSec.Length;
                     hasCell = TryAimCell(hose.HoseDefinition.maxRangeM, out cell, out _);
+                    if (hasCell)
+                    {
+                        readout.AimValue = cell.Moisture;
+                        readout.Aim = ToolReadoutRules.StateFor(cell.Moisture, s.MoistureMin, s.MoistureMax);
+                    }
+                    break;
+                case HeldTool.Sprinkler:
+                    SprinklerTool sprinkler = _tools.Sprinkler;
+                    readout.TargetMin = Mathf.RoundToInt(s.MoistureMin);
+                    readout.TargetMax = Mathf.RoundToInt(s.MoistureMax);
+                    readout.InHand = sprinkler.InHand;
+                    readout.Placed = sprinkler.Set.Placed.Count;
+                    readout.CanPickUp = sprinkler.CanPickUp;
+                    readout.HandlingPercent = Mathf.RoundToInt(sprinkler.Handling01 * 100f);
+                    hasCell = TryAimCell(sprinkler.Kit.placeRangeM, out cell, out _);
                     if (hasCell)
                     {
                         readout.AimValue = cell.Moisture;

@@ -51,6 +51,9 @@ namespace Greenkeeper.Gameplay
         [Tooltip("Fuel point at the shed; scene object, wired on the instance.")]
         [SerializeField] private Transform _fuelPoint;
 
+        [Tooltip("Ideal lines for the laser liner.")]
+        [SerializeField] private LineLayoutSO _lineLayout;
+
         [Header("Goal clearance (M.10c, model only)")]
         [Tooltip("Pitch size the goals stand on.")]
         [SerializeField] private StadiumDefinitionSO _stadium;
@@ -67,11 +70,14 @@ namespace Greenkeeper.Gameplay
         public LinerTool Liner { get; private set; }
         public HoseTool Hose { get; private set; }
         public RepairTool Repair { get; private set; }
+        /// <summary>M.10d: fifth slot, closed until a kit is owned.</summary>
+        public SprinklerTool Sprinkler { get; private set; }
         public ITool CurrentTool { get; private set; }
         public bool MowerActive => CurrentTool == Mower;
         public bool LinerActive => CurrentTool == Liner;
         public bool HoseActive => CurrentTool == Hose;
         public bool RepairActive => CurrentTool == Repair;
+        public bool SprinklerActive => CurrentTool == Sprinkler;
         /// <summary>World position where the water leaves the hose (WorkFx, M.10b).</summary>
         public Vector3 HoseNozzle => _hoseVisual != null
             ? _hoseVisual.TransformPoint(HoseTipLocal)
@@ -108,9 +114,10 @@ namespace Greenkeeper.Gameplay
             CurrentTool == Mower ? Mower.Definition.moveSpeedMultiplier
             : CurrentTool == Liner ? Liner.LinerDefinition.moveSpeedMultiplier
             : CurrentTool == Hose ? Hose.HoseDefinition.moveSpeedMultiplier
-            : Repair.RepairDefinition.moveSpeedMultiplier;
+            : CurrentTool == Repair ? Repair.RepairDefinition.moveSpeedMultiplier : 1f;
         public string CurrentToolName =>
-            CurrentTool == Mower ? "Mower" : CurrentTool == Liner ? "Liner" : CurrentTool == Hose ? "Hose" : "Repair";
+            CurrentTool == Mower ? "Mower" : CurrentTool == Liner ? "Liner" : CurrentTool == Hose ? "Hose"
+            : CurrentTool == Repair ? "Repair" : "Sprinkler";
 
         private PlayerInputProvider _input;
         private ITool[] _tools;
@@ -119,10 +126,11 @@ namespace Greenkeeper.Gameplay
         private Transform _linerVisual;
         private Transform _hoseVisual;
         private Transform _repairVisual;
+        private Transform _sprinklerVisual;
         private Camera _camera;
         // Goal clearance: rest position and outline of each tool model in player space.
-        private readonly Vector3[] _restPositions = new Vector3[4];
-        private readonly Rect[] _footprints = new Rect[4];
+        private readonly Vector3[] _restPositions = new Vector3[5];
+        private readonly Rect[] _footprints = new Rect[5];
         private ToolClearance _clearance;
         private Vector3 _goalOffset;
         private FirstPersonController _body;
@@ -144,7 +152,9 @@ namespace Greenkeeper.Gameplay
             Liner = new LinerTool(_linerDefinition);
             Hose = new HoseTool(_hoseDefinition);
             Repair = new RepairTool(_repairDefinition);
-            _tools = new ITool[] { Mower, Liner, Hose, Repair };
+            Sprinkler = new SprinklerTool();
+            Liner.Guide = _lineLayout != null ? _lineLayout.BuildIdeal() : null;
+            _tools = new ITool[] { Mower, Liner, Hose, Repair, Sprinkler };
             CurrentTool = Mower;
             _baseMowerPrefab = _mowerDefinition.modelPrefab;
             _baseLinerPrefab = _linerDefinition.modelPrefab;
@@ -185,6 +195,7 @@ namespace Greenkeeper.Gameplay
             {
                 _conditionsDay = conditions.Today.Day;
                 Mower.Fuel.Refill();
+                Sprinkler.Set.Clear(); // collected in the evening
             }
         }
 
@@ -218,6 +229,18 @@ namespace Greenkeeper.Gameplay
                     Hose.SetDefinition(hose);
                     _hoseVisual = RebuildVisual(_hoseVisual, BuildHoseVisual);
                     break;
+                case RepairToolDefinitionSO fork:
+                    Repair.SetDefinition(fork);
+                    _repairVisual = RebuildVisual(_repairVisual, BuildRepairVisual);
+                    break;
+                case SprinklerDefinitionSO kit:
+                    Sprinkler.SetKit(kit);
+                    if (_sprinklerVisual != null)
+                    {
+                        Destroy(_sprinklerVisual.gameObject);
+                    }
+                    _sprinklerVisual = _repairVisual != null ? BuildSprinklerVisual() : null; // null before Start
+                    break;
                 default:
                     Debug.LogWarning("[ToolController] Unknown upgrade type: " + (upgrade != null ? upgrade.GetType().Name : "null"));
                     return;
@@ -239,7 +262,8 @@ namespace Greenkeeper.Gameplay
         }
 
         private Transform VisualOf(int index) =>
-            index == 0 ? _mowerVisual : index == 1 ? _linerVisual : index == 2 ? _hoseVisual : _repairVisual;
+            index == 0 ? _mowerVisual : index == 1 ? _linerVisual : index == 2 ? _hoseVisual
+            : index == 3 ? _repairVisual : _sprinklerVisual;
 
         /// <summary>
         /// Rest position and outline of every tool model, for the goal
@@ -313,6 +337,7 @@ namespace Greenkeeper.Gameplay
             _linerVisual = BuildLinerVisual();
             _hoseVisual = BuildHoseVisual();
             _repairVisual = BuildRepairVisual();
+            _sprinklerVisual = BuildSprinklerVisual();
             MeasureVisuals();
             CurrentTool.OnEquip(BuildContext());
             ApplyVisualForCurrentTool();
@@ -406,10 +431,22 @@ namespace Greenkeeper.Gameplay
                 }
                 UpdateForkVisual();
             }
+            if (SprinklerActive)
+            {
+                if (!_input.UseTool.IsPressed())
+                {
+                    Sprinkler.UpdateAim(ctx);
+                }
+                Sprinkler.TickPickUp(ctx, _input.Interact.IsPressed() && !_input.UseTool.IsPressed(), Time.deltaTime);
+                if (_sprinklerVisual != null)
+                {
+                    _sprinklerVisual.gameObject.SetActive(Sprinkler.InHand > 0); // empty hands: all are out
+                }
+            }
             RaiseMowerCut();
         }
 
-        /// <summary>M.8 save: 0 Mower, 1 Liner, 2 Hose, 3 Repair.</summary>
+        /// <summary>M.8 save: 0 Mower, 1 Liner, 2 Hose, 3 Repair, 4 Sprinkler.</summary>
         public int CurrentToolIndex => _currentIndex;
 
         /// <summary>
@@ -420,16 +457,15 @@ namespace Greenkeeper.Gameplay
         /// </summary>
         public void RestoreState(ToolDefinitionSO mower, LinerToolDefinitionSO liner, HoseToolDefinitionSO hose,
             RepairToolDefinitionSO repair, int selectedIndex, int mowerHeightStep, float basketFillL, float fuelSeconds,
-            int hosePressureStep, System.Collections.Generic.IEnumerable<LineStroke> strokes)
+            int hosePressureStep, System.Collections.Generic.IEnumerable<LineStroke> strokes,
+            SprinklerDefinitionSO sprinklerKit, System.Collections.Generic.IEnumerable<Vector2> sprinklers, float sprinklerDebt)
         {
             Mower.SetDefinition(mower);
             Liner.SetDefinition(liner);
             Hose.SetDefinition(hose);
-            if (repair != null && repair != Repair.RepairDefinition)
-            {
-                Repair = new RepairTool(repair);
-                _tools[3] = Repair;
-            }
+            Repair.SetDefinition(repair);
+            Sprinkler.SetKit(sprinklerKit);
+            Sprinkler.Set.Restore(sprinklerKit != null ? sprinklers : null, sprinklerDebt);
             Mower.RestoreRuntime(mowerHeightStep, basketFillL);
             Mower.Fuel.SetCapacity(TankSeconds(mower));
             if (fuelSeconds < 0f)
@@ -443,6 +479,10 @@ namespace Greenkeeper.Gameplay
             Hose.RestorePressureStep(hosePressureStep);
             Liner.RestoreStrokes(strokes);
             _currentIndex = Mathf.Clamp(selectedIndex, 0, _tools.Length - 1);
+            if (!CanSelect(_currentIndex))
+            {
+                _currentIndex = 0;
+            }
             CurrentTool = _tools[_currentIndex];
         }
 
@@ -492,19 +532,23 @@ namespace Greenkeeper.Gameplay
 
         private void CycleTool(in ToolContext ctx)
         {
-            SelectTool((_currentIndex + 1) % _tools.Length, ctx);
+            int next = (_currentIndex + 1) % _tools.Length;
+            SelectTool(CanSelect(next) ? next : (next + 1) % _tools.Length, ctx);
         }
+
+        /// <summary>The sprinkler slot opens with the first kit (M.10d).</summary>
+        private bool CanSelect(int index) => _tools[index] != Sprinkler || Sprinkler.Owned;
 
         /// <summary>
         /// Equips tool <paramref name="index"/> (0 Mower, 1 Liner, 2 Hose, 3
-        /// Repair) — keys 1–4 (M.6) and the Q cycle share this path.
+        /// Repair, 4 Sprinkler) — keys 1–5 and the Q cycle share this path.
         /// Re-selecting the equipped tool does nothing.
         /// </summary>
         public void SelectTool(int index) => SelectTool(index, BuildContext());
 
         public void SelectTool(int index, in ToolContext ctx)
         {
-            if (index < 0 || index >= _tools.Length || index == _currentIndex)
+            if (index < 0 || index >= _tools.Length || index == _currentIndex || !CanSelect(index))
             {
                 return;
             }
@@ -549,6 +593,10 @@ namespace Greenkeeper.Gameplay
             if (_repairVisual != null)
             {
                 _repairVisual.gameObject.SetActive(CurrentTool == Repair);
+            }
+            if (_sprinklerVisual != null)
+            {
+                _sprinklerVisual.gameObject.SetActive(CurrentTool == Sprinkler && Sprinkler.InHand > 0);
             }
         }
 
@@ -634,6 +682,12 @@ namespace Greenkeeper.Gameplay
             visual.localRotation = Quaternion.Euler(_forkHandTiltDeg, 0f, 0f);
             return visual;
         }
+
+        /// <summary>Sprinkler carried low in front; null without a kit.</summary>
+        private Transform BuildSprinklerVisual() =>
+            Sprinkler.Owned && Sprinkler.Kit.modelPrefab != null
+                ? WithoutShadow(InstantiateVisual(Sprinkler.Kit.modelPrefab, "SprinklerVisual", new Vector3(0.28f, 0.92f, 0.7f)))
+                : null;
 
         /// <summary>
         /// Fork placement (visual only): in hand while idle; while the trigger
