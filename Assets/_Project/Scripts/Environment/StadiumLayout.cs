@@ -76,6 +76,12 @@ namespace Greenkeeper.Gameplay
         [Min(0f)] public float standGapM;
         [Tooltip("Modelled height of the floodlight pole; tier heights scale it.")]
         [Min(1f)] public float poleModelHeightM;
+        [Header("Shadow sizes (M.10d: shaded turf dries slower)")]
+        [Min(0f)] public float treeCrownCentreM;
+        [Min(0.1f)] public float treeCrownRadiusM;
+        [Min(0.1f)] public float treeCrownHalfHeightM;
+        [Min(0.1f)] public float standHeightM;
+        [Min(0.1f)] public float standDepthM;
     }
 
     /// <summary>

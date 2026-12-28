@@ -46,6 +46,11 @@ MonoBehaviour:
     shedGapM: 2.6
     standGapM: 6
     poleModelHeightM: 10
+    treeCrownCentreM: 4.7
+    treeCrownRadiusM: 2.3
+    treeCrownHalfHeightM: 2.4
+    standHeightM: 3.2
+    standDepthM: 4.25
   tier1:
     boardsPerEnd: 4
     boardsFarSide: 5

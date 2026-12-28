@@ -37,6 +37,7 @@ namespace Greenkeeper.Gameplay
         public StadiumPropSizes sizes = new StadiumPropSizes
         {
             boardWidthM = 4f, fencePanelM = 3f, dugoutWidthM = 5f, shedWidthM = 4f, standWidthM = 10f, poleModelHeightM = 10f,
+            treeCrownCentreM = 4.7f, treeCrownRadiusM = 2.3f, treeCrownHalfHeightM = 2.4f, standHeightM = 3.2f, standDepthM = 4.25f,
             boardGapM = 0.6f, dugoutGapM = 1.6f, shedGapM = 2.6f, standGapM = 6f
         };
 

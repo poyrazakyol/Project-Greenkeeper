@@ -32,6 +32,8 @@ namespace Greenkeeper.Gameplay
         public float CornerDensity;
         public float CornerSigmaM;
         public float BackgroundDensity;
+        /// <summary>&gt; 0: the same density everywhere instead of the lanes (youth training, M.10d).</summary>
+        public float EvenDensity;
 
         // Match strength.
         public float Intensity;
@@ -74,6 +76,10 @@ namespace Greenkeeper.Gameplay
         /// <summary>Density in [0,1] at world (x, z); the pitch is centred on the origin.</summary>
         public static float Density(float x, float z, in MatchDamageParams p)
         {
+            if (p.EvenDensity > 0f)
+            {
+                return math.saturate(p.EvenDensity);
+            }
             float halfLength = p.PitchLengthM * 0.5f;
             float halfWidth = p.PitchWidthM * 0.5f;
             float toGoalLine = halfLength - math.abs(x);   // 0 at the goal line
