@@ -19,7 +19,7 @@ MonoBehaviour:
   gridHeight: 140
   initialGrassHeightMm: 52
   initialHealth: 70
-  initialMoisture: 44
+  initialMoisture: 38
   initialMoistureJitter: 3
   grassHeightJitterMm: 6
   initialStateSeed: 1337

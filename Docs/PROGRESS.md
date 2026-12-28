@@ -197,6 +197,9 @@ Faz 0 sorusu "Biçmek keyifli mi?" → **evet.** MVP'ye geçiş Poyraz onayıyla
       Köşedeki tek 11,7 ms ölçümü sonraki üç turda tekrarlanmadı. Tek tek kapatınca kazanç (köşe, Yüksek ≈ 3,0 ms): çim −1,3 · render ölçeği %50 −1,3 · SSAO −0,5 · MSAA −0,5 · gölge ≤ 0,1; bloom, vignette ve rüzgâr ölçüm gürültüsünde. Menüdeki etiketler buna göre.
     - Ölçümü tekrarlamak için: development build, yalnız Stadium sahnesi, `Greenkeeper.exe -gkBench <klasör>` (`PerfBenchmark`; tablo + her ayarın resmi, ayarları kaydetmez).
   - [ ] M.10d — ilerleme, hava ve olaylar (30 Aralık – 1 Ocak). İki bölüm: A = veri modeli, simülasyon ve denge sayıları (`BALANCE.md`), sonra Poyraz onayı; B = oynanış ve görseller.
+    - [x] Bölüm A: üçte bir kuralı, gün planı / hava / olay / yakıt çekirdekleri, dokuz teklif, üç profilli düzenek ve `BALANCE.md` M.10d bölümü (2026-12-28; EditMode 630/630). Oyunda henüz bağlı değil: hava, yakıt, olaylar, yeni aletler, HUD uyarıları.
+    - [ ] Poyraz'ın sayı onayı (Bölüm B bundan sonra)
+    - [ ] Bölüm B: kayıt sürüm 2, oynanış, görseller
   - [ ] M.10e — model / ses / müzik (2–4 Ocak)
 
 ## Faz 0 Kontrol Listesi

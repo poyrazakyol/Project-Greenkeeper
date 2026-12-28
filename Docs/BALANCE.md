@@ -1,10 +1,203 @@
-# BALANCE — M.8.5 denge ve sezon hedefi
+# BALANCE — sezon dengesi
+
+> **Güncel bölüm M.10d'dir (2026-12-28).** Altındaki M.8.5 bölümleri geçmiş kayıttır: hava, yakıt, olay ve üçte bir kuralı yokken ölçüldü, bugünkü sayılar değildir.
+
+# M.10d — hava, yakıt, olaylar ve dokuz yükseltme
+
+Kaynak: `SeasonBalanceTests.BalanceReport` ([Explicit], ~4 dk). Üç oyuncu profili × 200 hava tohumu. Gerçek asset'ler ve gerçek saf çekirdekler kullanılır; yalnız oyuncu modeldir. Tablolar test çıktısından olduğu gibi aktarılır.
+
+## Ölçütler
+
+| Ölçüt | Hedef | Sonuç | |
+|---|---|---|---|
+| İyi oyuncu terfisi | ≥ %95 gün 5, tamamı ≤ gün 8 | %100 gün 5 | ✓ |
+| Ortalama / acemi terfisi | ≥ %90 ≤ gün 8 / ≤ gün 14 | %98 / %95 | ✓ |
+| **Asıl ölçüt:** stadyum makinesi sezon bitmeden ≥ 2 gün | iyi oyuncu | tohumların %96'sında (gün 11'de alır, 3 gün kullanır) | ✓ (%4 kaçırıyor) |
+| Teklif sayısı, iyi | 5–6 | 5,6 | ✓ |
+| Teklif sayısı, ortalama | 5–6 | 6,6 | ✗ biraz fazla |
+| Teklif sayısı, acemi | 3–4 | 5,4 | ✗ fazla: sezonu 19 gün sürüyor, ucuz teklifleri topluyor |
+| Alınabilir hedefsiz gün | yok | 0 | ✓ |
+| İş / süre | taban ≥ 1,8, tam K2 seti ≤ 1,0 | 2,72 → 0,99 | ✓ (üst uç sınırda) |
+| Kuru dönemde hiç sulamayan K1 | nemden B üstü alamaz | nem notu ~45 | ✓ |
+| Yakıt | günde ~1 dolum | iyi 0,97 · ortalama 0,76 · acemi 0,46 | ✓ |
+| Sepet + yakıt payı | iş süresinin ≤ %12'si | ~%4 | ✓ |
+
+## Profiller
+
+| Profil | Günün çalışılan payı | Biçme verimi | HUD güvenli sınırına uyma | Çizgi sapması | Plan |
+|---|---|---|---|---|---|
+| Acemi | %45 | 0,80 | geçişlerin %50'si | 6 cm | En uzun çimden başlar, az sular, eline geçen parayı harcar |
+| Ortalama | %65 | 0,88 | %85 | 3,5 cm | Maça göre şerit seçer, biriktirmez |
+| İyi | %85 | 0,95 | %100 | 2 cm | Maça göre şerit seçer, sıradaki makine için biriktirir |
+
+## Sezon sonucu
+
+| Profil | Terfi g5 / ≤g8 / ≤g14 | En geç | Sezon sonu (ortanca gün) | Teklif | Stadyum mak. ≥ 2 gün | Gelir ₺ | Hedefsiz gün | Dolum / gün | Sepet + yakıt payı |
+|---|---|---|---|---|---|---|---|---|---|
+| Acemi | %0 / %33 / %95 | 17 | 19 | 5,4 (3–7) | %1 | 6401 | 0 | 0,46 | %3,7 |
+| Ortalama | %25 / %98 / %100 | 11 | 16 | 6,6 (6–8) | %57 | 11228 | 0 | 0,76 | %4,1 |
+| İyi | %100 / %100 / %100 | 5 | 13 | 5,6 (4–7) | %96 | 11358 | 0 | 0,97 | %3,8 |
+
+## Hangi teklif kaçıncı gün
+
+Ortanca gün, parantezde en erken – en geç, sonra o teklifi sezonda alan tohumların payı.
+
+| Teklif | Fiyat ₺ | Acemi | Ortalama | İyi |
+|---|---|---|---|---|
+| Geniş Biçme Makinesi | 1400 | gün 12 (9–18), %100 | gün 9 (6–12), %100 | gün 6 (6–6), %100 |
+| Çizgi Arabası Pro | 800 | gün 11 (9–15), %99 | gün 11 (8–14), %100 | gün 8 (8–11), %73 |
+| Yüksek Basınçlı Hortum | 600 | gün 6 (6–9), %100 | gün 11 (6–11), %100 | gün 8 (8–11), %84 |
+| Geniş Çatal | 400 | gün 3 (3–6), %100 | gün 3 (3–8), %100 | gün 3 (3–3), %100 |
+| Fıskiye (2 adet) | 800 | gün 14 (11–20), %87 | gün 6 (3–9), %100 | gün 8 (8–11), %89 |
+| Silindirli Stadyum Makinesi | 3200 | gün 20 (20–20), %0 | gün 14 (11–17), %56 | gün 11 (11–11), %96 |
+| Lazerli Çizgi Arabası | 1500 | – | gün 14 (14–14), %6 | – |
+| Yağmurlama Tabancası | 1400 | gün 20 (14–23), %34 | gün 14 (11–17), %25 | – |
+| Fıskiye (2 adet daha) | 1200 | gün 20 (14–23), %18 | gün 11 (11–17), %69 | gün 11 (11–11), %20 |
+
+Dokuz teklifin toplamı 11.300 ₺. İyi oyuncu sezonu ~4.200 ₺ ve alınacak birkaç teklifle bitirir, para sonda da işe yarar.
+
+## Gün gün not ve para
+
+Aynı günde K1 ve K2 karışık görünen satırlar, tohumların bir kısmının o güne kadar terfi etmiş olmasındandır; kademe sütunu çoğunluğu gösterir.
+
+#### Acemi
+
+| Gün | Maç | Toplam (ortanca) | En kötü – en iyi | Boy | Çizgi | Nem | Hasar | Biçilen | Akşam bakiyesi ₺ |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | – | – | – | – | – | – | – | %5 | 0 |
+| 2 | K1 · C %99 D %1 | **64** | 59 – 69 | 23 | 99 | 45 | 98 | %0 | 500 |
+| 3 | – | – | – | – | – | – | – | %4 | 100 |
+| 4 | – | – | – | – | – | – | – | %3 | 100 |
+| 5 | K1 · B %42 C %58 | **71** | 60 – 82 | 43 | 100 | 52 | 91 | %2 | 600 |
+| 6 | – | – | – | – | – | – | – | %3 | 0 |
+| 7 | – | – | – | – | – | – | – | %3 | 0 |
+| 8 | K1 · A %11 B %60 C %28 | **80** | 65 – 90 | 67 | 100 | 57 | 88 | %2 | 1000 |
+| 9 | – | – | – | – | – | – | – | %5 | 200 |
+| 10 | K2 · C %34 D %63 F %1 | **53** | 44 – 72 | 33 | 80 | 0 | 65 | %2 | 500 |
+| 11 | K1 · A %40 B %52 C %7 | **84** | 73 – 93 | 77 | 100 | 64 | 89 | %3 | 1200 |
+| 12 | – | – | – | – | – | – | – | %6 | 400 |
+| 13 | K2 · B %0 C %36 D %61 F %0 | **57** | 47 – 76 | 43 | 81 | 0 | 57 | %2 | 900 |
+| 14 | K1 · A %42 B %57 | **84** | 76 – 93 | 84 | 100 | 55 | 84 | %5 | 600 |
+| 15 | – | – | – | – | – | – | – | %6 | 500 |
+| 16 | K2 · B %4 C %45 D %50 | **61** | 49 – 81 | 54 | 80 | 2 | 52 | %3 | 1450 |
+| 17 | – | – | – | – | – | – | – | %7 | 600 |
+| 18 | – | – | – | – | – | – | – | %7 | 550 |
+| 19 | K2 · B %6 C %47 D %45 | **63** | 53 – 81 | 64 | 80 | 0 | 48 | %3 | 1600 |
+
+#### Ortalama
+
+| Gün | Maç | Toplam (ortanca) | En kötü – en iyi | Boy | Çizgi | Nem | Hasar | Biçilen | Akşam bakiyesi ₺ |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | – | – | – | – | – | – | – | %3 | 0 |
+| 2 | K1 · B %25 C %75 | **73** | 68 – 77 | 36 | 100 | 67 | 96 | %4 | 500 |
+| 3 | – | – | – | – | – | – | – | %5 | 100 |
+| 4 | – | – | – | – | – | – | – | %5 | 100 |
+| 5 | K1 · A %42 B %55 C %2 | **86** | 73 – 92 | 78 | 100 | 80 | 87 | %6 | 1200 |
+| 6 | – | – | – | – | – | – | – | %4 | 300 |
+| 7 | – | – | – | – | – | – | – | %2 | 550 |
+| 8 | K1 · A %76 B %24 | **91** | 79 – 94 | 83 | 100 | 83 | 95 | %6 | 1550 |
+| 9 | – | – | – | – | – | – | – | %5 | 300 |
+| 10 | K2 · A %3 B %58 C %38 | **78** | 66 – 90 | 63 | 100 | 49 | 64 | %7 | 2650 |
+| 11 | – | – | – | – | – | – | – | %10 | 250 |
+| 12 | – | – | – | – | – | – | – | %6 | 250 |
+| 13 | K2 · A %21 B %75 C %3 | **86** | 69 – 93 | 85 | 100 | 77 | 53 | %10 | 3500 |
+| 14 | – | – | – | – | – | – | – | %13 | 850 |
+| 15 | – | – | – | – | – | – | – | %10 | 850 |
+| 16 | K2 · A %35 B %64 | **89** | 79 – 93 | 91 | 100 | 86 | 46 | %15 | 4175 |
+
+#### İyi
+
+| Gün | Maç | Toplam (ortanca) | En kötü – en iyi | Boy | Çizgi | Nem | Hasar | Biçilen | Akşam bakiyesi ₺ |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | – | – | – | – | – | – | – | %5 | 0 |
+| 2 | K1 · B %100 | **80** | 76 – 84 | 43 | 100 | 97 | 100 | %7 | 1000 |
+| 3 | – | – | – | – | – | – | – | %6 | 600 |
+| 4 | – | – | – | – | – | – | – | %11 | 600 |
+| 5 | K1 · A %74 B %26 | **91** | 76 – 94 | 78 | 100 | 100 | 100 | %8 | 1850 |
+| 6 | – | – | – | – | – | – | – | %5 | 450 |
+| 7 | K2 · B %42 C %58 | **69** | 62 – 85 | 40 | 100 | 37 | 100 | %10 | 1700 |
+| 8 | – | – | – | – | – | – | – | %11 | 850 |
+| 9 | – | – | – | – | – | – | – | %13 | 850 |
+| 10 | K2 · A %32 B %63 C %4 | **86** | 72 – 94 | 64 | 100 | 100 | 100 | %5 | 3925 |
+| 11 | – | – | – | – | – | – | – | %19 | 300 |
+| 12 | – | – | – | – | – | – | – | %23 | 300 |
+| 13 | K2 · A+ %19 A %58 B %22 | **94** | 83 – 96 | 82 | 100 | 100 | 100 | %13 | 4200 |
+
+## Hava ve olaylar terfiyi ne kadar geciktiriyor
+
+| Profil | Ortalama terfi günü, sakin | havalı ve olaylı | Fark (gün) | Geç kalan tohum |
+|---|---|---|---|---|
+| Acemi | 11,21 | 11,12 | -0,09 | %28 |
+| Ortalama | 7,70 | 7,33 | -0,38 | %8 |
+| İyi | 5,00 | 5,00 | +0,00 | %0 |
+
+Ortalamada gecikme yok, çünkü yağmur bedava sulamadır. Son sütun, sakin sezona göre daha geç terfi eden tohumların payıdır (her seferinde en az bir maç).
+
+## Sulama ne kazandırıyor
+
+| Hiç sulamazsa | Terfi g5 / ≤g8 / ≤g14 | Nem notu 1. / 2. / 3. / 4. / 5. maç (ortanca) | Toplam |
+|---|---|---|---|
+| Acemi, sular | %0 / %33 / %95 | 45 / 52 / 57 / 54 / 37 | 64 / 71 / 80 / 79 / 66 |
+| Acemi, sulamaz | %0 / %36 / %99 | 45 / 46 / 58 / 50 / 30 | 64 / 71 / 81 / 78 / 66 |
+| Ortalama, sular | %25 / %98 / %100 | 67 / 80 / 81 / 50 / 77 | 73 / 86 / 89 / 79 / 86 |
+| Ortalama, sulamaz | %23 / %100 / %100 | 45 / 46 / 54 / 0 / 0 | 72 / 83 / 84 / 74 / 77 |
+| İyi, sular | %100 / %100 / %100 | 97 / 100 / 37 / 100 / 100 | 80 / 91 / 69 / 86 / 94 |
+| İyi, sulamaz | %100 / %100 / %100 | 45 / 46 / 0 / 0 / 0 | 79 / 86 / 73 / 78 / 80 |
+
+İlk maçta sulama ile biçme başa baştır (gerçek bir seçim). 2. maçtan sonra sulamayan iyi oyuncu 5–14 puan kaybeder. 3. maç terfiden hemen sonraki K2 maçıdır, orada biçmek sulamaktan kârlıdır. Acemi modeli zaten çok az suladığı için onda fark görünmez.
+
+**Bedeli:** sulama önem kazansın diye başlangıç ve gece nemi düşürüldü. Bu yüzden ortalama oyuncunun gün 5 terfisi %94'ten %25'e indi; çoğu tohumda terfi gün 8'e kaydı ve sezon 13 yerine 16 gün sürüyor. Acemi K2'de az suladığı için nem notu çoğu maçta 0, maçlarının yaklaşık yarısı D.
+
+## Bütün işler ne kadar sürüyor
+
+Bir maç döngüsü (3 gün, 1.440 s), kayıpsız oynayışla. Onarım, düzenekte gerçek bir maç hasarı üretilip çatallanarak ölçülür.
+
+| Set | Biçme s | Sulama s | Çizgi s | Onarım s | İş s | Oran |
+|---|---|---|---|---|---|---|
+| K1 başlangıç aletleri | 3282 | 287 | 127 | 228 | 3924 | **2,72** |
+| K2 tam set | 1040 | 148 | 85 | 159 | 1431 | **0,99** |
+
+## Değişen değerler
+
+| Asset · alan | Eski | Yeni | Gerekçe |
+|---|---|---|---|
+| Biçme şeridi · hız · sepet · depo: başlangıç | 0,5 m · ×1,5 · 50 L · – | depo 90 s | Günde ~1 dolum |
+| … geniş makine | 0,65 m · ×1,9 · 80 L · – | 0,8 m · ×1,7 · 100 L · 130 s | Fark hızdan değil şeritten gelsin |
+| … stadyum makinesi | – | 1,2 m · ×1,8 · 160 L · 300 s | Tam setle iş yetişsin |
+| Hortum Pro / yağmurlama tabancası | r 2,0 m / – | r 2,6 m / r 3,5 m, menzil 14 m | Gözle görülür kademe |
+| Hortumlar `moisturePerLiter` | 1,4 | 2,2 | Günlük işe sığsın |
+| Fıskiye | – | r 11 m, 0,22 nem/s; 2, sonra 4 adet | 20 birim ~90 s; unutulursa su basar |
+| Geniş çatal | – | r 1,6 m, 360 hasar/s, erişim 4,5 m | K2 onarımı 228 → 159 s |
+| Buharlaşma / gün | 18 | açık 11 · bulutlu 8 · sıcak 18 (tam gölgede 9) | Hava her sabah farklı karar verdirsin |
+| Yağmur | – | +30, çukurlarda +70; sepet ×1,4 | Bedava sulama + birikinti |
+| Başlangıç nemi · gece hedefi · gece payı | 50 · 50 · 0,60 | 38 (±10 geniş lekeli) · 43 · 0,55 | Sulamasız saha kuru görünsün ve puan kaybetsin |
+| K1 boy bandı · ideal | 25–50 ±10 · 25–35 | 25–45 ±5 · 25–40 | Biçilmemiş saha puan almasın; bir gece büyüyen şerit idealde kalsın |
+| K1 alan eğrisi | diz 0,50 / 0,80 · tam 0,70 | diz 0,20 / 0,80 · tam 0,70 | Biçilmemiş çimin bedava payı kalkınca ilk maçta B ulaşılır kalsın; yarısı biçilmiş saha hâlâ A |
+| K2 ideal · alan eğrisi | 22–28 · diz 0,40, tam 0,85 | 20–30 · diz 0,30, tam 0,80 | Terfi sonrası düşüş C'de kalsın |
+| K2 nem alt sınırı | 40 | 35 | Aynı |
+| Hasar kalemi sıfır noktası K1 / K2 | 0,15 / 0,08 | 0,20 / 0,12 | Köstebek ve antrenman eklendi |
+| Varsayılan kesim boyu (iki itme makinesi) | 25 mm | 40 mm | İlk gün 58 mm'lik çimde de üçte bir kuralına uysun |
+| Hafif aşınma (hasar < 30) | hiç iyileşmez | gecede −4 | Aşınma maçtan maça birikip K2'de hasar notunu 0'a indiriyordu |
+| Fiyatlar ₺ | 2.500 / 1.500 / 1.000 | tablo yukarıda | Geliri artırmadan 5–6 teklif |
+
+Hava olasılıkları: açık ve bulutlu 0,32, sıcak ve yağmur 0,18; sakin günde olay şansı 0,40. Derbi: not eşikleri +4, ödeme ×1,6. Maç ücretleri değişmedi (1.000 / 2.500 ₺).
+
+## Modelin sınırları
+
+- İyi oyuncunun ilk maçtaki en kötü sonucu 76, B eşiği 75: pay ince. Editör turunda ilk maçta B zorlanırsa ilk düşürülecek değer sıcak ve yağmur değil (ilk iki gün zaten sakin), K1 alan eğrisidir.
+- Oyunda makine değdiği her hücreyi keser, düzenek şeridi kendi genişliğiyle sayar: gerçek biçme biraz daha hızlıdır.
+- Nemin hücreler arası yayılması düzenekte yok.
+- **Tribün gölgesi sahaya düşmüyor:** tribünler +Z tarafında, güneş ise bütün gün güneyde kalıyor. Gölge farkını ağaçlar yaratıyor.
+
+---
+
+# M.8.5 — geçmiş kayıt
 
 Kaynak: `Tests/EditMode/SeasonBalanceSimulation.cs` (düzenek) + `SeasonBalanceTests.BalanceReport_FullSearch` ([Explicit], ~30 dk; yalnız kalibrasyon için elle koşulur, normal test setinde yok). Düzenek gerçek asset'leri ve gerçek saf çekirdekleri kullanır (MowSweep, LinerTool, RepairTool, MatchDamageGenerator, NightPipeline, PitchInspection); yalnız oyuncu modeldir. Tablolar test çıktısından olduğu gibi aktarılır.
 
 > **Elite (2026-12-21, Poyraz):** Elite alet seti iptal edildi; tablolardaki Elite satırları yalnız bellek içi bir varsayımdır ve **uygulanmadı** (sezon sonrası içerik adayı, `Docs/IDEAS.md`).
 >
-> **Tasarım notu:** Taban aletlerle sahanın tamamına yetişmek kasıtlı olarak imkânsız; ilerleme hissi yükseltmelerden gelir (Poyraz, editör turu 2026-12-21). "Her işi tam yapma" oranı (K1 taban 2,73) bu yüzden > 1 tutuluyor.
+> **Tasarım notu:** Taban aletlerle sahanın tamamına yetişmek kasıtlı olarak imkânsız; ilerleme hissi yükseltmelerden gelir (Poyraz, editör turu 2026-12-21). "Her işi tam yapma" oranı (K1 taban 2,73) bu yüzden > 1 tutuluyor. **M.10d'de değişti:** tam K2 setiyle iş yetişir.
 
 ## Model varsayımları
 

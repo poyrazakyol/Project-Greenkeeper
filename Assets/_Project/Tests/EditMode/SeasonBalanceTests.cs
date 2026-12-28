@@ -208,6 +208,23 @@ namespace Greenkeeper.Tests
             return sb.ToString();
         }
 
+        /// <summary>The same players without a drop of water: what the job is worth.</summary>
+        private static string DryTable(BalanceAssets a, IReadOnlyList<(string Name, SeasonRun[] runs)> sets, int seeds)
+        {
+            var sb = new StringBuilder();
+            foreach (var s in sets)
+            {
+                SeasonRun[] dry = Play(a, PlayerProfile.All().First(p => p.Name == s.Name), seeds, true, true);
+                foreach (var v in new[] { (n: s.Name + ", sular", r: s.runs), (n: s.Name + ", sulamaz", r: dry) })
+                {
+                    string By(Func<InspectionScores, float> f) => string.Join(" / ", Enumerable.Range(0, 5).Select(k =>
+                        Median(v.r.Select(r => r.Days.Where(d => d.IsMatch).ElementAtOrDefault(k)).Where(d => d.IsMatch).Select(d => (double)f(d.Scores))).ToString("0")));
+                    sb.AppendLine($"| {v.n} | %{100 * PromotedBy(v.r, 5):0} / %{100 * PromotedBy(v.r, 8):0} / %{100 * PromotedBy(v.r, 14):0} | {By(x => x.Moisture)} | {By(x => x.Total)} |");
+                }
+            }
+            return sb.ToString();
+        }
+
         [Test, Explicit("Report: 3 profiles × 200 seeds, with and without weather. Writes Temp/balance_report.md for Docs/BALANCE.md.")]
         public void BalanceReport()
         {
@@ -228,16 +245,7 @@ namespace Greenkeeper.Tests
                 sb.AppendLine($"| {s.Name} | {calm.Average(Day):0.00} | {s.runs.Average(Day):0.00} | {s.runs.Average(Day) - calm.Average(Day):+0.00;-0.00} | %{later / 2f:0} |");
             }
             sb.AppendLine().AppendLine("| Hiç sulamazsa | Terfi g5 / ≤g8 / ≤g14 | Nem notu 1. / 2. / 3. / 4. / 5. maç (ortanca) | Toplam |").AppendLine("|---|---|---|---|");
-            foreach (var s in sets)
-            {
-                SeasonRun[] dry = Play(_a, PlayerProfile.All().First(p => p.Name == s.Name), 100, true, true);
-                foreach (var v in new[] { (n: s.Name + ", sular", r: s.runs), (n: s.Name + ", sulamaz", r: dry) })
-                {
-                    string By(Func<InspectionScores, float> f) => string.Join(" / ", Enumerable.Range(0, 5).Select(k =>
-                        Median(v.r.Select(r => r.Days.Where(d => d.IsMatch).ElementAtOrDefault(k)).Where(d => d.IsMatch).Select(d => (double)f(d.Scores))).ToString("0")));
-                    sb.AppendLine($"| {v.n} | %{100 * PromotedBy(v.r, 5):0} / %{100 * PromotedBy(v.r, 8):0} / %{100 * PromotedBy(v.r, 14):0} | {By(x => x.Moisture)} | {By(x => x.Total)} |");
-                }
-            }
+            sb.Append(DryTable(_a, sets, 100));
             sb.AppendLine().AppendLine("| Set | Biçme s | Sulama s | Çizgi s | Onarım s | İş s | Oran |").AppendLine("|---|---|---|---|---|---|---|");
             SeasonSim.WorkRatio(_a, false, out string first);
             SeasonSim.WorkRatio(_a, true, out string full);
@@ -269,6 +277,7 @@ namespace Greenkeeper.Tests
                     SeasonSim.WorkRatio(a, true, out string full);
                     sb.AppendLine($"iş/süre: {first} → {full}");
                     foreach (var s in sets) sb.AppendLine(TimeSplit(s.Name, s.runs));
+                    sb.Append(DryTable(a, sets, seeds));
                     if (part.Length > 3)
                     {
                         sb.AppendLine(OfferTable(a, sets));
