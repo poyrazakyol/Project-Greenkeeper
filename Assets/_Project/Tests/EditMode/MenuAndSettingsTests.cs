@@ -164,6 +164,36 @@ namespace Greenkeeper.Tests
             Assert.That(root.Q<Button>("save-menu").text, Is.EqualTo("Kaydet ve Ana Menü"));
         }
 
+        /// <summary>
+        /// M.10d bug: a click on the scroll bar gave it the focus and the key
+        /// router asked the list every frame to scroll to its own bar.
+        /// </summary>
+        [TestCase(StadiumSceneBuilder.ShopUxmlPath, "offers")]
+        [TestCase(StadiumSceneBuilder.SettingsPanelUxmlPath, "settings-list")]
+        [TestCase(StadiumSceneBuilder.SeasonCompleteUxmlPath, "matches-scroll")]
+        public void Lists_ScrollBarNeverTakesTheFocus(string uxml, string listName)
+        {
+            VisualElement root = Clone(uxml);
+            var entry = new PanelEntry("test") { Root = root };
+            PanelKeyRouter.PrepareLists(entry);
+            var list = root.Q<ScrollView>(listName);
+            var row = new Button();
+            list.Add(row);
+            int parts = 0;
+            list.verticalScroller.Query<VisualElement>().ForEach(part =>
+            {
+                parts++;
+                Assert.That(part.focusable, Is.False, part.name);
+                Assert.That(PanelKeyRouter.ListOf(part), Is.Null, part.name);
+            });
+            Assert.That(parts, Is.GreaterThan(3), "bar, slider, tracker, handle");
+            Assert.That(PanelKeyRouter.ListOf(row), Is.SameAs(list));
+            Button outside = root.Query<Button>().Where(b => !list.Contains(b)).First();
+            Assert.That(PanelKeyRouter.ListOf(outside), Is.Null, "a button outside the list");
+            Assert.That(list.mouseWheelScrollSize, Is.GreaterThan(30f));
+            Assert.That(entry.Page, Is.Not.Null, "PgUp / PgDn scroll it");
+        }
+
         [Test]
         public void SettingsPanel_HasListExplanationAndConfirmation()
         {

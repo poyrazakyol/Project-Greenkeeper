@@ -13,6 +13,8 @@ namespace Greenkeeper.UI
     /// frame. Arrows and Tab move the focus inside the top panel; the focus
     /// never reaches a panel underneath. Enter on a focused button is left to
     /// UI Toolkit (Submit), so a button is never pressed twice.
+    /// Lists scroll with the wheel, their bar, and PgUp / PgDn; the bar never
+    /// takes the focus.
     /// </summary>
     public sealed class PanelKeyRouter : MonoBehaviour
     {
@@ -23,6 +25,10 @@ namespace Greenkeeper.UI
 
         private readonly PanelStack _stack = new PanelStack();
         private PanelEntry _focusedEntry;
+        private VisualElement _hovered; // focused by the pointer, so already in view
+
+        /// <summary>One notch of the wheel is about one shop row (UI Toolkit default: 18).</summary>
+        private const float WheelScrollSize = 36f;
 
         /// <summary>Name of the panel that owns the keys, or empty (verification drivers).</summary>
         public string TopName => _stack.Top != null ? _stack.Top.Name : "";
@@ -38,6 +44,10 @@ namespace Greenkeeper.UI
                 entry.Root.UnregisterCallback<NavigationMoveEvent>(OnNavigate, TrickleDown.TrickleDown);
                 entry.Root.RegisterCallback<NavigationMoveEvent>(OnNavigate, TrickleDown.TrickleDown);
             }
+            if (entry.Root != null)
+            {
+                PrepareLists(entry);
+            }
             if (entry.HoverSelects && entry.Root != null)
             {
                 entry.Root.UnregisterCallback<PointerOverEvent>(OnPointerOver);
@@ -48,6 +58,34 @@ namespace Greenkeeper.UI
         public void Close(PanelEntry entry)
         {
             _stack.Remove(entry);
+        }
+
+        /// <summary>Wheel step, focus and page keys of the panel's lists.</summary>
+        public static void PrepareLists(PanelEntry entry)
+        {
+            ScrollView first = null;
+            entry.Root.Query<ScrollView>().ForEach(list =>
+            {
+                first ??= list;
+                list.mouseWheelScrollSize = WheelScrollSize;
+                IgnoreFocus(list.verticalScroller);
+                IgnoreFocus(list.horizontalScroller);
+            });
+            if (first != null && entry.Page == null)
+            {
+                entry.Page = direction => first.verticalScroller.value += direction * 0.8f * first.contentViewport.layout.height;
+            }
+        }
+
+        private static void IgnoreFocus(Scroller bar) =>
+            bar.Query<VisualElement>().ForEach(part => part.focusable = false);
+
+        /// <summary>The list that has to scroll to show the element; null when it lies in none.</summary>
+        public static ScrollView ListOf(VisualElement element)
+        {
+            var list = element.GetFirstAncestorOfType<ScrollView>();
+            // The bar is inside the ScrollView but not inside its content, and ScrollTo throws for it.
+            return list != null && list.contentContainer.Contains(element) ? list : null;
         }
 
         /// <summary>
@@ -79,7 +117,7 @@ namespace Greenkeeper.UI
                 !(e is ScrollView) && e.GetFirstAncestorOfType<Scroller>() == null &&
                 e.GetFirstAncestorOfType<Slider>() == null).ToList();
 
-        private static void OnPointerOver(PointerOverEvent evt)
+        private void OnPointerOver(PointerOverEvent evt)
         {
             for (var e = evt.target as VisualElement; e != null; e = e.hierarchy.parent)
             {
@@ -87,6 +125,7 @@ namespace Greenkeeper.UI
                 {
                     if (button.enabledInHierarchy)
                     {
+                        _hovered = button;
                         button.Focus();
                     }
                     return;
@@ -166,11 +205,13 @@ namespace Greenkeeper.UI
             }
             else
             {
-                if (_focusedEntry == top && focused != top.LastFocused)
-                {
-                    focused.GetFirstAncestorOfType<ScrollView>()?.ScrollTo(focused);
-                }
+                bool moved = _focusedEntry == top && focused != top.LastFocused;
                 top.LastFocused = focused;
+                if (moved && focused != _hovered)
+                {
+                    ListOf(focused)?.ScrollTo(focused);
+                }
+                _hovered = null;
             }
             _focusedEntry = top;
         }

@@ -30,7 +30,7 @@ namespace Greenkeeper.UI
         public Action Shop;
         /// <summary>E. Null: ignored.</summary>
         public Action Interact;
-        /// <summary>PgUp (-1) / PgDn (+1). Null: ignored.</summary>
+        /// <summary>PgUp (-1) / PgDn (+1). Null: scrolls the panel's list, if it has one.</summary>
         public Action<int> Page;
         /// <summary>Stops of the Tab ring. Null: every button and field of the panel.</summary>
         public Func<List<VisualElement>> TabStops;
