@@ -211,7 +211,7 @@ Faz 0 sorusu "Biçmek keyifli mi?" → **evet.** MVP'ye geçiş Poyraz onayıyla
       - [x] Aletler: geniş çatal, lazerli araba (10 cm içinde ideal çizgiye oturur), stadyum makinesi ve fıskiye (5. alet; akşam kendiliğinden toplanır). Stadyum makinesi ve fıskiye modeli yer tutucu.
       - Ölçüm (editör, RTX 3070 Laptop): tick 0,44–0,76 ms (bütçe 0,5; eskiden beri aşık), gölge ve çukur haritası sahne açılışında bir kez ~210 ms. GPU ve yedi çözünürlük ölçümü ikinci yarıda.
       - Bilinen: 22 Aralık kaydında oyuncu y −15.652'de kayıtlı; açılışta bir kez `[SafetyNet]` uyarısı çıkar ve oyuncu başlangıç noktasına döner.
-    - [ ] Bölüm B, ikinci yarı: kod ve kendi turu bitti (2026-12-28; EditMode 674/674). **Poyraz'ın editör turu bekleniyor.**
+    - [x] Bölüm B, ikinci yarı: kod ve kendi turu bitti (2026-12-28). Poyraz ekran görüntülerine baktı, aşağıdaki düzeltmeleri istedi.
       - [x] Yağmur, kapalı ve sıcak gökyüzü; ıslak parlayan çim, birikintide halkalar. Yağmur günün belli saatinde diner, ıslaklık akşama kadar kurur.
       - [x] Terfide ve kayıttan açılışta K2 stadyum seti ve gölge haritası gelir. Sezon karnesinde ilk ve son maçın kuşbakışı fotoğrafı (960 px JPG, 36–72 KB; kayıtta isteğe bağlı `PHOT` bölümü, okunamayan fotoğraf kaydı bozmaz).
       - [x] **Hata:** %125 arayüzde bazı çözünürlüklerde kâğıt paneller sonsuz yerleşim döngüsüne giriyordu (konsolda 100 kez "Layout update is struggling"); düzeldi, testi var.
@@ -228,7 +228,14 @@ Faz 0 sorusu "Biçmek keyifli mi?" → **evet.** MVP'ye geçiş Poyraz onayıyla
 
         Bütün kare 4 ms'nin altında, kare süresi en çok 3,8 ms. Çimin payı köşede ~1,5 ms (K1, çim kapatılınca kalan fark).
       - Bilinen: gölge haritası terfi anında bir kez ~210 ms duraklatır (sözleşme kâğıdı açıkken). Tick editörde hâlâ bütçenin (0,5 ms) üstünde olabiliyor: 0,45–0,9 ms.
-      - Karar bekliyor: "Günü Bitir" erken basılınca kalan saatlerin kuruması ve yağmuru sayılmıyor (`IDEAS.md`).
+    - [x] Son düzeltmeler (2026-12-28; EditMode 692/692). **M.10d'nin kapanışı Poyraz'ın onayını bekliyor.**
+      - [x] Erken "Günü Bitir": kalan saatlerin kuruması ve yağmuru denetimden önce işlenir (`PitchController.FinishMoistureDay`), fıskiyeler o saatlerde çalışmaz. Erken bitirmek ile akşama kadar beklemek aynı nemi veriyor: dört havada testli, gerçek oyunda sıcak ve yağmurlu günde fark 0. Hesap editörde 65–340 ms, günde bir kez.
+      - [x] Denge düzeneğindeki oyuncular aynı kuraldan geçiyor; 600 sezonluk tablo değişmedi, terfi ölçütleri tutuyor (düzenek günün havasını zaten akşama kadar sayıyordu; oyun şimdi onunla aynı).
+      - [x] Birikinti: her çukurda tek parça, yumuşak kenarlı sığ su; çim suyun içinde yatıyor, uzaktan gökyüzünü yansıtıyor. Su yalnız puan düşüren yerde (nem > 85) görünür. Yağmurda 2,3 ms GPU (editör, 1080p, RTX 3070 Laptop).
+      - [x] Kesim önerisi rakamlı: "KESİMİ 25 MM'YE İNDİR", "BU KESİM UYGUN"; kesim hedefin altındaysa "… ÇIKAR". Rakam, hedefin ortasından yukarı ilk kademe ve hiçbir zaman güvenli sınırın altında değil.
+      - [x] Sabah notu "hücre" yerine sahanın yüzdesini yazar; "divot", "bölge" sayısı ve "debi" de kalktı. Arayüzde iç terim kalmadığını test koruyor.
+      - [x] Sezon karnesi ve dükkân listesi eğik kâğıdın çizgisinde kırpılıyor. Gerçek oynanan sezonda notlar puanla tutarlı (100 A+, 89 A, 86 B, 83 B). Puanlar artık aşağı yuvarlanır (74,6 eskiden "75 · C" görünüyordu); derbi günü satırda yazar, çünkü o gün sınırlar 4 puan yüksek.
+      - Hatırlatma: yağmurlu maç gününü erken bitiren oyuncu, yağmur dindikten sonraki birikintiyi boşaltamaz; beklemek için T ile hızlandırabilir.
   - [ ] M.10e — model / ses / müzik (2–4 Ocak)
 
 ## Faz 0 Kontrol Listesi
