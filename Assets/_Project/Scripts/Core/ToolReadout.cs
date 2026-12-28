@@ -41,11 +41,16 @@ namespace Greenkeeper.Core
         public float FlowLPerSec;
         public int PressureStep;
         public int PressureSteps;
+        /// <summary>Mower: lowest cut that is safe for the tallest grass around the deck and the aim (one-third rule); 0 = no grass there.</summary>
+        public int SafeCutMm;
+        /// <summary>Mower: the chosen cut is below that and would stress the turf.</summary>
+        public bool CutTooDeep;
 
         public bool Equals(ToolReadout o) =>
             Tool == o.Tool && Aim == o.Aim && AimValue == o.AimValue && TargetMin == o.TargetMin &&
             TargetMax == o.TargetMax && CardScore == o.CardScore && CardGrade == o.CardGrade &&
-            FlowLPerSec == o.FlowLPerSec && PressureStep == o.PressureStep && PressureSteps == o.PressureSteps;
+            FlowLPerSec == o.FlowLPerSec && PressureStep == o.PressureStep && PressureSteps == o.PressureSteps &&
+            SafeCutMm == o.SafeCutMm && CutTooDeep == o.CutTooDeep;
 
         public override bool Equals(object obj) => obj is ToolReadout o && Equals(o);
         public override int GetHashCode() => ((int)Tool * 397) ^ (AimValue * 31) ^ (CardScore * 7) ^ (int)CardGrade;

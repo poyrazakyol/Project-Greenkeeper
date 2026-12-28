@@ -25,6 +25,7 @@ namespace Greenkeeper.Gameplay
         [SerializeField] private float _mowerAimRangeM = 12f;
 
         private readonly System.Diagnostics.Stopwatch _watch = new System.Diagnostics.Stopwatch();
+        private readonly System.Collections.Generic.List<Vector2Int> _cells = new System.Collections.Generic.List<Vector2Int>(128);
         private Camera _camera;
         private float _nextAim;
         private float _nextArea;
@@ -90,12 +91,13 @@ namespace Greenkeeper.Gameplay
                 case HeldTool.Mower:
                     readout.TargetMin = Mathf.RoundToInt(s.IdealHeightMinMm);
                     readout.TargetMax = Mathf.RoundToInt(s.IdealHeightMaxMm);
-                    hasCell = TryAimCell(_mowerAimRangeM, out cell);
+                    hasCell = TryAimCell(_mowerAimRangeM, out cell, out Vector3 aimPoint);
                     if (hasCell)
                     {
                         readout.Aim = ToolReadoutRules.StateFor(cell.GrassHeightMm, s.IdealHeightMinMm, s.IdealHeightMaxMm);
                         readout.AimValue = ToolReadoutRules.ShownValue(cell.GrassHeightMm, readout.Aim);
                     }
+                    SetSafeCut(ref readout, hasCell, aimPoint);
                     break;
                 case HeldTool.Hose:
                     HoseTool hose = _tools.Hose;
@@ -104,7 +106,7 @@ namespace Greenkeeper.Gameplay
                     readout.FlowLPerSec = hose.CurrentFlowLPerSec;
                     readout.PressureStep = hose.PressureStepIndex + 1;
                     readout.PressureSteps = hose.HoseDefinition.pressureStepsLPerSec.Length;
-                    hasCell = TryAimCell(hose.HoseDefinition.maxRangeM, out cell);
+                    hasCell = TryAimCell(hose.HoseDefinition.maxRangeM, out cell, out _);
                     if (hasCell)
                     {
                         readout.AimValue = cell.Moisture;
@@ -113,7 +115,7 @@ namespace Greenkeeper.Gameplay
                     break;
                 case HeldTool.Fork:
                     RepairToolDefinitionSO fork = _tools.Repair.RepairDefinition;
-                    hasCell = TryAimCell(fork.maxRangeM, out cell);
+                    hasCell = TryAimCell(fork.maxRangeM, out cell, out _);
                     if (hasCell)
                     {
                         readout.AimValue = cell.Damage;
@@ -124,10 +126,36 @@ namespace Greenkeeper.Gameplay
             return readout;
         }
 
+        /// <summary>
+        /// One-third rule for the player (M.10d): the tallest blade around the
+        /// deck and around the aim point decides, so a cut the HUD calls safe
+        /// never costs anything.
+        /// </summary>
+        private void SetSafeCut(ref ToolReadout readout, bool hasAim, Vector3 aimPoint)
+        {
+            MowerTool mower = _tools.Mower;
+            ToolDefinitionSO d = mower.Definition;
+            Transform player = _tools.transform;
+            Vector3 deck = player.position + player.forward * d.mowForwardOffsetM;
+            float tallest = CutStress.TallestMm(_pitch.Grid, deck, d.safeCutScanRadiusM, _cells);
+            if (hasAim)
+            {
+                tallest = Mathf.Max(tallest, CutStress.TallestMm(_pitch.Grid, aimPoint, d.safeCutScanRadiusM, _cells));
+            }
+            if (tallest <= 0f)
+            {
+                return;
+            }
+            float safe = CutStress.SafeStepMm(tallest, d.cutHeightStepsMm, d.ToCutStress());
+            readout.SafeCutMm = Mathf.RoundToInt(safe);
+            readout.CutTooDeep = mower.CurrentCutHeightMm < safe - 1e-3f;
+        }
+
         /// <summary>The grid cell the camera looks at, within the tool's reach.</summary>
-        private bool TryAimCell(float rangeM, out CellState cell)
+        private bool TryAimCell(float rangeM, out CellState cell, out Vector3 hit)
         {
             cell = default;
+            hit = default;
             if (_camera == null)
             {
                 _camera = Camera.main;
@@ -137,7 +165,7 @@ namespace Greenkeeper.Gameplay
                 return false;
             }
             var ray = new Ray(_camera.transform.position, _camera.transform.forward);
-            if (!RepairTool.TryGroundHit(ray, rangeM, out Vector3 hit) ||
+            if (!RepairTool.TryGroundHit(ray, rangeM, out hit) ||
                 !_pitch.Grid.TryWorldToCell(hit, out int x, out int y))
             {
                 return false;

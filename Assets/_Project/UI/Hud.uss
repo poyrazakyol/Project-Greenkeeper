@@ -326,10 +326,35 @@
 .hud-basket-text {
     white-space: nowrap;
     -unity-font-definition: url("Fonts/FA_BarlowCondensed-Bold.asset");
-    width: 70px;
+    width: 84px;
     font-size: 27px;
     color: var(--gk-offwhite);
     -unity-text-align: middle-right;
+}
+
+/* Fuel and one-third rule (M.10d). */
+.hud-fuel-row--low .hud-fuel-part {
+    color: var(--gk-warn);
+}
+
+.hud-fuel-row--low .hud-fuel-fill {
+    background-color: var(--gk-warn);
+}
+
+.hud-warning {
+    -unity-font-definition: url("Fonts/FA_BarlowCondensed-Bold.asset");
+    font-size: 25px;
+    letter-spacing: 1px;
+    color: var(--gk-warn);
+    white-space: nowrap;
+}
+
+.hud-safe-cut {
+    -unity-text-align: middle-left;
+}
+
+.hud-cut--deep {
+    color: var(--gk-warn);
 }
 
 /* Basket full: the mower stops collecting — mustard, like the cut warning. */

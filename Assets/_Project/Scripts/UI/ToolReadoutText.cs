@@ -81,9 +81,28 @@ namespace Greenkeeper.UI
         public static string Flow(in ToolReadout r) =>
             r.FlowLPerSec.ToString("0.#", CultureInfo.GetCultureInfo("tr-TR")) + " L/SN";
 
-        /// <summary>Tool keys; a full basket asks for the empty key first.</summary>
-        public static string Hint(HeldTool tool, bool basketFull, string interactKey, string wheelKey)
+        /// <summary>"GÜVENLİ ALT SINIR 40 MM": the one-third rule for the grass here; empty without grass.</summary>
+        public static string SafeCut(in ToolReadout r) =>
+            r.Tool == HeldTool.Mower && r.SafeCutMm > 0 ? "GÜVENLİ ALT SINIR " + Int(r.SafeCutMm) + " MM" : "";
+
+        /// <summary>Warning below that limit; empty while the cut is safe.</summary>
+        public static string TooDeep(in ToolReadout r) =>
+            r.Tool == HeldTool.Mower && r.CutTooDeep ? "ÇOK DERİN · ÇİM YIPRANIR" : "";
+
+        /// <summary>Seconds of cutting left: "48 SN".</summary>
+        public static string Fuel(in MowerCutInfo c) => Int(MowerCutInfo.WholeSeconds(c.FuelSeconds)) + " SN";
+
+        /// <summary>Fuel warning; empty while there is enough.</summary>
+        public static string FuelNote(in MowerCutInfo c) =>
+            !c.HasFuel ? "" : c.FuelEmpty ? "YAKIT BİTTİ · KULÜBEDE DOLDUR" : c.FuelLow ? "YAKIT AZ · KULÜBEDE DOLDUR" : "";
+
+        /// <summary>Tool keys; the shed and a full basket ask for the interact key first.</summary>
+        public static string Hint(HeldTool tool, bool basketFull, string interactKey, string wheelKey, bool canRefuel = false)
         {
+            if (tool == HeldTool.Mower && canRefuel)
+            {
+                return interactKey + " · DEPOYU DOLDUR (BASILI TUT)";
+            }
             switch (tool)
             {
                 case HeldTool.Mower: return basketFull ? interactKey + " · SEPETİ BOŞALT (BASILI TUT)" : wheelKey + " · KESİM BOYU";

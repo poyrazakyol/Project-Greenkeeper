@@ -106,6 +106,12 @@ namespace Greenkeeper.UI
         private int _duskBannerDay = -1;
         private VisualElement _cutBox;
         private Label _cutLine;
+        private VisualElement _fuelRow;
+        private VisualElement _fuelFill;
+        private Label _fuelText;
+        private Label _fuelNote;
+        private Label _safeCut;
+        private Label _tooDeep;
         private MowerCutInfo _cut;
         private DayStatus _day;
         private bool _hasDay;
@@ -132,6 +138,8 @@ namespace Greenkeeper.UI
         public string CutText => _cutLine != null
             ? DayIndicatorText.CutLine(_cut.CutMm, IdealMin, IdealMax)
             : "";
+        public string FuelText => _fuelText != null ? _fuelText.text + " | " + _fuelNote.text : "";
+        public string SafeCutText => _safeCut != null ? _safeCut.text + " | " + _tooDeep.text : "";
         public bool CutShown => _cutBox != null && _cutBox.ClassListContains("hud-cut-box--shown");
 
         private void OnEnable()
@@ -310,6 +318,12 @@ namespace Greenkeeper.UI
             _duskNote = root.Q<VisualElement>("dusk-note");
             _cutBox = root.Q<VisualElement>("cut-box");
             _cutLine = root.Q<Label>("cut-line");
+            _fuelRow = root.Q<VisualElement>("fuel-row");
+            _fuelFill = root.Q<VisualElement>("fuel-fill");
+            _fuelText = root.Q<Label>("fuel-text");
+            _fuelNote = root.Q<Label>("fuel-note");
+            _safeCut = root.Q<Label>("safe-cut");
+            _tooDeep = root.Q<Label>("too-deep");
             _change.text = "";
             return true;
         }
@@ -392,7 +406,8 @@ namespace Greenkeeper.UI
         private string HintKey(string action) => _showHints ? Key(action) : "";
 
         private string ToolHint() =>
-            ToolReadoutText.Hint(_readout.Tool, _cut.BasketFull, Key("Interact"), Key("HeightAdjust"));
+            ToolReadoutText.Hint(_readout.Tool, _cut.BasketFull, Key("Interact"), Key("HeightAdjust"),
+                _cut.CanRefuel);
 
         private void OnEndDayHold(float progress01)
         {
@@ -491,7 +506,19 @@ namespace Greenkeeper.UI
             _basketFill.style.width = Length.Percent(DayIndicatorText.BasketPercent(_cut.BasketFill01));
             _basketText.text = DayIndicatorText.BasketText(_cut.BasketFill01, _cut.BasketFull);
             _cutBox.EnableInClassList("hud-cut-box--full", _cut.BasketFull);
+            // The tank: seconds left, or the refuelling while the key is held.
+            _fuelRow.style.display = _cut.HasFuel ? DisplayStyle.Flex : DisplayStyle.None;
+            _fuelRow.EnableInClassList("hud-fuel-row--low", _cut.FuelLow || _cut.FuelEmpty);
+            _fuelFill.style.width = Length.Percent(100f * (_cut.Refuel01 > 0f ? _cut.Refuel01 : _cut.Fuel01));
+            _fuelText.text = ToolReadoutText.Fuel(_cut);
+            SetOptional(_fuelNote, ToolReadoutText.FuelNote(_cut));
             _toolHint.text = ToolHint();
+        }
+
+        private static void SetOptional(Label label, string text)
+        {
+            label.text = text;
+            label.style.display = text.Length > 0 ? DisplayStyle.Flex : DisplayStyle.None;
         }
 
         private void OnToolReadout(ToolReadout readout)
@@ -550,6 +577,9 @@ namespace Greenkeeper.UI
             _aimState.EnableInClassList("hud-aim-state--low", _readout.Aim != AimState.Ideal && !high);
             _aimTarget.text = ToolReadoutText.Target(_readout);
             _toolNote.text = ToolReadoutText.Note(_readout);
+            SetOptional(_safeCut, ToolReadoutText.SafeCut(_readout));
+            SetOptional(_tooDeep, ToolReadoutText.TooDeep(_readout));
+            _cutLine.EnableInClassList("hud-cut--deep", _readout.CutTooDeep);
             RefreshLegend();
             _toolHint.text = ToolHint();
             if (_readout.Tool == HeldTool.Hose)

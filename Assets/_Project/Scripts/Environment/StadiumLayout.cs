@@ -141,6 +141,13 @@ namespace Greenkeeper.Gameplay
             return props;
         }
 
+        /// <summary>
+        /// Fuel point (M.10d): under the shed's window, just outside the walkable
+        /// area, so nobody bumps into it. The same for every tier.
+        /// </summary>
+        public static Vector3 FuelPoint(Vector2 pitchHalf, float marginM) =>
+            new Vector3(pitchHalf.x * 0.86f - 1.1f, 0f, pitchHalf.y + marginM + 0.45f);
+
         private static void AddBoards(List<StadiumProp> props, Vector2 play, Vector2 pitchHalf, in StadiumTierLayout tier,
             in StadiumPropSizes sizes, float dugoutX, float shedX)
         {

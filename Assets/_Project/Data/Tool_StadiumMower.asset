@@ -30,8 +30,6 @@ MonoBehaviour:
   basketCapacityL: 160
   clippingsLPerM2PerMm: 0.0074
   basketEmptySeconds: 2
-  fuelSeconds: 300
-  refuelSeconds: 2
   safeCutFraction: 0.33333334
   stressCutFraction: 0.38
   stressFullFraction: 0.6

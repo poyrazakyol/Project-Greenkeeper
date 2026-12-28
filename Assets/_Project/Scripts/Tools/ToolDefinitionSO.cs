@@ -38,12 +38,6 @@ namespace Greenkeeper.Tools
         [Tooltip("Seconds the empty interaction must be held (tempo-break micro task).")]
         public float basketEmptySeconds = 2f;
 
-        [Header("Fuel (GDD §3.2.7, M.10d)")]
-        [Tooltip("Seconds of cutting on a full tank. 0 = no fuel system.")]
-        [Min(0f)] public float fuelSeconds = 200f;
-        [Tooltip("Seconds the refuel key is held at the shed.")]
-        [Min(0.1f)] public float refuelSeconds = 2f;
-
         [Header("One-third rule (GDD §3.1.1 / TDD §4.2, M.10d)")]
         [Tooltip("Share of the tallest blade the HUD still calls safe.")]
         [Range(0.05f, 0.95f)] public float safeCutFraction = 1f / 3f;

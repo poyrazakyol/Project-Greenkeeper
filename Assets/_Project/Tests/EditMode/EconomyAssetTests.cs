@@ -106,8 +106,10 @@ namespace Greenkeeper.Tests
             var stadium = (ToolDefinitionSO)Catalog.Get(5).upgrade;
             Assert.GreaterOrEqual(wide.mowWidthM, mower.mowWidthM * 1.4f);
             Assert.GreaterOrEqual(stadium.mowWidthM, wide.mowWidthM * 1.4f);
-            Assert.Greater(wide.fuelSeconds, mower.fuelSeconds);
-            Assert.Greater(stadium.fuelSeconds, wide.fuelSeconds);
+            var fuel = AssetDatabase.LoadAssetAtPath<FuelTanksSO>(ProgressionAssetsBuilder.FuelPath);
+            Assert.Greater(fuel.SecondsFor(mower), fuel.warningSeconds, "the first warning comes while there is time to walk");
+            Assert.Greater(fuel.SecondsFor(wide), fuel.SecondsFor(mower));
+            Assert.Greater(fuel.SecondsFor(stadium), fuel.SecondsFor(wide));
 
             var hose = AssetDatabase.LoadAssetAtPath<HoseToolDefinitionSO>(StadiumSceneBuilder.HoseDefinitionAssetPath);
             var hosePro = (HoseToolDefinitionSO)Catalog.Get(2).upgrade;

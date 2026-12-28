@@ -24,6 +24,7 @@ namespace Greenkeeper.EditorTools
         public const string WideForkPath = Data + "Tool_WideFork.asset";
         public const string SprinklerPairPath = Data + "Sprinkler_Pair.asset";
         public const string SprinklerFourPath = Data + "Sprinkler_Four.asset";
+        public const string FuelPath = Data + "Fuel_Default.asset";
         public const int OfferCount = 9;
 
         [MenuItem("Greenkeeper/Data/Create Missing M.10d Assets")]
@@ -37,7 +38,6 @@ namespace Greenkeeper.EditorTools
                 m.toolName = "Stadium Reel Mower";
                 m.mowWidthM = 1.2f;
                 m.basketCapacityL = 160f;
-                m.fuelSeconds = 300f;
                 m.moveSpeedMultiplier = 1.8f;
                 m.modelPrefab = null; // SM_Mower_Stadium (M.10e)
                 m.unlockTier = 2;
@@ -83,9 +83,22 @@ namespace Greenkeeper.EditorTools
                 s.price = 1200f;
             });
 
+            // The three tanks side by side: 90 / 130 / 300 s of cutting (Docs/BALANCE.md).
+            Create(FuelPath, null, (FuelTanksSO f) => f.tanks = new[]
+            {
+                Tank(StadiumSceneBuilder.MowerDefinitionAssetPath, 90f),
+                Tank(StadiumSceneBuilder.MowerProDefinitionPath, 130f),
+                Tank(StadiumMowerPath, 300f)
+            });
+
             EnsureOffers();
             AssetDatabase.SaveAssets();
         }
+
+        private static FuelTanksSO.Tank Tank(string mowerPath, float seconds) => new FuelTanksSO.Tank
+        {
+            mower = AssetDatabase.LoadAssetAtPath<ToolDefinitionSO>(mowerPath), seconds = seconds
+        };
 
         /// <summary>Appends the offers the catalog does not have yet.</summary>
         private static void EnsureOffers()

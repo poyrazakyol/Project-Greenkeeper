@@ -41,6 +41,7 @@ namespace Greenkeeper.Tests
         public HoseToolDefinitionSO Hose, HosePro, RainGun;
         public RepairToolDefinitionSO Fork, WideFork;
         public SprinklerDefinitionSO SprinklerPair, SprinklerFour;
+        public FuelTanksSO Fuel;
 
         public ShopCatalogSO Catalog;
         public IdealLine[] Ideal;
@@ -95,6 +96,15 @@ namespace Greenkeeper.Tests
             a.LaserLiner = (LinerToolDefinitionSO)a.Catalog.Get(6).upgrade;
             a.RainGun = (HoseToolDefinitionSO)a.Catalog.Get(7).upgrade;
             a.SprinklerFour = (SprinklerDefinitionSO)a.Catalog.Get(8).upgrade;
+            var shop = Asset<ShopCatalogSO>(StadiumSceneBuilder.ShopCatalogPath);
+            var fuel = Asset<FuelTanksSO>(ProgressionAssetsBuilder.FuelPath);
+            a.Fuel = a.Copy<FuelTanksSO>(ProgressionAssetsBuilder.FuelPath);
+            a.Fuel.tanks = new[]
+            {
+                new FuelTanksSO.Tank { mower = a.Mower, seconds = fuel.SecondsFor(Asset<ToolDefinitionSO>(StadiumSceneBuilder.MowerDefinitionAssetPath)) },
+                new FuelTanksSO.Tank { mower = a.WideMower, seconds = fuel.SecondsFor((ToolDefinitionSO)shop.Get(0).upgrade) },
+                new FuelTanksSO.Tank { mower = a.StadiumMower, seconds = fuel.SecondsFor((ToolDefinitionSO)shop.Get(5).upgrade) }
+            };
 
             if (overrides != null)
             {
@@ -447,7 +457,7 @@ namespace Greenkeeper.Tests
             _forkDef = assets.Fork;
             _liner = new LinerTool(_linerDef);
             _fork = new RepairTool(_forkDef);
-            _tank = new FuelTank(_mower.fuelSeconds);
+            _tank = new FuelTank(_a.Fuel.SecondsFor(_mower));
             _contract = assets.Contract1;
             _info = _contract.ToInfo(1);
         }
@@ -642,7 +652,7 @@ namespace Greenkeeper.Tests
         {
             switch (upgrade)
             {
-                case ToolDefinitionSO m: _mower = m; _tank.SetCapacity(m.fuelSeconds); break;
+                case ToolDefinitionSO m: _mower = m; _tank.SetCapacity(_a.Fuel.SecondsFor(m)); break;
                 case LinerToolDefinitionSO l: _linerDef = l; _liner.SetDefinition(l); break;
                 case HoseToolDefinitionSO h: _hose = h; break;
                 case RepairToolDefinitionSO f: _forkDef = f; break;
@@ -1064,7 +1074,7 @@ namespace Greenkeeper.Tests
                 float rowTime = cutting + TurnSeconds / rowsPerPass;
                 if (_tank.Seconds < cutting && !_tank.IsUnlimited)
                 {
-                    float stop = _mower.refuelSeconds + RefuelWalkM / speed;
+                    float stop = _a.Fuel.refuelHoldSeconds + RefuelWalkM / speed;
                     if (spent + stop + rowTime > budget)
                     {
                         break;
@@ -1129,7 +1139,7 @@ namespace Greenkeeper.Tests
             ContractSO contract = fullSet ? a.Contract2 : a.Contract1;
             float area = a.Stadium.pitchLengthM * a.Stadium.pitchWidthM;
             float mow = area / (m.mowWidthM * SpeedOf(m.moveSpeedMultiplier)) + a.Stadium.pitchWidthM / m.mowWidthM * TurnSeconds;
-            mow += mow / m.fuelSeconds * (m.refuelSeconds + RefuelWalkM / SpeedOf(m.moveSpeedMultiplier));
+            mow += mow / a.Fuel.SecondsFor(m) * (a.Fuel.refuelHoldSeconds + RefuelWalkM / SpeedOf(m.moveSpeedMultiplier));
             float evaporation = a.Weather.clear.evaporationPerDay;
             float lerp = a.Growth.overnightMoistureLerp;
             float steadyMorning = a.Growth.overnightMoistureTarget - (1f - lerp) * evaporation / lerp;

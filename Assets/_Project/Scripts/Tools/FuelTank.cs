@@ -4,7 +4,8 @@ namespace Greenkeeper.Tools
 {
     /// <summary>
     /// Mower fuel (GDD §3.2.7, M.10d). Measured in seconds of cutting: it
-    /// burns only while blades are cut, a walk over mown grass costs nothing.
+    /// burns while the blade turns (trigger held); pushing the mower to the
+    /// next strip or to the shed costs nothing.
     /// Full every morning. An empty mower still rolls but does not cut.
     /// Pure, no Unity dependency.
     /// </summary>

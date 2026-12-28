@@ -27,8 +27,15 @@ namespace Greenkeeper.Tools
             ? 1f
             : Mathf.Clamp01(_emptyHoldSeconds / Definition.basketEmptySeconds);
 
-        /// <summary>True while the trigger is held and the basket can still take clippings (feel/audio signal, F0.7).</summary>
+        /// <summary>True while the blade turns: trigger held, room in the basket, fuel in the tank (feel/audio signal, F0.7).</summary>
         public bool IsEngaged { get; private set; }
+
+        /// <summary>Tank of the mower (M.10d); null = never runs dry (tests, tools without fuel data).</summary>
+        public FuelTank Fuel { get; set; }
+        public bool FuelEmpty => Fuel != null && Fuel.IsEmpty;
+
+        /// <summary>Wet grass fills the basket faster (weather, M.10d); 1 = dry.</summary>
+        public float ClippingsMultiplier { get; set; } = 1f;
 
         /// <summary>
         /// Smoothed 0-1 cutting throughput — silent over already-mown grass,
@@ -111,11 +118,13 @@ namespace Greenkeeper.Tools
                 _hasPreviousPosition = true;
             }
 
-            IsEngaged = !BasketFull;
+            // An empty tank stops the blade only: the mower still rolls.
+            IsEngaged = !BasketFull && !FuelEmpty;
             float sweepCutMm = 0f;
             if (IsEngaged)
             {
                 sweepCutMm = Sweep(ctx, _previousPosition, deckPosition);
+                Fuel?.Burn(dt);
             }
             _previousPosition = deckPosition;
 
@@ -212,7 +221,7 @@ namespace Greenkeeper.Tools
             float cellAreaM2 = ctx.Grid.CellSize * ctx.Grid.CellSize;
             _basketFillL = Mathf.Min(
                 Definition.basketCapacityL,
-                _basketFillL + totalCutMm * cellAreaM2 * Definition.clippingsLPerM2PerMm);
+                _basketFillL + totalCutMm * cellAreaM2 * Definition.clippingsLPerM2PerMm * ClippingsMultiplier);
 
             // GPU layer, same stroke (TDD §3.1 dual write, no readback).
             EmitStamps(ctx, from, to, radius, radius + Definition.visualStampRimM, moveDir);

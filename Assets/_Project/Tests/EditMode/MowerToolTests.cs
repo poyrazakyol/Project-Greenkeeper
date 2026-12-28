@@ -180,6 +180,79 @@ namespace Greenkeeper.Tests
             Assert.That(HeightAtWorld(0f, 4.7f), Is.EqualTo(25f).Within(0.05f));
         }
 
+        // ---------------- fuel (M.10d) ----------------
+
+        [Test]
+        public void EmptyTank_StopsTheBladeOnly_AndCutsAgainWhenFull()
+        {
+            _mower.Fuel = new FuelTank(1f);
+            _mower.OnUseHeld(ContextAt(Vector3.zero), 0.6f);
+            Assert.That(_mower.IsEngaged, Is.True);
+            Assert.That(_mower.Fuel.Seconds, Is.EqualTo(0.4f).Within(1e-4f));
+            _mower.OnUseHeld(ContextAt(new Vector3(0f, 0f, 1f)), 0.6f);
+            Assert.That(_mower.FuelEmpty, Is.True);
+
+            float before = _mower.BasketFillL;
+            _mower.OnUseHeld(ContextAt(new Vector3(0f, 0f, 4f)), 0.6f);
+            Assert.That(_mower.IsEngaged, Is.False);
+            Assert.That(_mower.BasketFillL, Is.EqualTo(before), "an empty mower rolls without cutting");
+
+            _mower.Fuel.Refill();
+            _mower.OnUseHeld(ContextAt(new Vector3(0f, 0f, 7f)), 0.1f);
+            Assert.That(_mower.IsEngaged, Is.True);
+            Assert.That(_mower.BasketFillL, Is.GreaterThan(before));
+        }
+
+        [Test]
+        public void WetClippings_FillTheBasketFaster()
+        {
+            _mower.OnUseHeld(ContextAt(Vector3.zero), 0.1f);
+            float dry = _mower.BasketFillL;
+            var wet = new MowerTool(_definition) { ClippingsMultiplier = 1.5f };
+            FillGrass(45f);
+            wet.OnUseHeld(ContextAt(Vector3.zero), 0.1f);
+            Assert.That(dry, Is.GreaterThan(0f));
+            Assert.That(wet.BasketFillL, Is.EqualTo(dry * 1.5f).Within(1e-3f));
+        }
+
+        [Test]
+        public void InteractKey_RefuelsAtTheShed_ElseEmptiesTheBasket_OneJobPerHold()
+        {
+            var hold = new MowerServiceHold();
+            _mower.Fuel = new FuelTank(90f);
+            _mower.OnUseHeld(ContextAt(Vector3.zero), 10f); // burns 10 s, clippings in the basket
+            Assert.That(_mower.BasketFillL, Is.GreaterThan(0f));
+
+            Assert.That(hold.Tick(_mower, true, true, true, 1f, 2f), Is.False);
+            Assert.That(hold.RefuelProgress01, Is.EqualTo(0.5f).Within(1e-4f));
+            Assert.That(hold.Tick(_mower, false, true, true, 1.1f, 2f), Is.True);
+            Assert.That(_mower.Fuel.Fill01, Is.EqualTo(1f));
+            float basket = _mower.BasketFillL;
+            for (int i = 0; i < 5; i++)
+            {
+                hold.Tick(_mower, false, true, true, 1f, 2f);
+            }
+            Assert.That(_mower.BasketFillL, Is.EqualTo(basket), "the same hold never goes on to the basket");
+
+            hold.Tick(_mower, false, false, true, 0.1f, 2f);
+            hold.Tick(_mower, true, true, true, 1.1f, 2f); // full tank: the key is the basket's
+            hold.Tick(_mower, false, true, true, 1.1f, 2f);
+            Assert.That(_mower.BasketFillL, Is.Zero);
+        }
+
+        [Test]
+        public void Refuelling_StopsWhenThePlayerWalksAway()
+        {
+            var hold = new MowerServiceHold();
+            _mower.Fuel = new FuelTank(90f);
+            _mower.Fuel.Burn(50f);
+            hold.Tick(_mower, true, true, true, 1f, 2f);
+            hold.Tick(_mower, false, true, false, 1f, 2f);
+            Assert.That(hold.RefuelProgress01, Is.Zero);
+            hold.Tick(_mower, false, true, true, 3f, 2f);
+            Assert.That(_mower.Fuel.Seconds, Is.EqualTo(40f), "needs a new press");
+        }
+
         [Test]
         public void IsEngaged_TracksHeldAndBasketState()
         {

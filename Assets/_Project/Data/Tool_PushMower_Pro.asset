@@ -40,4 +40,3 @@ MonoBehaviour:
   moveSpeedMultiplier: 1.7
   unlockTier: 1
   price: 1400
-  fuelSeconds: 130

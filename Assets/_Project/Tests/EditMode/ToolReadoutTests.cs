@@ -4,6 +4,7 @@ using Greenkeeper.Core.Events;
 using Greenkeeper.EditorTools;
 using Greenkeeper.Gameplay;
 using Greenkeeper.Pitch;
+using Greenkeeper.Tools;
 using Greenkeeper.UI;
 using NUnit.Framework;
 using UnityEditor;
@@ -177,6 +178,50 @@ namespace Greenkeeper.Tests
             var liner = new ToolReadout { Tool = HeldTool.Liner, CardScore = 100, CardGrade = InspectionGrade.APlus };
             Assert.That(ToolReadoutText.Note(liner), Is.EqualTo("ÇİZGİ NOTU 100 · A+"));
             Assert.That(ToolReadoutText.Target(liner), Is.Empty);
+        }
+
+        [Test]
+        public void SafeCutAndFuelTexts()
+        {
+            var mower = new ToolReadout { Tool = HeldTool.Mower, SafeCutMm = 40 };
+            Assert.That(ToolReadoutText.SafeCut(mower), Is.EqualTo("GÜVENLİ ALT SINIR 40 MM"));
+            Assert.That(ToolReadoutText.TooDeep(mower), Is.Empty);
+            mower.CutTooDeep = true;
+            Assert.That(ToolReadoutText.TooDeep(mower), Is.EqualTo("ÇOK DERİN · ÇİM YIPRANIR"));
+            Assert.That(mower.Equals(new ToolReadout { Tool = HeldTool.Mower, SafeCutMm = 40 }), Is.False, "the HUD hears about it");
+
+            var cut = new MowerCutInfo { HasFuel = true, FuelSeconds = 48.2f };
+            Assert.That(ToolReadoutText.Fuel(cut), Is.EqualTo("49 SN"));
+            Assert.That(ToolReadoutText.FuelNote(cut), Is.Empty);
+            cut.FuelLow = true;
+            Assert.That(ToolReadoutText.FuelNote(cut), Is.EqualTo("YAKIT AZ · KULÜBEDE DOLDUR"));
+            cut.FuelEmpty = true;
+            Assert.That(ToolReadoutText.FuelNote(cut), Is.EqualTo("YAKIT BİTTİ · KULÜBEDE DOLDUR"));
+            Assert.That(ToolReadoutText.Hint(HeldTool.Mower, true, "E", "TEKER", true), Is.EqualTo("E · DEPOYU DOLDUR (BASILI TUT)"));
+
+            MowerCutInfo next = cut;
+            next.FuelSeconds -= 0.1f;
+            Assert.That(next.SameOnHud(cut), Is.True, "no event per frame");
+            next.FuelSeconds -= 1f;
+            Assert.That(next.SameOnHud(cut), Is.False);
+        }
+
+        /// <summary>
+        /// Enough time to run from the farthest corner to the fuel point when
+        /// the warning comes.
+        /// </summary>
+        [Test]
+        public void FuelWarning_LeavesTimeToReachTheShed()
+        {
+            var fuel = AssetDatabase.LoadAssetAtPath<FuelTanksSO>(ProgressionAssetsBuilder.FuelPath);
+            var stadium = AssetDatabase.LoadAssetAtPath<StadiumDefinitionSO>(StadiumSceneBuilder.StadiumDefinitionPath);
+            var half = new Vector2(stadium.pitchLengthM, stadium.pitchWidthM) * 0.5f;
+            Vector3 point = StadiumLayout.FuelPoint(half, stadium.boundaryMarginM);
+            Assert.That(point.z, Is.GreaterThan(half.y + stadium.boundaryMarginM), "outside the walkable area");
+            Assert.That(point.z - half.y - stadium.boundaryMarginM, Is.LessThan(fuel.reachM - 1f), "but in reach");
+            float far = Vector2.Distance(new Vector2(-half.x, -half.y), new Vector2(point.x, point.z));
+            const float runMps = 6f; // FirstPersonController sprint; pushing without cutting burns nothing
+            Assert.That(far / runMps, Is.LessThan(fuel.warningSeconds), $"{far:0} m");
         }
 
         [Test]

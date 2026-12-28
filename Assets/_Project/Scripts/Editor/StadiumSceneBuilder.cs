@@ -1146,6 +1146,10 @@ namespace Greenkeeper.EditorTools
                 // Shop upgrades (M.5b): an asset channel, so it lives in the prefab.
                 SetReference(toolController, "_toolUpgradedChannel",
                     AssetDatabase.LoadAssetAtPath<ToolUpgradeEventChannelSO>(ToolUpgradedChannelPath));
+                // Fuel and weather (M.10d): assets too; the fuel point is a scene object.
+                SetReference(toolController, "_fuelTanks", LoadRequired<FuelTanksSO>(ProgressionAssetsBuilder.FuelPath));
+                SetReference(toolController, "_dayConditionsChannel",
+                    LoadRequired<DayConditionsEventChannelSO>(DayConditionsChannelPath));
                 // Cut line (M.8.5a): an asset channel, so it lives in the prefab.
                 SetReference(toolController, "_mowerCutChannel",
                     AssetDatabase.LoadAssetAtPath<MowerCutEventChannelSO>(MowerCutChannelPath));
@@ -1318,6 +1322,13 @@ namespace Greenkeeper.EditorTools
             ToolController toolController = player.GetComponent<ToolController>();
             SetReference(toolController, "_pitch", pitchController);
             SetReference(toolController, "_bridge", renderBridge);
+            // Fuel point in front of the shed (M.10d).
+            var fuelStadium = LoadRequired<StadiumDefinitionSO>(StadiumDefinitionPath);
+            var fuelPoint = (GameObject)PrefabUtility.InstantiatePrefab(LoadRequired<GameObject>(StadiumPropBuilder.FuelPointPath));
+            fuelPoint.name = "FuelPoint";
+            fuelPoint.transform.position = StadiumLayout.FuelPoint(
+                new Vector2(fuelStadium.pitchLengthM, fuelStadium.pitchWidthM) * 0.5f, fuelStadium.boundaryMarginM);
+            SetReference(toolController, "_fuelPoint", fuelPoint.transform);
             SetReference(player.GetComponent<WorkFx>(), "_bridge", renderBridge); // wet paint (M.10b)
             SetReference(lookController, "_workFx", player.GetComponent<WorkFx>());
 

@@ -276,7 +276,7 @@ namespace Greenkeeper.Gameplay
                 today = SaveDayPlanDto.From(_dayPlans.Today),
                 tomorrow = SaveDayPlanDto.From(_dayPlans.Tomorrow),
                 moleHeaps = SavePointDto.From(_dayPlans.MoleHeaps),
-                fuelSeconds = SaveStateDto.FullTank,
+                fuelSeconds = _tools.Fuel.Seconds,
                 sprinklerId = "",
                 sprinklers = new List<SavePointDto>(),
                 // A day-end save is the next morning: the HUD takes a fresh
@@ -408,7 +408,7 @@ namespace Greenkeeper.Gameplay
 
             _tools.RestoreState(_registry.FindMower(s.mowerId), _registry.FindLiner(s.linerId),
                 _registry.FindHose(s.hoseId), _registry.FindRepair(s.repairId), s.selectedTool,
-                s.mowerHeightStep, s.basketFillL, s.hosePressureStep, game.Strokes);
+                s.mowerHeightStep, s.basketFillL, s.fuelSeconds, s.hosePressureStep, game.Strokes);
 
             _player.Teleport(s.playerPosition, s.playerYawDeg);
             if (_look != null)

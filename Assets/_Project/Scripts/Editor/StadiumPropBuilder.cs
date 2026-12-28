@@ -29,10 +29,11 @@ namespace Greenkeeper.EditorTools
 
         public const string MoleHeapPath = PrefabsDir + "/PF_MoleHeap.prefab"; // M.10d
         public const string ConePath = PrefabsDir + "/PF_TrainingCone.prefab";
+        public const string FuelPointPath = PrefabsDir + "/PF_FuelPoint.prefab";
 
         public static readonly string[] PlaceholderNames = { "SM_ToolShed", "SM_Dugout", "SM_Stand_Small", "SM_Tree_A" };
 
-        private static Material _white, _steel, _concrete, _wood, _roof, _leaf, _bark, _seat, _flag, _lamp, _dark, _net, _chain, _ads, _soil, _cone;
+        private static Material _white, _steel, _concrete, _wood, _roof, _leaf, _bark, _seat, _flag, _lamp, _dark, _net, _chain, _ads, _soil, _cone, _fuel;
 
         public static StadiumEnvironmentSO Ensure()
         {
@@ -69,6 +70,7 @@ namespace Greenkeeper.EditorTools
             environment.tree = SavePlaceholder("SM_Tree_A", Tree());
             SavePrefab("PF_MoleHeap", SaveMesh("SM_MoleHeap", MoleHeap()), true);
             SavePrefab("PF_TrainingCone", SaveMesh("SM_TrainingCone", TrainingCone()), true);
+            SavePrefab("PF_FuelPoint", SaveMesh("SM_FuelPoint", FuelPoint()), true);
             EditorUtility.SetDirty(environment);
             AssetDatabase.SaveAssets();
             return environment;
@@ -258,6 +260,36 @@ namespace Greenkeeper.EditorTools
             return s;
         }
 
+        /// <summary>Red fuel drum with a hand pump on a pallet, a jerrycan beside it; front is -Z.</summary>
+        private static Shape FuelPoint()
+        {
+            var s = new Shape();
+            for (int i = 0; i < 4; i++)
+            {
+                s.Box(_wood, new Vector3(0f, 0.11f, -0.36f + i * 0.24f), new Vector3(1.3f, 0.04f, 0.17f));
+            }
+            foreach (float x in new[] { -0.55f, 0f, 0.55f })
+            {
+                s.Box(_wood, new Vector3(x, 0.045f, 0f), new Vector3(0.1f, 0.09f, 0.88f));
+            }
+            s.Tube(_fuel, new Vector3(-0.25f, 0.13f, 0f), new Vector3(-0.25f, 1.01f, 0f), 0.29f, 20);
+            foreach (float y in new[] { 0.15f, 0.42f, 0.71f, 0.985f })
+            {
+                s.Tube(_fuel, new Vector3(-0.25f, y, 0f), new Vector3(-0.25f, y + 0.03f, 0f), 0.305f, 20);
+            }
+            s.Quad(_white, new Vector3(-0.42f, 0.5f, -0.312f), new Vector3(-0.08f, 0.5f, -0.312f), new Vector3(-0.08f, 0.68f, -0.312f), new Vector3(-0.42f, 0.68f, -0.312f));
+            s.Tube(_steel, new Vector3(-0.17f, 1f, 0f), new Vector3(-0.17f, 1.32f, 0f), 0.028f, 10);
+            s.Tube(_steel, new Vector3(-0.17f, 1.29f, 0f), new Vector3(-0.17f, 1.24f, -0.3f), 0.02f, 8);
+            s.Tube(_dark, new Vector3(-0.17f, 1.33f, 0f), new Vector3(0.12f, 1.45f, 0f), 0.017f, 8);
+            // Jerrycan
+            s.Box(_fuel, new Vector3(0.38f, 0.33f, -0.1f), new Vector3(0.17f, 0.4f, 0.32f));
+            s.Tube(_fuel, new Vector3(0.38f, 0.59f, -0.2f), new Vector3(0.38f, 0.59f, 0.02f), 0.015f, 8);
+            s.Tube(_fuel, new Vector3(0.38f, 0.52f, -0.2f), new Vector3(0.38f, 0.59f, -0.2f), 0.015f, 8);
+            s.Tube(_fuel, new Vector3(0.38f, 0.52f, 0.02f), new Vector3(0.38f, 0.59f, 0.02f), 0.015f, 8);
+            s.Tube(_dark, new Vector3(0.38f, 0.52f, -0.23f), new Vector3(0.38f, 0.58f, -0.25f), 0.03f, 10);
+            return s;
+        }
+
         private static Shape Tree()
         {
             var s = new Shape();
@@ -286,6 +318,7 @@ namespace Greenkeeper.EditorTools
             _dark = Lit("M_DarkPlastic", new Color(0.16f, 0.17f, 0.17f), 0.35f, 0f);
             _soil = Lit("M_Soil", new Color(0.29f, 0.20f, 0.13f), 0.05f, 0f);
             _cone = Lit("M_ConeOrange", new Color(0.91f, 0.47f, 0.16f), 0.3f, 0f);
+            _fuel = Lit("M_FuelRed", new Color(0.62f, 0.13f, 0.09f), 0.42f, 0f);
             _ads = Lit("M_AdBoards", new Color(0.76f, 0.76f, 0.76f), 0.12f, 0f);
             EnsureAdAtlasImport();
             _ads.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(AdAtlasPath));

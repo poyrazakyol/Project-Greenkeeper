@@ -44,6 +44,13 @@ namespace Greenkeeper.Gameplay
         [Tooltip("M.8.5a: announces the mower cut height while the mower is selected (player HUD cut line).")]
         [SerializeField] private MowerCutEventChannelSO _mowerCutChannel;
 
+        [Header("Fuel and weather (M.10d)")]
+        [SerializeField] private FuelTanksSO _fuelTanks;
+        [Tooltip("Today's weather (wet clippings); a new day fills the tank.")]
+        [SerializeField] private DayConditionsEventChannelSO _dayConditionsChannel;
+        [Tooltip("Fuel point at the shed; scene object, wired on the instance.")]
+        [SerializeField] private Transform _fuelPoint;
+
         [Header("Goal clearance (M.10c, model only)")]
         [Tooltip("Pitch size the goals stand on.")]
         [SerializeField] private StadiumDefinitionSO _stadium;
@@ -75,8 +82,16 @@ namespace Greenkeeper.Gameplay
         /// M.8.5a: a push tool (mower or liner) is equipped and its trigger is
         /// held — the player walks (MoveSpeedRule), sprint is ignored.
         /// </summary>
+        /// <summary>An empty tank does not hold the player back: the walk to the shed may be a run (M.10d).</summary>
         public bool IsPushToolInUse =>
-            _input != null && (CurrentTool == Mower || CurrentTool == Liner) && _input.UseTool.IsPressed();
+            _input != null && ((CurrentTool == Mower && !Mower.FuelEmpty) || CurrentTool == Liner) && _input.UseTool.IsPressed();
+
+        /// <summary>Tank of the owned mower (M.10d; save, HUD).</summary>
+        public FuelTank Fuel => Mower.Fuel;
+        /// <summary>Tanks filled at the shed since the scene started (verification drivers).</summary>
+        public int Refuels { get; private set; }
+        private readonly MowerServiceHold _service = new MowerServiceHold();
+        private int _conditionsDay = -1;
 
         private MowerCutInfo _lastCut;
         private bool _cutAnnounced;
@@ -125,7 +140,7 @@ namespace Greenkeeper.Gameplay
             // (MowerAudio, CameraFeel) can rely on the tools being non-null in
             // their Start — Unity runs all Awakes before any Start, while the
             // order of Starts on one GameObject is undefined.
-            Mower = new MowerTool(_mowerDefinition);
+            Mower = new MowerTool(_mowerDefinition) { Fuel = new FuelTank(TankSeconds(_mowerDefinition)) };
             Liner = new LinerTool(_linerDefinition);
             Hose = new HoseTool(_hoseDefinition);
             Repair = new RepairTool(_repairDefinition);
@@ -142,6 +157,10 @@ namespace Greenkeeper.Gameplay
             {
                 _toolUpgradedChannel.Subscribe(OnToolUpgraded);
             }
+            if (_dayConditionsChannel != null)
+            {
+                _dayConditionsChannel.Subscribe(OnDayConditions);
+            }
         }
 
         private void OnDisable()
@@ -149,6 +168,23 @@ namespace Greenkeeper.Gameplay
             if (_toolUpgradedChannel != null)
             {
                 _toolUpgradedChannel.Unsubscribe(OnToolUpgraded);
+            }
+            if (_dayConditionsChannel != null)
+            {
+                _dayConditionsChannel.Unsubscribe(OnDayConditions);
+            }
+        }
+
+        private float TankSeconds(ToolDefinitionSO mower) => _fuelTanks != null ? _fuelTanks.SecondsFor(mower) : 0f;
+
+        /// <summary>The weather of the day; every new morning starts with a full tank.</summary>
+        private void OnDayConditions(DayConditions conditions)
+        {
+            Mower.ClippingsMultiplier = Mathf.Max(0f, conditions.ClippingsMultiplier);
+            if (conditions.Today.Day != _conditionsDay)
+            {
+                _conditionsDay = conditions.Today.Day;
+                Mower.Fuel.Refill();
             }
         }
 
@@ -170,6 +206,7 @@ namespace Greenkeeper.Gameplay
             {
                 case ToolDefinitionSO mower:
                     Mower.SetDefinition(mower);
+                    Mower.Fuel.SetCapacity(TankSeconds(mower));
                     _mowerVisual = RebuildVisual(_mowerVisual, BuildMowerVisual);
                     break;
                 case LinerToolDefinitionSO liner:
@@ -297,12 +334,16 @@ namespace Greenkeeper.Gameplay
                 CutMm = Mower.CurrentCutHeightMm,
                 BasketFill01 = Mower.BasketFill01,
                 BasketFull = Mower.BasketFull,
+                HasFuel = !Fuel.IsUnlimited,
+                FuelSeconds = Fuel.Seconds,
+                Fuel01 = Fuel.Fill01,
+                FuelLow = _fuelTanks != null && Fuel.Seconds <= _fuelTanks.warningSeconds,
+                FuelEmpty = Fuel.IsEmpty,
+                CanRefuel = MowerActive && MowerServiceHold.CanRefuel(Mower, AtFuelPoint),
+                Refuel01 = _service.RefuelProgress01,
             };
-            // M.9-UI: basket changes count only per whole percent (no per-frame events while mowing).
-            if (_cutAnnounced && info.MowerSelected == _lastCut.MowerSelected
-                && Mathf.Approximately(info.CutMm, _lastCut.CutMm)
-                && info.BasketFull == _lastCut.BasketFull
-                && MowerCutInfo.BasketPercent(info.BasketFill01) == MowerCutInfo.BasketPercent(_lastCut.BasketFill01))
+            // Whole percents and seconds only: no per-frame events while mowing.
+            if (_cutAnnounced && info.SameOnHud(_lastCut))
             {
                 return;
             }
@@ -378,7 +419,7 @@ namespace Greenkeeper.Gameplay
         /// tool and announces its line guidance as usual.
         /// </summary>
         public void RestoreState(ToolDefinitionSO mower, LinerToolDefinitionSO liner, HoseToolDefinitionSO hose,
-            RepairToolDefinitionSO repair, int selectedIndex, int mowerHeightStep, float basketFillL,
+            RepairToolDefinitionSO repair, int selectedIndex, int mowerHeightStep, float basketFillL, float fuelSeconds,
             int hosePressureStep, System.Collections.Generic.IEnumerable<LineStroke> strokes)
         {
             Mower.SetDefinition(mower);
@@ -390,6 +431,15 @@ namespace Greenkeeper.Gameplay
                 _tools[3] = Repair;
             }
             Mower.RestoreRuntime(mowerHeightStep, basketFillL);
+            Mower.Fuel.SetCapacity(TankSeconds(mower));
+            if (fuelSeconds < 0f)
+            {
+                Mower.Fuel.Refill(); // saves from before the fuel (SaveStateDto.FullTank)
+            }
+            else
+            {
+                Mower.Fuel.Restore(fuelSeconds);
+            }
             Hose.RestorePressureStep(hosePressureStep);
             Liner.RestoreStrokes(strokes);
             _currentIndex = Mathf.Clamp(selectedIndex, 0, _tools.Length - 1);
@@ -418,13 +468,25 @@ namespace Greenkeeper.Gameplay
                 Mower.CycleHeightStep(-1);
             }
 
-            if (_input.Interact.IsPressed())
+            if (_service.Tick(Mower, _input.Interact.WasPressedThisFrame(), _input.Interact.IsPressed(), AtFuelPoint,
+                Time.deltaTime, _fuelTanks != null ? _fuelTanks.refuelHoldSeconds : 0f))
             {
-                Mower.TickEmptyHold(Time.deltaTime);
+                Refuels++;
             }
-            else if (_input.Interact.WasReleasedThisFrame())
+        }
+
+        /// <summary>The player stands at the fuel point in front of the shed.</summary>
+        public bool AtFuelPoint
+        {
+            get
             {
-                Mower.ResetEmptyHold();
+                if (_fuelPoint == null || _fuelTanks == null)
+                {
+                    return false;
+                }
+                Vector3 away = _fuelPoint.position - transform.position;
+                away.y = 0f;
+                return away.sqrMagnitude <= _fuelTanks.reachM * _fuelTanks.reachM;
             }
         }
 
@@ -448,6 +510,7 @@ namespace Greenkeeper.Gameplay
             }
             CurrentTool.OnUseReleased(ctx); // close any active stroke
             CurrentTool.OnUnequip();
+            _service.Cancel(Mower);
             _currentIndex = index;
             CurrentTool = _tools[_currentIndex];
             CurrentTool.OnEquip(ctx);
