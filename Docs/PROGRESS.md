@@ -5,8 +5,8 @@
 
 ## Aktif
 
-- **MVP** — **M.10 cila** (dal `feature/m10-polish`), beş alt blok: **M.10a görünüm** ✅ 2026-12-24 · **M.10b kontroller, geri bildirim ve iş efektleri** ✅ 2026-12-27 · **M.10c ayarlar** 29 Aralık (**aktif**; uygulama bitti 2026-12-27, **Poyraz editör turu bekleniyor**) · M.10d ilerleme 30 Aralık – 1 Ocak · M.10e model/ses/müzik 2–4 Ocak. Özellik dondurma **4 Ocak 2027**, teslim **11 Ocak 2027** (resmi son gün 20 Ocak). TDD §12 M.9 cilasının yerine; TDD metni değişmedi. Son kapanan: **M.10b** ✅ 2026-12-27 (Poyraz editör turu geçti, sorun yok). M.7 M.5b'ye birleştirildi.
-- **Tasarım notu:** Taban aletlerle sahanın tamamına yetişmek kasıtlı olarak imkânsız; ilerleme hissi yükseltmelerden gelir (Poyraz, editör turu 2026-12-21).
+- **MVP** — **M.10 cila** (dal `feature/m10-polish`), beş alt blok: **M.10a görünüm** ✅ 2026-12-24 · **M.10b kontroller, geri bildirim ve iş efektleri** ✅ 2026-12-27 · **M.10c ayarlar** ✅ 2026-12-28 · **M.10d ilerleme, hava ve olaylar** 30 Aralık – 1 Ocak (**aktif**) · M.10e model/ses/müzik 2–4 Ocak. Özellik dondurma **4 Ocak 2027**, teslim **11 Ocak 2027** (resmi son gün 20 Ocak). TDD §12 M.9 cilasının yerine; TDD metni değişmedi. Son kapanan: **M.10c** ✅ 2026-12-28 (Poyraz editör turu geçti, sorun yok). M.7 M.5b'ye birleştirildi.
+- **Tasarım notu:** Taban aletlerle sahanın tamamına yetişmek kasıtlı olarak imkânsız; ilerleme hissi yükseltmelerden gelir (Poyraz, editör turu 2026-12-21). **Güncelleme 2026-12-28:** tam K2 setiyle bütün işler yetişir; "her iş asla yetişmez" kuralı kalktı (M.10d).
 
 ## Faz 0 Kapanışı — 2026-06-12 ✅
 
@@ -177,7 +177,7 @@ Faz 0 sorusu "Biçmek keyifli mi?" → **evet.** MVP'ye geçiş Poyraz onayıyla
     | F7, Home, End, PgUp/PgDn, Num1–8 | Görünüm paneli | P / J / N | +1.000 ₺ / terfi / sezonu bitir |
     | F8 / F9 / F10 | Kaydet / kaydet + yükle / RT CRC | | |
 
-  - [ ] M.10c — ayarlar (uygulama bitti 2026-12-27: 598/598, CLI play turu, release build; **Poyraz editör turu bekleniyor**)
+  - [x] M.10c — ayarlar ✅ 2026-12-28 (598/598, CLI play turu, release build; Poyraz editör turu geçti, sorun yok)
     - [x] Üç düzeltme: katı kale (saha içindeki her hücre biçilir ve sulanır, kale çizgisi boyanır; testli; arkada sıkışma yok), hortum ve çatalın gölgesi kapalı, seçili butonda Unity mavisi yerine bizim palet.
     - [x] Beş sekmeli ayarlar ekranı (Görüntü, Grafik, Ses, Oynanış, Kontroller); ana menü ve duraklatmada aynı. Satırlar tek katalogdan (`SettingsCatalog`): açıklama ve performans etkisi dahil. Tam klavye gezinme, sekme başına "Varsayılana dön".
     - [x] Çözünürlük ve pencere modunda 15 sn'lik "Bu ayarı koru?"; onaylanmayan değer dosyaya yazılmaz. Liste, pencerenin açık olduğu monitörden gelir.
@@ -196,7 +196,7 @@ Faz 0 sorusu "Biçmek keyifli mi?" → **evet.** MVP'ye geçiş Poyraz onayıyla
 
       Köşedeki tek 11,7 ms ölçümü sonraki üç turda tekrarlanmadı. Tek tek kapatınca kazanç (köşe, Yüksek ≈ 3,0 ms): çim −1,3 · render ölçeği %50 −1,3 · SSAO −0,5 · MSAA −0,5 · gölge ≤ 0,1; bloom, vignette ve rüzgâr ölçüm gürültüsünde. Menüdeki etiketler buna göre.
     - Ölçümü tekrarlamak için: development build, yalnız Stadium sahnesi, `Greenkeeper.exe -gkBench <klasör>` (`PerfBenchmark`; tablo + her ayarın resmi, ayarları kaydetmez).
-  - [ ] M.10d — ilerleme (30 Aralık – 1 Ocak)
+  - [ ] M.10d — ilerleme, hava ve olaylar (30 Aralık – 1 Ocak). İki bölüm: A = veri modeli, simülasyon ve denge sayıları (`BALANCE.md`), sonra Poyraz onayı; B = oynanış ve görseller.
   - [ ] M.10e — model / ses / müzik (2–4 Ocak)
 
 ## Faz 0 Kontrol Listesi
