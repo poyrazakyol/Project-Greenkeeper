@@ -107,6 +107,7 @@ Shader "Greenkeeper/StadiumGround"
                 half through = GkTranslucency(viewDirWS, mainLight.direction) * 0.25 * (1.0 - worn);
                 half3 lit = albedo * (mainLight.color * shadow * (GkWrapDiffuse(normalWS, mainLight.direction) + through)
                     + SampleSH(normalWS));
+                lit = GkRainFilm(lit, normalWS, viewDirWS);
             #if defined(_SCREEN_SPACE_OCCLUSION)
                 lit *= SampleAmbientOcclusion(GetNormalizedScreenSpaceUV(input.positionCS));
             #endif

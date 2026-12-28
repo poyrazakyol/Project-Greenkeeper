@@ -271,6 +271,12 @@ Shader "Greenkeeper/GrassBlade"
                 albedo *= 1.0 + _StripeAlbedoGain * dot(bendDir, viewXz);
 
                 half3 color = albedo * lighting;
+                if (_GkWeather.x > 0.001)
+                {
+                    color = GkRainFilm(color, normalWS, viewDirWS);
+                    // A drop on some of the tips.
+                    color += _GkSkyHorizon.rgb * (step(0.93, hTone) * heightFrac * 0.12 * _GkWeather.x);
+                }
 
                 // Line overlays (M.3.5). Paint is looked up where the view
                 // ray through this vertex meets the ground, not at the blade

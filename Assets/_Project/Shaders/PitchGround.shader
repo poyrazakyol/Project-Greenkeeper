@@ -73,9 +73,6 @@ Shader "Greenkeeper/PitchGround"
             half _PuddleOpacity;
             half4 _PuddleTreeColor;
             half _PuddleReflectionMax;
-            // Sky of the hour (LookController), so the water mirrors the real one.
-            half4 _GkSkyTop;
-            half4 _GkSkyHorizon;
             half _PuddleSpecular;
             half _PuddleGlintPower;
             half _PuddleReflection;
@@ -100,6 +97,19 @@ Shader "Greenkeeper/PitchGround"
                 float3 normalWS : TEXCOORD1;
                 half fog : TEXCOORD2;
             };
+
+            // Rings of single drops on standing water (M.10d), as a normal offset.
+            float2 RainRings(float2 xz, float t)
+            {
+                float2 p = xz * 4.5;
+                float2 cell = floor(p);
+                float h = GkHash21(cell);
+                float phase = frac(t * (1.1 + 0.6 * h) + h * 7.0);
+                float2 d = frac(p) - 0.5 - (float2(GkHash21(cell + 17.0), GkHash21(cell + 31.0)) - 0.5) * 0.4;
+                float r = length(d);
+                float wave = r - phase * 0.4;
+                return d / max(r, 1e-3) * sin(wave * 50.0) * smoothstep(0.09, 0.0, abs(wave)) * (1.0 - phase);
+            }
 
             Varyings Vert(Attributes input)
             {
@@ -230,6 +240,10 @@ Shader "Greenkeeper/PitchGround"
                 albedo *= 1.0 + _GroundStripeAlbedoGain * dot(patternDir, viewXz) * (1.0 - bare);
 
                 half3 lit = albedo * lighting;
+                if (_GkWeather.x > 0.001)
+                {
+                    lit = GkRainFilm(lit, normalWS, viewDirWS);
+                }
 
                 // Water surface: soaked, dark ground under a thin film. The body
                 // is the ground seen through the water, pulled toward the dark
@@ -241,7 +255,13 @@ Shader "Greenkeeper/PitchGround"
                 float t = _Time.y;
                 float rippleA = GkNoise(ripplePos + float2(t * 0.35, 0.0));
                 float rippleB = GkNoise(ripplePos * 1.3 + float2(31.0, t * 0.3));
-                float3 waterN = normalize(float3((rippleA - 0.5) * _PuddleRipple, 1.0, (rippleB - 0.5) * _PuddleRipple));
+                float2 slope = (float2(rippleA, rippleB) - 0.5) * _PuddleRipple;
+                if (_GkWeather.y > 0.001 && puddle > 0.01)
+                {
+                    float ringFade = saturate(1.5 - length(fwidth(input.positionWS.xz)) * 12.0);
+                    slope += (RainRings(input.positionWS.xz, t) + RainRings(input.positionWS.zx * 1.3 + 5.0, t * 1.1)) * 0.45 * _GkWeather.y * ringFade;
+                }
+                float3 waterN = normalize(float3(slope.x, 1.0, slope.y));
                 half crest = smoothstep(0.62, 0.8, (rippleA + rippleB) * 0.5);
 
                 half waterLambert = saturate(dot(waterN, mainLight.direction)) * 0.5 + 0.5;

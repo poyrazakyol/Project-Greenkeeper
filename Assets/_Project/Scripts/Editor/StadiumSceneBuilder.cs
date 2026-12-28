@@ -1722,6 +1722,11 @@ namespace Greenkeeper.EditorTools
             SetReference(look, "_profile", LoadRequired<LookProfileSO>(LookAssetBuilder.ProfilePath));
             SetReference(look, "_dayStatusChannel", LoadRequired<DayStatusEventChannelSO>(DayStatusChannelPath));
             SetReference(look, "_environment", environment);
+            SetReference(look, "_conditionsChannel", LoadRequired<DayConditionsEventChannelSO>(DayConditionsChannelPath));
+            SetReference(look, "_weatherProfile", LoadRequired<WeatherProfileSO>(ProgressionAssetsBuilder.WeatherPath));
+            RainFx rain = look.gameObject.AddComponent<RainFx>();
+            SetReference(rain, "_material", LoadRequired<Material>(WaterFxMaterialPath));
+            SetReference(look, "_rain", rain);
             SetReference(look, "_grass", grass);
             SetReference(look, "_ambientOcclusion", LoadAmbientOcclusionFeature());
 

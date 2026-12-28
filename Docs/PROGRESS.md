@@ -199,11 +199,15 @@ Faz 0 sorusu "Biçmek keyifli mi?" → **evet.** MVP'ye geçiş Poyraz onayıyla
   - [ ] M.10d — ilerleme, hava ve olaylar (30 Aralık – 1 Ocak). İki bölüm: A = veri modeli, simülasyon ve denge sayıları (`BALANCE.md`), sonra Poyraz onayı; B = oynanış ve görseller.
     - [x] Bölüm A: üçte bir kuralı, gün planı / hava / olay / yakıt çekirdekleri, dokuz teklif, üç profilli düzenek ve `BALANCE.md` M.10d bölümü (2026-12-28; EditMode 630/630). Oyunda henüz bağlı değil: hava, yakıt, olaylar, yeni aletler, HUD uyarıları.
     - [x] Poyraz'ın sayı onayı (2026-12-28). Notları: hafif aşınma GDD'de; acemi 2. K2 maçından itibaren en sık C (K2 nem alt sınırı 30); alt sınır testleri; not kurallarının eski/yeni tablosu `BALANCE.md`'de.
-    - [ ] Bölüm B, ilk yarı: kod ve kendi Play turu bitti (2026-12-28; EditMode 658/658). **Ara durak: Poyraz'ın editör turu ve onayı bekleniyor.**
+    - [x] Bölüm B, ilk yarı (2026-12-28). Ara durağı Poyraz oynadı: yakıt süreleri ve fıskiyelerin akşam toplanması onaylı; dört düzeltme istedi, dördü de bitti:
+      - [x] Liste kaydırma hatası: neden Kapat düğmesi değil, kaydırma çubuğunun odağı almasıydı. Bütün listeli paneller aynı yerden düzeldi, testi var.
+      - [x] HUD'da tek satır kesim önerisi, bıçağın önündeki şeride göre; ilk sabah kural cümlesi; ilk yıpranmada bir kez uyarı; derin kesimde 0,6 sn hoşgörü.
+      - [x] Sabah notunda havaya göre öneri, HUD'da yarının havası; ilk zorluk 3. ya da 4. gün kesin (terfi ölçütleri tutuyor, `BALANCE.md`).
+      - [x] Kâğıt açıkken HUD gizli, düğmeler panonun yanında; dükkânda alınabilenler üstte, alınanlar altta tek satır.
       - [x] Kayıt sürüm 2 ve 1 → 2 geçişi: tohum, bugünün ve yarının planı, depo, fıskiyeler, köstebek yığınları. Gerçek bir v1 kaydı (22 Aralık) "Devam Et" ile açıldı.
       - [x] Hava ve olaylar oyunda; sabah notunda bugün ve yarın, HUD'da hava ve olay etiketi. F7 açıkken Num9 hava, Num0 olay.
       - [x] Yakıt: 90 / 130 / 300 sn, üçü de `Fuel_Default.asset`'te; uyarı 30 sn kala; bitince yalnız bıçak durur; dolum kulübenin önünde (E, 2 sn).
-      - [x] HUD: güvenli alt sınır ve "çok derin" uyarısı, depo çubuğu, fıskiye sayısı.
+      - [x] HUD: kesim önerisi, depo çubuğu, fıskiye sayısı.
       - [x] Aletler: geniş çatal, lazerli araba (10 cm içinde ideal çizgiye oturur), stadyum makinesi ve fıskiye (5. alet; akşam kendiliğinden toplanır). Stadyum makinesi ve fıskiye modeli yer tutucu.
       - Ölçüm (editör, RTX 3070 Laptop): tick 0,44–0,76 ms (bütçe 0,5; eskiden beri aşık), gölge ve çukur haritası sahne açılışında bir kez ~210 ms. GPU ve yedi çözünürlük ölçümü ikinci yarıda.
       - Bilinen: 22 Aralık kaydında oyuncu y −15.652'de kayıtlı; açılışta bir kez `[SafetyNet]` uyarısı çıkar ve oyuncu başlangıç noktasına döner.

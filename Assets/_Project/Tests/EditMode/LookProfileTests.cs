@@ -1,3 +1,4 @@
+using Greenkeeper.Core;
 using Greenkeeper.Gameplay;
 using NUnit.Framework;
 using UnityEditor;
@@ -20,6 +21,42 @@ namespace Greenkeeper.Tests
             {
                 Assert.Greater(keys[i].time01, keys[i - 1].time01, "key " + i);
             }
+        }
+
+        /// <summary>M.10d: rain is grey and dim, hot is bright; the pitch stays readable at any hour.</summary>
+        [Test]
+        public void Weather_ChangesTheSky_ButNeverHidesThePitch()
+        {
+            LookProfileSO profile = Load();
+            float Light(LookKey k) => (k.ambientSky.linear.grayscale + k.sunIntensity * 0.25f) * Mathf.Pow(2f, k.exposureEv);
+            float Colour(Color c) => Mathf.Max(c.r, c.g, c.b) - Mathf.Min(c.r, c.g, c.b);
+            for (float t = 0f; t <= 1f; t += 0.05f)
+            {
+                LookKey clear = profile.Evaluate(t);
+                LookKey same = profile.Weather(WeatherKind.Clear).Over(clear, profile.overcastGrey);
+                Assert.That(same.skyTop, Is.EqualTo(clear.skyTop), "a clear day is the authored day");
+                Assert.That(same.sunIntensity, Is.EqualTo(clear.sunIntensity));
+                LookKey rain = profile.Weather(WeatherKind.Rain).Over(clear, profile.overcastGrey);
+                LookKey hot = profile.Weather(WeatherKind.Hot).Over(clear, profile.overcastGrey);
+                Assert.That(rain.skyBrightness, Is.LessThan(clear.skyBrightness * 0.8f), "rain sky at " + t);
+                Assert.That(Colour(rain.skyTop), Is.LessThan(0.12f), "grey sky at " + t);
+                Assert.That(rain.ambientSky.linear.grayscale, Is.GreaterThan(clear.ambientSky.linear.grayscale * 0.65f), "rain fill at " + t);
+                Assert.That(Light(hot), Is.GreaterThan(Light(clear)), "hot light at " + t);
+            }
+        }
+
+        [Test]
+        public void Rain_FallsInTheWindowOfTheMoisture_AndTheTurfDriesAfter()
+        {
+            LookProfileSO profile = Load();
+            var weather = AssetDatabase.LoadAssetAtPath<WeatherProfileSO>(Greenkeeper.EditorTools.ProgressionAssetsBuilder.WeatherPath);
+            WeatherSettings rain = weather.rain;
+            Assert.That(LookProfileSO.RainAt(rain.rainStart01 + 0.03f, rain), Is.EqualTo(1f));
+            Assert.That(LookProfileSO.RainAt(rain.rainEnd01 + 0.001f, rain), Is.EqualTo(0f));
+            Assert.That(LookProfileSO.RainAt(0.3f, weather.clear), Is.EqualTo(0f));
+            Assert.That(profile.FilmAt(rain.rainEnd01, rain), Is.EqualTo(1f).Within(0.01f));
+            Assert.That(profile.FilmAt(rain.rainEnd01 + profile.dryingTime01, rain), Is.EqualTo(0f).Within(0.01f));
+            Assert.That(profile.FilmAt(0.5f, weather.hot), Is.EqualTo(0f));
         }
 
         [Test]

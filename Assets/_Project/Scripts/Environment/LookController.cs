@@ -29,6 +29,10 @@ namespace Greenkeeper.Gameplay
         private static readonly int GroundColorId = Shader.PropertyToID("_GroundColor");
 
         private static readonly int WindId = Shader.PropertyToID("_GkWind");
+        private static readonly int WeatherId = Shader.PropertyToID("_GkWeather");
+
+        /// <summary>A weather chosen in the debug panel comes in over this time; a new day shows its own at once.</summary>
+        private const float WeatherSeconds = 2f;
 
         /// <summary>A larger jump (new day, loaded save, debug) is shown at once instead of eased.</summary>
         private const float SnapDelta01 = 0.02f;
@@ -40,6 +44,11 @@ namespace Greenkeeper.Gameplay
         [SerializeField] private Volume _volume;
         [SerializeField] private LookProfileSO _profile;
         [SerializeField] private DayStatusEventChannelSO _dayStatusChannel;
+        [Header("Weather (M.10d)")]
+        [SerializeField] private DayConditionsEventChannelSO _conditionsChannel;
+        [SerializeField] private WeatherProfileSO _weatherProfile;
+        [SerializeField] private RainFx _rain;
+        [Header("Scene")]
         [SerializeField] private StadiumEnvironment _environment;
         [SerializeField] private GrassRenderer _grass;
         [Tooltip("Work effects on the player (M.10b).")]
@@ -63,7 +72,16 @@ namespace Greenkeeper.Gameplay
         private float _velocity;
         private float _reflectionTime01 = -1f;
 
+        private DayPlan _day;
+        private WeatherLook _weather = WeatherLook.Clear;
+        private WeatherLook _weatherFrom = WeatherLook.Clear;
+        private float _weatherBlend = 1f;
+        private float _rainNow;
+        private float _filmNow;
+
         public float Time01 { get; private set; }
+        /// <summary>Rain on screen, 0-1.</summary>
+        public float Rain01 => _rainNow;
         /// <summary>Shadow map and cascades of the lowest shadow level.</summary>
         private const int LowShadowMap = 1024;
         private const int LowCascades = 2;
@@ -108,6 +126,10 @@ namespace Greenkeeper.Gameplay
             {
                 _dayStatusChannel.Subscribe(HandleDayStatus);
             }
+            if (_conditionsChannel != null)
+            {
+                _conditionsChannel.Subscribe(HandleConditions);
+            }
         }
 
         private void OnDisable()
@@ -116,31 +138,86 @@ namespace Greenkeeper.Gameplay
             {
                 _dayStatusChannel.Unsubscribe(HandleDayStatus);
             }
+            if (_conditionsChannel != null)
+            {
+                _conditionsChannel.Unsubscribe(HandleConditions);
+            }
         }
 
         private void HandleDayStatus(DayStatus status) => _targetTime01 = status.Time01;
 
+        private void HandleConditions(DayConditions conditions)
+        {
+            bool newDay = conditions.Today.Day != _day.Day;
+            if (!newDay && conditions.Today.Weather == _day.Weather)
+            {
+                return;
+            }
+            _day = conditions.Today;
+            _weatherFrom = _weather;
+            _weatherBlend = newDay ? 1f : 0f;
+            if (newDay)
+            {
+                _weather = _profile.Weather(_day.Weather);
+                _rainNow = _filmNow = -1f; // taken over in the next StepWeather
+            }
+        }
+
         private void Update()
         {
             float target = TimeOverride01 ?? _targetTime01;
-            if (Mathf.Approximately(target, Time01))
-            {
-                return;
-            }
+            float time = target;
             if (Mathf.Abs(target - Time01) > SnapDelta01)
             {
                 _velocity = 0f;
-                Apply(target);
-                return;
             }
-            // Unscaled: the light keeps easing in while a menu pauses the clock.
-            Apply(Mathf.SmoothDamp(Time01, target, ref _velocity, _smoothSeconds, Mathf.Infinity, Time.unscaledDeltaTime));
+            else if (!Mathf.Approximately(target, Time01))
+            {
+                // Unscaled: the light keeps easing in while a menu pauses the clock.
+                time = Mathf.SmoothDamp(Time01, target, ref _velocity, _smoothSeconds, Mathf.Infinity, Time.unscaledDeltaTime);
+            }
+            bool weatherMoved = StepWeather(time);
+            if (weatherMoved || time != Time01)
+            {
+                Apply(time);
+            }
+        }
+
+        private bool StepWeather(float time01)
+        {
+            if (_day.Day == 0 || _weatherProfile == null)
+            {
+                return false; // no day announced yet
+            }
+            WeatherSettings settings = _weatherProfile.Get(_day.Weather);
+            float rain = LookProfileSO.RainAt(time01, settings);
+            float film = _profile.FilmAt(time01, settings);
+            bool first = _rainNow < 0f;
+            float step = first ? 1f : Time.unscaledDeltaTime / WeatherSeconds;
+            bool moved = first || _weatherBlend < 1f;
+            if (_weatherBlend < 1f)
+            {
+                _weatherBlend = Mathf.Min(1f, _weatherBlend + step);
+                _weather = WeatherLook.Lerp(_weatherFrom, _profile.Weather(_day.Weather), Mathf.SmoothStep(0f, 1f, _weatherBlend));
+            }
+            if (moved && _weatherBlend >= 1f)
+            {
+                _reflectionTime01 = -1f; // the props mirror the new sky
+            }
+            _rainNow = first ? rain : Mathf.MoveTowards(_rainNow, rain, step);
+            _filmNow = first ? film : Mathf.MoveTowards(_filmNow, film, step);
+            Shader.SetGlobalVector(WeatherId, new Vector4(_filmNow, _rainNow, 0f, 0f));
+            if (_rain != null)
+            {
+                _rain.Amount = _rainNow;
+            }
+            return moved;
         }
 
         private void Apply(float time01)
         {
             Time01 = Mathf.Clamp01(time01);
-            LookKey key = _profile.Evaluate(Time01);
+            LookKey key = KeyNow();
 
             _sun.transform.rotation = Quaternion.Euler(key.sunElevationDeg, key.sunAzimuthDeg + 180f, 0f);
             _sun.color = key.sunColor;
@@ -178,6 +255,8 @@ namespace Greenkeeper.Gameplay
                 DynamicGI.UpdateEnvironment();
             }
         }
+
+        private LookKey KeyNow() => _weather.Over(_profile.Evaluate(Time01), _profile.overcastGrey);
 
         private void ApplyGrade(in LookKey key)
         {
@@ -245,11 +324,16 @@ namespace Greenkeeper.Gameplay
             {
                 vignette.active = options.Vignette;
             }
-            ApplyGrade(_profile.Evaluate(Time01)); // brightness
+            if (_rain != null)
+            {
+                _rain.Density = Mathf.Lerp(0.35f, 1f, options.WorkEffects); // thinner, never a dry rainy day
+            }
+            ApplyGrade(KeyNow()); // brightness
         }
 
         private void OnDestroy()
         {
+            Shader.SetGlobalVector(WeatherId, Vector4.zero);
             if (_sky != null)
             {
                 Destroy(_sky);

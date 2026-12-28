@@ -52,6 +52,20 @@ float3 GkGrassDetail(float2 xz)
     return float3((a.rg * 2.0 - 1.0) * _GrassDetailParams.y, max(1.0 + shade * _GrassLightParams.w, 0.0));
 }
 
+// Weather and the sky of the hour (LookController, M.10d).
+float4 _GkWeather; // x: film of rain on the turf 0-1, y: rain falling 0-1
+half4 _GkSkyTop;
+half4 _GkSkyHorizon;
+
+// Rain film: the sky mirrored at a low angle. Unlike the moisture look it does
+// not darken the grass, so wet and dry cells still read as such in the rain.
+half3 GkRainFilm(half3 lit, float3 normalWS, float3 viewDirWS)
+{
+    half fresnel = pow(1.0 - saturate(dot(normalWS, viewDirWS)), 5.0);
+    half3 sky = lerp(_GkSkyHorizon.rgb, _GkSkyTop.rgb, 0.4);
+    return lerp(lit, sky, (0.03 + 0.40 * fresnel) * _GkWeather.x);
+}
+
 float GkHash21(float2 p)
 {
     p = frac(p * float2(123.34, 456.21));
