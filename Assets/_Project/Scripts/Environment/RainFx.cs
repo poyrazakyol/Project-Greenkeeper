@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Audio;
 
 namespace Greenkeeper.Gameplay
 {
@@ -24,6 +25,12 @@ namespace Greenkeeper.Gameplay
         [SerializeField, Min(1f)] private float _splashAreaM = 14f;
         [SerializeField] private Color _splashColor = new Color(0.85f, 0.9f, 0.95f, 0.45f);
 
+        [Header("Sound slot (no clip = silent)")]
+        [SerializeField] private AudioClip _loopClip;
+        [SerializeField] private AudioMixerGroup _output;
+        [SerializeField, Range(0f, 1f)] private float _volume = 0.55f;
+
+        private SoundLoop _sound;
         private ParticleSystem _drops;
         private ParticleSystem _splashes;
         private Transform _camera;
@@ -34,8 +41,11 @@ namespace Greenkeeper.Gameplay
         public float Density { get; set; } = 1f;
         public int DropsAlive => _drops != null ? _drops.particleCount : 0;
 
+        private void Awake() => _sound = new SoundLoop(gameObject, _loopClip, _output, _volume);
+
         private void LateUpdate()
         {
+            _sound.Set(Amount);
             float amount = Amount * Density;
             if (amount <= 0.001f && _drops == null)
             {

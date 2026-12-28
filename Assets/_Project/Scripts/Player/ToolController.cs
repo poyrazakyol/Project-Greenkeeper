@@ -94,6 +94,8 @@ namespace Greenkeeper.Gameplay
 
         /// <summary>Tank of the owned mower (M.10d; save, HUD).</summary>
         public FuelTank Fuel => Mower.Fuel;
+        /// <summary>Progress of the running refuel hold, 0 = not refuelling.</summary>
+        public float Refuel01 => _service.RefuelProgress01;
         /// <summary>Tanks filled at the shed since the scene started (verification drivers).</summary>
         public int Refuels { get; private set; }
         private readonly MowerServiceHold _service = new MowerServiceHold();

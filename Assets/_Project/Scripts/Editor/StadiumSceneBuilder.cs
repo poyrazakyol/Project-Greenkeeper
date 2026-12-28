@@ -144,6 +144,10 @@ namespace Greenkeeper.EditorTools
         public const string MorningSummaryUxmlPath = UiDir + "/MorningSummary.uxml";
         /// <summary>M.9-UI stamp sound slot: wired only when the file exists (silent otherwise).</summary>
         public const string StampSfxPath = "Assets/_Project/Audio/SFX_Stamp.wav";
+        // Sound slots of M.10d: .wav or .ogg; wired when the file is there, silent until then.
+        public const string RefuelSfxName = "SFX_Refuel";
+        public const string SprinklerSfxName = "SFX_Sprinkler_Loop";
+        public const string RainSfxName = "AMB_Rain_Loop";
         public const string MowerPrefabPath = PrefabsDir + "/PF_PushMower.prefab";
         public const string MowerProPrefabPath = PrefabsDir + "/PF_PushMowerPro.prefab";
         public const string MowerMaterialPath = ArtDir + "/Materials/M_PushMower.mat";
@@ -1166,6 +1170,7 @@ namespace Greenkeeper.EditorTools
                 SetReference(workFx, "_settings", workFxSettings);
                 SetReference(workFx, "_clippingMaterial", LoadRequired<Material>(RepairBurstMaterialPath));
                 SetReference(workFx, "_waterMaterial", LoadRequired<Material>(WaterFxMaterialPath));
+                WireSoundSlot(root.AddComponent<RefuelAudio>(), "_clip", RefuelSfxName, AudioMixerBuilder.EffectsGroup);
                 RepairAudio repairAudio = root.AddComponent<RepairAudio>(); // M.6 divot fork pokes
                 SetReference(repairAudio, "_output", AudioMixerBuilder.Group(AudioMixerBuilder.EffectsGroup));
                 SetReference(repairAudio, "_progressChannel",
@@ -1337,6 +1342,7 @@ namespace Greenkeeper.EditorTools
             SetReference(sprinklers, "_timeSystem", timeSystem);
             SetReference(sprinklers, "_workFx", player.GetComponent<WorkFx>());
             SetReference(sprinklers, "_waterMaterial", LoadRequired<Material>(WaterFxMaterialPath));
+            WireSoundSlot(sprinklers, "_loopClip", SprinklerSfxName, AudioMixerBuilder.EffectsGroup);
             SetReference(player.GetComponent<WorkFx>(), "_bridge", renderBridge); // wet paint (M.10b)
             SetReference(lookController, "_workFx", player.GetComponent<WorkFx>());
 
@@ -1733,6 +1739,7 @@ namespace Greenkeeper.EditorTools
             SetReference(look, "_weatherProfile", LoadRequired<WeatherProfileSO>(ProgressionAssetsBuilder.WeatherPath));
             RainFx rain = look.gameObject.AddComponent<RainFx>();
             SetReference(rain, "_material", LoadRequired<Material>(WaterFxMaterialPath));
+            WireSoundSlot(rain, "_loopClip", RainSfxName, AudioMixerBuilder.AmbienceGroup);
             SetReference(look, "_rain", rain);
             SetReference(look, "_grass", grass);
             SetReference(look, "_ambientOcclusion", LoadAmbientOcclusionFeature());
@@ -1758,6 +1765,21 @@ namespace Greenkeeper.EditorTools
             if (clip != null)
             {
                 SetReference(screen, "_stampClip", clip);
+            }
+        }
+
+        /// <summary>M.10d sound slot: mixer group always, the clip only if Audio/ has the file.</summary>
+        private static void WireSoundSlot(MonoBehaviour target, string clipField, string clipName, string group)
+        {
+            SetReference(target, "_output", AudioMixerBuilder.Group(group));
+            foreach (string extension in new[] { ".wav", ".ogg" })
+            {
+                var clip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/" + clipName + extension);
+                if (clip != null)
+                {
+                    SetReference(target, clipField, clip);
+                    return;
+                }
             }
         }
 

@@ -48,6 +48,7 @@ GameObject:
   - component: {fileID: 6282163578347633038}
   - component: {fileID: 3258836876534785076}
   - component: {fileID: 3393933867075226129}
+  - component: {fileID: 565949654114704660}
   - component: {fileID: 3441366387745760537}
   - component: {fileID: 3321531897101264718}
   - component: {fileID: 500227440592573786}
@@ -235,6 +236,21 @@ MonoBehaviour:
   _clippingMaterial: {fileID: 2100000, guid: e647caaab5b64b74d828d92f041c73e4, type: 2}
   _waterMaterial: {fileID: 2100000, guid: daaab0f2206749a42a0d453b49c75380, type: 2}
   _bridge: {fileID: 0}
+--- !u!114 &565949654114704660
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8991932003401334463}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c9139753b6dd6b54fa42a32a95420f63, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Greenkeeper.Gameplay::Greenkeeper.Gameplay.RefuelAudio
+  _clip: {fileID: 0}
+  _output: {fileID: 8534180028552742181, guid: bdea52f7daaef1b43bd49efce1d4e5ef, type: 2}
+  _volume: 0.6
 --- !u!114 &3441366387745760537
 MonoBehaviour:
   m_ObjectHideFlags: 0

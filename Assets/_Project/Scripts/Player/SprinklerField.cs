@@ -3,6 +3,7 @@ using Greenkeeper.Core;
 using Greenkeeper.Pitch;
 using Greenkeeper.Tools;
 using UnityEngine;
+using UnityEngine.Audio;
 
 namespace Greenkeeper.Gameplay
 {
@@ -24,8 +25,15 @@ namespace Greenkeeper.Gameplay
         [Tooltip("Drops per second and jet at full effects.")]
         [SerializeField, Min(0f)] private float _dropsPerSecond = 160f;
 
+        [Header("Sound slot (no clip = silent)")]
+        [SerializeField] private AudioClip _loopClip;
+        [SerializeField] private AudioMixerGroup _output;
+        [SerializeField, Range(0f, 1f)] private float _volume = 0.45f;
+        [SerializeField, Min(1f)] private float _hearingM = 28f;
+
         private sealed class View
         {
+            public SoundLoop Sound;
             public Transform Root;
             public Transform Head;
             public ParticleSystem[] Jets;
@@ -59,6 +67,7 @@ namespace Greenkeeper.Gameplay
             float light = sun != null ? Mathf.Clamp(0.35f + sun.intensity * 0.5f, 0.35f, 1f) : 1f;
             foreach (View view in _views)
             {
+                view.Sound.Set(running ? 1f : 0f);
                 if (running)
                 {
                     view.Head.Rotate(0f, _headDegPerSecond * Time.deltaTime, 0f, Space.World);
@@ -94,6 +103,7 @@ namespace Greenkeeper.Gameplay
                 _views.Add(new View
                 {
                     Root = body.transform, Head = head,
+                    Sound = new SoundLoop(body, _loopClip, _output, _volume, _hearingM),
                     Jets = new[] { Jet(head, 0f, tool.Kit.radiusM), Jet(head, 180f, tool.Kit.radiusM * 0.6f) }
                 });
             }

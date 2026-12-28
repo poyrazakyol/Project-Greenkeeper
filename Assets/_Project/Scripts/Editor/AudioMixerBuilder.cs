@@ -19,6 +19,7 @@ namespace Greenkeeper.EditorTools
         public const string MixerPath = "Assets/_Project/Audio/GK_Mixer.mixer";
         public const string EffectsGroup = "Effects";
         public const string InterfaceGroup = "Interface";
+        public const string AmbienceGroup = "Ambience";
 
         private const BindingFlags Any = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
 
@@ -48,7 +49,7 @@ namespace Greenkeeper.EditorTools
             Expose(mixer, master, AudioSettingsApplier.Master);
             Add(mixer, master, "Music", AudioSettingsApplier.Music);
             Add(mixer, master, EffectsGroup, AudioSettingsApplier.Effects);
-            Add(mixer, master, "Ambience", AudioSettingsApplier.Ambience);
+            Add(mixer, master, AmbienceGroup, AudioSettingsApplier.Ambience);
             Add(mixer, master, InterfaceGroup, AudioSettingsApplier.Interface);
             ShowAllGroups(mixer);
             EditorUtility.SetDirty((UnityEngine.Object)mixer);
