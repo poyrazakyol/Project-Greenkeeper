@@ -64,10 +64,11 @@ namespace Greenkeeper.Tests
         }
 
         [Test]
-        public void Catalog_OneUpgradePerTool()
+        public void Catalog_NineOffers_FirstThreeKeepTheirPlaces()
         {
+            // Old saves name offers by index (EconomyLedger.OwnedMask).
             Assert.IsNotNull(Catalog, "Shop catalog missing — run the scene builder.");
-            Assert.AreEqual(3, Catalog.Count);
+            Assert.AreEqual(ProgressionAssetsBuilder.OfferCount, Catalog.Count);
             Assert.IsInstanceOf<ToolDefinitionSO>(Catalog.Get(0).upgrade);
             Assert.IsInstanceOf<LinerToolDefinitionSO>(Catalog.Get(1).upgrade);
             Assert.IsInstanceOf<HoseToolDefinitionSO>(Catalog.Get(2).upgrade);
@@ -75,8 +76,49 @@ namespace Greenkeeper.Tests
             {
                 Assert.IsFalse(string.IsNullOrWhiteSpace(Catalog.Get(i).displayName));
                 Assert.Greater(ShopCatalogSO.PriceOf(Catalog.Get(i).upgrade), 0);
-                Assert.AreEqual(1, ShopCatalogSO.UnlockTierOf(Catalog.Get(i).upgrade));
+                Assert.That(ShopCatalogSO.UnlockTierOf(Catalog.Get(i).upgrade), Is.InRange(1, 2));
+                Assert.AreEqual(i < 5 ? 1 : 2, ShopCatalogSO.UnlockTierOf(Catalog.Get(i).upgrade), $"offer {i}");
             }
+        }
+
+        [Test]
+        public void Catalog_UpperSteps_NeedTheOneBefore_OfTheSameKind()
+        {
+            CollectionAssert.AreEqual(new[] { -1, -1, -1, -1, -1, 0, 1, 2, 4 },
+                System.Array.ConvertAll(Catalog.offers, o => o.requiresOffer));
+            for (int i = 0; i < Catalog.Count; i++)
+            {
+                int before = Catalog.Get(i).requiresOffer;
+                if (before >= 0)
+                {
+                    Assert.AreEqual(Catalog.Get(before).upgrade.GetType(), Catalog.Get(i).upgrade.GetType());
+                    Assert.Greater(ShopCatalogSO.UnlockTierOf(Catalog.Get(i).upgrade), ShopCatalogSO.UnlockTierOf(Catalog.Get(before).upgrade));
+                }
+            }
+        }
+
+        /// <summary>Poyraz: no "only 15 % faster" upgrades; every step covers visibly more ground or does something new.</summary>
+        [Test]
+        public void EveryStep_IsSeenOnThePitch()
+        {
+            var mower = AssetDatabase.LoadAssetAtPath<ToolDefinitionSO>(StadiumSceneBuilder.MowerDefinitionAssetPath);
+            var wide = (ToolDefinitionSO)Catalog.Get(0).upgrade;
+            var stadium = (ToolDefinitionSO)Catalog.Get(5).upgrade;
+            Assert.GreaterOrEqual(wide.mowWidthM, mower.mowWidthM * 1.4f);
+            Assert.GreaterOrEqual(stadium.mowWidthM, wide.mowWidthM * 1.4f);
+            Assert.Greater(wide.fuelSeconds, mower.fuelSeconds);
+            Assert.Greater(stadium.fuelSeconds, wide.fuelSeconds);
+
+            var hose = AssetDatabase.LoadAssetAtPath<HoseToolDefinitionSO>(StadiumSceneBuilder.HoseDefinitionAssetPath);
+            var hosePro = (HoseToolDefinitionSO)Catalog.Get(2).upgrade;
+            var rainGun = (HoseToolDefinitionSO)Catalog.Get(7).upgrade;
+            Assert.GreaterOrEqual(hosePro.coneRadiusM, hose.coneRadiusM * 1.25f);
+            Assert.GreaterOrEqual(rainGun.coneRadiusM, hosePro.coneRadiusM * 1.25f);
+
+            var fork = AssetDatabase.LoadAssetAtPath<RepairToolDefinitionSO>(StadiumSceneBuilder.RepairDefinitionPath);
+            Assert.GreaterOrEqual(((RepairToolDefinitionSO)Catalog.Get(3).upgrade).repairRadiusM, fork.repairRadiusM * 1.4f);
+            Assert.Greater(((LinerToolDefinitionSO)Catalog.Get(6).upgrade).snapToGuideM, 0f, "the laser liner steers");
+            Assert.Greater(((SprinklerDefinitionSO)Catalog.Get(8).upgrade).count, ((SprinklerDefinitionSO)Catalog.Get(4).upgrade).count);
         }
 
         [Test]

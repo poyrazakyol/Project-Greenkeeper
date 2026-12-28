@@ -30,6 +30,9 @@ namespace Greenkeeper.Tools
         [Tooltip("Strength of the ghost guide overlay while this liner is equipped: 0 = none, 1 = full. Amateur gear is weak; higher-tier liners ship a higher value — no code change.")]
         [Range(0f, 1f)] public float guidanceStrength01 = 0.35f;
 
+        [Tooltip("The cart settles on the ideal line when it is closer than this (m). 0 = no help (M.10d).")]
+        [Min(0f)] public float snapToGuideM = 0f;
+
         [Header("Durability / movement (M.5b upgrades)")]
         [Tooltip("Scales the nightly paint fade while this liner is owned (1 = base, 0.5 = twice as durable). 📌 Applied pitch-wide, not per stroke.")]
         [Range(0f, 1f)] public float paintFadeMultiplier = 1f;

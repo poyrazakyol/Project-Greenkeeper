@@ -57,7 +57,8 @@ namespace Greenkeeper.Gameplay
     /// <summary>Shop purchase rule (M.5b). Checks in a fixed order so the reported reason is stable.</summary>
     public static class ShopRules
     {
-        public static PurchaseResult Evaluate(int balance, int price, int unlockTier, int currentTier, bool owned, bool validOffer)
+        public static PurchaseResult Evaluate(int balance, int price, int unlockTier, int currentTier, bool owned, bool validOffer,
+            bool previousOwned = true)
         {
             if (!validOffer)
             {
@@ -70,6 +71,10 @@ namespace Greenkeeper.Gameplay
             if (currentTier < unlockTier)
             {
                 return PurchaseResult.Locked;
+            }
+            if (!previousOwned)
+            {
+                return PurchaseResult.NeedsPrevious;
             }
             if (balance < price)
             {
@@ -127,11 +132,13 @@ namespace Greenkeeper.Gameplay
             };
         }
 
-        public PurchaseResult TryPurchase(int offerIndex, int offerCount, int price, int unlockTier, int currentTier)
+        public PurchaseResult TryPurchase(int offerIndex, int offerCount, int price, int unlockTier, int currentTier,
+            int requiredOffer = -1)
         {
             bool valid = offerIndex >= 0 && offerIndex < offerCount && offerIndex < 31;
             PurchaseResult result = ShopRules.Evaluate(
-                Balance, Math.Max(0, price), unlockTier, currentTier, valid && Owns(offerIndex), valid);
+                Balance, Math.Max(0, price), unlockTier, currentTier, valid && Owns(offerIndex), valid,
+                requiredOffer < 0 || Owns(requiredOffer));
             if (result == PurchaseResult.Ok)
             {
                 Balance -= Math.Max(0, price);

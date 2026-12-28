@@ -248,8 +248,10 @@ namespace Greenkeeper.UI
             int price = ShopCatalogSO.PriceOf(offer.upgrade);
             int unlockTier = ShopCatalogSO.UnlockTierOf(offer.upgrade);
             bool owned = index < 31 && (_economy.OwnedMask & (1 << index)) != 0;
+            int requires = offer.requiresOffer;
+            bool previousOwned = requires < 0 || (_economy.OwnedMask & (1 << requires)) != 0;
             PurchaseResult state = ShopRules.Evaluate(
-                _economy.Balance, price, unlockTier, tier, owned, offer.upgrade != null);
+                _economy.Balance, price, unlockTier, tier, owned, offer.upgrade != null, previousOwned);
 
             var row = new VisualElement();
             row.AddToClassList("offer-row");
@@ -307,6 +309,7 @@ namespace Greenkeeper.UI
                 case PurchaseResult.AlreadyOwned: return "Sahip";
                 case PurchaseResult.Locked: return $"Kilitli · Kademe {unlockTier}";
                 case PurchaseResult.InsufficientFunds: return "Yetersiz bakiye";
+                case PurchaseResult.NeedsPrevious: return "Önce alt modeli";
                 default: return "—";
             }
         }

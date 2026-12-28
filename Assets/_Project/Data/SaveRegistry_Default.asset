@@ -19,11 +19,15 @@ MonoBehaviour:
   mowers:
   - {fileID: 11400000, guid: ad1cc5a10380b2e42adcf8faf3e6d252, type: 2}
   - {fileID: 11400000, guid: 8fd96ac7cf43f544bb32d15284083af3, type: 2}
+  - {fileID: 11400000, guid: 00575af2dc08d1442894bac2c8703d13, type: 2}
   liners:
   - {fileID: 11400000, guid: 4cb78586408f21947aa78ae4a21592c2, type: 2}
   - {fileID: 11400000, guid: b1df87f344885934f85efa8f009a0392, type: 2}
+  - {fileID: 11400000, guid: 37bb8dfb68e088a408a95cf959d06d5a, type: 2}
   hoses:
   - {fileID: 11400000, guid: 0ed05fbf458bbe8438c24c56166e256d, type: 2}
   - {fileID: 11400000, guid: 4c0f4a565aa2e834792cd303e9de3445, type: 2}
+  - {fileID: 11400000, guid: 76d00e705bb82454ebddc030ae1d56e1, type: 2}
   repairTools:
   - {fileID: 11400000, guid: baac94d08636d0c42852faf1766bb9b9, type: 2}
+  - {fileID: 11400000, guid: 324efec21ea604f439ed2dd9c919f442, type: 2}

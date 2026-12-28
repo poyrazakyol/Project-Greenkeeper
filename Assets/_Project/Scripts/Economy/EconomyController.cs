@@ -147,7 +147,8 @@ namespace Greenkeeper.Gameplay
 
             int before = _ledger.Balance;
             PurchaseResult result = _ledger.TryPurchase(
-                offerIndex, offer != null && offer.upgrade != null ? _catalog.Count : 0, price, unlockTier, tier);
+                offerIndex, offer != null && offer.upgrade != null ? _catalog.Count : 0, price, unlockTier, tier,
+                offer != null ? offer.requiresOffer : -1);
 
             if (result == PurchaseResult.Ok && _toolUpgradedChannel != null)
             {

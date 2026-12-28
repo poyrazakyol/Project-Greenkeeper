@@ -215,7 +215,8 @@ namespace Greenkeeper.Tests
             Transform proModel = proPrefab.transform.Find("Model");
             Transform baseModel = basePrefab.transform.Find("Model");
             Assert.IsNotNull(proModel);
-            Assert.AreEqual(0.65f, mowerPro.mowWidthM, 1e-5f);
+            Assert.AreEqual(0.8f, mowerPro.mowWidthM, 1e-5f);
+            // M.10d: the model follows the wider cut with the worn / clean pair (next part).
             Assert.AreEqual(baseModel.localScale.x * 1.2f, proModel.localScale.x, 1e-4f);
             Assert.AreEqual(baseModel.localScale.y, proModel.localScale.y, 1e-5f);
             Assert.AreEqual(baseModel.localScale.z, proModel.localScale.z, 1e-5f);

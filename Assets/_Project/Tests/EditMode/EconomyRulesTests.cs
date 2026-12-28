@@ -91,6 +91,8 @@ namespace Greenkeeper.Tests
             Assert.AreEqual(PurchaseResult.InsufficientFunds, ShopRules.Evaluate(99, 100, 1, 1, false, true));
             Assert.AreEqual(PurchaseResult.Ok, ShopRules.Evaluate(100, 100, 1, 1, false, true));
             Assert.AreEqual(PurchaseResult.Ok, ShopRules.Evaluate(100, 100, 1, 2, false, true), "higher tier unlocks lower items");
+            Assert.AreEqual(PurchaseResult.NeedsPrevious, ShopRules.Evaluate(100, 100, 1, 1, false, true, previousOwned: false));
+            Assert.AreEqual(PurchaseResult.Locked, ShopRules.Evaluate(100, 100, 2, 1, false, true, previousOwned: false), "the tier is told first");
         }
 
         // --- Ledger ---
@@ -167,6 +169,7 @@ namespace Greenkeeper.Tests
 
             Assert.AreEqual(PurchaseResult.Ok, ledger.TryPurchase(2, 3, 1000, 1, 1));
             Assert.AreEqual(PurchaseResult.AlreadyOwned, ledger.TryPurchase(2, 3, 0, 1, 1));
+            Assert.AreEqual(PurchaseResult.NeedsPrevious, ledger.TryPurchase(0, 3, 0, 1, 1, requiredOffer: 1), "offer 1 is not owned");
             Assert.AreEqual(0, ledger.Balance);
         }
 

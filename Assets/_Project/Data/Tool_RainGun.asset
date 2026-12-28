@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 41bcea9e467fdba438608aa22555d112, type: 3}
+  m_Name: Tool_RainGun
+  m_EditorClassIdentifier: Greenkeeper.Tools::Greenkeeper.Tools.HoseToolDefinitionSO
+  toolName: Rain Gun
+  pressureStepsLPerSec:
+  - 3
+  - 7
+  - 12
+  defaultStepIndex: 1
+  coneRadiusM: 3.5
+  maxRangeM: 14
+  moisturePerLiter: 1.4
+  moveSpeedMultiplier: 1
+  modelPrefab: {fileID: 0}
+  unlockTier: 2
+  price: 1600

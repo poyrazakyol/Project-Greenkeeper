@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cb5f21ff7f8a14b47b148141d4433fbf, type: 3}
+  m_Name: DayEvents_Default
+  m_EditorClassIdentifier: Greenkeeper.Gameplay::Greenkeeper.Gameplay.DayEventProfileSO
+  eventChance: 0.4
+  molesShare: 0.5
+  derbyMinTier: 2
+  derbyChance: 0.5
+  derbyGradeOffset: 4
+  derbyPayMultiplier: 1.6
+  trainingLengthM: 34
+  trainingWidthM: 26
+  trainingIntensity: 0.5
+  trainingDensity: 0.7
+  heapsMin: 5
+  heapsMax: 8
+  heapRadiusM: 0.6
+  heapDamage: 75
+  heapSpacingM: 9
+  heapEdgeM: 3

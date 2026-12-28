@@ -13,15 +13,45 @@ MonoBehaviour:
   m_Name: ShopCatalog_Default
   m_EditorClassIdentifier: Greenkeeper.Gameplay::Greenkeeper.Gameplay.ShopCatalogSO
   offers:
-  - displayName: "Bi\xE7me Makinesi Pro"
-    description: "Kesim 0,50 \u2192 0,65 m \xB7 sepet 50 \u2192 80 L \xB7 %25 daha
-      rahat itilir. K\u0131rm\u0131z\u0131 g\xF6vde."
+  - displayName: "Geni\u015F Bi\xE7me Makinesi"
+    description: "0,80 m \u015Ferit, b\xFCy\xFCk sepet ve depo. Desen daha net \xE7\u0131kar."
     upgrade: {fileID: 11400000, guid: 8fd96ac7cf43f544bb32d15284083af3, type: 2}
+    requiresOffer: -1
   - displayName: "\xC7izgi Arabas\u0131 Pro"
     description: "%30 daha h\u0131zl\u0131 \xB7 boya iki kat dayan\u0131kl\u0131
       (gece solmas\u0131 yar\u0131ya iner)."
     upgrade: {fileID: 11400000, guid: b1df87f344885934f85efa8f009a0392, type: 2}
+    requiresOffer: -1
   - displayName: "Y\xFCksek Bas\u0131n\xE7l\u0131 Hortum"
-    description: "Bas\u0131n\xE7 2/5/9 \u2192 3/7/12 L/s \xB7 menzil 8 \u2192 10
-      m."
+    description: "2,6 m yar\u0131\xE7apl\u0131 sulama, 10 m menzil, daha y\xFCksek
+      debi."
     upgrade: {fileID: 11400000, guid: 4c0f4a565aa2e834792cd303e9de3445, type: 2}
+    requiresOffer: -1
+  - displayName: "Geni\u015F \xC7atal"
+    description: "Tek bat\u0131r\u0131\u015Fta 0,9 yerine 1,4 m onar\u0131r, su birikintisini
+      de daha geni\u015F bo\u015Falt\u0131r."
+    upgrade: {fileID: 11400000, guid: 324efec21ea604f439ed2dd9c919f442, type: 2}
+    requiresOffer: -1
+  - displayName: "F\u0131skiye (2 adet)"
+    description: "Yere koy, \xE7evresini kendi sular. Toplamay\u0131 unutma: fazla
+      kal\u0131rsa oray\u0131 su basar."
+    upgrade: {fileID: 11400000, guid: cc4719ca9702ed34f85a6db10b38ea29, type: 2}
+    requiresOffer: -1
+  - displayName: Silindirli Stadyum Makinesi
+    description: "1,20 m \u015Ferit, en net desen, b\xFCy\xFCk sepet ve depo."
+    upgrade: {fileID: 11400000, guid: 00575af2dc08d1442894bac2c8703d13, type: 2}
+    requiresOffer: 0
+  - displayName: "Lazerli \xC7izgi Arabas\u0131"
+    description: "\xC7izgiye 10 cm yakla\u015F\u0131nca kendi hizalan\u0131r, daha
+      h\u0131zl\u0131 s\xFCr\xFCl\xFCr."
+    upgrade: {fileID: 11400000, guid: 37bb8dfb68e088a408a95cf959d06d5a, type: 2}
+    requiresOffer: 1
+  - displayName: "Ya\u011Fmurlama Tabancas\u0131"
+    description: "3,5 m yar\u0131\xE7apl\u0131 sulama, 14 m menzil."
+    upgrade: {fileID: 11400000, guid: 76d00e705bb82454ebddc030ae1d56e1, type: 2}
+    requiresOffer: 2
+  - displayName: "F\u0131skiye (2 adet daha)"
+    description: "Toplam d\xF6rt f\u0131skiye: sahan\u0131n yar\u0131s\u0131 kendi
+      kendine sulan\u0131r."
+    upgrade: {fileID: 11400000, guid: 3c9f072096cdcab4ba5a2e0a29048b93, type: 2}
+    requiresOffer: 4

@@ -189,6 +189,7 @@ namespace Greenkeeper.EditorTools
             EnsureUiAssets();
             EnsureRendererWithoutAmbientOcclusion();
             EnsureRepairPolishAssets();
+            ProgressionAssetsBuilder.Ensure();
             CreateIfMissing<DayStatusEventChannelSO>(DayStatusChannelPath);
             CreateIfMissing<MowerCutEventChannelSO>(MowerCutChannelPath);
             CreateIfMissing<ToolReadoutEventChannelSO>(ToolReadoutChannelPath);
@@ -517,19 +518,26 @@ namespace Greenkeeper.EditorTools
             registry.mowers = new[]
             {
                 LoadRequired<ToolDefinitionSO>(MowerDefinitionPath),
-                LoadRequired<ToolDefinitionSO>(MowerProDefinitionPath)
+                LoadRequired<ToolDefinitionSO>(MowerProDefinitionPath),
+                LoadRequired<ToolDefinitionSO>(ProgressionAssetsBuilder.StadiumMowerPath)
             };
             registry.liners = new[]
             {
                 LoadRequired<LinerToolDefinitionSO>(LinerDefinitionPath),
-                LoadRequired<LinerToolDefinitionSO>(LinerProDefinitionPath)
+                LoadRequired<LinerToolDefinitionSO>(LinerProDefinitionPath),
+                LoadRequired<LinerToolDefinitionSO>(ProgressionAssetsBuilder.LaserLinerPath)
             };
             registry.hoses = new[]
             {
                 LoadRequired<HoseToolDefinitionSO>(HoseDefinitionPath),
-                LoadRequired<HoseToolDefinitionSO>(HoseProDefinitionPath)
+                LoadRequired<HoseToolDefinitionSO>(HoseProDefinitionPath),
+                LoadRequired<HoseToolDefinitionSO>(ProgressionAssetsBuilder.RainGunPath)
             };
-            registry.repairTools = new[] { LoadRequired<RepairToolDefinitionSO>(RepairDefinitionPath) };
+            registry.repairTools = new[]
+            {
+                LoadRequired<RepairToolDefinitionSO>(RepairDefinitionPath),
+                LoadRequired<RepairToolDefinitionSO>(ProgressionAssetsBuilder.WideForkPath)
+            };
             EditorUtility.SetDirty(registry);
             AssetDatabase.SaveAssets();
         }

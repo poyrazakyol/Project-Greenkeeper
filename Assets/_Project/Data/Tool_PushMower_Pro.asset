@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Greenkeeper.Tools::Greenkeeper.Tools.ToolDefinitionSO
   toolName: Push Mower Pro
   modelPrefab: {fileID: 8532796862552970260, guid: acab979b69c4eb146831f36d6c5de630, type: 3}
-  mowWidthM: 0.65
+  mowWidthM: 0.8
   mowForwardOffsetM: 0.7
   cutHeightStepsMm:
   - 10
@@ -26,7 +26,7 @@ MonoBehaviour:
   - 40
   - 45
   defaultStepIndex: 6
-  basketCapacityL: 80
+  basketCapacityL: 100
   clippingsLPerM2PerMm: 0.0074
   basketEmptySeconds: 2
   scalpingHeightThresholdMm: 15
@@ -37,6 +37,7 @@ MonoBehaviour:
   cuttingLoopClip: {fileID: 0}
   basketFullClip: {fileID: 0}
   cutRateFullScaleMmPerSec: 100
-  moveSpeedMultiplier: 1.9
+  moveSpeedMultiplier: 1.7
   unlockTier: 1
-  price: 2500
+  price: 1800
+  fuelSeconds: 260

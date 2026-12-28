@@ -18,7 +18,9 @@ namespace Greenkeeper.Core
         InsufficientFunds,
         AlreadyOwned,
         Locked,
-        InvalidOffer
+        InvalidOffer,
+        /// <summary>The step before this one is not owned yet (M.10d).</summary>
+        NeedsPrevious
     }
 
     /// <summary>
