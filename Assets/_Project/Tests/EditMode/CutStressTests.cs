@@ -66,8 +66,8 @@ namespace Greenkeeper.Tests
 
         /// <summary>
         /// Several days of mowing criss-cross at whatever the HUD says, read
-        /// from the disc around the deck like the HUD does (10 times a second,
-        /// the deck moves up to 0.7 m in between).
+        /// from the strip ahead like the HUD does (10 times a second, the deck
+        /// moves up to 0.7 m in between). The grace time plays no part here.
         /// </summary>
         [Test]
         public void FollowingTheHud_NeverStressesTheTurf()
@@ -89,12 +89,18 @@ namespace Greenkeeper.Tests
                         Vector3 from = Vector3.Lerp(a, b, s / (float)steps);
                         Vector3 to = Vector3.Lerp(a, b, (s + 1) / (float)steps);
                         float safe = CutStress.SafeStepMm(
-                            CutStress.TallestMm(_grid, from, _mower.safeCutScanRadiusM, _buffer), _mower.cutHeightStepsMm, stress);
+                            CutStress.TallestAheadMm(_grid, from, (b - a).normalized, Vector3.zero, _mower.safeCutLookAheadM, 0.6f, _buffer),
+                            _mower.cutHeightStepsMm, stress);
                         CapsuleCells.Collect(_grid, from, to, 0.6f, swath);
+                        var lane = new Vector2(b.x - a.x, b.z - a.z).normalized;
                         foreach (Vector2Int c in swath)
                         {
                             int i = _grid.IndexOf(c.x, c.y);
-                            MowCutResult r = MowSweep.ApplyCut(cells[i], new MowCutParams { CutHeightMm = safe, Stress = stress });
+                            MowCutResult r = MowSweep.ApplyCut(cells[i], new MowCutParams
+                            {
+                                CutHeightMm = safe,
+                                Stress = CapsuleCells.InLane(_grid, c, to, lane, 0.6f) ? stress : default
+                            });
                             if (r.Stressed)
                             {
                                 Assert.Fail($"day {day}: {(float)cells[i].GrassHeightMm} mm cut to {safe}");
@@ -107,6 +113,115 @@ namespace Greenkeeper.Tests
                 NightPipeline.Run(cells, _grid.Width, _grid.Height, _growth.ToErosionParams(), _growth.ToParams(), 1337u, day);
             }
             Assert.That(cut, Is.GreaterThan(20000), "the test really mowed");
+        }
+
+        private ToolContext At(Vector3 position, Vector3 forward) =>
+            new ToolContext(position, forward, new Ray(position + Vector3.up * 1.6f, Vector3.down), _grid, _ => { });
+
+        private static void SetCut(MowerTool mower, float mm)
+        {
+            while (mower.CurrentCutHeightMm < mm) mower.CycleHeightStep(1);
+            while (mower.CurrentCutHeightMm > mm) mower.CycleHeightStep(-1);
+        }
+
+        private float Safe(ToolDefinitionSO d, Vector3 player, Vector3 forward, Vector3 moved = default) => CutStress.SafeStepMm(
+            CutStress.TallestAheadMm(_grid, player + forward * d.mowForwardOffsetM, forward, moved, d.safeCutLookAheadM, d.mowWidthM * 0.5f, _buffer),
+            d.cutHeightStepsMm, d.ToCutStress());
+
+        /// <summary>
+        /// The real tool on winding paths: the player wants 25 mm, reads the
+        /// HUD 10 times a second and turns the wheel 0.3 s later. The same
+        /// player ignoring the HUD wears the turf, so the test can fail.
+        /// </summary>
+        [TestCase(StadiumSceneBuilder.MowerDefinitionPath)]
+        [TestCase(StadiumSceneBuilder.MowerProDefinitionPath)]
+        [TestCase("Assets/_Project/Data/Tool_StadiumMower.asset")]
+        public void FollowingTheHud_OnWindingPaths_NeverStressesTheTurf(string path)
+        {
+            var d = AssetDatabase.LoadAssetAtPath<ToolDefinitionSO>(path);
+            var random = new Unity.Mathematics.Random(11u);
+            const float dt = 1f / 60f;
+            for (int day = 1; day <= 4; day++)
+            {
+                var mower = new MowerTool(d);
+                Vector3 at = Vector3.zero, last = at;
+                float side = 0f;
+                float heading = 0f, turn = 0f;
+                var seen = new Queue<float>();
+                SetCut(mower, Mathf.Max(25f, Safe(d, at, Vector3.forward)));
+                for (int frame = 0; frame < 60 * 240; frame++)
+                {
+                    if (frame % 45 == 0) turn = random.NextFloat(-90f, 90f);
+                    if (frame % 90 == 0) side = random.NextInt(4) == 0 ? random.NextFloat(-1f, 1f) : 0f; // also sideways
+                    heading += turn * dt;
+                    Vector3 forward = Quaternion.Euler(0f, heading, 0f) * Vector3.forward;
+                    at += (forward + Vector3.Cross(Vector3.up, forward) * (side * 2f)).normalized * (5.5f * dt);
+                    if (Mathf.Abs(at.x) > 48f || Mathf.Abs(at.z) > 30f) heading += 180f * dt; // back inside
+                    at = new Vector3(Mathf.Clamp(at.x, -52f, 52f), 0f, Mathf.Clamp(at.z, -34f, 34f));
+                    if (frame % 6 == 0)
+                    {
+                        seen.Enqueue(Safe(d, at, forward, at - last));
+                        last = at;
+                        if (seen.Count > 3) SetCut(mower, Mathf.Max(25f, seen.Dequeue()));
+                    }
+                    if (mower.BasketFull) mower.RestoreRuntime(mower.HeightStepIndex, 0f);
+                    mower.OnUseHeld(At(at, forward), dt);
+                    if (mower.StressedTurf) Assert.Fail($"day {day}, {frame * dt:0.0} s, {at}");
+                }
+                NightPipeline.Run(_grid.Cells, _grid.Width, _grid.Height, _growth.ToErosionParams(), _growth.ToParams(), 1337u, day);
+            }
+            PitchGridInitializer.Initialize(_grid, _stadium.ToInitParams());
+            var deaf = new MowerTool(d);
+            SetCut(deaf, 25f);
+            for (int k = 0; k < 120; k++) deaf.OnUseHeld(At(new Vector3(0f, 0f, k * 0.09f), Vector3.forward), dt);
+            Assert.That(deaf.StressedTurf, Is.True, "25 mm on the first day is too deep");
+        }
+
+        /// <summary>Poyraz, midway stop: in a mown strip the tall grass beside it kept the limit at 40.</summary>
+        [Test]
+        public void InAMownStrip_TheTallGrassBesideItDoesNotCount()
+        {
+            var cells = _grid.Cells;
+            for (int i = 0; i < cells.Length; i++)
+            {
+                CellState c = cells[i];
+                c.GrassHeightMm = (half)55f;
+                cells[i] = c;
+            }
+            var mower = new MowerTool(_mower);
+            SetCut(mower, 40f);
+            for (float z = 0f; z < 20f; z += 0.1f) mower.OnUseHeld(At(new Vector3(3.25f, 0f, z), Vector3.forward), 0.02f);
+            foreach (float drift in new[] { -0.24f, -0.1f, 0f, 0.15f, 0.24f })
+            {
+                Assert.That(Safe(_mower, new Vector3(3.25f + drift, 0f, 4f), Vector3.forward), Is.LessThanOrEqualTo(30f), $"drift {drift}");
+            }
+            Assert.That(Safe(_mower, new Vector3(5.25f, 0f, 4f), Vector3.forward), Is.EqualTo(40f), "the strip that was not mown");
+        }
+
+        [Test]
+        public void DeepCut_IsForgivenForAMoment_ThenStresses_AndTheHighestStepNeverDoes()
+        {
+            var cells = _grid.Cells;
+            for (int i = 0; i < cells.Length; i++)
+            {
+                CellState c = cells[i];
+                c.GrassHeightMm = (half)80f;
+                cells[i] = c;
+            }
+            var mower = new MowerTool(_mower);
+            SetCut(mower, 25f);
+            float stressedAt = -1f;
+            for (int k = 0; k < 120 && stressedAt < 0f; k++)
+            {
+                mower.OnUseHeld(At(new Vector3(0f, 0f, k * 0.07f), Vector3.forward), 1f / 60f);
+                stressedAt = mower.StressedTurf ? k / 60f : -1f;
+            }
+            Assert.That(stressedAt, Is.InRange(_mower.stressGraceSeconds, _mower.stressGraceSeconds + 0.3f));
+
+            var highest = new MowerTool(_mower);
+            SetCut(highest, 45f);
+            for (int k = 0; k < 240; k++) highest.OnUseHeld(At(new Vector3(10f, 0f, k * 0.07f), Vector3.forward), 1f / 60f);
+            Assert.That(highest.StressedTurf, Is.False, "no higher setting exists");
         }
 
         [Test]

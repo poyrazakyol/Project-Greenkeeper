@@ -30,13 +30,16 @@ namespace Greenkeeper.Core
         /// <summary>0–1 while refuelling.</summary>
         public float Refuel01;
 
+        /// <summary>One report only: the player just wore the turf with a deep cut for the first time in the career.</summary>
+        public bool FirstStress;
+
         /// <summary>Whether the HUD would look the same (no per-frame events while mowing).</summary>
         public bool SameOnHud(in MowerCutInfo o) =>
             MowerSelected == o.MowerSelected && System.Math.Abs(CutMm - o.CutMm) < 1e-3f &&
             BasketFull == o.BasketFull && BasketPercent(BasketFill01) == BasketPercent(o.BasketFill01) &&
             HasFuel == o.HasFuel && WholeSeconds(FuelSeconds) == WholeSeconds(o.FuelSeconds) &&
             FuelLow == o.FuelLow && FuelEmpty == o.FuelEmpty && CanRefuel == o.CanRefuel &&
-            BasketPercent(Refuel01) == BasketPercent(o.Refuel01);
+            BasketPercent(Refuel01) == BasketPercent(o.Refuel01) && FirstStress == o.FirstStress;
 
         /// <summary>Shown seconds: rounded up, so 0 means empty.</summary>
         public static int WholeSeconds(float seconds) => (int)System.Math.Ceiling(seconds);

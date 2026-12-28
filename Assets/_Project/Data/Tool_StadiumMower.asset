@@ -36,7 +36,6 @@ MonoBehaviour:
   stressMinHealthLoss: 12
   stressMaxHealthLoss: 35
   stressHealthFloor: 35
-  safeCutScanRadiusM: 2.5
   progressToleranceMm: 2
   engineLoopClip: {fileID: 0}
   cuttingLoopClip: {fileID: 0}

@@ -183,12 +183,20 @@ namespace Greenkeeper.Tests
         [Test]
         public void SafeCutAndFuelTexts()
         {
-            var mower = new ToolReadout { Tool = HeldTool.Mower, SafeCutMm = 40 };
-            Assert.That(ToolReadoutText.SafeCut(mower), Is.EqualTo("GÜVENLİ ALT SINIR 40 MM"));
-            Assert.That(ToolReadoutText.TooDeep(mower), Is.Empty);
+            var mower = new ToolReadout { Tool = HeldTool.Mower, SafeCutMm = 45, TargetMin = 25, TargetMax = 40 };
+            Assert.That(ToolReadoutText.CutAdvice(mower), Is.EqualTo("ÖNCE 45 MM, SONRA TEKRAR BİÇ"));
+            ToolReadout before = mower;
             mower.CutTooDeep = true;
-            Assert.That(ToolReadoutText.TooDeep(mower), Is.EqualTo("ÇOK DERİN · ÇİM YIPRANIR"));
-            Assert.That(mower.Equals(new ToolReadout { Tool = HeldTool.Mower, SafeCutMm = 40 }), Is.False, "the HUD hears about it");
+            Assert.That(ToolReadoutText.CutAdvice(mower), Is.EqualTo("ÇOK DERİN · EN AZ 45 MM"));
+            Assert.That(mower.Equals(before), Is.False, "the HUD hears about it");
+            mower.SafeCutMm = 30;
+            Assert.That(ToolReadoutText.CutAdvice(mower), Is.EqualTo("ÇOK DERİN · EN AZ 30 MM"));
+            mower.CutTooDeep = false;
+            Assert.That(ToolReadoutText.CutAdvice(mower), Is.EqualTo("HEDEFE İNEBİLİRSİN"));
+            mower.SafeCutMm = 0;
+            Assert.That(ToolReadoutText.CutAdvice(mower), Is.Empty, "no grass ahead");
+            mower = new ToolReadout { Tool = HeldTool.Hose, SafeCutMm = 45 };
+            Assert.That(ToolReadoutText.CutAdvice(mower), Is.Empty);
 
             var cut = new MowerCutInfo { HasFuel = true, FuelSeconds = 48.2f };
             Assert.That(ToolReadoutText.Fuel(cut), Is.EqualTo("49 SN"));

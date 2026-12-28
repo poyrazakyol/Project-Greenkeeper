@@ -99,6 +99,9 @@ namespace Greenkeeper.Gameplay
         private readonly MowerServiceHold _service = new MowerServiceHold();
         private int _conditionsDay = -1;
 
+        /// <summary>The one-time warning about a cut that was too deep has been shown (save).</summary>
+        public bool StressWarned { get; private set; }
+
         private MowerCutInfo _lastCut;
         private bool _cutAnnounced;
 
@@ -366,7 +369,9 @@ namespace Greenkeeper.Gameplay
                 FuelEmpty = Fuel.IsEmpty,
                 CanRefuel = MowerActive && MowerServiceHold.CanRefuel(Mower, AtFuelPoint),
                 Refuel01 = _service.RefuelProgress01,
+                FirstStress = Mower.StressedTurf && !StressWarned,
             };
+            StressWarned |= info.FirstStress;
             // Whole percents and seconds only: no per-frame events while mowing.
             if (_cutAnnounced && info.SameOnHud(_lastCut))
             {
@@ -458,8 +463,10 @@ namespace Greenkeeper.Gameplay
         public void RestoreState(ToolDefinitionSO mower, LinerToolDefinitionSO liner, HoseToolDefinitionSO hose,
             RepairToolDefinitionSO repair, int selectedIndex, int mowerHeightStep, float basketFillL, float fuelSeconds,
             int hosePressureStep, System.Collections.Generic.IEnumerable<LineStroke> strokes,
-            SprinklerDefinitionSO sprinklerKit, System.Collections.Generic.IEnumerable<Vector2> sprinklers, float sprinklerDebt)
+            SprinklerDefinitionSO sprinklerKit, System.Collections.Generic.IEnumerable<Vector2> sprinklers, float sprinklerDebt,
+            bool stressWarned)
         {
+            StressWarned = stressWarned;
             Mower.SetDefinition(mower);
             Liner.SetDefinition(liner);
             Hose.SetDefinition(hose);

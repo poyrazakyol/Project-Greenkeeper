@@ -85,6 +85,21 @@ namespace Greenkeeper.UI
             return s;
         }
 
+        /// <summary>One-third rule, told once at the start of a career.</summary>
+        public const string CutRule = "Çimin üçte birinden fazlasını tek seferde kesme, yoksa sararır.";
+
+        /// <summary>Note of the first morning: no night to report, the first match and the cutting rule instead.</summary>
+        public static Summary FirstDay(int day, int daysUntilMatch)
+        {
+            var s = new Summary { Title = TrText.Upper($"Gün {day}"), Footer = "[Enter / Esc] İşe başla" };
+            if (daysUntilMatch > 0)
+            {
+                s.Lines.Add(new Line(daysUntilMatch == 1 ? "İlk maç: yarın" : $"İlk maç: {daysUntilMatch} gün sonra"));
+            }
+            s.Lines.Add(new Line(CutRule, red: true));
+            return s;
+        }
+
         /// <summary>Why the match hurt more than usual (kick-off conditions), or empty.</summary>
         public static string MatchReason(in MatchDamageReport m)
         {

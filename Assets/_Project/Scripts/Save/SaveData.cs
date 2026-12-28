@@ -119,6 +119,8 @@ namespace Greenkeeper.Gameplay
         // Fuel and sprinklers (v2, M.10d)
         /// <summary><see cref="FullTank"/> = full, whatever the tank size.</summary>
         public float fuelSeconds;
+        /// <summary>The one-time warning about a deep cut was shown (missing in older saves = not yet).</summary>
+        public bool stressWarned;
         /// <summary>Owned sprinkler kit; empty = none.</summary>
         public string sprinklerId;
         /// <summary>Sprinklers standing on the pitch.</summary>

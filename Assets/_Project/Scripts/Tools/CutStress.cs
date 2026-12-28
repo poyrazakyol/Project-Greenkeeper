@@ -69,15 +69,41 @@ namespace Greenkeeper.Tools
             return best < float.MaxValue ? best : highest;
         }
 
-        /// <summary>Tallest grass (mm) within <paramref name="radiusM"/> of a ground point; 0 outside the grid.</summary>
-        public static float TallestMm(PitchGrid grid, Vector3 centre, float radiusM, List<Vector2Int> buffer)
+        /// <summary>
+        /// Tallest grass (mm) the blade meets on its next metres: straight
+        /// ahead, and in the direction of travel when the player walks sideways
+        /// or backwards. 0 outside the grid.
+        /// </summary>
+        /// <param name="moved">Way of the player since the last reading.</param>
+        public static float TallestAheadMm(PitchGrid grid, Vector3 deck, Vector3 forward, Vector3 moved, float lookAheadM,
+            float bladeRadiusM, List<Vector2Int> buffer)
         {
-            CapsuleCells.Collect(grid, centre, centre, radiusM, buffer);
+            var ahead = new Vector2(forward.x, forward.z).normalized;
+            var way = new Vector2(moved.x, moved.z);
+            float tallest = TallestInLaneMm(grid, deck, ahead, lookAheadM, bladeRadiusM, buffer);
+            return way.sqrMagnitude > 0.0025f && Vector2.Dot(way.normalized, ahead) < 0.94f
+                ? math.max(tallest, TallestInLaneMm(grid, deck, way.normalized, lookAheadM, bladeRadiusM, buffer))
+                : tallest;
+        }
+
+        /// <summary>
+        /// Cells the blade only clips at the edge do not count, here and in the
+        /// stress itself (MowerTool): in a mown strip the tall grass next to it
+        /// does not hold the limit up.
+        /// </summary>
+        private static float TallestInLaneMm(PitchGrid grid, Vector3 deck, Vector2 direction, float lookAheadM, float bladeRadiusM,
+            List<Vector2Int> buffer)
+        {
+            Vector3 end = deck + new Vector3(direction.x, 0f, direction.y) * lookAheadM;
+            CapsuleCells.Collect(grid, deck, end, bladeRadiusM, buffer);
             var cells = grid.Cells;
             float tallest = 0f;
             for (int i = 0; i < buffer.Count; i++)
             {
-                tallest = math.max(tallest, cells[grid.IndexOf(buffer[i].x, buffer[i].y)].GrassHeightMm);
+                if (CapsuleCells.InLane(grid, buffer[i], deck, direction, bladeRadiusM))
+                {
+                    tallest = math.max(tallest, cells[grid.IndexOf(buffer[i].x, buffer[i].y)].GrassHeightMm);
+                }
             }
             return tallest;
         }

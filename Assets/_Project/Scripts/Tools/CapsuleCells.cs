@@ -48,6 +48,18 @@ namespace Greenkeeper.Tools
             }
         }
 
+        /// <summary>
+        /// The middle of the cell lies in the lane of a blade moving through
+        /// <paramref name="at"/> along <paramref name="direction"/> (XZ, normalized).
+        /// False for cells whose edge is only clipped on the side.
+        /// </summary>
+        public static bool InLane(PitchGrid grid, Vector2Int cell, Vector3 at, Vector2 direction, float radiusM)
+        {
+            Vector3 centre = grid.CellToWorldCenter(cell.x, cell.y);
+            float side = (centre.x - at.x) * direction.y - (centre.z - at.z) * direction.x;
+            return Mathf.Abs(side) <= radiusM + 1e-3f;
+        }
+
         private static float DistanceSqToSegment(Vector2 point, Vector2 a, Vector2 b)
         {
             Vector2 ab = b - a;

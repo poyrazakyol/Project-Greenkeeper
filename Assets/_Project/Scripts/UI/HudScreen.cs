@@ -43,7 +43,7 @@ namespace Greenkeeper.UI
         [SerializeField] private SettingsEventChannelSO _settingsChannel;
         [Tooltip("M.10c: key names come from the bindings.")]
         [SerializeField] private InputActionAsset _actions;
-        [Tooltip("Seconds the dusk warning band stays visible.")]
+        [Tooltip("Seconds the taped note (dusk, first worn turf) stays visible.")]
         [SerializeField] private float _duskBannerSeconds = 6f;
         [Tooltip("Seconds the balance change stays visible.")]
         [SerializeField] private float _changeFlashSeconds = 4f;
@@ -105,7 +105,8 @@ namespace Greenkeeper.UI
         private VisualElement _dayBarFill;
         private Label _duskBanner;
         private VisualElement _duskNote;
-        private float _duskBannerHideTime = -1f;
+        private float _noteHideTime = -1f;
+        private bool _noteIsDusk;
         private int _duskBannerDay = -1;
         private VisualElement _cutBox;
         private Label _cutLine;
@@ -113,8 +114,7 @@ namespace Greenkeeper.UI
         private VisualElement _fuelFill;
         private Label _fuelText;
         private Label _fuelNote;
-        private Label _safeCut;
-        private Label _tooDeep;
+        private Label _cutAdvice;
         private MowerCutInfo _cut;
         private DayStatus _day;
         private bool _hasDay;
@@ -142,7 +142,7 @@ namespace Greenkeeper.UI
             ? DayIndicatorText.CutLine(_cut.CutMm, IdealMin, IdealMax)
             : "";
         public string FuelText => _fuelText != null ? _fuelText.text + " | " + _fuelNote.text : "";
-        public string SafeCutText => _safeCut != null ? _safeCut.text + " | " + _tooDeep.text : "";
+        public string SafeCutText => _cutAdvice != null ? _cutAdvice.text : "";
         public bool CutShown => _cutBox != null && _cutBox.ClassListContains("hud-cut-box--shown");
 
         private void OnEnable()
@@ -328,8 +328,7 @@ namespace Greenkeeper.UI
             _fuelFill = root.Q<VisualElement>("fuel-fill");
             _fuelText = root.Q<Label>("fuel-text");
             _fuelNote = root.Q<Label>("fuel-note");
-            _safeCut = root.Q<Label>("safe-cut");
-            _tooDeep = root.Q<Label>("too-deep");
+            _cutAdvice = root.Q<Label>("cut-advice");
             _change.text = "";
             return true;
         }
@@ -464,13 +463,11 @@ namespace Greenkeeper.UI
             if (status.DuskWarning && _duskBannerDay != status.Day)
             {
                 _duskBannerDay = status.Day;
-                SetDuskShown(true);
-                _duskBannerHideTime = Time.unscaledTime + _duskBannerSeconds;
+                ShowNote(DuskNote, dusk: true);
             }
-            else if (!status.DuskWarning && _duskBannerHideTime >= 0f)
+            else if (!status.DuskWarning && _noteIsDusk)
             {
-                _duskBannerHideTime = -1f;
-                SetDuskShown(false);
+                HideNote();
             }
         }
 
@@ -498,6 +495,10 @@ namespace Greenkeeper.UI
         {
             _cut = info;
             RefreshCut();
+            if (info.FirstStress && Bind())
+            {
+                ShowNote(ToolReadoutText.FirstStress, dusk: false);
+            }
         }
 
         private void RefreshCut()
@@ -587,8 +588,8 @@ namespace Greenkeeper.UI
             _aimState.EnableInClassList("hud-aim-state--low", _readout.Aim != AimState.Ideal && !high);
             _aimTarget.text = ToolReadoutText.Target(_readout);
             _toolNote.text = ToolReadoutText.Note(_readout);
-            SetOptional(_safeCut, ToolReadoutText.SafeCut(_readout));
-            SetOptional(_tooDeep, ToolReadoutText.TooDeep(_readout));
+            SetOptional(_cutAdvice, ToolReadoutText.CutAdvice(_readout));
+            _cutAdvice.EnableInClassList("hud-advice--deep", _readout.CutTooDeep);
             _cutLine.EnableInClassList("hud-cut--deep", _readout.CutTooDeep);
             RefreshLegend();
             _toolHint.text = ToolHint();
@@ -608,10 +609,28 @@ namespace Greenkeeper.UI
             }
         }
 
-        private void SetDuskShown(bool shown)
+        private const string DuskNote = "Hava kararıyor — gün yakında bitecek";
+
+        /// <summary>The taped note at the top: dusk, and the first worn turf.</summary>
+        private void ShowNote(string text, bool dusk)
         {
-            _duskBanner?.EnableInClassList("hud-dusk-banner--shown", shown);
-            _duskNote?.EnableInClassList("hud-dusk-note--shown", shown);
+            _noteIsDusk = dusk;
+            _noteHideTime = Time.unscaledTime + _duskBannerSeconds;
+            _duskBanner.text = text;
+            SetNoteShown(true);
+        }
+
+        private void HideNote()
+        {
+            _noteIsDusk = false;
+            _noteHideTime = -1f;
+            SetNoteShown(false);
+        }
+
+        private void SetNoteShown(bool shown)
+        {
+            _duskBanner.EnableInClassList("hud-dusk-banner--shown", shown);
+            _duskNote.EnableInClassList("hud-dusk-note--shown", shown);
         }
 
         private float IdealMin => _hasContract ? _contractInfo.IdealCutMinMm : 0f;
@@ -623,10 +642,9 @@ namespace Greenkeeper.UI
             {
                 _change.text = "";
             }
-            if (_duskBannerHideTime >= 0f && Time.unscaledTime >= _duskBannerHideTime)
+            if (_noteHideTime >= 0f && Time.unscaledTime >= _noteHideTime)
             {
-                _duskBannerHideTime = -1f;
-                SetDuskShown(false);
+                HideNote();
             }
             if (_repairDoneHideTime >= 0f && Time.unscaledTime >= _repairDoneHideTime)
             {

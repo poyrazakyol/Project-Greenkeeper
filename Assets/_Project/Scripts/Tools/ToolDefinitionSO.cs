@@ -49,8 +49,10 @@ namespace Greenkeeper.Tools
         [Range(0, 100)] public int stressMaxHealthLoss = 35;
         [Tooltip("Cutting alone never takes health below this; with the nightly recovery the turf is back in 1-2 nights.")]
         [Range(0, 100)] public int stressHealthFloor = 35;
-        [Tooltip("Radius (m) around the deck and the aim point the safe limit looks at.")]
-        [Min(0.5f)] public float safeCutScanRadiusM = 2.5f;
+        [Tooltip("Metres of the strip in front of the blade the HUD advice looks at.")]
+        [Min(0.5f)] public float safeCutLookAheadM = 4f;
+        [Tooltip("Seconds a cut that is too deep costs nothing: time to read the red line and raise the blade.")]
+        [Min(0f)] public float stressGraceSeconds = 0.6f;
 
         [Header("Progress")]
         [Tooltip("Height band tolerance for the completion counter (± mm). Superseded by LeagueStandardSO at MVP (M.4).")]

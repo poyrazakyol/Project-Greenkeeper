@@ -59,8 +59,7 @@
                         <ui:Label name="fuel-text" text="90 SN" class="hud-basket-text hud-fuel-part" picking-mode="Ignore" />
                     </ui:VisualElement>
                     <ui:Label name="fuel-note" text="" class="hud-warning" picking-mode="Ignore" />
-                    <ui:Label name="safe-cut" text="" class="hud-readout-small hud-safe-cut" picking-mode="Ignore" />
-                    <ui:Label name="too-deep" text="" class="hud-warning" picking-mode="Ignore" />
+                    <ui:Label name="cut-advice" text="" class="hud-advice" picking-mode="Ignore" />
                 </ui:VisualElement>
                 <ui:VisualElement name="hose-box" class="hud-tool-box" picking-mode="Ignore">
                     <ui:VisualElement class="hud-cut-row" picking-mode="Ignore">

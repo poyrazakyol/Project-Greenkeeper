@@ -1458,6 +1458,8 @@ namespace Greenkeeper.EditorTools
                 AssetDatabase.LoadAssetAtPath<DayStatusEventChannelSO>(DayStatusChannelPath));
             SetReference(inspection, "_contractAcceptedChannel", contractAccepted);
             SetReference(summaryPanel, "_matchFinishedChannel", matchFinished);
+            SetReference(summaryPanel, "_contractOfferedChannel", contractOffered);
+            SetReference(summaryPanel, "_contractAcceptedChannel", contractAccepted);
 
             ContractController contract = new GameObject("ContractController").AddComponent<ContractController>();
             SetReference(contract, "_timeSystem", timeSystem);

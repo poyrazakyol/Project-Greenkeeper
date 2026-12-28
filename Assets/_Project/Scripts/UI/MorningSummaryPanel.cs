@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using Greenkeeper.Core;
 using Greenkeeper.Core.Events;
@@ -19,6 +20,8 @@ namespace Greenkeeper.UI
     /// promotion line when the streak earned the next tier's offer.
     /// M.10b: Enter, E or Esc; the first press while the notes still drop in
     /// only puts them down, the next one starts the day.
+    /// M.10d: a new career gets a note on its first morning too, right after
+    /// the contract is signed (weather, first match, cutting rule).
     /// </summary>
     public sealed class MorningSummaryPanel : MonoBehaviour
     {
@@ -34,6 +37,10 @@ namespace Greenkeeper.UI
         [SerializeField] private EconomyEventChannelSO _economyChannel;
         [Tooltip("M.10d: today's weather and event, tomorrow's forecast.")]
         [SerializeField] private DayConditionsEventChannelSO _dayConditionsChannel;
+        [Header("First morning (M.10d)")]
+        [Tooltip("Only a real offer leads to the first note; a load accepts without one.")]
+        [SerializeField] private ContractEventChannelSO _contractOfferedChannel;
+        [SerializeField] private ContractEventChannelSO _contractAcceptedChannel;
         [SerializeField] private PanelKeyRouter _keys;
 
         // Second note's delay plus the USS transition (.note, 0.25 s).
@@ -49,6 +56,9 @@ namespace Greenkeeper.UI
         private DayConditions _conditions;
         private bool _hasConditions;
         private bool _visible;
+        private bool _firstOffer;
+        private bool _firstDay;
+        private ContractInfo _firstContract;
         private bool _modalOpen;
         private VisualElement _root;
         private VisualElement _note;
@@ -85,6 +95,11 @@ namespace Greenkeeper.UI
             {
                 _dayConditionsChannel.Subscribe(OnDayConditions);
             }
+            if (_contractOfferedChannel != null && _contractAcceptedChannel != null)
+            {
+                _contractOfferedChannel.Subscribe(OnContractOffered);
+                _contractAcceptedChannel.Subscribe(OnContractAccepted);
+            }
         }
 
         private void OnDisable()
@@ -109,6 +124,11 @@ namespace Greenkeeper.UI
             {
                 _dayConditionsChannel.Unsubscribe(OnDayConditions);
             }
+            if (_contractOfferedChannel != null && _contractAcceptedChannel != null)
+            {
+                _contractOfferedChannel.Unsubscribe(OnContractOffered);
+                _contractAcceptedChannel.Unsubscribe(OnContractAccepted);
+            }
             _root = null;
         }
 
@@ -121,8 +141,34 @@ namespace Greenkeeper.UI
             Render();
         }
 
+        private void OnContractOffered(ContractInfo offer) => _firstOffer = !offer.IsPromotion;
+
+        private void OnContractAccepted(ContractInfo contract)
+        {
+            if (_firstOffer)
+            {
+                _firstOffer = false;
+                _firstContract = contract;
+                StartCoroutine(ShowFirstMorning());
+            }
+        }
+
+        /// <summary>A frame later: signing the contract first lets the time run.</summary>
+        private IEnumerator ShowFirstMorning()
+        {
+            yield return null;
+            _firstDay = true;
+            _visible = true;
+            if (_timeSystem != null)
+            {
+                _timeSystem.Paused = true;
+            }
+            Render();
+        }
+
         private void OnDayEnded(DayReport report)
         {
+            _firstDay = false;
             _report = report;
             _visible = true;
             Render();
@@ -242,7 +288,9 @@ namespace Greenkeeper.UI
             bool show = _visible && !_modalOpen;
             if (show)
             {
-                MorningSummaryText.Summary s = MorningSummaryText.Build(_report, _hasMatch, _match, _hasIncome, _income);
+                MorningSummaryText.Summary s = _firstDay
+                    ? MorningSummaryText.FirstDay(_firstContract.StartDay, _firstContract.FirstMatchOffsetDays)
+                    : MorningSummaryText.Build(_report, _hasMatch, _match, _hasIncome, _income);
                 _title.text = s.Title;
                 _footer.text = s.Footer;
                 Fill(_lines, s.Lines);

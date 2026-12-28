@@ -43,7 +43,14 @@ namespace Greenkeeper.Tools
         /// </summary>
         public float SmoothedCutRate01 { get; private set; }
 
+        /// <summary>The turf has suffered from a cut that was too deep since the scene started.</summary>
+        public bool StressedTurf { get; private set; }
+
         private readonly List<Vector2Int> _cellBuffer = new List<Vector2Int>(256);
+        /// <summary>Tall blades farther apart than this are separate touches, not one long deep cut (a cell passes in ~0.1 s).</summary>
+        private const float DeepGapSeconds = 0.25f;
+        private float _deepSeconds;                       // how long the cut has been too deep
+        private float _sinceDeep = float.MaxValue;        // since the last blade that was cut too deep
         private int _stepIndex;
         private float _basketFillL;
         private float _emptyHoldSeconds;
@@ -91,6 +98,16 @@ namespace Greenkeeper.Tools
             _emptyHoldSeconds = 0f;
         }
 
+        private static int HighestStep(float[] steps)
+        {
+            int highest = 0;
+            for (int i = 1; i < steps.Length; i++)
+            {
+                highest = steps[i] > steps[highest] ? i : highest;
+            }
+            return highest;
+        }
+
         private static int NearestStep(float[] steps, float value)
         {
             int best = 0;
@@ -123,6 +140,8 @@ namespace Greenkeeper.Tools
             float sweepCutMm = 0f;
             if (IsEngaged)
             {
+                _sinceDeep += dt;
+                _deepSeconds = _sinceDeep > DeepGapSeconds ? 0f : _deepSeconds + dt;
                 sweepCutMm = Sweep(ctx, _previousPosition, deckPosition);
                 Fuel?.Burn(dt);
             }
@@ -199,12 +218,10 @@ namespace Greenkeeper.Tools
                 ? new Vector2(ctx.PlayerForward.x, ctx.PlayerForward.z).normalized
                 : moveXz.normalized;
 
-            var cutParams = new MowCutParams
-            {
-                CutHeightMm = CurrentCutHeightMm,
-                MoveDir = moveDir,
-                Stress = Definition.ToCutStress()
-            };
+            var cutParams = new MowCutParams { CutHeightMm = CurrentCutHeightMm, MoveDir = moveDir };
+            // Nobody can do better than the highest setting.
+            CutStressParams stress = _stepIndex < HighestStep(Definition.cutHeightStepsMm) ? Definition.ToCutStress() : default;
+            bool pastGrace = _deepSeconds >= Definition.stressGraceSeconds;
 
             // CPU layer: the simulation/scoring authority.
             CapsuleCells.Collect(ctx.Grid, from, to, radius, _cellBuffer);
@@ -213,9 +230,17 @@ namespace Greenkeeper.Tools
             for (int i = 0; i < _cellBuffer.Count; i++)
             {
                 int index = ctx.Grid.IndexOf(_cellBuffer[i].x, _cellBuffer[i].y);
+                cutParams.Stress = default;
+                if (CutStress.HealthLoss(cells[index].GrassHeightMm, cutParams.CutHeightMm, stress) > 0 &&
+                    CapsuleCells.InLane(ctx.Grid, _cellBuffer[i], to, moveDir, radius))
+                {
+                    _sinceDeep = 0f;
+                    cutParams.Stress = pastGrace ? stress : default;
+                }
                 MowCutResult result = MowSweep.ApplyCut(cells[index], cutParams);
                 cells[index] = result.Cell;
                 totalCutMm += result.CutMm;
+                StressedTurf |= result.Stressed;
             }
 
             float cellAreaM2 = ctx.Grid.CellSize * ctx.Grid.CellSize;

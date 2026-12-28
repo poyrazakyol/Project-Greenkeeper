@@ -92,13 +92,13 @@ namespace Greenkeeper.Gameplay
                 case HeldTool.Mower:
                     readout.TargetMin = Mathf.RoundToInt(s.IdealHeightMinMm);
                     readout.TargetMax = Mathf.RoundToInt(s.IdealHeightMaxMm);
-                    hasCell = TryAimCell(_mowerAimRangeM, out cell, out Vector3 aimPoint);
+                    hasCell = TryAimCell(_mowerAimRangeM, out cell, out _);
                     if (hasCell)
                     {
                         readout.Aim = ToolReadoutRules.StateFor(cell.GrassHeightMm, s.IdealHeightMinMm, s.IdealHeightMaxMm);
                         readout.AimValue = ToolReadoutRules.ShownValue(cell.GrassHeightMm, readout.Aim);
                     }
-                    SetSafeCut(ref readout, hasCell, aimPoint);
+                    SetSafeCut(ref readout);
                     break;
                 case HeldTool.Hose:
                     HoseTool hose = _tools.Hose;
@@ -142,22 +142,22 @@ namespace Greenkeeper.Gameplay
             return readout;
         }
 
+        private Vector3 _lastPosition;
+
         /// <summary>
-        /// One-third rule for the player (M.10d): the tallest blade around the
-        /// deck and around the aim point decides, so a cut the HUD calls safe
-        /// never costs anything.
+        /// One-third rule for the player (M.10d): the tallest blade in the
+        /// strip ahead of the deck decides, so a cut the HUD calls safe never
+        /// costs anything.
         /// </summary>
-        private void SetSafeCut(ref ToolReadout readout, bool hasAim, Vector3 aimPoint)
+        private void SetSafeCut(ref ToolReadout readout)
         {
             MowerTool mower = _tools.Mower;
             ToolDefinitionSO d = mower.Definition;
             Transform player = _tools.transform;
             Vector3 deck = player.position + player.forward * d.mowForwardOffsetM;
-            float tallest = CutStress.TallestMm(_pitch.Grid, deck, d.safeCutScanRadiusM, _cells);
-            if (hasAim)
-            {
-                tallest = Mathf.Max(tallest, CutStress.TallestMm(_pitch.Grid, aimPoint, d.safeCutScanRadiusM, _cells));
-            }
+            float tallest = CutStress.TallestAheadMm(_pitch.Grid, deck, player.forward, player.position - _lastPosition,
+                d.safeCutLookAheadM, d.mowWidthM * 0.5f, _cells);
+            _lastPosition = player.position;
             if (tallest <= 0f)
             {
                 return;

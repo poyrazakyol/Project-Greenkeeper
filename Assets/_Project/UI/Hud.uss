@@ -247,6 +247,7 @@
     -unity-font-definition: url("Fonts/FA_Caveat-SemiBold.asset");
     padding: 26px 40px 18px 40px;
     font-size: 40px;
+    -unity-text-align: middle-center;
     color: var(--gk-ink-red);
     background-color: var(--gk-paper);
     border-bottom-width: 2px;
@@ -353,12 +354,21 @@
     margin-right: 16px;
 }
 
-.hud-safe-cut {
-    -unity-text-align: middle-left;
+/* One-third rule: what to do in the strip ahead. */
+.hud-advice {
+    -unity-font-definition: url("Fonts/FA_BarlowCondensed-Bold.asset");
+    font-size: 25px;
+    letter-spacing: 1px;
+    color: var(--gk-offwhite);
+    white-space: nowrap;
+}
+
+.hud-advice--deep {
+    color: var(--gk-bad);
 }
 
 .hud-cut--deep {
-    color: var(--gk-warn);
+    color: var(--gk-bad);
 }
 
 /* Basket full: the mower stops collecting — mustard, like the cut warning. */

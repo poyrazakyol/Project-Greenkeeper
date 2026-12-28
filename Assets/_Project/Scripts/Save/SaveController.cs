@@ -277,6 +277,7 @@ namespace Greenkeeper.Gameplay
                 tomorrow = SaveDayPlanDto.From(_dayPlans.Tomorrow),
                 moleHeaps = SavePointDto.From(_dayPlans.MoleHeaps),
                 fuelSeconds = _tools.Fuel.Seconds,
+                stressWarned = _tools.StressWarned,
                 sprinklerId = SaveRegistrySO.IdOf(_tools.Sprinkler.Kit),
                 sprinklers = SavePointDto.From(_tools.Sprinkler.Set.Placed),
                 sprinklerDebt = _tools.Sprinkler.Set.Debt,
@@ -410,7 +411,7 @@ namespace Greenkeeper.Gameplay
             _tools.RestoreState(_registry.FindMower(s.mowerId), _registry.FindLiner(s.linerId),
                 _registry.FindHose(s.hoseId), _registry.FindRepair(s.repairId), s.selectedTool,
                 s.mowerHeightStep, s.basketFillL, s.fuelSeconds, s.hosePressureStep, game.Strokes,
-                _registry.FindSprinkler(s.sprinklerId), SavePointDto.ToPoints(s.sprinklers), s.sprinklerDebt);
+                _registry.FindSprinkler(s.sprinklerId), SavePointDto.ToPoints(s.sprinklers), s.sprinklerDebt, s.stressWarned);
 
             _player.Teleport(s.playerPosition, s.playerYawDeg);
             if (_look != null)

@@ -84,13 +84,22 @@ namespace Greenkeeper.UI
         public static string Flow(in ToolReadout r) =>
             r.FlowLPerSec.ToString("0.#", CultureInfo.GetCultureInfo("tr-TR")) + " L/SN";
 
-        /// <summary>"GÜVENLİ ALT SINIR 40 MM": the one-third rule for the grass here; empty without grass.</summary>
-        public static string SafeCut(in ToolReadout r) =>
-            r.Tool == HeldTool.Mower && r.SafeCutMm > 0 ? "GÜVENLİ ALT SINIR " + Int(r.SafeCutMm) + " MM" : "";
+        /// <summary>What to do about the one-third rule in the strip ahead; empty without grass.</summary>
+        public static string CutAdvice(in ToolReadout r)
+        {
+            if (r.Tool != HeldTool.Mower || r.SafeCutMm <= 0)
+            {
+                return "";
+            }
+            if (r.CutTooDeep)
+            {
+                return "ÇOK DERİN · EN AZ " + Int(r.SafeCutMm) + " MM";
+            }
+            return r.SafeCutMm > r.TargetMax ? "ÖNCE " + Int(r.SafeCutMm) + " MM, SONRA TEKRAR BİÇ" : "HEDEFE İNEBİLİRSİN";
+        }
 
-        /// <summary>Warning below that limit; empty while the cut is safe.</summary>
-        public static string TooDeep(in ToolReadout r) =>
-            r.Tool == HeldTool.Mower && r.CutTooDeep ? "ÇOK DERİN · ÇİM YIPRANIR" : "";
+        /// <summary>One-time note when a deep cut first wears the turf.</summary>
+        public const string FirstStress = "Çim yıprandı: üçte birden fazla kestin.\n1–2 gecede toparlar.";
 
         /// <summary>Seconds of cutting left: "48 SN".</summary>
         public static string Fuel(in MowerCutInfo c) => Int(MowerCutInfo.WholeSeconds(c.FuelSeconds)) + " SN";
