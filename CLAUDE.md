@@ -27,7 +27,7 @@ Model, materyal, prefab ve arayüz işlerinde `ART_DIRECTION.md` ve `ASSET_LIST.
 ## Kapsam Disiplini (EN ÖNEMLİ KURAL)
 
 - Yalnızca aktif bloğun kapsamında çalış. Sıradaki bloğa geçiş **yalnızca benim onayımla** olur.
-- Faz 2/3 sistemlerini (hava durumu, gübre, aerasyon, ride-on, maç etkisi haberleri) **uygulama, iskelet kodunu bile yazma.** Mimaride yer açmak serbest (interface/SO tanımı), implementasyon yasak.
+- Hava durumu (açık, bulutlu, sıcak, yağmurlu), yakıt ve günlük olaylar 2026-12-28'de MVP'ye alındı (M.10d). Faz 2/3 sistemlerini (gübre, aerasyon, ride-on, maç etkisi haberleri, don / kar) **uygulama, iskelet kodunu bile yazma.** Mimaride yer açmak serbest (interface/SO tanımı), implementasyon yasak.
 - Kapsam dışı özellik önerme. İyileştirme fikrin varsa tek satırla not et (`Docs/IDEAS.md`), uygulamaya geçme.
 - Bir blok şu üçlü tamamlanmadan kapanmaz: **çalışan tanım + test (mümkünse) + debug görünümü.**
 

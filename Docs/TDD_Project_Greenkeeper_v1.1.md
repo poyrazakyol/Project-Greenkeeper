@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | **Doküman Sürümü** | v1.1 |
-| **Tarih** | 9 Haziran 2026 |
+| **Tarih** | 9 Haziran 2026 · MVP eki 28 Aralık 2026 (M.10d) |
 | **Bağlı Doküman** | GDD v1.1 (tasarım otoritesi) |
 | **Geliştirici** | Poyraz — solo proje |
 | **Motor** | Unity 6 LTS (6000.x) — URP |
@@ -68,7 +68,7 @@ Assets/
 │   │   ├── Inspection/            # Denetçi sistemi, puanlama, karne
 │   │   ├── Economy/               # Para, itibar, sözleşmeler
 │   │   ├── Match/                 # Maç günü akışı, hasar üretimi
-│   │   ├── Weather/               # (Faz 2) Hava durumu servisi
+│   │   ├── Weather/               # (M.10d) Gün planı: hava, olaylar, gölge, yağmur, yakıt
 │   │   ├── UI/                    # Ekran ve diegetik UI controller'ları
 │   │   └── Debug/                 # Overlay, cheat konsolu, harita görüntüleyici
 │   ├── Data/                      # SO asset'leri (ekipman, ligler, sözleşmeler...)
@@ -202,7 +202,8 @@ public interface ITool {
 
 - Stroke modeli: makine ilerledikçe önceki kare pozisyonu → şimdiki pozisyon arasında **kapsül süpürme** hesaplanır; süpürülen CPU hücreleri güncellenir, GPU'ya yön-bilgili stamp basılır.
 - Yazılan veri: `GrassHeightMm = kesimYüksekliğiAyarı` (yalnızca mevcut yükseklik > ayar ise), `PatternDir = normalize(hareketYönü)`.
-- **Kesim yüksekliği ayarı:** alet üzerinde kademe (scroll/Q-E). Scalping kuralı: ayar < 15 mm ve tek geçişte 20+ mm kesim → hücre sağlığına hasar (GDD §3.1.1).
+- **Kesim yüksekliği ayarı:** alet üzerinde kademe (scroll/Q-E). **Üçte bir kuralı (M.10d, eski scalping kuralının yerine):** tek geçişte kesilen / önceki boy > eşik (1/3 + küçük tolerans, SO'da) → `Health` düşer; şiddet fazlalıkla artar (GDD §3.1.1). HUD sınırı makinenin ve bakılan noktanın çevresindeki **en uzun** çime göre, toleranssız 1/3 ile hesaplanır; bu yüzden HUD'a uyan oyuncu ceza almaz (testli). `Health` gecede tabana doğru toparlar.
+- **Yakıt (M.10d):** depo saniye cinsinden kesim süresidir (`ToolDefinitionSO`), yalnız bıçak çalışırken azalır, gün başında dolar. Boş depoda makine hareket eder, kesmez.
 - Toplanan çim: makine sepeti dolar → boşaltma mikro-görevi (tempo kırıcı, gerçekçilik).
 - **Tamamlanma yüzdesi:** CPU grid'den hesaplanır (hedef yükseklik bandındaki hücre oranı) — GPU readback gerekmez, her saniye güncellenir.
 
@@ -217,11 +218,11 @@ public interface ITool {
 
 - El hortumu: ray hedefli koni alanına nem ekler (CPU) + nem tint stamp'i (GPU). Basınç ayarı = debi.
 - Doz mekaniği CPU tarafında: `Moisture > 85` → su birikintisi işareti (görsel: parlak decal + denetçi kalemi), `Moisture < 30` → kuruma tint'i.
-- Sprinkler'lar (Kademe 2+): sahneye yerleştirilen, zamanla alan dolduran pasif aletler — `ITool` değil, `PitchActor` (kendi tick'i olan saha nesnesi).
+- Sprinkler'lar (Kademe 2+): sahneye yerleştirilen, zamanla alan dolduran pasif aletler — `ITool` değil, `PitchActor` (kendi tick'i olan saha nesnesi). M.10d'de taşıma ve yerleştirme bir alet yuvasıdır; sulayan nesne `PitchActor` kalır. Gün sonunda durur.
 
 ### 4.5 Onarım Aletleri (MVP)
 
-- Divot çatalı: hedeflenen hasar noktasına tek-tık onarım etkileşimi (animasyonlu, tatmin odaklı). `Damage` ↓, küçük zemin decal temizliği.
+- Divot çatalı: hedeflenen hasar noktasına tek-tık onarım etkileşimi (animasyonlu, tatmin odaklı). `Damage` ↓, küçük zemin decal temizliği. M.10d: aynı çatal, diskindeki su birikintisini (`Moisture` > eşik) hızla drene eder.
 - Tohum serpme: hasarlı hücrelere `SeedTimer` başlatır → gün-sonu simülasyonunda filizlenir (P2 gecikmeli ödül).
 - Çim rulosu: dikdörtgen alan seç → para karşılığı anında onarım (pahalı hızlı yol).
 
@@ -272,7 +273,8 @@ public abstract class EventChannelSO<T> : ScriptableObject {
 | `InspectionItemSO` | Denetim kalemi tanımı: örneklem stratejisi, puan eğrisi, denetçi yorum havuzu | MVP |
 | `MatchDamageProfileSO` | Bölge bazlı hasar yoğunluk haritası, hava çarpanları | MVP |
 | `GrassGrowthProfileSO` | Büyüme eğrisi parametreleri (mevsim/sağlık/nem fonksiyonu) | MVP |
-| `WeatherPatternSO` | Hava olasılık tabloları, etki çarpanları | Faz 2 |
+| `WeatherProfileSO` | Hava olasılıkları, buharlaşma, yağmur, gölge ve sepet çarpanları | MVP (M.10d) |
+| `DayEventProfileSO` | Derbi, gençlik antrenmanı, köstebek: olasılık ve etki | MVP (M.10d) |
 | `PatternRequestSO` | Desen tanımı + eşleşme değerlendirme parametreleri | Faz 2 |
 
 #### LeagueStandardSO — Referans Değerler (IFAB / FIFA)
@@ -338,8 +340,8 @@ Maç günü deadline → Oyuncu "Denetimi Başlat" → Denetçi NPC saha turu (s
 | Çim yüksekliği | CPU grid'den **seed'li rastgele N nokta** örnekleme (N = lig sıkılığı; amatör 5, üst lig 25). Band içi oran → not | CPU grid |
 | Çizgi düzgünlüğü | Stroke polyline ↔ ideal geometri vektörel karşılaştırma (bkz. §4.3) | Stroke kaydı |
 | Çizgi eksiksizliği | `LineLayoutSO` segment kapsama oranı | Stroke kaydı |
-| Nem/oynanabilirlik | Grid: su birikintisi hücre sayısı + kuru bölge oranı | CPU grid |
-| Hasar | Grid: `Damage > eşik` hücre oranı | CPU grid |
+| Nem/oynanabilirlik | Grid: su birikintisi hücre sayısı + kuru bölge oranı. M.10d: tam puan payı ayrı; görünen kuru / su basmış alan ek kesinti yapar | CPU grid |
+| Hasar | Grid: `Damage > eşik` hücre oranı; yıpranmış (`Health` düşük) hücre yarım sayılır (M.10d) | CPU grid |
 | Estetik/desen (Faz 2) | `PatternDir` alan tutarlılığı: komşu hücre yön korelasyonu + talep edilen desen şablonuyla eşleşme | CPU grid |
 
 - Not eğrileri ve ağırlıklar `InspectionItemSO`'da — denge ayarı kod değişmeden yapılır.
@@ -351,8 +353,9 @@ Maç günü deadline → Oyuncu "Denetimi Başlat" → Denetçi NPC saha turu (s
 ## 7. MAÇ GÜNÜ VE HASAR ÜRETİMİ (MVP)
 
 - Maç **oynanmaz, simüle edilir**: süre atlaması (kısa sahne / skip). Maç izleme sahnesi (GDD R4) Faz 3 adayıdır; MVP'de statik tribün + ses ambiyansı + skip.
-- Hasar üretimi: `MatchDamageProfileSO` bölge yoğunluk haritası (kale sahaları 1.0, orta koridor 0.8, kanatlar 0.5, kornerler 0.3) × maç şiddeti × hava çarpanı (Faz 2). Seed'li Poisson-disk dağılımıyla hasar noktaları üretilir → CPU `Damage` + GPU hasar/çamur stamp'leri.
+- Hasar üretimi: `MatchDamageProfileSO` bölge yoğunluk haritası (kale sahaları 1.0, orta koridor 0.8, kanatlar 0.5, kornerler 0.3) × maç şiddeti × ıslaklık çarpanı (hücre nemi; yağmur buradan etkiler, M.10d). Seed'li Poisson-disk dağılımıyla hasar noktaları üretilir → CPU `Damage` + GPU hasar/çamur stamp'leri.
 - Hasar tipleri: divot noktaları (tek-tık onarım hedefleri), ezilme alanları (yama/tohum hedefi), çamur lekeleri (yağmurda, Faz 2).
+- **Gençlik antrenmanı ve köstebek (M.10d)** aynı üreticiyi / hücre hasarını bölge maskesi ve kendi şiddetiyle kullanır.
 
 ---
 
@@ -361,6 +364,8 @@ Maç günü deadline → Oyuncu "Denetimi Başlat" → Denetçi NPC saha turu (s
 - `TimeSystem` (Core): gün fazları (Sabah → Öğle → Akşam), hızlandırma (1×/4×/12×), **"Günü Bitir"** eylemi (yatak/ofis etkileşimi).
 - Takvim: `SeasonCalendarSO` — maç günleri sabit işaretli; maç günü `OnMatchDayStarted` ile gerçek-zamanlı geri sayım moduna girer (hızlandırma kilitlenir — P3 baskısı).
 - Gün-sonu pipeline sırası (deterministik): `1) Pitch gün-sonu simülasyonu → 2) Ekonomi gün sonu (sarf düşümleri) → 3) Autosave → 4) DayEnded yayını → 5) Sabah özeti UI`.
+- **Gün planı (M.10d):** `DayPlan` = hava + en fazla bir olay. Kariyer tohumu, gün ve sözleşmeden saf C# ile üretilir; öncelik derbi > sıcak / yağmur > gençlik antrenmanı / köstebek. Bugün ve yarın önceden üretilir ve kaydedilir. Gençlik antrenmanı gece simülasyonundan önce, köstebek yeni sabahta uygulanır.
+- **Buharlaşma (M.10d):** hava × gölge sınıfı. Hücreler sekiz gölge sınıfına bir kez ayrılır; tick sınıf başına tamsayı kayıp uygular.
 
 ---
 
@@ -377,6 +382,7 @@ SaveSlot_01/
 
 - **GPU RT'ler kaydedilmez.** Yüklemede CPU grid'den `PitchRenderBridge` ile yeniden üretilir; boya/desen detayı CPU mantıksal değerlerinden tatmin edici şekilde rekonstrükte edilir (boya: `LineLayoutSO` + `PaintCoverage`; desen: `PatternDir` alanı). Bu, kayıt boyutunu ve sürüm-uyumluluk riskini düşürür.
 - Stroke polyline kayıtları (çizgi düzgünlüğü için) `state.json`'a sadeleştirilerek (Douglas-Peucker) yazılır.
+- **Sürüm 2 (M.10d):** kariyer tohumu, gün planı, yakıt, sınıf başına buharlaşma borcu, fıskiyeler, köstebek yığınları, sezon fotoğrafları. Sürüm 1 kayıtları geçiş zinciriyle açılır.
 - Sürümleme: `meta.json.version` + migration fonksiyon zinciri. İlk günden kurulur (sonradan eklemek acıdır).
 
 ---
@@ -429,6 +435,7 @@ SaveSlot_01/
 | M.7 | Economy: para/itibar, `ContractSO`, ekipman satın alma (Kademe 1→2 aletleri) |
 | M.8 | SaveSystem (json + pitch.bin + migration iskeleti) + slot UI |
 | M.9 | MVP cilası: görev listesi UI, tutorial ipuçları, denge geçişi |
+| M.10d | İlerleme, hava ve olaylar: üçte bir kuralı, 9 yükseltme, fıskiye, hava, yakıt, günlük olaylar, kayıt sürüm 2 |
 
 *(Faz 2/3 blokları MVP kapanışında bu formatta detaylandırılacaktır — R3 disiplini gereği şimdi yazılmaz.)*
 

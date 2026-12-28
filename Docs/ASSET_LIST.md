@@ -16,6 +16,8 @@ Oyuncunun sürekli birinci şahıs gördüğü nesneler; görsel kalitenin en ç
 | 2 | Çizgi arabası (line marker) | Tripo | 3–8k | Tek tekerli veya iki tekerli boya arabası, üstte boya tankı. | Oyunda ✅ |
 | 3 | Hortum + tabanca ucu | Tripo | 2–5k | Birinci şahısta yalnız tabanca ucu görünür; hortum gövdesi kısa bir parça. | Bekliyor |
 | 4 | Hortum makarası | Tripo | 2–4k | Saha kenarında sabit sahne nesnesi. | Bekliyor |
+| 15 | Silindirli stadyum makinesi (`SM_Mower_Stadium`) | Tripo | 3–8k | En üst biçme makinesi, 1,2 m şerit, önde silindir, büyük sepet. M.10d'de kodla kurulan yer tutucu, model M.10e. Orta kademe için yeni model yok: başlangıç makinesi mevcut modelin yıpranmış, orta kademe aynı modelin temiz ve geniş hâli. | Bekliyor |
+| 16 | Fıskiye (`SM_Sprinkler`) | Tripo veya kod | 300–1,5k | Taşınabilir, yere konur; başlık dönebilir (ayrı parça, rig yok). M.10d'de yer tutucu. | Bekliyor |
 
 ## Öncelik 2 — Saha nesneleri (Hafta 2–3)
 
@@ -50,13 +52,16 @@ Kademe 1–2 stadyumu: küçük, sade, sahayı çerçeveleyen bir çevre. Tekrar
 | S3 | Hortum spreyi | CC0 | IDEAS: hortum sesi (M.9) | Bekliyor |
 | S4 | Çizgi arabası tekerlek / boya | CC0 | | Bekliyor |
 | S5 | Stadyum ambiyansı | CC0 | Kuş, uzak şehir; maç günü kalabalık uğultusu | Bekliyor |
+| S6 | Yakıt dolumu (`SFX_Refuel`) | CC0 | Yuva M.10d'de; dosya yoksa sessiz | Bekliyor |
+| S7 | Fıskiye döngüsü (`SFX_Sprinkler_Loop`) | CC0 | Yuva M.10d'de; dosya yoksa sessiz | Bekliyor |
+| S8 | Yağmur döngüsü (`AMB_Rain_Loop`) | CC0 | Yuva M.10d'de; dosya yoksa sessiz | Bekliyor |
 
 ## Kapsam dışı (geri ekleme listesi)
 
 - Denetçi karakteri (karakter modeli + animasyon gerektirir)
 - Binilen biçme makinesi (Faz 2)
 - Kademe 3+ stadyumlar
-- Sprinkler sistemi (Faz 2)
+- Gömülü otomatik sprinkler sistemi (taşınabilir fıskiye M.10d'de kapsama girdi)
 
 ## Üretim kayıtları
 

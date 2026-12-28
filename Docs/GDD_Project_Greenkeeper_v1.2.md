@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | **Doküman Sürümü** | v1.2 |
-| **Tarih** | 9 Haziran 2026 |
+| **Tarih** | 9 Haziran 2026 · MVP kapsam eki 28 Aralık 2026 (M.10d: hava durumu, yakıt, günlük olaylar) |
 | **Tasarım / Geliştirme** | Poyraz — solo proje |
 | **Motor** | Unity (URP) |
 | **Platform** | PC (Steam) — birincil hedef |
@@ -63,6 +63,8 @@ Oyundaki tüm saha parametreleri **IFAB Oyun Kuralları** ve **FIFA Saha Standar
 | Uzunluk | 90–120 m | 105 m | 105 m (sabit, turnuva standardı) |
 | Genişlik | 45–90 m | 68 m | 68 m (sabit) |
 | Çizgi genişliği | — | maks 12 cm | 12 cm |
+
+> **Gelecek çalışma — kademeye göre saha ölçüsü** *(bu sürümde yok; karar 28 Aralık 2026)*: Kademe 1'de küçük (ör. 90 × 58 m), Kademe 2'de 105 × 68 m saha. Fizibilite: ızgara aynı kalır, küçük saha ortasında durur; çizgi düzeni, saha sınırı, kaleler ve hasar bölgeleri terfide yeniden kurulur. Kademe 1 dengesinin baştan ayarlanması ve eski kayıtlar için ayrı kural gerekir. Risk orta-yüksek.
 
 #### Çim Yüksekliği (kademe karşılıkları)
 
@@ -175,7 +177,8 @@ Saha, hücre bazlı bir durum haritası üzerinde yaşar. Her hücre şu değerl
 
 - Her lig seviyesinin bir **yükseklik standardı** vardır (gerçekçilik referansı: profesyonel futbolda ~20–30 mm). Amatör ligde tolerans geniştir (15–45 mm kabul), üst liglerde daralır (UEFA seviyesinde ±2 mm).
 - Biçme makinesinin **yükseklik ayarı** oyuncu kontrolündedir. Yanlış ayarla biçmek "iş yapılmış ama standart dışı" sonucu üretir — denetçi yakalar.
-- Çok kısa biçmek (scalping) çim sağlığına hasar verir → P2 ile bağlantı: maç günü acele kararları sezonluk bedel öder.
+- **Üçte bir kuralı (M.10d):** Tek biçmede çim boyunun üçte birinden fazlası kesilirse çim yıpranır: sararır, hasar notunu düşürür, 1–2 gecede toparlar. Uzamış çim önce yüksek, sonra alçak biçilir. Çok kısa biçmek (scalping) bu kuralın içindedir. HUD bakılan bölgenin güvenli alt sınırını gösterir; ona uyan oyuncu ceza almaz.
+- **Bilinçli sadeleştirme:** Kural geçiş başına uygulanır, aynı gün iki kademeli biçmek serbesttir. Gerçekte iki kesim arasında gün beklenir.
 - Çim **zamanla uzar** (büyüme hızı: mevsim, nem, gübre durumuna bağlı). Biçme tek seferlik değil, periyodik iştir.
 
 #### 3.1.2 Desen / Şerit Oluşturma
@@ -218,6 +221,8 @@ Saha, hücre bazlı bir durum haritası üzerinde yaşar. Her hücre şu değerl
 - Görsel geri bildirim anlıktır: kuru bölge gözle görülür sarıdır, sulanınca koyulaşır; aşırı sulanan bölgede parlak su birikintisi oluşur.
 - Hava durumu çarpanı: sıcak dalga nem tüketimini 2 katına çıkarır; yağmur günü sulama gereksizdir (hatta zararlıdır).
 - Ekipman ilerlemesi: el hortumu → taşınabilir sprinkler → gömülü otomatik sprinkler sistemi (bölge bazlı zamanlama — sezon ritmine otomasyon getirir).
+- **Fıskiye (M.10d, MVP):** Yere konur, çevresini zamanla sular, geri alınır. Kendiliğinden kapanmaz; fazla bırakılırsa orası su basar. Gömülü sistem MVP dışıdır.
+- **Su birikintisinin çaresi:** Divot çatalı su basan yeri hızla drene eder. Birikinti yağmurdan da gelse fazla sulamadan da gelse aynı çare işler; puan düşüren hiçbir şey cevapsız kalmaz.
 
 #### 3.1.5 Maç Günü Kontrolü — Denetçi Sistemi ("Boss Fight")
 
@@ -285,6 +290,15 @@ Hava durumu kendi başına bir görev üretmez; mevcut tüm sistemleri büker:
 | **Don / kar** | Çim büyümesi durur; saha ısıtma sistemi (geç oyun ekipmanı) anlam kazanır; kar temizleme özel işi |
 | **Rüzgâr** | Çizgi boyama hassasiyeti düşer (hafif zorluk çarpanı) |
 
+**MVP kapsamı (M.10d):** açık, bulutlu, sıcak, yağmurlu. Don, kar ve rüzgâr çarpanı MVP dışıdır.
+
+- Hava kayıt başına tohumlu ve deterministiktir. Sabah notu bugünü ve yarını yazar; yazılan tahmin değişmez.
+- Yağmur: bedava sulama; ıslak çimde sepet daha çabuk dolar, maç hasarı artar, sahanın çukur yerlerinde su birikir. Yağmur işi yasaklamaz; boyanın yağmurda silinmesi MVP'de yoktur.
+- Sıcak: güneş gören yer hızlı kurur, ağaç ve tribün gölgesi nemli kalır.
+- İlk iki gün hava zorluğu yoktur.
+
+*Tam vizyon:*
+
 - Hava **tahmini** oyuncuya önceden verilir (haftalık tahmin paneli) → planlama kararı üretir: "Cuma yağmur var, çizgileri cumartesi sabahı çekeyim."
 - Tahmin %100 isabetli değildir (üst zorlukta sürpriz değişimler).
 
@@ -305,6 +319,23 @@ Sezon takvimine serpiştirilen, normal ritmi kıran tek seferlik sözleşmeler:
 - **Kar temizliği:** Kış maçı öncesi acil temizlik (deadline baskısı maksimum).
 - **Saha dönüşümü:** Ragbi/Amerikan futbolu çizgileri için geçici dönüşüm ve geri çevirme (geç oyun).
 - **Acil kurtarma:** Başka stadyumun rezil sahasını maça yetiştirme ("danışman müdür" fantezisi, itibar vitrini).
+
+#### 3.2.7 Yakıt *(M.10d, MVP)*
+
+- Biçme makinesi yalnız bıçak dönerken yakıt yakar. Depo gün başında doludur; hedef günde yaklaşık bir dolumdur.
+- Dolum malzeme kulübesinin önünde, kısa bir basılı tutuştur. Yakıt bitince makine itilir ama kesmez. Üst makinenin deposu büyüktür. Yakıtın para maliyeti yoktur.
+- Sepet ve yakıt birlikte angarya olmamalıdır (M.8.5 dersi).
+
+#### 3.2.8 Günlük Olaylar *(M.10d, MVP)*
+
+| Olay | Etkisi | Oyuncunun cevabı |
+|---|---|---|
+| **Derbi** | Denetim sert, ödeme yüksek (yalnız Kademe 2, sözleşmenin ilk maçı değil) | Hazırlığı o maça göre yığmak |
+| **Gençlik antrenmanı** | O akşam sahanın bir bölgesi yıpranır | O bölgenin işini ertesi güne bırakmak |
+| **Köstebek** | Sabah birkaç toprak yığını çıkar | Çatalla düzeltmek |
+
+- Hepsi sabah notunda haber verilir. İlk iki gün olay yoktur; aynı güne iki zorluk (sıcak, yağmur veya olay) gelmez.
+- Olaylar ve hava yalnız ilerlemeyi yavaşlatır, oyunu kaybettirmez.
 
 ---
 
@@ -342,6 +373,18 @@ Sezon takvimine serpiştirilen, normal ritmi kıran tek seferlik sözleşmeler:
 | **Çizgi** | Elle araba + göz kararı | İp gergisi + şablon | Yarı otomatik çizgi robotu |
 | **Bakım** | El aletleri (divot çatalı) | Aerasyon makinesi, mibzer | Hibrit çim, ısıtma, büyüme lambası |
 
+**MVP ekipmanı (M.10d, 9 yükseltme; fiyat ve statlar `BALANCE.md`):**
+
+| Hat | Başlangıç | Kademe 1 | Kademe 2 |
+|---|---|---|---|
+| **Biçme** | Yıpranmış itme makinesi | Geniş biçme makinesi | Silindirli stadyum makinesi (itmeli; binilen değil) |
+| **Çizgi** | Elle araba | Çizgi arabası Pro | Lazerli çizgi arabası |
+| **Sulama** | El hortumu | Hortum Pro · Fıskiye ×2 | Yağmurlama tabancası · Fıskiye +2 |
+| **Onarım** | Divot çatalı | Geniş onarım çatalı | – |
+
+- Her üst kademe gözle fark edilir: daha geniş şerit, farklı gövde, daha net desen. "Yalnız biraz hızlı" türü yükseltme yoktur.
+- Taban aletlerle sahanın bütün işi yetişmez; tam Kademe 2 setiyle yetişir. Gelişim sahada böyle görünür.
+
 - Üst seviye ekipman alt görevleri **otomatikleştirmez, hızlandırır ve zenginleştirir** (örn. silindirli makine daha keskin şerit kontrastı üretir). İstisna: gömülü sprinkler gibi geç oyun otomasyonları, oyuncunun dikkatini yeni açılan derinliklere (desen talepleri, hibrit çim bakımı) kaydırmak için bilinçlidir.
 
 ### 4.4 Sözleşme Yapısı
@@ -370,16 +413,20 @@ Sezon takvimine serpiştirilen, normal ritmi kıran tek seferlik sözleşmeler:
 | Desen (düz şerit + dama) | Gübre |
 | Çizgi çekme + düzgünlük skoru | Maç etkisi haber sistemi |
 | Sulama (doz mekaniği) | Özel işler |
-| Denetçi karnesi (3-4 kalem) | Hava durumu (sabit güneşli) |
+| Denetçi karnesi (3-4 kalem) | Don, kar, rüzgâr çarpanı |
 | Maç hasarı + temel onarım (divot/yama) | Kademe 3+ stadyumlar |
 | Tek küçük stadyum (Kademe 1-2) | |
 | Temel para/itibar döngüsü | |
+| Hava durumu: açık, bulutlu, sıcak, yağmurlu (M.10d) | |
+| Yakıt (M.10d) | |
+| Günlük olaylar: derbi, gençlik antrenmanı, köstebek (M.10d) | |
+| Taşınabilir fıskiye, silindirli itme makinesi (M.10d) | |
 
 **Gerekçe:** Çekirdek döngü (hazırla → denetim → maç → onar) MVP'de tam kapanmalıdır. Hasar onarımı "ekstra" değil, döngünün kapanış halkasıdır — MVP'dedir.
 
 ### 5.3 Faz 2 — İkinci Halka
 
-Hava durumu çarpanı, gübre (gecikmeli yatırım), maç etkisi geri bildirimi, Kademe 3 + ride-on makinesi, ek desenler.
+Gübre (gecikmeli yatırım), maç etkisi geri bildirimi, don / kar / rüzgâr, Kademe 3 + ride-on makinesi, ek desenler.
 
 ### 5.4 Faz 3 — Üçüncü Halka
 
@@ -429,6 +476,7 @@ Aerasyon + sıkışma aktifleşir, özel işler, Kademe 4-5, hibrit çim/ısıtm
 |---|---|
 | **Divot** | Krampon/darbe ile kopan çim parçası ve bıraktığı çukur |
 | **Scalping** | Çimi aşırı kısa biçerek kök sistemine zarar verme |
+| **Üçte bir kuralı** | Tek biçmede çim boyunun en fazla üçte birini kesme ilkesi |
 | **Aerasyon** | Sıkışmış toprağı delerek hava/su geçirgenliği kazandırma |
 | **Hibrit çim** | Doğal çim + sentetik fiber takviyesi (üst düzey stadyum standardı) |
 | **Splatmap / Durum haritası** | Saha hücre durumlarını tutan veri katmanı (teknik detay TDD'de) |
