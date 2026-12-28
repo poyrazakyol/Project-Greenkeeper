@@ -54,10 +54,19 @@ namespace Greenkeeper.Core
         public int DaysUntilNextMatch;
         /// <summary>M.5a: club of the active contract (empty without one).</summary>
         public string ClubName;
+        /// <summary>M.10d: points added to every letter limit that day (derby); 0 on other days.</summary>
+        public float GradeOffset;
     }
 
     public static class InspectionGradeText
     {
+        /// <summary>
+        /// Points as every screen prints them: rounded down, because the
+        /// letter limits are whole numbers. 74.6 is a C and reads 74; rounded
+        /// up it would read "75 C" beside a "75 B".
+        /// </summary>
+        public static int Points(float score) => (int)System.Math.Floor(score + 1e-4);
+
         public static string ToLabel(InspectionGrade grade)
         {
             switch (grade)

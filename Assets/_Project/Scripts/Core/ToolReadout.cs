@@ -54,13 +54,18 @@ namespace Greenkeeper.Core
         public int SafeCutMm;
         /// <summary>Mower: the chosen cut is below that and would stress the turf.</summary>
         public bool CutTooDeep;
+        /// <summary>Mower: the cut to choose next: the safe cut nearest the target, or the chosen one when it is fine; 0 = no grass there.</summary>
+        public int AdvisedCutMm;
+        /// <summary>Mower: the cut chosen now.</summary>
+        public int CutMm;
 
         public bool Equals(ToolReadout o) =>
             Tool == o.Tool && Aim == o.Aim && AimValue == o.AimValue && TargetMin == o.TargetMin &&
             TargetMax == o.TargetMax && CardScore == o.CardScore && CardGrade == o.CardGrade &&
             FlowLPerSec == o.FlowLPerSec && PressureStep == o.PressureStep && PressureSteps == o.PressureSteps &&
             InHand == o.InHand && Placed == o.Placed && CanPickUp == o.CanPickUp && HandlingPercent == o.HandlingPercent &&
-            SafeCutMm == o.SafeCutMm && CutTooDeep == o.CutTooDeep;
+            SafeCutMm == o.SafeCutMm && CutTooDeep == o.CutTooDeep &&
+            AdvisedCutMm == o.AdvisedCutMm && CutMm == o.CutMm;
 
         public override bool Equals(object obj) => obj is ToolReadout o && Equals(o);
         public override int GetHashCode() => ((int)Tool * 397) ^ (AimValue * 31) ^ (CardScore * 7) ^ (int)CardGrade;

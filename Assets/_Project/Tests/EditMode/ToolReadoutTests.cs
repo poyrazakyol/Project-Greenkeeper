@@ -88,7 +88,7 @@ namespace Greenkeeper.Tests
                 {
                     InspectionItemResult item = System.Array.Find(report.Items, i => i.Kind == kind);
                     Assert.That(PitchInspection.GradeFor(m.CardScore, s), Is.EqualTo(item.Grade), kind + " letter");
-                    Assert.That(m.CardPoints.ToString(), Is.EqualTo($"{m.CardScore:0}"), "rounded like the card");
+                    Assert.That(m.CardPoints.ToString(), Is.EqualTo(InspectionGradeText.Points(item.Score).ToString()), "the card's number");
                 }
             }
         }
@@ -192,7 +192,19 @@ namespace Greenkeeper.Tests
             mower.SafeCutMm = 30;
             Assert.That(ToolReadoutText.CutAdvice(mower), Is.EqualTo("ÇOK DERİN · EN AZ 30 MM"));
             mower.CutTooDeep = false;
-            Assert.That(ToolReadoutText.CutAdvice(mower), Is.EqualTo("HEDEFE İNEBİLİRSİN"));
+            mower.TargetMin = 20;
+            mower.TargetMax = 30;
+            mower.AdvisedCutMm = 30;
+            mower.CutMm = 45;
+            Assert.That(ToolReadoutText.CutAdvice(mower), Is.EqualTo("KESİMİ 30 MM'YE İNDİR"));
+            before = mower;
+            mower.CutMm = 30;
+            Assert.That(ToolReadoutText.CutAdvice(mower), Is.EqualTo("BU KESİM UYGUN"));
+            Assert.That(mower.Equals(before), Is.False, "turning the wheel changes the line");
+            mower.SafeCutMm = 10;
+            mower.CutMm = 15;
+            mower.AdvisedCutMm = 25;
+            Assert.That(ToolReadoutText.CutAdvice(mower), Is.EqualTo("KESİMİ 25 MM'YE ÇIKAR"), "safe for the turf, but below the target");
             mower.SafeCutMm = 0;
             Assert.That(ToolReadoutText.CutAdvice(mower), Is.Empty, "no grass ahead");
             mower = new ToolReadout { Tool = HeldTool.Hose, SafeCutMm = 45 };

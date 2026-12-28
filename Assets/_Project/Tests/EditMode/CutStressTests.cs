@@ -49,6 +49,38 @@ namespace Greenkeeper.Tests
             Assert.That(CutStress.SafeStepMm(tallest, _mower.cutHeightStepsMm, _mower.ToCutStress()), Is.EqualTo(expected));
         }
 
+        /// <summary>
+        /// The number of the HUD's advice, for every grass height and both
+        /// leagues: always safe, inside the target as soon as one pass can
+        /// reach it, and whoever keeps following it ends inside the target.
+        /// </summary>
+        [TestCase(25f, 40f)]
+        [TestCase(20f, 30f)]
+        public void AdvisedCut_IsSafe_AndEndsInTheTarget(float min, float max)
+        {
+            CutStressParams stress = _mower.ToCutStress();
+            for (float tall = 15f; tall <= 60f; tall += 0.5f)
+            {
+                float grass = tall;
+                for (int pass = 0; pass < 4 && (pass == 0 || grass > max); pass++)
+                {
+                    float safe = CutStress.SafeStepMm(grass, _mower.cutHeightStepsMm, stress);
+                    float cut = CutStress.AdvisedStepMm(safe, min, max, _mower.cutHeightStepsMm);
+                    Assert.That(System.Array.IndexOf(_mower.cutHeightStepsMm, cut), Is.GreaterThanOrEqualTo(0), $"{cut} is a step");
+                    Assert.That(cut, Is.GreaterThanOrEqualTo(safe), $"{grass} mm");
+                    if (safe <= max)
+                    {
+                        Assert.That(cut, Is.InRange(min, max), $"{grass} mm");
+                    }
+                    grass = Mathf.Min(grass, cut);
+                }
+                Assert.That(grass, Is.LessThanOrEqualTo(max), $"from {tall} mm");
+            }
+            Assert.That(CutStress.AdvisedStepMm(30f, 20f, 30f, _mower.cutHeightStepsMm), Is.EqualTo(30f));
+            Assert.That(CutStress.AdvisedStepMm(20f, 20f, 30f, _mower.cutHeightStepsMm), Is.EqualTo(25f));
+            Assert.That(CutStress.AdvisedStepMm(45f, 25f, 40f, _mower.cutHeightStepsMm), Is.EqualTo(45f), "out of reach");
+        }
+
         [TestCase(StadiumSceneBuilder.MowerDefinitionPath)]
         [TestCase(StadiumSceneBuilder.MowerProDefinitionPath)]
         public void DefaultCut_OnDayOne_StressesNoCell(string mowerPath)

@@ -12,8 +12,8 @@ namespace Greenkeeper.Gameplay
         public float Share01;
         public float CardScore;
 
-        /// <summary>Rounded like the card prints it ("{score:0}").</summary>
-        public int CardPoints => (int)System.Math.Round((double)CardScore, System.MidpointRounding.AwayFromZero);
+        /// <summary>Whole points as the card prints them.</summary>
+        public int CardPoints => InspectionGradeText.Points(CardScore);
     }
 
     /// <summary>

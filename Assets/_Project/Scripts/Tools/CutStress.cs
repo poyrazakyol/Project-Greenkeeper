@@ -70,6 +70,40 @@ namespace Greenkeeper.Tools
         }
 
         /// <summary>
+        /// Cut step to choose for the target window: the first one from the
+        /// middle of the window up, so a night of growth does not leave it;
+        /// never below the safe step. The safe step itself when the target is
+        /// out of reach in one pass.
+        /// </summary>
+        public static float AdvisedStepMm(float safeMm, float targetMinMm, float targetMaxMm, float[] stepsMm)
+        {
+            if (safeMm > targetMaxMm)
+            {
+                return safeMm;
+            }
+            float middle = 0.5f * (targetMinMm + targetMaxMm);
+            float up = float.MaxValue;
+            float down = safeMm;
+            for (int i = 0; i < stepsMm.Length; i++)
+            {
+                float step = stepsMm[i];
+                if (step < safeMm - 1e-3f || step > targetMaxMm + 1e-3f)
+                {
+                    continue;
+                }
+                if (step >= middle - 1e-3f)
+                {
+                    up = math.min(up, step);
+                }
+                else
+                {
+                    down = math.max(down, step);
+                }
+            }
+            return up < float.MaxValue ? up : down;
+        }
+
+        /// <summary>
         /// Tallest grass (mm) the blade meets on its next metres: straight
         /// ahead, and in the direction of travel when the player walks sideways
         /// or backwards. 0 outside the grid.

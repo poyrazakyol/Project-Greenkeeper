@@ -165,6 +165,9 @@ namespace Greenkeeper.Gameplay
             float safe = CutStress.SafeStepMm(tallest, d.cutHeightStepsMm, d.ToCutStress());
             readout.SafeCutMm = Mathf.RoundToInt(safe);
             readout.CutTooDeep = mower.CurrentCutHeightMm < safe - 1e-3f;
+            readout.CutMm = Mathf.RoundToInt(mower.CurrentCutHeightMm);
+            readout.AdvisedCutMm = Mathf.RoundToInt(
+                CutStress.AdvisedStepMm(safe, readout.TargetMin, readout.TargetMax, d.cutHeightStepsMm));
         }
 
         /// <summary>The grid cell the camera looks at, within the tool's reach.</summary>

@@ -93,9 +93,15 @@ namespace Greenkeeper.UI
             }
             if (r.CutTooDeep)
             {
-                return "ÇOK DERİN · EN AZ " + Int(r.SafeCutMm) + " MM";
+                return "ÇOK DERİN · EN AZ " + Int(System.Math.Max(r.SafeCutMm, r.TargetMin)) + " MM";
             }
-            return r.SafeCutMm > r.TargetMax ? "ÖNCE " + Int(r.SafeCutMm) + " MM, SONRA TEKRAR BİÇ" : "HEDEFE İNEBİLİRSİN";
+            if (r.SafeCutMm > r.TargetMax)
+            {
+                return "ÖNCE " + Int(r.SafeCutMm) + " MM, SONRA TEKRAR BİÇ";
+            }
+            return r.CutMm > r.TargetMax ? "KESİMİ " + Int(r.AdvisedCutMm) + " MM'YE İNDİR"
+                : r.CutMm < r.TargetMin ? "KESİMİ " + Int(r.AdvisedCutMm) + " MM'YE ÇIKAR"
+                : "BU KESİM UYGUN";
         }
 
         /// <summary>One-time note when a deep cut first wears the turf.</summary>
